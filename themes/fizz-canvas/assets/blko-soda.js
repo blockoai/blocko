@@ -293,7 +293,17 @@
         offers.filter(function (o) { return /mix/i.test(o.type || '') && !(o.triggerProducts || []).length; })[0] || null;
       /* AOV mix & match: the offer for this bundle product, or one whose options can hold the picks. Needs one pick per option. */
       var mixAov = aovMix(root).filter(function (o) { return o.mixMatchProductHandle === root.dataset.handle; })[0] || aovMix(root)[0] || null;
-      if (mixAov) size = mixAov.bundleOptions.length;
+      if (mixAov) {
+        size = mixAov.bundleOptions.length;
+        /* headings follow the offer: each pick is one product of cansUnit cans, times its option quantity */
+        var cansUnit = Number(root.dataset.cansUnit) || 12;
+        var units = mixAov.bundleOptions.reduce(function (t, op) { var p = (op.products || [])[0]; return t + ((p && Number(p.quantity)) || 1); }, 0);
+        var own = root.hasAttribute('data-builder') && mixAov.mixMatchProductHandle === root.dataset.handle;
+        var setText = function (sel, text) { var h = own && root.querySelector(sel); if (h && text) h.textContent = text; };
+        setText('.blko-soda-pdp__meta', size + ' ' + (root.dataset.flavorsLabel || 'flavors') + ' · ' + units * cansUnit + ' ' + (root.dataset.cansLabel || 'cans'));
+        setText('[data-step2-h]', (root.dataset.step2Aov || '').replace('{size}', size));
+        setText('[data-step1-h]', (root.dataset.step1 || '').replace('{size}', size).replace('{cans}', cansUnit));
+      }
       var note = function (name, aovText) {
         var n = root.querySelector('[data-note="' + name + '"]');
         if (!n) return;

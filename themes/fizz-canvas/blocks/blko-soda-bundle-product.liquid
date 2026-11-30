@@ -40,6 +40,7 @@
   assign empty_text = empty_text | default: 'Choose a flavor collection in the section settings.'
   assign step1_heading = step1_heading | default: '1. Pick {size} flavors ({cans} cans each)'
   assign step2_heading = step2_heading | default: 'Your 12-pack'
+  assign step2_heading_aov = step2_heading_aov | default: 'Your {size}-flavor pack'
   assign pack_panel_heading = pack_panel_heading | default: 'Your pack'
   assign surprise_label = surprise_label | default: 'Surprise me'
   assign builder_add_label = builder_add_label | default: 'Add pack to cart'
@@ -124,14 +125,14 @@
 {%- endcapture -%}
 <div class="blko-soda-pdpwrap" data-flavor-scope style="--tile-bg:{{ tile_bg }};--flv-accent:{{ flavor_accent }}">
 {%- if only_bundle -%}
-<blko-soda-bundle data-handle="{{ product.handle }}" class="blko-soda-bundle blko-soda-bundle--builder" data-builder data-price="{{ current.price }}" data-cans="{{ cans }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-pack="{{ pack_size }}" data-discount="{{ pack_discount }}" data-product-id="{{ product.id }}" data-save-label="{{ save_label | escape }}" data-flavor-label="{{ flavor_prop_label | escape }}" data-note-aov="{{ note_aov | escape }}">
+<blko-soda-bundle data-handle="{{ product.handle }}" class="blko-soda-bundle blko-soda-bundle--builder" data-builder data-price="{{ current.price }}" data-cans="{{ cans }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-pack="{{ pack_size }}" data-discount="{{ pack_discount }}" data-product-id="{{ product.id }}" data-save-label="{{ save_label | escape }}" data-flavor-label="{{ flavor_prop_label | escape }}" data-note-aov="{{ note_aov | escape }}" data-cans-unit="{{ cans_per_unit }}" data-step1="{{ step1_heading | escape }}" data-step2-aov="{{ step2_heading_aov | escape }}" data-flavors-label="{{ flavors_label | escape }}" data-cans-label="{{ cans_label | escape }}">
   <script type="application/json" data-aov-offers>{{ shop.metafields.avada_bundle.offer | json }}</script><script type="application/json" data-aov-mix>{{ shop.metafields.avada_bundle.mixMatchOffers.value | json }}</script>
   <blko-soda-product class="blko-soda-pdp blko-soda-pdp--builder">
     {{ gallery_html }}
     <div class="blko-soda-pdp__info">
       {{ head_html }}
       <div class="blko-soda-pack" data-pack-panel>
-        <h2>{{ step2_heading | escape }}</h2>
+        <h2 data-step2-h>{{ step2_heading | escape }}</h2>
         {%- if request.design_mode -%}<p class="blko-soda-bundle__note" data-note="pack" hidden>{{ note_pack | escape }}</p>{%- endif -%}
         {%- form 'product', product, data-pack-form: '' -%}
           <input type="hidden" name="id" value="{{ current.id }}">
@@ -153,7 +154,7 @@
       <p class="blko-soda-pdp__ship">{{ shipping_note | escape }}</p>
     </div>
     <div class="blko-soda-builder__pick">
-      {%- assign step1 = step1_heading | replace: '{size}', pack_size | replace: '{cans}', cans_each -%}<h2>{{ step1 | escape }}</h2>
+      {%- assign step1 = step1_heading | replace: '{size}', pack_size | replace: '{cans}', cans_each -%}<h2 data-step1-h>{{ step1 | escape }}</h2>
       {%- if pack_col == blank -%}
         {%- if request.design_mode -%}<p class="blko-soda-bundle__empty">{{ empty_text | escape }}</p>{%- endif -%}
       {%- else -%}
@@ -180,7 +181,7 @@
   {{ gallery_html }}
   <div class="blko-soda-pdp__info">
     {{ head_html }}
-    <blko-soda-bundle data-handle="{{ product.handle }}" class="blko-soda-bundle blko-soda-bundle--buybox" data-price="{{ current.price }}" data-cans="{{ cans }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-pack="{{ pack_size }}" data-discount="{{ pack_discount }}" data-sub-pct="{{ sub_pct }}" data-product-id="{{ product.id }}" data-save-label="{{ save_label | escape }}" data-buy-label="{{ buy_label | escape }}" data-can-label="{{ can_label | escape }}" data-note-aov="{{ note_aov | escape }}">
+    <blko-soda-bundle data-handle="{{ product.handle }}" class="blko-soda-bundle blko-soda-bundle--buybox" data-price="{{ current.price }}" data-cans="{{ cans }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-pack="{{ pack_size }}" data-discount="{{ pack_discount }}" data-sub-pct="{{ sub_pct }}" data-product-id="{{ product.id }}" data-save-label="{{ save_label | escape }}" data-buy-label="{{ buy_label | escape }}" data-can-label="{{ can_label | escape }}" data-note-aov="{{ note_aov | escape }}" data-cans-unit="{{ cans_per_unit }}" data-step1="{{ step1_heading | escape }}" data-step2-aov="{{ step2_heading_aov | escape }}" data-flavors-label="{{ flavors_label | escape }}" data-cans-label="{{ cans_label | escape }}">
       <script type="application/json" data-aov-offers>{{ shop.metafields.avada_bundle.offer | json }}</script><script type="application/json" data-aov-mix>{{ shop.metafields.avada_bundle.mixMatchOffers.value | json }}</script>
 
       {%- if bundle_mode and components.size > 0 -%}
@@ -544,6 +545,13 @@
       "id": "step2_heading",
       "label": "Step 2 heading",
       "default": "Your 12-pack"
+    },
+    {
+      "type": "text",
+      "id": "step2_heading_aov",
+      "label": "Step 2 heading with an AOV.ai offer",
+      "info": "Used when an AOV.ai mix-and-match offer sets the pack. Use {size}.",
+      "default": "Your {size}-flavor pack"
     },
     {
       "type": "text",
