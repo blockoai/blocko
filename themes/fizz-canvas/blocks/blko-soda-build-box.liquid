@@ -61,7 +61,7 @@
       <p class="blko-fb__note">{{ empty_text | escape }}</p>
     {%- endif -%}
     <div class="blko-fb-bb__bar" data-bar>
-      <p class="blko-fb-bb__msg" role="status" aria-live="polite" data-msg>{{ start_text | replace: '{unit}', unit_label | escape }}</p>
+      <p class="blko-fb-bb__msg" role="status" aria-live="polite" data-msg>{%- assign bb_start = start_text | replace: '{unit}', unit_label -%}{{ bb_start | escape }}</p>
       <div class="blko-fb-bb__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{{ heading | escape }}"><i data-fill></i></div>
       <div class="blko-fb-bb__cta">
         <p class="blko-fb-bb__sum"><span data-n>0</span> {{ unit_label | escape }} &middot; {{ total_label | escape }} <s data-was hidden></s> <strong data-total></strong></p>

@@ -43,7 +43,7 @@
         <strong data-total>{{ current.price | money }}</strong>
         <span class="blko-fb-fbt__save" data-save hidden></span>
       </p>
-      <button type="button" class="blko-fb-btn" data-add>{{ add_label | replace: '{n}', '1' | escape }}</button>
+      <button type="button" class="blko-fb-btn" data-add>{%- assign fbt_add = add_label | replace: '{n}', '1' -%}{{ fbt_add | escape }}</button>
     </div>
   </blko-fizz-fbt>
 </section>
