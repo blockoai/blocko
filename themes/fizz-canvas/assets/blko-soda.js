@@ -417,6 +417,8 @@
       var pf = root.querySelector('[data-pack-form]');
       var counts = new Map();
       var slots = root.querySelectorAll('[data-slot]');
+      /* the AOV offer sets the pack size; hide the template's extra empty slots */
+      if (mixAov) slots.forEach(function (s, i) { if (i >= size && s.parentNode) s.parentNode.hidden = true; });
       var picked = function () {
         var list = [];
         picks.forEach(function (p) { var c = counts.get(p) || 0; if (c) list.push({ id: Number(p.dataset.id), quantity: c }); });
