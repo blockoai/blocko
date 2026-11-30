@@ -669,6 +669,7 @@
       };
       var applyCode = function (code, b) {
         var root0 = d0.root || '/';
+        var applied = false;
         b.disabled = true;
         b.setAttribute('aria-busy', 'true');
         fetch(root0 + 'cart.js', { headers: { Accept: 'application/json' } })
@@ -678,7 +679,12 @@
             if (codes.indexOf(code) < 0) codes.push(code);
             return fetch(root0 + 'cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ discount: codes.join(',') }) });
           })
-          .then(function (r) { if (!r.ok) throw new Error('cart'); return fetch(root0 + 'cart?view=drawer', { headers: { Accept: 'text/html' } }); })
+          .then(function (r) { if (!r.ok) throw new Error('cart'); return r.json(); })
+          .then(function (c) {
+            /* Shopify keeps a code it cannot use (e.g. it does not combine with another discount) but marks it not applicable */
+            applied = (c.discount_codes || []).some(function (x) { return x.code === code && x.applicable !== false; });
+            return fetch(root0 + 'cart?view=drawer', { headers: { Accept: 'text/html' } });
+          })
           .then(function (r) { return r.text(); })
           .then(function (html) {
             /* same drawer refresh as blko-soda-cart */
@@ -687,8 +693,13 @@
             if (next && cur) cur.replaceWith(next);
             var n = next ? Number(next.dataset.count) || 0 : 0;
             document.querySelectorAll('[data-cart-count]').forEach(function (c) { c.textContent = n; c.hidden = n === 0; });
-            b.textContent = d0.appliedLabel || 'Applied to cart';
             b.removeAttribute('aria-busy');
+            if (applied) {
+              b.textContent = d0.appliedLabel || 'Applied to cart';
+            } else {
+              b.disabled = false;
+              b.textContent = d0.notApplicableLabel || "Can't be used with your current cart";
+            }
           })
           .catch(function () {
             b.disabled = false;
@@ -699,19 +710,6 @@
       var copyText = function (code, done) {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () {});
         else done();
-      };
-      var showResult = function (after, res) {
-        var li = el('li', 'blko-fb-lau__result', null, null);
-        el('small', null, d0.codeLabel || 'Your code', li);
-        el('strong', 'blko-fb-lau__code', res.code, li);
-        var acts = el('div', 'blko-fb-lau__acts', null, li);
-        var cp = el('button', 'blko-fb-lau__sbtn', d0.copyLabel || 'Copy', acts);
-        cp.type = 'button';
-        cp.addEventListener('click', function () { copyText(res.code, function () { cp.textContent = d0.copiedLabel || 'Copied'; }); });
-        var ap = el('button', 'blko-fb-lau__sbtn blko-fb-lau__sbtn--main', d0.applyLabel || 'Apply to cart', acts);
-        ap.type = 'button';
-        ap.addEventListener('click', function () { applyCode(res.code, ap); });
-        after.parentNode.insertBefore(li, after.nextSibling);
       };
       var redeem = function (item, li, b, note) {
         b.disabled = true;
@@ -728,8 +726,9 @@
               note.dataset.sys = '';
               var left = res.points != null ? num(res.points) : Math.max(0, customerPoints() - num(res.pointsSpent != null ? res.pointsSpent : item.cost));
               saveReward({ code: res.code, title: res.title || item.title, date: new Date().toISOString() });
-              showResult(li, res);
               setPoints(left);
+              /* the redeem list re-renders on the new balance; show the new code where Joy does, under My coupons */
+              setTab('rewards', true);
             } else {
               note.textContent = (res && res.message) || d0.errorLabel || 'Something went wrong. Try again.';
               note.dataset.sys = '';
