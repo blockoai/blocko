@@ -747,7 +747,7 @@
         (data.program.earn || []).forEach(function (r) {
           var label = String(r.label || '');
           var m = label.match(/^\s*([\d.,]+)\s*(?:pts?|points?)\s*(?:per|\/)\s*(\S+)/i);
-          var value = m ? (d0.perSpendLabel || '%c = %n pts').replace('%c', m[2]).replace('%n', m[1]) : (num(r.points) > 0 ? '+' + num(r.points) + ' ' + pts : label);
+          var value = m ? (d0.perSpendLabel || '%c = %n %u').replace('%c', m[2]).replace('%n', m[1]).replace('%u', m[1] === '1' ? 'point' : 'points') : (num(r.points) > 0 ? '+' + num(r.points) + ' ' + pts : label);
           var sub = m ? label : (num(r.points) > 0 ? tpl(d0.earnSubLabel || 'Earn %n points', num(r.points)) : '');
           var li = card(ul, r.title, sub);
           el('strong', 'blko-fb-lau__value', value, li);
