@@ -801,6 +801,13 @@
           });
         }).then(refresh).then(open);
       };
+      /* Loading state on the clicked control: spinner via .is-loading, blocks double clicks. */
+      var busy = function (el, on) {
+        if (!el) return;
+        el.disabled = on;
+        el.classList.toggle('is-loading', on);
+        if (on) el.setAttribute('aria-busy', 'true'); else el.removeAttribute('aria-busy');
+      };
       var fail = function (btn) {
         return function (err) {
           if (btn) { btn.disabled = false; }
@@ -819,9 +826,11 @@
         var q = t.closest('[data-qty]');
         if (q && !demo) {
           var d = drawer(); if (d) d.classList.add('is-loading');
+          busy(q, true);
+          var done = function () { busy(q, false); var d2 = drawer(); if (d2) d2.classList.remove('is-loading'); };
           post('/cart/change.js', { id: q.dataset.qty, quantity: Number(q.dataset.to) })
             .then(refresh)
-            .then(function () { var d2 = drawer(); if (d2) d2.classList.remove('is-loading'); }, function () { var d3 = drawer(); if (d3) d3.classList.remove('is-loading'); });
+            .then(done, done);
           return;
         }
         var b = t.closest('[data-add-to-cart]');
@@ -829,8 +838,8 @@
           e.preventDefault();
           var item = { id: Number(b.dataset.id), quantity: Number(b.dataset.quantity) || 1 };
           if (b.dataset.sellingPlan) item.selling_plan = Number(b.dataset.sellingPlan);
-          b.disabled = true;
-          root.add([item]).then(function () { b.disabled = false; }, fail(b));
+          busy(b, true);
+          root.add([item]).then(function () { busy(b, false); }, function (err) { busy(b, false); fail(b)(err); });
         }
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
@@ -839,11 +848,11 @@
         if (!f.matches || !f.matches('form[action*="/cart/add"]')) return;
         e.preventDefault();
         var btn = f.querySelector('[type=submit]');
-        if (btn) btn.disabled = true;
+        busy(btn, true);
         var fd = new FormData(f);
         var item = { quantity: Number(fd.get('quantity')) || 1, id: Number(fd.get('id')) };
         if (fd.get('selling_plan')) item.selling_plan = Number(fd.get('selling_plan'));
-        root.add([item]).then(function () { if (btn) btn.disabled = false; }, fail(btn));
+        root.add([item]).then(function () { busy(btn, false); }, function (err) { busy(btn, false); fail(btn)(err); });
       });
     }
   });

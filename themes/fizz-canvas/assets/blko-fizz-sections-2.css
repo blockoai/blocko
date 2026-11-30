@@ -714,3 +714,12 @@ blko-soda-slider[loop] .blko-soda-slider__track{gap:0}
 .blko-soda-heart--sm svg{width:15px;height:15px}
 .blko-soda-mega__item,.blko-soda-rec,.blko-soda-spot__li{position:relative}
 .blko-soda-bxbar__act{display:flex;align-items:center;gap:.5rem}
+
+/* Add to cart / quantity loading state (blko-soda.js toggles .is-loading) */
+@keyframes blko-spin{to{transform:rotate(360deg)}}
+.blko-theme button.is-loading,.blko-theme a.is-loading{position:relative;color:transparent!important;pointer-events:none}
+.blko-theme button.is-loading>*,.blko-theme a.is-loading>*{visibility:hidden}
+.blko-theme button.is-loading::after,.blko-theme a.is-loading::after{content:"";position:absolute;inset:0;width:1.1em;height:1.1em;margin:auto;border:2px solid var(--spin-color,var(--color-button-text,#fff));border-right-color:transparent;border-radius:50%;animation:blko-spin .7s linear infinite}
+.blko-theme [data-qty].is-loading{--spin-color:var(--color-text,#0f3b2e)}
+.blko-theme .blko-soda-drawer.is-loading [data-drawer-content]{opacity:.6;transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){.blko-theme button.is-loading::after,.blko-theme a.is-loading::after{animation-duration:2s}}
