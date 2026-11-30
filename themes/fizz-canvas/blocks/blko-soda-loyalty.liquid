@@ -1,0 +1,89 @@
+{% doc %}
+  Fizz loyalty: points balance and VIP tier for the signed-in shopper, ways to earn, rewards and VIP tiers. Data comes from the Joy program (read through the Blocko proxy, /apps/blocko/loyalty); the lists in the settings are the fallback shown when Joy is not connected. Owns its own <section>.
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Fizz Points'
+  assign subtext = subtext | default: 'Earn points on every order and swap them for rewards.'
+  assign points_label = points_label | default: 'points'
+  assign tier_label = tier_label | default: 'Your tier'
+  assign signin_text = signin_text | default: 'Sign in to see your points and tier.'
+  assign signin_label = signin_label | default: 'Sign in'
+  assign earn_heading = earn_heading | default: 'Ways to earn'
+  assign redeem_heading = redeem_heading | default: 'Rewards'
+  assign tiers_heading = tiers_heading | default: 'VIP tiers'
+  assign fallback_earn = fallback_earn | default: 'Sign up | 30
+Place an order | 1
+Birthday | 70
+Follow us | 15'
+  assign fallback_redeem = fallback_redeem | default: '$5 off | 50
+$10 off | 100
+$20 off | 200
+$30 off | 300'
+  assign fallback_tiers = fallback_tiers | default: 'Sipper | 0
+Regular | 75
+Fizz Legend | 150'
+  assign earn_lines = fallback_earn | strip | newline_to_br | strip_newlines | split: '<br />'
+  assign redeem_lines = fallback_redeem | strip | newline_to_br | strip_newlines | split: '<br />'
+  assign tier_lines = fallback_tiers | strip | newline_to_br | strip_newlines | split: '<br />'
+-%}
+<section class="blko-fb blko-fb-loy" style="--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
+  <blko-fizz-loyalty class="blko-fb__inner" data-endpoint="{{ routes.root_url }}apps/blocko/loyalty" data-logged-in="{% if customer %}true{% else %}false{% endif %}" data-points-label="{{ points_label | escape }}" data-tier-label="{{ tier_label | escape }}" data-signin-url="{{ routes.account_login_url }}" data-signin-text="{{ signin_text | escape }}" data-signin-label="{{ signin_label | escape }}">
+    <h2 class="blko-fb__title">{{ heading | escape }}</h2>
+    <p class="blko-fb__sub">{{ subtext | escape }}</p>
+    <div class="blko-fb-loy__member" data-member hidden></div>
+    <div class="blko-fb-loy__cols">
+      <div class="blko-fb-loy__col">
+        <h3 class="blko-fb-loy__h">{{ earn_heading | escape }}</h3>
+        <ul class="blko-fb-loy__list" data-earn>
+          {%- for line in earn_lines -%}
+            {%- assign parts = line | split: '|' -%}
+            {%- if parts.size > 1 -%}<li class="blko-fb-loy__row"><span>{{ parts[0] | strip | escape }}</span><strong>+{{ parts[1] | strip | escape }} {{ points_label | escape }}</strong></li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+      <div class="blko-fb-loy__col">
+        <h3 class="blko-fb-loy__h">{{ redeem_heading | escape }}</h3>
+        <ul class="blko-fb-loy__list" data-redeem>
+          {%- for line in redeem_lines -%}
+            {%- assign parts = line | split: '|' -%}
+            {%- if parts.size > 1 -%}<li class="blko-fb-loy__row"><span>{{ parts[0] | strip | escape }}</span><strong>{{ parts[1] | strip | escape }} {{ points_label | escape }}</strong></li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+      <div class="blko-fb-loy__col">
+        <h3 class="blko-fb-loy__h">{{ tiers_heading | escape }}</h3>
+        <ul class="blko-fb-loy__list" data-tiers>
+          {%- for line in tier_lines -%}
+            {%- assign parts = line | split: '|' -%}
+            {%- if parts.size > 1 -%}<li class="blko-fb-loy__row"><span>{{ parts[0] | strip | escape }}</span><strong>{{ parts[1] | strip | escape }} {{ points_label | escape }}</strong></li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  </blko-fizz-loyalty>
+</section>
+
+{% schema %}
+{
+  "name": "Soda loyalty",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Fizz Points"},
+    {"type": "text", "id": "subtext", "label": "Subtext", "default": "Earn points on every order and swap them for rewards."},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#fbf3e2"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},
+    {"type": "text", "id": "points_label", "label": "Points word", "default": "points"},
+    {"type": "text", "id": "tier_label", "label": "Tier label", "default": "Your tier"},
+    {"type": "text", "id": "signin_text", "label": "Sign-in prompt", "default": "Sign in to see your points and tier."},
+    {"type": "text", "id": "signin_label", "label": "Sign-in button", "default": "Sign in"},
+    {"type": "text", "id": "earn_heading", "label": "Ways to earn heading", "default": "Ways to earn"},
+    {"type": "text", "id": "redeem_heading", "label": "Rewards heading", "default": "Rewards"},
+    {"type": "text", "id": "tiers_heading", "label": "VIP tiers heading", "default": "VIP tiers"},
+    {"type": "textarea", "id": "fallback_earn", "label": "Fallback: ways to earn", "info": "Shown when Joy is not connected. One per line: Title | points", "default": "Sign up | 30\nPlace an order | 1\nBirthday | 70\nFollow us | 15"},
+    {"type": "textarea", "id": "fallback_redeem", "label": "Fallback: rewards", "info": "One per line: Title | points cost", "default": "$5 off | 50\n$10 off | 100\n$20 off | 200\n$30 off | 300"},
+    {"type": "textarea", "id": "fallback_tiers", "label": "Fallback: VIP tiers", "info": "One per line: Name | points needed", "default": "Sipper | 0\nRegular | 75\nFizz Legend | 150"}
+  ]
+}
+{% endschema %}

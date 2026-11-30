@@ -451,4 +451,53 @@
     }
     disconnectedCallback() { this.dataset.bound = ''; }
   });
+
+  /* 5. Loyalty: points + tier for the signed-in shopper and the Joy program, from /apps/blocko/loyalty.
+     The server-rendered fallback lists stay when it fails or reports connected:false. */
+  define('blko-fizz-loyalty', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var pts = root.dataset.pointsLabel || 'points';
+      var url = root.dataset.endpoint;
+      var member = root.querySelector('[data-member]');
+      var fill = function (sel, rows, label, value) {
+        var ul = root.querySelector(sel);
+        if (!ul || !rows || !rows.length) return;
+        ul.textContent = '';
+        rows.forEach(function (r) {
+          var li = el('li', 'blko-fb-loy__row', null, ul);
+          el('span', null, label(r), li);
+          el('strong', null, value(r), li);
+        });
+      };
+      var signIn = function () {
+        member.textContent = '';
+        el('p', 'blko-fb-loy__text', root.dataset.signinText, member);
+        var a = el('a', 'blko-fb-btn blko-fb-btn--lime', root.dataset.signinLabel || 'Sign in', member);
+        a.href = root.dataset.signinUrl || '#';
+        member.hidden = false;
+      };
+      if (!url) return;
+      fetch(url, { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (d) {
+          if (!d || !d.connected || !d.program) return;
+          fill('[data-earn]', d.program.earn, function (r) { return r.title; }, function (r) { return '+' + num(r.points) + ' ' + pts; });
+          fill('[data-redeem]', d.program.redeem, function (r) { return r.title; }, function (r) { return num(r.cost) + ' ' + pts; });
+          fill('[data-tiers]', d.program.tiers, function (r) { return r.name; }, function (r) { return num(r.threshold) + ' ' + pts; });
+          if (root.dataset.loggedIn !== 'true') return signIn();
+          if (!d.customer) return;
+          member.textContent = '';
+          var bal = el('p', 'blko-fb-loy__balance', null, member);
+          el('strong', null, String(num(d.customer.points)), bal);
+          el('span', null, ' ' + pts, bal);
+          if (d.customer.tier) el('p', 'blko-fb-loy__tier', (root.dataset.tierLabel || 'Your tier') + ': ' + d.customer.tier, member);
+          member.hidden = false;
+        })
+        .catch(function () {});
+    }
+    disconnectedCallback() { this.dataset.bound = ''; }
+  });
 })();
