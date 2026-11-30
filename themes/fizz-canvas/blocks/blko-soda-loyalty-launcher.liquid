@@ -6,7 +6,7 @@
   assign enabled = enabled | default: true, allow_false: true
   assign position = position | default: 'left'
   assign launcher_label = launcher_label | default: 'Rewards'
-  assign panel_heading = panel_heading | default: 'Fizz Points'
+  assign panel_heading = panel_heading | default: 'Loyalty Program'
   assign guest_text = guest_text | default: 'Join and earn points on every sip.'
   assign join_label = join_label | default: 'Join now'
   assign signin_label = signin_label | default: 'Sign in'
@@ -14,12 +14,9 @@
   assign points_label = points_label | default: 'points'
   assign points_heading = points_heading | default: 'Points'
   assign tier_label = tier_label | default: 'Tier'
-  assign next_label = next_label | default: 'to next tier'
-  assign top_label = top_label | default: 'Top tier reached'
-  assign earn_heading = earn_heading | default: 'Ways to earn'
-  assign redeem_heading = redeem_heading | default: 'Ways to redeem'
-  assign tiers_heading = tiers_heading | default: 'VIP tiers'
-  assign rewards_heading = rewards_heading | default: 'Your rewards'
+  assign earn_heading = earn_heading | default: 'Earn'
+  assign redeem_heading = redeem_heading | default: 'Redeem'
+  assign rewards_heading = rewards_heading | default: 'My coupons'
   assign back_label = back_label | default: 'Back'
   assign redeem_label = redeem_label | default: 'Redeem'
   assign redeeming_label = redeeming_label | default: 'Redeeming...'
@@ -30,51 +27,109 @@
   assign copied_label = copied_label | default: 'Copied'
   assign apply_label = apply_label | default: 'Apply to cart'
   assign applied_label = applied_label | default: 'Applied to cart'
-  assign current_tier_label = current_tier_label | default: 'Current'
-  assign no_rewards_label = no_rewards_label | default: 'No rewards redeemed in this browser yet.'
+  assign no_rewards_label = no_rewards_label | default: 'No coupons here yet.'
   assign error_label = error_label | default: 'Something went wrong. Try again.'
-  assign rewards_link_label = rewards_link_label | default: 'See all rewards'
   assign accent = accent | default: '#ff6b8b'
-  assign rewards_url = rewards_page_url | default: '/pages/rewards'
-  assign signed_in = 'false'
+  assign header_bg = header_bg | default: '#1a1a1a'
+  assign tab_home = tab_home | default: 'Home'
+  assign tab_rewards = tab_rewards | default: 'Rewards'
+  assign tab_orders = tab_orders | default: 'Orders'
+  assign tab_profile = tab_profile | default: 'Profile'
+  assign view_profile_label = view_profile_label | default: 'View profile'
+  assign coupons_available_label = coupons_available_label | default: '%n coupons available'
+  assign coupons_sub_label = coupons_sub_label | default: 'Start saving on your next purchase'
+  assign per_spend_label = per_spend_label | default: '%c = %n pts'
+  assign earn_sub_label = earn_sub_label | default: 'Earn %n points'
+  assign available_label = available_label | default: 'Available'
+  assign unavailable_label = unavailable_label | default: 'Unavailable'
+  assign apply_coupon_label = apply_coupon_label | default: 'Apply coupon now'
+  assign used_label = used_label | default: 'Used'
+  assign expired_label = expired_label | default: 'Expired'
+  assign rewards_signin_text = rewards_signin_text | default: 'Sign in to see your coupons.'
+  assign orders_heading = orders_heading | default: 'Orders'
+  assign all_label = all_label | default: 'All'
+  assign delivered_label = delivered_label | default: 'Delivered'
+  assign partial_label = partial_label | default: 'Partial'
+  assign cancelled_label = cancelled_label | default: 'Cancelled'
+  assign processing_label = processing_label | default: 'Processing'
+  assign order_prefix = order_prefix | default: 'Order'
+  assign items_label = items_label | default: '%n items'
+  assign no_orders_label = no_orders_label | default: 'No orders yet.'
+  assign orders_signin_text = orders_signin_text | default: 'Sign in to see your orders.'
+  assign profile_heading = profile_heading | default: 'Profile'
+  assign view_account_label = view_account_label | default: 'View account'
+  assign member_label = member_label | default: 'Member'
+  assign orders_stat_label = orders_stat_label | default: 'Orders'
+  assign account_info_label = account_info_label | default: 'Account info'
+  assign phone_label = phone_label | default: 'Phone'
+  assign profile_signin_text = profile_signin_text | default: 'Sign in to see your profile.'
+    assign signed_in = 'false'
+  assign c_name = ''
+  assign c_first = ''
   if customer
     assign signed_in = 'true'
+    assign c_name = customer.name | default: customer.email
+    assign c_first = customer.first_name | default: c_name
   endif
 -%}
 {%- if enabled -%}
-<blko-fizz-loyalty-launcher class="blko-fb-lau blko-fb-lau--{{ position }}" style="--lau-accent:{{ accent }}" data-endpoint="{{ routes.root_url }}apps/blocko/loyalty" data-logged-in="{{ signed_in }}" data-points-label="{{ points_label | escape }}" data-tier-label="{{ tier_label | escape }}" data-next-label="{{ next_label | escape }}" data-top-label="{{ top_label | escape }}" data-earn-heading="{{ earn_heading | escape }}" data-redeem-heading="{{ redeem_heading | escape }}" data-tiers-heading="{{ tiers_heading | escape }}" data-rewards-heading="{{ rewards_heading | escape }}" data-back-label="{{ back_label | escape }}" data-redeem-label="{{ redeem_label | escape }}" data-redeeming-label="{{ redeeming_label | escape }}" data-need-label="{{ need_label | escape }}" data-signin-redeem-label="{{ signin_redeem_label | escape }}" data-code-label="{{ code_label | escape }}" data-copy-label="{{ copy_label | escape }}" data-copied-label="{{ copied_label | escape }}" data-apply-label="{{ apply_label | escape }}" data-applied-label="{{ applied_label | escape }}" data-current-tier-label="{{ current_tier_label | escape }}" data-no-rewards-label="{{ no_rewards_label | escape }}" data-error-label="{{ error_label | escape }}" data-root="{{ routes.root_url }}" data-title="{{ panel_heading | escape }}" data-points-heading="{{ points_heading | escape }}">
+<blko-fizz-loyalty-launcher class="blko-fb-lau blko-fb-lau--{{ position }}" style="--lau-accent:{{ accent | escape }};--lau-head:{{ header_bg | escape }}" data-endpoint="{{ routes.root_url }}apps/blocko/loyalty" data-logged-in="{{ signed_in }}" data-points-label="{{ points_label | escape }}" data-tier-label="{{ tier_label | escape }}" data-earn-heading="{{ earn_heading | escape }}" data-redeem-heading="{{ redeem_heading | escape }}" data-rewards-heading="{{ rewards_heading | escape }}" data-redeem-label="{{ redeem_label | escape }}" data-redeeming-label="{{ redeeming_label | escape }}" data-need-label="{{ need_label | escape }}" data-signin-redeem-label="{{ signin_redeem_label | escape }}" data-code-label="{{ code_label | escape }}" data-copy-label="{{ copy_label | escape }}" data-copied-label="{{ copied_label | escape }}" data-apply-label="{{ apply_label | escape }}" data-applied-label="{{ applied_label | escape }}" data-no-rewards-label="{{ no_rewards_label | escape }}" data-error-label="{{ error_label | escape }}" data-welcome-label="{{ welcome_label | escape }}" data-signin-label="{{ signin_label | escape }}" data-join-label="{{ join_label | escape }}" data-root="{{ routes.root_url }}" data-title="{{ panel_heading | escape }}" data-points-heading="{{ points_heading | escape }}" data-login-url="{{ routes.account_login_url }}" data-register-url="{{ routes.account_register_url }}" data-account-url="{{ routes.account_url }}" data-customer-name="{{ c_name | escape }}" data-customer-first="{{ c_first | escape }}" data-customer-email="{{ customer.email | escape }}" data-customer-phone="{{ customer.phone | escape }}" data-orders-count="{{ customer.orders_count | default: 0 }}" data-view-profile-label="{{ view_profile_label | escape }}" data-coupons-available-label="{{ coupons_available_label | escape }}" data-coupons-sub-label="{{ coupons_sub_label | escape }}" data-per-spend-label="{{ per_spend_label | escape }}" data-earn-sub-label="{{ earn_sub_label | escape }}" data-available-label="{{ available_label | escape }}" data-unavailable-label="{{ unavailable_label | escape }}" data-apply-coupon-label="{{ apply_coupon_label | escape }}" data-used-label="{{ used_label | escape }}" data-expired-label="{{ expired_label | escape }}" data-rewards-signin-text="{{ rewards_signin_text | escape }}" data-orders-heading="{{ orders_heading | escape }}" data-all-label="{{ all_label | escape }}" data-delivered-label="{{ delivered_label | escape }}" data-partial-label="{{ partial_label | escape }}" data-cancelled-label="{{ cancelled_label | escape }}" data-processing-label="{{ processing_label | escape }}" data-order-prefix="{{ order_prefix | escape }}" data-items-label="{{ items_label | escape }}" data-no-orders-label="{{ no_orders_label | escape }}" data-orders-signin-text="{{ orders_signin_text | escape }}" data-profile-heading="{{ profile_heading | escape }}" data-view-account-label="{{ view_account_label | escape }}" data-member-label="{{ member_label | escape }}" data-orders-stat-label="{{ orders_stat_label | escape }}" data-account-info-label="{{ account_info_label | escape }}" data-phone-label="{{ phone_label | escape }}" data-profile-signin-text="{{ profile_signin_text | escape }}">
   <div class="blko-fb-lau__panel" id="blko-fb-lau-panel" role="dialog" aria-labelledby="blko-fb-lau-title" tabindex="-1" hidden>
     <div class="blko-fb-lau__head">
-      <button type="button" class="blko-fb-lau__back" data-back aria-label="{{ back_label | escape }}" hidden>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"></path></svg>
-      </button>
       <h2 class="blko-fb-lau__title" id="blko-fb-lau-title">{{ panel_heading | escape }}</h2>
       <button type="button" class="blko-fb-lau__close" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
     </div>
-    <div class="blko-fb-lau__views">
-      <div class="blko-fb-lau__view blko-fb-lau__view--home" data-home>
-        <div class="blko-fb-lau__member" data-member>
-          {%- if customer -%}
-            {%- assign first = customer.first_name | default: customer.name -%}
-            <p class="blko-fb-lau__welcome">{{ welcome_label | escape }} {{ first | escape }}</p>
-            <div data-account><p class="blko-fb-lau__text">&hellip;</p></div>
-          {%- else -%}
-            <div class="blko-fb-lau__guest">
-              <p class="blko-fb-lau__text">{{ guest_text | escape }}</p>
-              <div class="blko-fb-lau__cta">
-                <a class="blko-fb-btn" href="{{ routes.account_register_url }}">{{ join_label | escape }}</a>
-                <a class="blko-fb-btn blko-fb-btn--ghost" href="{{ routes.account_login_url }}">{{ signin_label | escape }}</a>
-              </div>
-            </div>
-          {%- endif -%}
-        </div>
-        <ul class="blko-fb-lau__nav" data-nav></ul>
-      </div>
-      <div class="blko-fb-lau__view blko-fb-lau__view--sub" data-sub aria-hidden="true"></div>
+    <div class="blko-fb-lau__subhead" data-subhead hidden>
+      <button type="button" class="blko-fb-lau__back" data-back aria-label="{{ back_label | escape }}">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <h3 class="blko-fb-lau__subtitle" data-subtitle></h3>
     </div>
-    <a class="blko-fb-lau__more" href="{{ rewards_url }}">{{ rewards_link_label | escape }}</a>
+    <div class="blko-fb-lau__body" data-body>
+      <section class="blko-fb-lau__page" data-page="home">
+        {%- if customer -%}
+          <div data-account></div>
+        {%- else -%}
+          <div class="blko-fb-lau__card blko-fb-lau__guest">
+            <p class="blko-fb-lau__text">{{ guest_text | escape }}</p>
+            <div class="blko-fb-lau__cta">
+              <a class="blko-fb-lau__pill" href="{{ routes.account_register_url }}">{{ join_label | escape }}</a>
+              <a class="blko-fb-lau__pill blko-fb-lau__pill--ghost" href="{{ routes.account_login_url }}">{{ signin_label | escape }}</a>
+            </div>
+          </div>
+        {%- endif -%}
+        <div data-lists></div>
+      </section>
+      <section class="blko-fb-lau__page" data-page="rewards" hidden></section>
+      <section class="blko-fb-lau__page" data-page="orders" hidden></section>
+      <section class="blko-fb-lau__page" data-page="profile" hidden></section>
+    </div>
+    <nav class="blko-fb-lau__tabbar" aria-label="{{ panel_heading | escape }}">
+      <button type="button" data-tab="home" aria-current="page">{{ tab_home | escape }}</button>
+      <button type="button" data-tab="rewards">{{ tab_rewards | escape }}</button>
+      <button type="button" data-tab="orders">{{ tab_orders | escape }}</button>
+      <button type="button" data-tab="profile">{{ tab_profile | escape }}</button>
+    </nav>
+    {%- if customer -%}
+      <script type="application/json" data-orders>[
+      {%- for order in customer.orders limit: 20 -%}
+        {%- assign o_cancel = 'false' -%}
+        {%- if order.cancelled -%}{%- assign o_cancel = 'true' -%}{%- endif -%}
+        {%- assign o_items = order.line_items | map: 'quantity' | sum -%}
+        {%- unless forloop.first -%},{%- endunless -%}
+        {"name":{{ order.name | json }},
+        "created_at":{{ order.created_at | date: '%b %d, %Y' | json }},
+        "item_count":{{ o_items | default: 0 }},
+        "total_price":{{ order.total_price | money | json }},
+        "fulfillment_status":{{ order.fulfillment_status | json }},
+        "cancelled":{{ o_cancel }},
+        "order_status_url":{{ order.order_status_url | json }}
+        }
+      {%- endfor -%}
+      ]</script>
+    {%- endif -%}
   </div>
   <button type="button" class="blko-fb-lau__btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="blko-fb-lau-panel">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"></path></svg>
@@ -91,7 +146,7 @@
     {"type": "checkbox", "id": "enabled", "label": "Show launcher", "default": true},
     {"type": "select", "id": "position", "label": "Position", "default": "left", "options": [{"value": "left", "label": "Bottom left"}, {"value": "right", "label": "Bottom right"}]},
     {"type": "text", "id": "launcher_label", "label": "Launcher label", "default": "Rewards"},
-    {"type": "text", "id": "panel_heading", "label": "Panel heading", "default": "Fizz Points"},
+    {"type": "text", "id": "panel_heading", "label": "Panel heading", "default": "Loyalty Program"},
     {"type": "text", "id": "guest_text", "label": "Guest text", "default": "Join and earn points on every sip."},
     {"type": "text", "id": "join_label", "label": "Join button", "default": "Join now"},
     {"type": "text", "id": "signin_label", "label": "Sign-in button", "default": "Sign in"},
@@ -99,27 +154,34 @@
     {"type": "text", "id": "points_heading", "label": "Points card heading", "default": "Points"},
     {"type": "text", "id": "points_label", "label": "Points word", "default": "points"},
     {"type": "text", "id": "tier_label", "label": "Tier label", "default": "Tier"},
-    {"type": "text", "id": "next_label", "label": "Next tier text", "default": "to next tier"},
-    {"type": "text", "id": "top_label", "label": "Top tier text", "default": "Top tier reached"},
-    {"type": "text", "id": "earn_heading", "label": "Ways to earn heading", "default": "Ways to earn"},
-    {"type": "text", "id": "redeem_heading", "label": "Redeem heading", "default": "Ways to redeem"},
-    {"type": "text", "id": "tiers_heading", "label": "Tiers heading", "default": "VIP tiers"},
-    {"type": "text", "id": "rewards_heading", "label": "Rewards heading", "default": "Your rewards"},
-    {"type": "text", "id": "back_label", "label": "Back label", "default": "Back"},
+    {"type": "text", "id": "earn_heading", "label": "Earn tab", "default": "Earn"},
+    {"type": "text", "id": "redeem_heading", "label": "Redeem tab", "default": "Redeem"},
+    {"type": "text", "id": "rewards_heading", "label": "Coupons heading", "default": "My coupons"},
     {"type": "text", "id": "redeem_label", "label": "Redeem label", "default": "Redeem"},
-    {"type": "text", "id": "redeeming_label", "label": "Redeeming label", "default": "Redeeming..."},
     {"type": "text", "id": "need_label", "label": "Need label", "default": "Need %n more points"},
     {"type": "text", "id": "signin_redeem_label", "label": "Signin redeem label", "default": "Sign in to redeem"},
-    {"type": "text", "id": "code_label", "label": "Code label", "default": "Your code"},
     {"type": "text", "id": "copy_label", "label": "Copy label", "default": "Copy"},
-    {"type": "text", "id": "copied_label", "label": "Copied label", "default": "Copied"},
     {"type": "text", "id": "apply_label", "label": "Apply label", "default": "Apply to cart"},
-    {"type": "text", "id": "applied_label", "label": "Applied label", "default": "Applied to cart"},
-    {"type": "text", "id": "current_tier_label", "label": "Current tier label", "default": "Current"},
-    {"type": "text", "id": "no_rewards_label", "label": "No rewards label", "default": "No rewards redeemed in this browser yet."},
-    {"type": "text", "id": "error_label", "label": "Error label", "default": "Something went wrong. Try again."},
-    {"type": "text", "id": "rewards_link_label", "label": "Rewards link text", "default": "See all rewards"},
-    {"type": "url", "id": "rewards_page_url", "label": "Rewards page"},
+    {"type": "text", "id": "no_rewards_label", "label": "No rewards label", "default": "No coupons here yet."},
+    {"type": "color", "id": "header_bg", "label": "Header background", "default": "#1a1a1a"},
+    {"type": "text", "id": "tab_home", "label": "Home tab", "default": "Home"},
+    {"type": "text", "id": "tab_rewards", "label": "Rewards tab", "default": "Rewards"},
+    {"type": "text", "id": "tab_orders", "label": "Orders tab", "default": "Orders"},
+    {"type": "text", "id": "tab_profile", "label": "Profile tab", "default": "Profile"},
+    {"type": "text", "id": "view_profile_label", "label": "View profile link", "default": "View profile"},
+    {"type": "text", "id": "coupons_available_label", "label": "Coupons available text (%n = count)", "default": "%n coupons available"},
+    {"type": "text", "id": "coupons_sub_label", "label": "Coupons available subtext", "default": "Start saving on your next purchase"},
+    {"type": "text", "id": "earn_sub_label", "label": "Earn subtitle (%n = points)", "default": "Earn %n points"},
+    {"type": "text", "id": "available_label", "label": "Available tab", "default": "Available"},
+    {"type": "text", "id": "unavailable_label", "label": "Unavailable tab", "default": "Unavailable"},
+    {"type": "text", "id": "apply_coupon_label", "label": "Apply coupon button", "default": "Apply coupon now"},
+    {"type": "text", "id": "rewards_signin_text", "label": "Coupons sign-in text", "default": "Sign in to see your coupons."},
+    {"type": "text", "id": "orders_heading", "label": "Orders heading", "default": "Orders"},
+    {"type": "text", "id": "no_orders_label", "label": "No orders text", "default": "No orders yet."},
+    {"type": "text", "id": "orders_signin_text", "label": "Orders sign-in text", "default": "Sign in to see your orders."},
+    {"type": "text", "id": "profile_heading", "label": "Profile heading", "default": "Profile"},
+    {"type": "text", "id": "view_account_label", "label": "View account button", "default": "View account"},
+    {"type": "text", "id": "profile_signin_text", "label": "Profile sign-in text", "default": "Sign in to see your profile."},
     {"type": "color", "id": "accent", "label": "Accent", "default": "#ff6b8b"}
   ]
 }
