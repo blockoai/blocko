@@ -17,6 +17,18 @@
     return n;
   };
   var num = function (v) { return Number(v) || 0; };
+  /* Loyalty data from the proxy, shared by the loyalty block and the launcher; resolves null when not connected or on any failure. Fetched once per URL. */
+  var loyaltyCache = {};
+  var loadLoyalty = function (url) {
+    if (!url) return Promise.resolve(null);
+    if (!loyaltyCache[url]) {
+      loyaltyCache[url] = fetch(url, { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return d && d.connected && d.program ? d : null; })
+        .catch(function () { return null; });
+    }
+    return loyaltyCache[url];
+  };
   /* Offers from the proxy; any failure means "not connected" and an empty list. */
   var loadOffers = function (root) {
     var url = root.dataset.endpoint;
@@ -480,11 +492,10 @@
         member.hidden = false;
       };
       if (!url) return;
-      fetch(url, { headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.ok ? r.json() : {}; })
+      loadLoyalty(url)
         .then(function (d) {
-          if (!d || !d.connected || !d.program) return;
-          fill('[data-earn]', d.program.earn, function (r) { return r.title; }, function (r) { return '+' + num(r.points) + ' ' + pts; });
+          if (!d) return;
+          fill('[data-earn]', d.program.earn, function (r) { return r.title; }, function (r) { return r.label || '+' + num(r.points) + ' ' + pts; });
           fill('[data-redeem]', d.program.redeem, function (r) { return r.title; }, function (r) { return num(r.cost) + ' ' + pts; });
           fill('[data-tiers]', d.program.tiers, function (r) { return r.name; }, function (r) { return num(r.threshold) + ' ' + pts; });
           if (root.dataset.loggedIn !== 'true') return signIn();
@@ -497,6 +508,140 @@
           member.hidden = false;
         })
         .catch(function () {});
+    }
+    disconnectedCallback() { this.dataset.bound = ''; }
+  });
+
+  /* 6. Loyalty launcher: floating pill + panel anchored above it. Data loads on first open; once on idle for the badge when signed in. */
+  define('blko-fizz-loyalty-launcher', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var d0 = root.dataset;
+      var pts = d0.pointsLabel || 'points';
+      var btn = root.querySelector('.blko-fb-lau__btn');
+      var panel = root.querySelector('.blko-fb-lau__panel');
+      var badge = root.querySelector('[data-badge]');
+      var account = root.querySelector('[data-account]');
+      var lists = root.querySelector('[data-lists]');
+      var signedIn = d0.loggedIn === 'true';
+      var loaded = false;
+      var data = null;
+      var closeTimer = 0;
+      var svg = function (path, parent) {
+        var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('viewBox', '0 0 24 24');
+        s.setAttribute('width', '18');
+        s.setAttribute('height', '18');
+        s.setAttribute('fill', 'none');
+        s.setAttribute('stroke', 'currentColor');
+        s.setAttribute('stroke-width', '2');
+        s.setAttribute('stroke-linecap', 'round');
+        s.setAttribute('stroke-linejoin', 'round');
+        s.setAttribute('aria-hidden', 'true');
+        var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', path);
+        s.appendChild(p);
+        parent.appendChild(s);
+      };
+      var card = function (parent, icon, title, value) {
+        var li = el('li', 'blko-fb-lau__card', null, parent);
+        var ic = el('span', 'blko-fb-lau__icon', null, li);
+        svg(icon, ic);
+        var tx = el('span', 'blko-fb-lau__ctext', null, li);
+        el('strong', null, title, tx);
+        el('small', null, value, tx);
+        svg('M9 6l6 6-6 6', li);
+      };
+      var group = function (heading, rows, icon, title, value) {
+        if (!rows || !rows.length) return;
+        el('h3', 'blko-fb-lau__h', heading, lists);
+        var ul = el('ul', 'blko-fb-lau__list', null, lists);
+        rows.forEach(function (r) { card(ul, icon, title(r), value(r)); });
+      };
+      var paintAccount = function (d) {
+        if (!account || !d || !d.customer) return;
+        var c = d.customer;
+        var points = num(c.points);
+        account.textContent = '';
+        var pc = el('div', 'blko-fb-lau__points', null, account);
+        el('span', null, d0.pointsHeading || 'Points', pc);
+        el('strong', null, String(points), pc);
+        var tiers = (d.program.tiers || []).slice().sort(function (a, b) { return num(a.threshold) - num(b.threshold); });
+        var next = tiers.filter(function (t) { return num(t.threshold) > points; })[0];
+        var cur = tiers.filter(function (t) { return t.name === c.tier; })[0];
+        var row = el('div', 'blko-fb-lau__tier', null, account);
+        if (c.tier) el('p', null, (d0.tierLabel || 'Tier') + ': ' + c.tier, row);
+        if (tiers.length) {
+          var low = cur ? num(cur.threshold) : 0;
+          var pct = next ? Math.max(0, Math.min(100, ((points - low) / (num(next.threshold) - low || 1)) * 100)) : 100;
+          var bar = el('div', 'blko-fb-lau__bar', null, row);
+          bar.setAttribute('role', 'progressbar');
+          bar.setAttribute('aria-valuemin', '0');
+          bar.setAttribute('aria-valuemax', '100');
+          bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+          el('span', null, null, bar).style.inlineSize = pct + '%';
+          el('small', null, next ? (num(next.threshold) - points) + ' ' + pts + ' ' + (d0.nextLabel || 'to next tier') : (d0.topLabel || 'Top tier reached'), row);
+        }
+      };
+      var paint = function (d) {
+        if (!d) return;
+        if (signedIn && d.customer) {
+          badge.textContent = String(num(d.customer.points));
+          badge.hidden = false;
+          paintAccount(d);
+        }
+        lists.textContent = '';
+        group(d0.earnHeading || 'Ways to earn', d.program.earn, 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+          function (r) { return r.title; }, function (r) { return r.label || '+' + num(r.points) + ' ' + pts; });
+        group(d0.redeemHeading || 'Rewards', d.program.redeem, 'M20 12v9H4v-9M2 7h20v5H2zM12 22V7',
+          function (r) { return r.title; }, function (r) { return num(r.cost) + ' ' + pts; });
+      };
+      var load = function () {
+        if (loaded) return data;
+        loaded = true;
+        data = loadLoyalty(d0.endpoint).then(function (d) { paint(d); return d; });
+        return data;
+      };
+      /* keep clear of the cookie banner (fixed, bottom-left, full width) */
+      var cookie = document.querySelector('blko-soda-cookie');
+      var lift = function () {
+        var h = cookie && !cookie.hidden && cookie.offsetHeight ? cookie.offsetHeight + 16 : 0;
+        root.style.setProperty('--lau-lift', h + 'px');
+      };
+      if (cookie) {
+        lift();
+        if (window.ResizeObserver) new ResizeObserver(lift).observe(cookie);
+        new MutationObserver(lift).observe(cookie, { attributes: true, attributeFilter: ['hidden'] });
+      }
+      var isOpen = function () { return btn.getAttribute('aria-expanded') === 'true'; };
+      var open = function () {
+        clearTimeout(closeTimer);
+        panel.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        requestAnimationFrame(function () { root.classList.add('is-open'); });
+        load();
+        panel.focus();
+      };
+      var close = function (restore) {
+        btn.setAttribute('aria-expanded', 'false');
+        root.classList.remove('is-open');
+        closeTimer = setTimeout(function () { panel.hidden = true; }, 220);
+        if (restore) btn.focus();
+      };
+      btn.addEventListener('click', function () { if (isOpen()) close(true); else open(); });
+      root.querySelector('[data-close]').addEventListener('click', function () { close(true); });
+      root.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isOpen()) { e.stopPropagation(); close(true); }
+      });
+      document.addEventListener('click', function (e) {
+        if (isOpen() && !root.contains(e.target)) close(false);
+      });
+      if (signedIn) {
+        var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
+        idle(function () { load(); });
+      }
     }
     disconnectedCallback() { this.dataset.bound = ''; }
   });

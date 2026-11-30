@@ -1,0 +1,88 @@
+{% doc %}
+  Fizz loyalty launcher: a floating pill fixed to the bottom corner of every page that opens a panel with the shopper's points, tier, ways to earn and rewards. Data is read lazily from the Blocko proxy (/apps/blocko/loyalty). Rendered once from layout/theme.liquid.
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign enabled = enabled | default: true, allow_false: true
+  assign position = position | default: 'left'
+  assign launcher_label = launcher_label | default: 'Rewards'
+  assign panel_heading = panel_heading | default: 'Fizz Points'
+  assign guest_text = guest_text | default: 'Join and earn points on every sip.'
+  assign join_label = join_label | default: 'Join now'
+  assign signin_label = signin_label | default: 'Sign in'
+  assign welcome_label = welcome_label | default: 'Welcome back,'
+  assign points_label = points_label | default: 'points'
+  assign points_heading = points_heading | default: 'Points'
+  assign tier_label = tier_label | default: 'Tier'
+  assign next_label = next_label | default: 'to next tier'
+  assign top_label = top_label | default: 'Top tier reached'
+  assign earn_heading = earn_heading | default: 'Ways to earn'
+  assign redeem_heading = redeem_heading | default: 'Rewards'
+  assign rewards_link_label = rewards_link_label | default: 'See all rewards'
+  assign accent = accent | default: '#ff6b8b'
+  assign rewards_url = rewards_page_url | default: '/pages/rewards'
+  assign signed_in = 'false'
+  if customer
+    assign signed_in = 'true'
+  endif
+-%}
+{%- if enabled -%}
+<blko-fizz-loyalty-launcher class="blko-fb-lau blko-fb-lau--{{ position }}" style="--lau-accent:{{ accent }}" data-endpoint="{{ routes.root_url }}apps/blocko/loyalty" data-logged-in="{{ signed_in }}" data-points-label="{{ points_label | escape }}" data-tier-label="{{ tier_label | escape }}" data-next-label="{{ next_label | escape }}" data-top-label="{{ top_label | escape }}" data-earn-heading="{{ earn_heading | escape }}" data-redeem-heading="{{ redeem_heading | escape }}" data-points-heading="{{ points_heading | escape }}">
+  <div class="blko-fb-lau__panel" id="blko-fb-lau-panel" role="dialog" aria-labelledby="blko-fb-lau-title" tabindex="-1" hidden>
+    <div class="blko-fb-lau__head">
+      <h2 class="blko-fb-lau__title" id="blko-fb-lau-title">{{ panel_heading | escape }}</h2>
+      <button type="button" class="blko-fb-lau__close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="blko-fb-lau__body">
+      <div class="blko-fb-lau__member" data-member>
+        {%- if customer -%}
+          {%- assign first = customer.first_name | default: customer.name -%}
+          <p class="blko-fb-lau__welcome">{{ welcome_label | escape }} {{ first | escape }}</p>
+          <div data-account><p class="blko-fb-lau__text">&hellip;</p></div>
+        {%- else -%}
+          <p class="blko-fb-lau__text">{{ guest_text | escape }}</p>
+          <div class="blko-fb-lau__cta">
+            <a class="blko-fb-btn" href="{{ routes.account_register_url }}">{{ join_label | escape }}</a>
+            <a class="blko-fb-btn blko-fb-btn--ghost" href="{{ routes.account_login_url }}">{{ signin_label | escape }}</a>
+          </div>
+        {%- endif -%}
+      </div>
+      <div class="blko-fb-lau__lists" data-lists></div>
+    </div>
+    <a class="blko-fb-lau__more" href="{{ rewards_url }}">{{ rewards_link_label | escape }}</a>
+  </div>
+  <button type="button" class="blko-fb-lau__btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="blko-fb-lau-panel">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"></path></svg>
+    <span class="blko-fb-lau__label">{{ launcher_label | escape }}</span>
+    <span class="blko-fb-lau__badge" data-badge hidden></span>
+  </button>
+</blko-fizz-loyalty-launcher>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Soda loyalty launcher",
+  "settings": [
+    {"type": "checkbox", "id": "enabled", "label": "Show launcher", "default": true},
+    {"type": "select", "id": "position", "label": "Position", "default": "left", "options": [{"value": "left", "label": "Bottom left"}, {"value": "right", "label": "Bottom right"}]},
+    {"type": "text", "id": "launcher_label", "label": "Launcher label", "default": "Rewards"},
+    {"type": "text", "id": "panel_heading", "label": "Panel heading", "default": "Fizz Points"},
+    {"type": "text", "id": "guest_text", "label": "Guest text", "default": "Join and earn points on every sip."},
+    {"type": "text", "id": "join_label", "label": "Join button", "default": "Join now"},
+    {"type": "text", "id": "signin_label", "label": "Sign-in button", "default": "Sign in"},
+    {"type": "text", "id": "welcome_label", "label": "Welcome text", "default": "Welcome back,"},
+    {"type": "text", "id": "points_heading", "label": "Points card heading", "default": "Points"},
+    {"type": "text", "id": "points_label", "label": "Points word", "default": "points"},
+    {"type": "text", "id": "tier_label", "label": "Tier label", "default": "Tier"},
+    {"type": "text", "id": "next_label", "label": "Next tier text", "default": "to next tier"},
+    {"type": "text", "id": "top_label", "label": "Top tier text", "default": "Top tier reached"},
+    {"type": "text", "id": "earn_heading", "label": "Ways to earn heading", "default": "Ways to earn"},
+    {"type": "text", "id": "redeem_heading", "label": "Rewards heading", "default": "Rewards"},
+    {"type": "text", "id": "rewards_link_label", "label": "Rewards link text", "default": "See all rewards"},
+    {"type": "url", "id": "rewards_page_url", "label": "Rewards page"},
+    {"type": "color", "id": "accent", "label": "Accent", "default": "#ff6b8b"}
+  ]
+}
+{% endschema %}
