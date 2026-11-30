@@ -18,7 +18,26 @@
   assign shipping_note = shipping_note | default: 'Free shipping over $35. Pause or cancel any time.'
   assign default_subscribe = default_subscribe | default: false, allow_false: true
   assign perks_heading = perks_heading | default: 'How subscription works'
+  assign preorder_enabled = preorder_enabled | default: true, allow_false: true
+  assign preorder_mode = preorder_mode | default: 'out_of_stock'
+  assign preorder_button = preorder_button | default: 'Pre-Order Now'
+  assign preorder_badge = preorder_badge | default: 'Pre-Order'
+  assign preorder_delivery = preorder_delivery | default: 'Ships in 2-3 weeks'
+  assign preorder_badge_bg = preorder_badge_bg | default: '#008800'
+  assign preorder_badge_text = preorder_badge_text | default: '#ffffff'
+  assign options_enabled = options_enabled | default: true, allow_false: true
+  assign options_heading = options_heading | default: 'Customize'
 -%}
+{%- capture po_ids -%}{%- if preorder_enabled -%}{% render 'blko-soda-preorder-plan', product: product %}{%- endif -%}{%- endcapture -%}
+{%- assign po_ids = po_ids | strip -%}
+{%- assign po_wrapped = ',' | append: po_ids | append: ',' -%}
+{%- assign po_plan_id = po_ids | split: ',' | first -%}
+{%- assign sub_group_count = 0 -%}
+{%- for group in product.selling_plan_groups -%}
+  {%- assign g_first = group.selling_plans.first.id | append: '' -%}
+  {%- assign g_needle = ',' | append: g_first | append: ',' -%}
+  {%- unless po_ids != blank and po_wrapped contains g_needle -%}{%- assign sub_group_count = sub_group_count | plus: 1 -%}{%- endunless -%}
+{%- endfor -%}
 {%- assign current = product.selected_or_first_available_variant -%}
 {%- assign tile_bg = product.metafields.fizz.tile_bg.value | default: tile_bg -%}
 {%- assign flavor_accent = product.metafields.fizz.accent.value | default: accent -%}
@@ -57,14 +76,23 @@
     {%- form 'product', product, data-product-form: '' -%}
       {%- capture variants_json -%}[
         {%- for v in product.variants -%}
+          {%- assign v_po = false -%}
+          {%- assign plan_sep = '' -%}
           {"id":{{ v.id }},"options":{{ v.options | json }},"available":{{ v.available | json }},"price":{{ v.price | money | json }},"compare":{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | json }}{% else %}""{% endif %},"plans":{
             {%- for a in v.selling_plan_allocations -%}
-              {%- assign unit_price = a.per_delivery_price | default: a.price -%}
-              {%- assign pct = 0 -%}
-              {%- if v.price > 0 and unit_price < v.price -%}{%- assign pct = v.price | minus: unit_price | times: 100.0 | divided_by: v.price | round -%}{%- endif -%}
-              "{{ a.selling_plan.id }}":{"price":{{ unit_price | money | json }},"pct":{{ pct }}}{% unless forloop.last %},{% endunless %}
+              {%- assign a_id = a.selling_plan.id | append: '' -%}
+              {%- assign a_needle = ',' | append: a_id | append: ',' -%}
+              {%- if po_ids != blank and po_wrapped contains a_needle -%}
+                {%- if a_id == po_plan_id %}{% assign v_po = true %}{% endif -%}
+              {%- else -%}
+                {%- assign unit_price = a.per_delivery_price | default: a.price -%}
+                {%- assign pct = 0 -%}
+                {%- if v.price > 0 and unit_price < v.price -%}{%- assign pct = v.price | minus: unit_price | times: 100.0 | divided_by: v.price | round -%}{%- endif -%}
+                {{ plan_sep }}"{{ a.selling_plan.id }}":{"price":{{ unit_price | money | json }},"pct":{{ pct }}}
+                {%- assign plan_sep = ',' -%}
+              {%- endif -%}
             {%- endfor -%}
-          }}{% unless forloop.last %},{% endunless %}
+          },"po":{{ v_po | json }},"oos":{% if v.inventory_management != blank and v.inventory_quantity <= 0 and v.inventory_policy == 'continue' %}true{% else %}false{% endif %}}{% unless forloop.last %},{% endunless %}
         {%- endfor -%}
       ]{%- endcapture -%}
       <script type="application/json" data-variants>{{ variants_json }}</script>
@@ -82,7 +110,7 @@
           </fieldset>
         {%- endfor -%}
       {%- endunless -%}
-      {%- if product.selling_plan_groups.size > 0 -%}
+      {%- if sub_group_count > 0 -%}
         {%- assign first_alloc = current.selling_plan_allocations.first -%}
         {%- assign first_unit = first_alloc.per_delivery_price | default: first_alloc.price | default: current.price -%}
         {%- assign save_pct = current.price | minus: first_unit | times: 100.0 | divided_by: current.price | round -%}
@@ -100,9 +128,13 @@
               <label for="blko-plan">{{ frequency_label }}</label>
               <select id="blko-plan" data-plan-select>
                 {%- for group in product.selling_plan_groups -%}
+                  {%- assign g_first = group.selling_plans.first.id | append: '' -%}
+                  {%- assign g_needle = ',' | append: g_first | append: ',' -%}
+                  {%- unless po_ids != blank and po_wrapped contains g_needle -%}
                   <optgroup label="{{ group.name | escape }}">
                     {%- for plan in group.selling_plans -%}<option value="{{ plan.id }}" data-name="{{ plan.name | escape }}">{{ plan.name | escape }}</option>{%- endfor -%}
                   </optgroup>
+                  {%- endunless -%}
                 {%- endfor -%}
               </select>
             </span>
@@ -110,6 +142,8 @@
           <input type="hidden" name="selling_plan" value="" data-selling-plan disabled>
         </div>
       {%- endif -%}
+      {%- if options_enabled -%}{% render 'blko-soda-product-options', product: product, heading: options_heading %}{%- endif -%}
+      {%- if po_ids != blank -%}{% render 'blko-soda-preorder', product: product, plan_id: po_plan_id, mode: preorder_mode, button: preorder_button, badge: preorder_badge, delivery: preorder_delivery, badge_bg: preorder_badge_bg, badge_text: preorder_badge_text %}{%- endif -%}
       <div class="blko-soda-buy">
       <button type="submit" class="blko-soda-pdp__add" data-submit data-add="{{ add_label }}" data-sold="{{ sold_label }}" {% unless current.available %}disabled{% endunless %}>{% if current.available %}{{ add_label }}{% else %}{{ sold_label }}{% endif %}</button>
       {% render 'blko-soda-wish', product: product %}
@@ -155,7 +189,18 @@
     {"type": "text", "id": "sold_label", "label": "Sold out label", "default": "Sold out"},
     {"type": "text", "id": "shipping_note", "label": "Shipping note", "default": "Free shipping over $35. Pause or cancel any time."},
     {"type": "checkbox", "id": "default_subscribe", "label": "Default to subscription", "default": false, "info": "Preselects Subscribe & Save when the product has a selling plan. Plans, prices and percentages come from the product's selling plan groups (Shopify Subscriptions); the selector hides itself when there are none."},
-    {"type": "text", "id": "perks_heading", "label": "Perks heading", "default": "How subscription works"}
+    {"type": "text", "id": "perks_heading", "label": "Perks heading", "default": "How subscription works"},
+    {"type": "header", "content": "Pre-order (AOV.ai Pre-Order)"},
+    {"type": "checkbox", "id": "preorder_enabled", "label": "Enable pre-order", "default": true, "info": "Detects the pre-order selling plan on the product. Products without one are unchanged."},
+    {"type": "select", "id": "preorder_mode", "label": "Pre-order when", "options": [{"value": "out_of_stock", "label": "Variant is out of stock (continue selling)"}, {"value": "always", "label": "Always, if the variant has the pre-order plan"}], "default": "out_of_stock"},
+    {"type": "text", "id": "preorder_button", "label": "Pre-order button text", "default": "Pre-Order Now", "info": "Overridden by the campaign design when the app metaobject is readable."},
+    {"type": "text", "id": "preorder_badge", "label": "Pre-order badge text", "default": "Pre-Order"},
+    {"type": "text", "id": "preorder_delivery", "label": "Delivery message", "default": "Ships in 2-3 weeks"},
+    {"type": "color", "id": "preorder_badge_bg", "label": "Badge background", "default": "#008800"},
+    {"type": "color", "id": "preorder_badge_text", "label": "Badge text", "default": "#ffffff"},
+    {"type": "header", "content": "Product options (AOV.ai Product Options)"},
+    {"type": "checkbox", "id": "options_enabled", "label": "Show product options", "default": true, "info": "Renders the option set from the product's app metafield above the buy button. Nothing shows when the product has none."},
+    {"type": "text", "id": "options_heading", "label": "Options heading", "default": "Customize"}
   ]
 }
 {% endschema %}

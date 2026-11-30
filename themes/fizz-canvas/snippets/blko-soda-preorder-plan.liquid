@@ -1,0 +1,25 @@
+{%- comment -%} Prints the ids (comma separated, no spaces) of the AOV.ai Pre-Order selling plan group on a product, or nothing. Match: group app_id or plan name contains "pre-order" / "preorder" / "pre order". The first plan printed is the one to sell (prefers a "full payment" plan). {%- endcomment -%}
+{%- assign out = '' -%}
+{%- for group in product.selling_plan_groups -%}
+  {%- if out == blank -%}
+    {%- assign app = group.app_id | default: '' | downcase -%}
+    {%- assign group_hit = false -%}
+    {%- if app contains 'preorder' or app contains 'pre-order' %}{% assign group_hit = true %}{% endif -%}
+    {%- assign full_id = '' -%}
+    {%- for plan in group.selling_plans -%}
+      {%- assign pname = plan.name | downcase -%}
+      {%- if pname contains 'pre-order' or pname contains 'preorder' or pname contains 'pre order' %}{% assign group_hit = true %}{% endif -%}
+      {%- if full_id == blank and pname contains 'full' %}{% assign full_id = plan.id | append: '' %}{% endif -%}
+    {%- endfor -%}
+    {%- if group_hit -%}
+      {%- assign list = '' -%}
+      {%- if full_id != blank -%}{%- assign list = full_id -%}{%- endif -%}
+      {%- for plan in group.selling_plans -%}
+        {%- assign pid = plan.id | append: '' -%}
+        {%- if pid != full_id -%}{%- if list == blank -%}{%- assign list = pid -%}{%- else -%}{%- assign list = list | append: ',' | append: pid -%}{%- endif -%}{%- endif -%}
+      {%- endfor -%}
+      {%- assign out = list -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{{- out -}}

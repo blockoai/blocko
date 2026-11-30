@@ -900,6 +900,11 @@
         var fd = new FormData(f);
         var item = { quantity: Number(fd.get('quantity')) || 1, id: Number(fd.get('id')) };
         if (fd.get('selling_plan')) item.selling_plan = Number(fd.get('selling_plan'));
+        /* line item properties: inputs named properties[Name] (product options, gift message ...) */
+        fd.forEach(function (v, k) {
+          var m = /^properties\[(.+)\]$/.exec(k);
+          if (m && typeof v === 'string' && v !== '') { item.properties = item.properties || {}; item.properties[m[1]] = v; }
+        });
         root.add([item]).then(function () { busy(btn, false); }, function (err) { busy(btn, false); fail(btn)(err); });
       });
     }

@@ -1,0 +1,19 @@
+{%- comment -%}
+  AOV.ai Product Options on the product page, rendered inside the product form above the buy button.
+  Reads product metafield app--421548326913.sets (metaobjects; field "config" JSON). Renders nothing when it is not readable or empty.
+  Params: product, heading. Fields and cart properties are built by <blko-soda-options> in blko-fizz-bundles.js.
+{%- endcomment -%}
+{%- assign opt_sets = product.metafields['app--421548326913'].sets.value -%}
+{%- capture opt_json -%}[
+  {%- assign opt_sep = '' -%}
+  {%- for opt_set in opt_sets -%}
+    {%- assign opt_cfg = opt_set.config.value -%}
+    {%- if opt_cfg != blank -%}{{ opt_sep }}{{ opt_cfg | json }}{%- assign opt_sep = ',' -%}{%- endif -%}
+  {%- endfor -%}
+]{%- endcapture -%}
+{%- if opt_sep != blank -%}
+  <blko-soda-options class="blko-soda-options" data-heading="{{ heading | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
+    <script type="application/json" data-options-config>{{ opt_json }}</script>
+    <div data-options-ui></div>
+  </blko-soda-options>
+{%- endif -%}

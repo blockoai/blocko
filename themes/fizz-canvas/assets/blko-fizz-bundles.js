@@ -979,4 +979,324 @@
     }
     disconnectedCallback() { this.dataset.bound = ''; }
   });
+
+  /* AOV.ai Free Gift & BXGY, cart drawer. <blko-soda-gift> sits inside [data-drawer-content], so it reconnects after every drawer refresh.
+     On connect it reads /cart.js, works out which campaign gifts the cart has earned, and fixes the cart when it differs:
+     add/remove the gift line (property _aovCampId) and merge/drop the campaign code in the cart discount codes.
+     AOV's discount Function does not enforce the threshold, so this block does. Only state changes cause writes; a shared flag prevents overlap
+     and a failed attempt is not repeated for the same state. Types: gift-with-cart-value (tca) and milestone-reward (tmr). */
+  var giftBusy = false;
+  var giftFailed = {};
+  var giftParse = function (node) {
+    if (!node) return null;
+    try {
+      var v = JSON.parse(node.textContent);
+      if (typeof v === 'string') v = JSON.parse(v);
+      return v;
+    } catch (e) { return null; }
+  };
+  var giftCodes = { 'gift-with-cart-value': 'tca', 'milestone-reward': 'tmr' };
+  /* Active campaigns as { id, code, type, discountId, tiers: [{ threshold (cents), gifts: [{ handle, qty }] }] }. */
+  var giftCampaigns = function (list) {
+    var now = Date.now();
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    list.forEach(function (c) {
+      if (!c || c.status !== 'active' || !giftCodes[c.type] || !c.id) return;
+      if (c.startDate && new Date(c.startDate).getTime() > now) return;
+      if (c.endDate && new Date(c.endDate).getTime() < now) return;
+      var did = String(c.discountCodeAppId || '').split('/').pop();
+      var gifts = function (src) {
+        return (src || []).map(function (g) { return { handle: g.handle, qty: num(g.quantity) || 1, variants: g.variants || [] }; }).filter(function (g) { return g.handle; });
+      };
+      var tiers = [];
+      if (c.type === 'gift-with-cart-value') {
+        tiers.push({ threshold: Math.round(num(c.minimumTriggerValue) * 100), gifts: gifts(c.giftProducts) });
+      } else {
+        (c.discountInformation || []).forEach(function (t) {
+          var g = gifts(t.giftProducts && t.giftProducts.length ? t.giftProducts : c.giftProducts);
+          if (g.length && num(t.triggerValue) > 0) tiers.push({ threshold: Math.round(num(t.triggerValue) * 100), gifts: g });
+        });
+        tiers.sort(function (a, b) { return a.threshold - b.threshold; });
+      }
+      tiers = tiers.filter(function (t) { return t.gifts.length && t.threshold > 0; });
+      if (tiers.length && did) out.push({ id: c.id, code: c.code, type: c.type, discountId: did, tiers: tiers });
+    });
+    return out;
+  };
+  define('blko-soda-gift', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var base = (root.dataset.root || '/').replace(/\/$/, '');
+      var campaigns = giftCampaigns(giftParse(root.querySelector('[data-gift-campaigns]')));
+      var known = giftParse(root.querySelector('[data-gift-products]')) || {};
+      var ui = root.querySelector('[data-gift-ui]');
+      if (!campaigns.length || !ui) return;
+      var post = function (url, body) {
+        return fetch(base + url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json(); });
+      };
+      /* gift product data: Liquid map first, then /products/<handle>.js */
+      var product = function (handle) {
+        if (known[handle]) return Promise.resolve(known[handle]);
+        return fetch(base + '/products/' + encodeURIComponent(handle) + '.js', { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (p) {
+            if (!p) return null;
+            var v = (p.variants || []).filter(function (x) { return x.available; })[0] || (p.variants || [])[0];
+            known[handle] = { title: p.title, image: p.featured_image || '', variant: v ? v.id : 0, available: !!(v && v.available) };
+            return known[handle];
+          }).catch(function () { return null; });
+      };
+      /* same as blko-soda-cart refresh(): swap the re-rendered drawer content */
+      var repaint = function () {
+        return fetch(base + '/cart?view=drawer', { headers: { Accept: 'text/html' } })
+          .then(function (r) { return r.text(); }).then(function (html) {
+            var next = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-drawer-content]');
+            var cur = document.querySelector('[data-cart-drawer] [data-drawer-content]');
+            if (!next || !cur) return;
+            cur.replaceWith(next);
+            document.querySelectorAll('[data-cart-count]').forEach(function (c) { var n = Number(next.dataset.count) || 0; c.textContent = n; c.hidden = n === 0; });
+          });
+      };
+      var campId = function (line) { return String((line.properties && line.properties._aovCampId) || ''); };
+      var tries = 0;
+      var run = function () {
+        /* the drawer repaint reconnects this element while the previous pass is still finishing: wait, then paint */
+        if (giftBusy) { if (tries++ < 25) setTimeout(run, 80); return; }
+        giftBusy = true;
+        var cart;
+        fetch(base + '/cart.js', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (c) {
+          cart = c;
+          var wanted = [];
+          campaigns.forEach(function (camp) { camp.tiers.forEach(function (t) { t.gifts.forEach(function (g) { if (!known[g.handle]) wanted.push(g.handle); }); }); });
+          return Promise.all(wanted.map(product));
+        }).then(function () {
+          var lines = cart.items || [];
+          var isGift = function (l) { return campId(l).indexOf('~') > 0; };
+          var subtotal = lines.reduce(function (s, l) { return isGift(l) ? s : s + num(l.original_line_price); }, 0);
+          /* what the cart has earned, per campaign: highest reached tier, first gift of it */
+          var want = [];
+          var next = null;
+          campaigns.forEach(function (camp) {
+            var reached = null;
+            camp.tiers.forEach(function (t) { if (subtotal >= t.threshold) reached = t; else if (!next || t.threshold - subtotal < next.left) next = { left: t.threshold - subtotal, camp: camp, tier: t }; });
+            if (!reached) return;
+            var g = reached.gifts[0];
+            var p = known[g.handle];
+            if (!p || !p.variant || !p.available) return;
+            var key = camp.id + '~t' + giftCodes[camp.type] + '~d' + camp.discountId;
+            want.push({ camp: camp, key: key, variant: Number(p.variant), qty: g.qty, handle: g.handle });
+          });
+          var known_ids = campaigns.map(function (c) { return c.id; });
+          var ops = [];
+          var have = {};
+          lines.forEach(function (l) {
+            var cid = campId(l).split('~')[0];
+            if (known_ids.indexOf(cid) < 0) return;
+            var w = want.filter(function (x) { return x.key === campId(l) && x.variant === l.variant_id; })[0];
+            if (!w) { ops.push({ id: l.key, quantity: 0 }); return; }
+            if (have[w.key]) { ops.push({ id: l.key, quantity: 0 }); return; }
+            have[w.key] = true;
+            if (l.quantity !== w.qty) ops.push({ id: l.key, quantity: w.qty });
+          });
+          var adds = want.filter(function (w) { return !have[w.key]; });
+          var allCodes = campaigns.map(function (c) { return c.code; }).filter(Boolean);
+          var codes = (cart.discount_codes || []).map(function (d) { return d.code; });
+          var target = codes.filter(function (c) { return allCodes.indexOf(c) < 0; });
+          want.forEach(function (w) { if (w.camp.code && target.indexOf(w.camp.code) < 0) target.push(w.camp.code); });
+          var codesChanged = target.slice().sort().join(',') !== codes.slice().sort().join(',');
+          var sig = [ops.map(function (o) { return o.id + ':' + o.quantity; }).join('|'), adds.map(function (a) { return a.key + a.variant; }).join('|'), codesChanged ? target.join(',') : ''].join('#');
+          paint(subtotal, next, want, cart);
+          if (sig === '##' || giftFailed[sig]) return null;
+          var chain = Promise.resolve();
+          ops.forEach(function (o) { chain = chain.then(function () { return post('/cart/change.js', o); }); });
+          if (adds.length) {
+            chain = chain.then(function () {
+              return post('/cart/add.js', { items: adds.map(function (a) { return { id: a.variant, quantity: a.qty, properties: { _aovCampId: a.key } }; }) })
+                .then(function (res) { if (res && res.status && res.status >= 400) throw new Error(res.description || res.message || 'gift'); });
+            });
+          }
+          if (codesChanged || adds.length) {
+            chain = chain.then(function () {
+              /* merge into the codes the cart holds now: the add above may have changed them */
+              return fetch(base + '/cart.js', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (c2) {
+                var cur = (c2.discount_codes || []).map(function (d) { return d.code; }).filter(function (c) { return allCodes.indexOf(c) < 0; });
+                want.forEach(function (w) { if (w.camp.code && cur.indexOf(w.camp.code) < 0) cur.push(w.camp.code); });
+                return post('/cart/update.js', { discount: cur.join(',') });
+              });
+            });
+          }
+          return chain.then(repaint).catch(function () { giftFailed[sig] = true; });
+        }).then(function () { giftBusy = false; }, function () { giftBusy = false; });
+      };
+      var fmt = function (cents) { return money(cents, root.dataset.currency); };
+      var paint = function (subtotal, next, want, cart) {
+        var title = function (handle) { return known[handle] ? known[handle].title : ''; };
+        var shown = next ? { left: next.left, g: next.tier.gifts[0], pct: Math.min(100, Math.round(subtotal * 100 / next.tier.threshold)) } : null;
+        if (!shown && !want.length) { root.hidden = true; return; }
+        var g = shown ? shown.g : want[want.length - 1];
+        var handle = g.handle;
+        var text = shown ? root.dataset.away.replace('[amount]', fmt(shown.left)) : root.dataset.done;
+        text = text.replace('[gift]', title(handle) || 'gift');
+        ui.textContent = '';
+        var row = el('div', 'blko-soda-gift__row', null, ui);
+        if (known[handle] && known[handle].image) {
+          var img = el('img', 'blko-soda-gift__img', null, row);
+          img.src = known[handle].image; img.alt = ''; img.width = 40; img.height = 40;
+        }
+        var body = el('div', 'blko-soda-gift__body', null, row);
+        el('p', 'blko-soda-gift__text', text, body);
+        var track = el('div', 'blko-soda-gift__track', null, body);
+        var bar = el('span', null, null, track);
+        bar.style.width = (shown ? shown.pct : 100) + '%';
+        root.hidden = false;
+      };
+      run();
+    }
+  });
+
+  /* AOV.ai Pre-Order, product page. <blko-soda-preorder> sits inside the product form (next to the buy button). When the selected variant is a
+     pre-order (variant has the pre-order selling plan and, in "out_of_stock" mode, is out of stock but still sellable), it renames the add button,
+     shows the badge and delivery message and enables a hidden selling_plan input. The subscription plan input wins when it is on (one line = one plan). */
+  define('blko-soda-preorder', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var form = root.closest('form');
+      if (!form) return;
+      var data = [];
+      try { data = JSON.parse(form.querySelector('[data-variants]').textContent); } catch (e) { return; }
+      var btn = form.querySelector('[data-submit]');
+      var host = root.closest('blko-soda-product') || document;
+      var sticky = host.querySelector('[data-sticky-add]');
+      var input = root.querySelector('[data-preorder-plan]');
+      var badge = root.querySelector('[data-po-badge]');
+      var msg = root.querySelector('[data-po-msg]');
+      var always = root.dataset.mode === 'always';
+      var set = function (node, text) { if (node && node.textContent !== text) node.textContent = text; };
+      var apply = function () {
+        var idf = form.querySelector('[name=id]');
+        var id = idf ? Number(idf.value) : 0;
+        var v = data.filter(function (x) { return x.id === id; })[0];
+        var on = !!(v && v.po && v.available && (always || v.oos));
+        var sub = form.querySelector('[data-selling-plan]');
+        var subOn = !!(sub && !sub.disabled && sub.value);
+        var active = on && !subOn;
+        if (input) input.disabled = !active;
+        root.hidden = !on;
+        if (badge) { set(badge, root.dataset.badge); badge.hidden = !(on && root.dataset.badgeOn !== 'false' && root.dataset.badge); }
+        if (msg) {
+          var d = (root.dataset.delivery || '').replace(/\{\{\s*delivery_date\s*\}\}/g, '').trim();
+          set(msg, d);
+          msg.hidden = !(on && d);
+        }
+        if (active && root.dataset.button) {
+          if (btn) set(btn, root.dataset.button);
+          if (sticky) set(sticky, root.dataset.button);
+        }
+        if (!active && root.dataset.wasActive === 'true') {
+          if (btn && btn.dataset.add && v && v.available) set(btn, btn.dataset.add);
+          if (sticky && btn) set(sticky, btn.textContent);
+        }
+        root.dataset.wasActive = active ? 'true' : 'false';
+      };
+      form.addEventListener('change', function () { setTimeout(apply, 0); });
+      /* the product script rewrites the button text on its own sync; re-assert ours afterwards */
+      if (btn && window.MutationObserver) new MutationObserver(function () { apply(); }).observe(btn, { childList: true, characterData: true, subtree: true });
+      setTimeout(apply, 0);
+      apply();
+    }
+  });
+
+  /* AOV.ai Product Options, product page. <blko-soda-options> sits inside the product form. It builds the fields from the option set config
+     (text, textarea, checkbox, radio, select) and writes form inputs named properties[<option name>] so the add flow sends them with the main line.
+     Priced values (addOn > 0) are also listed in hidden _po_sel ("name|label" lines): that property is what makes AOV's cart transform charge the add-on.
+     _po_set carries the set id. Required options use native validation, which runs before the form submit handler. */
+  define('blko-soda-options', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var form = root.closest('form');
+      var ui = root.querySelector('[data-options-ui]');
+      var sets = [];
+      try {
+        sets = JSON.parse(root.querySelector('[data-options-config]').textContent);
+        sets = sets.map(function (c) { return typeof c === 'string' ? JSON.parse(c) : c; });
+      } catch (e) { return; }
+      var set = sets.filter(function (c) { return c && c.options && c.options.length; })[0];
+      if (!form || !ui || !set) return;
+      var cur = root.dataset.currency;
+      var supported = { text: 1, textarea: 1, checkbox: 1, radio: 1, select: 1, dropdown: 1 };
+      var opts = set.options.filter(function (o) { return supported[o.type] && (o.name || o.label); });
+      if (!opts.length) return;
+      var price = function (v) { return num(v.addOn) > 0 ? ' (+' + money(Math.round(num(v.addOn) * 100), cur) + ')' : ''; };
+      var holders = [];
+      if (root.dataset.heading) el('p', 'blko-soda-options__heading', root.dataset.heading, ui);
+      var hidden = function (name) {
+        var h = document.createElement('input');
+        h.type = 'hidden'; h.name = 'properties[' + name + ']'; h.disabled = true;
+        ui.appendChild(h);
+        return h;
+      };
+      opts.forEach(function (o, i) {
+        var name = o.name || o.label;
+        var field = el('div', 'blko-soda-options__field', null, ui);
+        var lab = el('label', 'blko-soda-options__label', (o.label || name) + (o.required ? ' *' : ''), field);
+        var id = 'blko-po-' + i;
+        if (o.type === 'text' || o.type === 'textarea') {
+          var t = document.createElement(o.type === 'text' ? 'input' : 'textarea');
+          if (o.type === 'text') t.type = 'text';
+          t.id = id; t.name = 'properties[' + name + ']'; t.required = !!o.required;
+          lab.htmlFor = id;
+          field.appendChild(t);
+        } else if (o.type === 'select' || o.type === 'dropdown') {
+          var sel = el('select', null, null, field);
+          sel.id = id; sel.required = !!o.required; lab.htmlFor = id;
+          el('option', null, o.required ? '' : '-', sel).value = '';
+          (o.values || []).forEach(function (v) { var op = el('option', null, v.label + price(v), sel); op.value = v.label; op.dataset.add = num(v.addOn) > 0 ? '1' : ''; });
+          holders.push({ opt: o, name: name, h: hidden(name), nodes: [sel], single: true });
+        } else {
+          var group = el('div', 'blko-soda-options__choices', null, field);
+          var nodes = [];
+          (o.values || []).forEach(function (v, j) {
+            var row = el('label', 'blko-soda-options__choice', null, group);
+            var inp = document.createElement('input');
+            inp.type = o.type; inp.value = v.label; inp.dataset.add = num(v.addOn) > 0 ? '1' : '';
+            if (o.type === 'radio') { inp.name = 'po_radio_' + i; inp.required = !!o.required; }
+            row.appendChild(inp);
+            el('span', null, v.label + price(v), row);
+            nodes.push(inp);
+          });
+          holders.push({ opt: o, name: name, h: hidden(name), nodes: nodes, single: o.type === 'radio', group: o.type === 'checkbox' });
+        }
+        if (o.helpText) el('small', 'blko-soda-options__help', o.helpText, field);
+      });
+      var sel = hidden('_po_sel');
+      var setId = hidden('_po_set');
+      setId.value = set.id || ''; setId.disabled = !set.id;
+      var sync = function () {
+        var pairs = [];
+        holders.forEach(function (x) {
+          var picked = [];
+          x.nodes.forEach(function (n) {
+            if (n.tagName === 'SELECT') { if (n.value) { picked.push(n.value); if (n.options[n.selectedIndex].dataset.add) pairs.push(x.name + '|' + n.value); } }
+            else if (n.checked) { picked.push(n.value); if (n.dataset.add) pairs.push(x.name + '|' + n.value); }
+          });
+          x.h.value = picked.join(', ');
+          x.h.disabled = !picked.length;
+          /* required checkbox group: native validation needs one control to flag */
+          if (x.group && x.opt.required && x.nodes[0]) x.nodes[0].setCustomValidity(picked.length ? '' : 'Choose at least one');
+        });
+        sel.value = pairs.join('\n');
+        sel.disabled = !pairs.length;
+      };
+      ui.addEventListener('change', sync);
+      sync();
+    }
+  });
 })();

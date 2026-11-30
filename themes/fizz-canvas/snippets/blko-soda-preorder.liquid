@@ -1,0 +1,23 @@
+{%- comment -%}
+  Pre-order UI for the product buy box (AOV.ai Pre-Order). Rendered inside the product form by blko-soda-product when a pre-order selling plan exists.
+  Params: product, plan_id, mode ('out_of_stock' | 'always'), button, badge, delivery, badge_bg, badge_text.
+  Design/delivery text come from the app's campaign metaobject when the theme can read it, else from the block settings.
+{%- endcomment -%}
+{%- assign po_camp = product.metafields['app--336748445697--preorder'].campaign.value -%}
+{%- assign po_design = po_camp.design_settings.value -%}
+{%- assign po_cs = po_camp.campaign_settings.value -%}
+{%- assign po_button = po_design.buttonText | default: button -%}
+{%- assign po_badge = po_design.badgeText | default: badge -%}
+{%- assign po_badge_bg = po_design.badgeBgColor | default: badge_bg -%}
+{%- assign po_badge_text = po_design.badgeTextColor | default: badge_text -%}
+{%- assign po_badge_on = true -%}
+{%- if po_design.badgeEnabled == false %}{% assign po_badge_on = false %}{% endif -%}
+{%- assign po_msg = delivery -%}
+{%- if po_cs.deliveryType == 'custom_text' and po_cs.deliveryCustomText != blank -%}
+  {%- assign po_msg = po_cs.deliveryCustomText -%}
+{%- endif -%}
+<blko-soda-preorder class="blko-soda-preorder" data-plan="{{ plan_id }}" data-mode="{{ mode }}" data-button="{{ po_button | escape }}" data-badge="{{ po_badge | escape }}" data-badge-on="{{ po_badge_on }}" data-delivery="{{ po_msg | escape }}" style="--po-bg:{{ po_badge_bg }};--po-fg:{{ po_badge_text }}" hidden>
+  <span class="blko-soda-preorder__badge" data-po-badge hidden></span>
+  <p class="blko-soda-preorder__msg" data-po-msg hidden></p>
+  <input type="hidden" name="selling_plan" value="{{ plan_id }}" data-preorder-plan disabled>
+</blko-soda-preorder>

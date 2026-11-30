@@ -1,0 +1,29 @@
+{%- comment -%}
+  Free gift progress bar (AOV.ai Free Gift & BXGY) for the cart drawer. Rendered inside [data-drawer-content] so it refreshes with the drawer.
+  Params: away, done, bar, bg, fg. Text tokens: [amount] remaining, [gift] gift title.
+  Campaigns: shop metafield avada_free_gifts.giftCampaigns (array or JSON string; JS handles both). Logic lives in blko-fizz-bundles.js (blko-soda-gift).
+{%- endcomment -%}
+{%- assign gift_campaigns = shop.metafields.avada_free_gifts.giftCampaigns.value -%}
+{%- if gift_campaigns != blank -%}
+  {%- capture gift_products -%}{
+    {%- assign gp_sep = '' -%}
+    {%- if gift_campaigns.first -%}
+      {%- for camp in gift_campaigns -%}
+        {%- assign gp_lists = camp.giftProducts -%}
+        {%- for g in gp_lists -%}
+          {%- assign gp = all_products[g.handle] -%}
+          {%- if gp.id -%}
+            {%- assign gv = gp.selected_or_first_available_variant -%}
+            {{ gp_sep }}{{ g.handle | json }}:{"title":{{ gp.title | json }},"image":{{ gp.featured_image | image_url: width: 120 | json }},"variant":{{ gv.id | json }},"available":{{ gp.available | json }}}
+            {%- assign gp_sep = ',' -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endif -%}
+  }{%- endcapture -%}
+  <blko-soda-gift class="blko-soda-gift" data-away="{{ away | escape }}" data-done="{{ done | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-root="{{ routes.root_url }}" style="--gift-bar:{{ bar }};--gift-bg:{{ bg }};--gift-fg:{{ fg }}" hidden>
+    <script type="application/json" data-gift-campaigns>{{ gift_campaigns | json }}</script>
+    <script type="application/json" data-gift-products>{{ gift_products }}</script>
+    <div class="blko-soda-gift__ui" data-gift-ui aria-live="polite"></div>
+  </blko-soda-gift>
+{%- endif -%}

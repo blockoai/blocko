@@ -21,6 +21,12 @@
   assign recs_empty_heading = recs_empty_heading | default: 'Start with a favorite'
   assign recs_source = recs_source | default: 'related'
   assign recs_max = recs_max | default: 4
+  assign gift_enabled = gift_enabled | default: true, allow_false: true
+  assign gift_away = gift_away | default: 'Spend [amount] more to get a free [gift]'
+  assign gift_done = gift_done | default: 'You unlocked a free [gift]!'
+  assign gift_bar = gift_bar | default: '#0f6e4f'
+  assign gift_bg = gift_bg | default: '#fff4d6'
+  assign gift_fg = gift_fg | default: '#0f3b2e'
 -%}
 {%- assign threshold = free_shipping_threshold | times: 100 -%}
 <div class="blko-soda-drawer" id="CartDrawer" data-cart-drawer role="dialog" aria-modal="true" aria-label="{{ title | escape }}">
@@ -37,6 +43,7 @@
         <button type="button" class="blko-soda-drawer__close" data-cart-close aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="blko-soda-drawer__scroll">
+        {%- if gift_enabled and cart.item_count > 0 -%}{% render 'blko-soda-free-gift', away: gift_away, done: gift_done, bar: gift_bar, bg: gift_bg, fg: gift_fg %}{%- endif -%}
         {%- if threshold > 0 -%}
           {%- assign left = threshold | minus: cart.total_price -%}
           {%- assign pct = cart.total_price | times: 100 | divided_by: threshold -%}
@@ -235,6 +242,48 @@
       "id": "recs_collection",
       "label": "Fallback collection",
       "info": "Defaults to all products."
+    },
+    {
+      "type": "header",
+      "content": "Free gift (AOV.ai Free Gift & BXGY)"
+    },
+    {
+      "type": "checkbox",
+      "id": "gift_enabled",
+      "label": "Enable free gift bar",
+      "info": "Reads shop metafield avada_free_gifts.giftCampaigns. Adds the gift and applies its code when the cart reaches the threshold.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "gift_away",
+      "label": "Progress text",
+      "info": "Use [amount] for the amount left and [gift] for the gift name.",
+      "default": "Spend [amount] more to get a free [gift]"
+    },
+    {
+      "type": "text",
+      "id": "gift_done",
+      "label": "Unlocked text",
+      "default": "You unlocked a free [gift]!"
+    },
+    {
+      "type": "color",
+      "id": "gift_bar",
+      "label": "Bar color",
+      "default": "#0f6e4f"
+    },
+    {
+      "type": "color",
+      "id": "gift_bg",
+      "label": "Background",
+      "default": "#fff4d6"
+    },
+    {
+      "type": "color",
+      "id": "gift_fg",
+      "label": "Text color",
+      "default": "#0f3b2e"
     },
     {
       "type": "range",

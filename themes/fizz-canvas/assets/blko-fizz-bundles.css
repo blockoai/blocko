@@ -221,3 +221,28 @@
 .blko-fb-lau.blko-fb-lau .blko-fb-lau__subtitle{font-size:16px;font-weight:600}
 .blko-fb-lau.blko-fb-lau .blko-fb-lau__welcome,.blko-fb-lau.blko-fb-lau .blko-fb-lau__pname{font-size:20px;font-weight:500}
 .blko-fb-lau.blko-fb-lau .blko-fb-lau__sh{font-size:14px;font-weight:500}
+/* AOV.ai Free Gift progress bar (cart drawer) */
+.blko-soda-gift{display:block;margin:0 0 1rem;padding:.75rem .9rem;border-radius:1rem;background:var(--gift-bg,#fff4d6);color:var(--gift-fg,#0f3b2e)}
+.blko-soda-gift[hidden]{display:none}
+.blko-soda-gift__row{display:flex;align-items:center;gap:.75rem}
+.blko-soda-gift__img{flex:none;inline-size:2.5rem;block-size:2.5rem;border-radius:.6rem;object-fit:cover;background:#fff}
+.blko-soda-gift__body{flex:1;min-inline-size:0}
+.blko-soda-gift__text{margin:0 0 .4rem;font-size:.875rem;font-weight:700;line-height:1.3}
+.blko-soda-gift__track{block-size:.5rem;overflow:hidden;border-radius:999px;background:rgba(0,0,0,.12)}
+.blko-soda-gift__track span{display:block;block-size:100%;border-radius:999px;background:var(--gift-bar,#0f6e4f);transition:width .3s}
+@media (prefers-reduced-motion:reduce){.blko-soda-gift__track span{transition:none}}
+/* AOV.ai Pre-Order (product buy box) */
+.blko-soda-preorder{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0 0 .75rem}
+.blko-soda-preorder[hidden]{display:none}
+.blko-soda-preorder__badge{padding:.2rem .7rem;border-radius:999px;background:var(--po-bg,#008800);color:var(--po-fg,#fff);font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.blko-soda-preorder__badge[hidden],.blko-soda-preorder__msg[hidden]{display:none}
+.blko-soda-preorder__msg{margin:0;font-size:.875rem;font-weight:700}
+/* AOV.ai Product Options (product buy box) */
+.blko-soda-options{display:block;margin:0 0 1rem}
+.blko-soda-options__heading{margin:0 0 .5rem;font-weight:800}
+.blko-soda-options__field{display:grid;gap:.3rem;margin:0 0 .75rem}
+.blko-soda-options__label{font-weight:700;font-size:.9rem}
+.blko-soda-options__field input[type=text],.blko-soda-options__field textarea,.blko-soda-options__field select{inline-size:100%;padding:.6rem .8rem;border:2px solid var(--color-text,#0f3b2e);border-radius:.8rem;background:#fff;font:inherit}
+.blko-soda-options__choices{display:grid;gap:.4rem}
+.blko-soda-options__choice{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+.blko-soda-options__help{opacity:.7}
