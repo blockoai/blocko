@@ -12,11 +12,14 @@
 {%- assign po_badge_text = po_design.badgeTextColor | default: badge_text -%}
 {%- assign po_badge_on = true -%}
 {%- if po_design.badgeEnabled == false %}{% assign po_badge_on = false %}{% endif -%}
+{%- comment -%} The app's trigger wins over the block setting: AOV saves its "Always" choice as preorderTrigger "in_stock". {%- endcomment -%}
+{%- assign po_mode = mode -%}
+{%- if po_cs.preorderTrigger == 'in_stock' or po_cs.preorderTrigger == 'always' -%}{%- assign po_mode = 'always' -%}{%- elsif po_cs.preorderTrigger == 'out_of_stock' -%}{%- assign po_mode = 'out_of_stock' -%}{%- endif -%}
 {%- assign po_msg = delivery -%}
 {%- if po_cs.deliveryType == 'custom_text' and po_cs.deliveryCustomText != blank -%}
   {%- assign po_msg = po_cs.deliveryCustomText -%}
 {%- endif -%}
-<blko-soda-preorder class="blko-soda-preorder" data-plan="{{ plan_id }}" data-mode="{{ mode }}" data-button="{{ po_button | escape }}" data-badge="{{ po_badge | escape }}" data-badge-on="{{ po_badge_on }}" data-delivery="{{ po_msg | escape }}" style="--po-bg:{{ po_badge_bg }};--po-fg:{{ po_badge_text }}" hidden>
+<blko-soda-preorder class="blko-soda-preorder" data-plan="{{ plan_id }}" data-mode="{{ po_mode }}" data-button="{{ po_button | escape }}" data-badge="{{ po_badge | escape }}" data-badge-on="{{ po_badge_on }}" data-delivery="{{ po_msg | escape }}" style="--po-bg:{{ po_badge_bg }};--po-fg:{{ po_badge_text }}" hidden>
   <span class="blko-soda-preorder__badge" data-po-badge hidden></span>
   <p class="blko-soda-preorder__msg" data-po-msg hidden></p>
   <input type="hidden" name="selling_plan" value="{{ plan_id }}" data-preorder-plan disabled>

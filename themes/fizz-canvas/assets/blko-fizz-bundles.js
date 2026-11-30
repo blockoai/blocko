@@ -984,7 +984,7 @@
      On connect it reads /cart.js, works out which campaign gifts the cart has earned, and fixes the cart when it differs:
      add/remove the gift line (property _aovCampId) and merge/drop the campaign code in the cart discount codes.
      AOV's discount Function does not enforce the threshold, so this block does. Only state changes cause writes; a shared flag prevents overlap
-     and a failed attempt is not repeated for the same state. Types: gift-with-cart-value (tca) and milestone-reward (tmr). */
+     and a failed attempt is not repeated for the same state. Types: gift-with-cart-value (~tca) and milestone-reward (~tmr). */
   var giftBusy = false;
   var giftFailed = {};
   var giftParse = function (node) {
@@ -995,7 +995,7 @@
       return v;
     } catch (e) { return null; }
   };
-  var giftCodes = { 'gift-with-cart-value': 'tca', 'milestone-reward': 'tmr' };
+  var giftCodes = { 'gift-with-cart-value': 'ca', 'milestone-reward': 'mr' };
   /* Active campaigns as { id, code, type, discountId, tiers: [{ threshold (cents), gifts: [{ handle, qty }] }] }. */
   var giftCampaigns = function (list) {
     var now = Date.now();
