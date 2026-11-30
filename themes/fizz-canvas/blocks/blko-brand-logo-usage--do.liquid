@@ -1,0 +1,19 @@
+{% doc %}
+  One "do" list item.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li data-usage="do" {{ block.shopify_attributes }}>{{ text | escape }}</li>
+{% schema %}
+{
+  "name": "Do",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Keep the clear space."
+    }
+  ]
+}
+{% endschema %}

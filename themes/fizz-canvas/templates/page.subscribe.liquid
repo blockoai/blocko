@@ -1,0 +1,43 @@
+{%- capture kv_5 -%}{% raw %}Subscribe and save 15%{% endraw %}{%- endcapture -%}
+{% block 'blko-soda-page-hero', bg: '#c8f1dd', text_color: '#0f3b2e', wave_color: '#fbf3e2', eyebrow: 'Soda on repeat', heading: kv_5, text: 'Your favorite cans, on your schedule. Free shipping, skip or pause any time.', button_label: 'Start a subscription', button_url: '/products/cherry-pop', button2_label: 'Browse flavors', button2_url: '/collections/all', banner: 'promo-subscribe' %}
+{% endblock %}
+
+{% block 'blko-soda-steps', bg: '#fbf3e2', text_color: '#0f3b2e', wave_color: '#fff3b0', heading: 'How it works', text: 'Three steps, zero fridge-restocking runs.', child_count: 3 %}
+  {% block 'blko-soda-steps--step', color: '#ffc9d6', title: 'Pick your flavors', text: 'Choose any of our eight flavors or a variety box.', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-steps--step', color: '#cdf26b', title: 'Choose your pace', text: 'Every 2, 4 or 8 weeks. Change it whenever life does.', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-steps--step', color: '#d8f0ff', title: 'Sip and relax', text: 'Boxes arrive with free shipping. Skip, swap or pause from your account.', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
+{%- capture kv_6 -%}{% raw %}Every plan saves 15% and ships free.{% endraw %}{%- endcapture -%}
+{%- capture kv_7 -%}{% raw %}Save 15%{% endraw %}{%- endcapture -%}
+{%- capture kv_8 -%}{% raw %}Save 15%{% endraw %}{%- endcapture -%}
+{% block 'blko-soda-plans', bg: '#fff3b0', text_color: '#0f3b2e', wave_color: '#c8f1dd', heading: 'Pick your pace', text: kv_6, child_count: 3 %}
+  {% block 'blko-soda-plans--plan', color: '#ffffff', badge: kv_7, title: 'Every 2 weeks', text: 'For the daily sippers. A fresh box twice a month.', button_label: 'Choose this plan', button_url: '/products/cherry-pop', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-plans--plan', color: '#ffc9d6', badge: 'Most popular', title: 'Every 4 weeks', text: 'The sweet spot. One box a month, never run out.', button_label: 'Choose this plan', button_url: '/products/cherry-pop', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-plans--plan', color: '#ffffff', badge: kv_8, title: 'Every 8 weeks', text: 'A slower pace for lighter sippers.', button_label: 'Choose this plan', button_url: '/products/cherry-pop', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-flavor-picker', bg: '#c8f1dd', text_color: '#0f3b2e', wave_color: '#fbf3e2', heading: 'Pick your first flavor', text: 'Start with a favorite. You can mix flavors in every box.', button_label: 'Start my subscription', button_url: '/products/cherry-pop', child_count: 8 %}
+  {% block 'blko-soda-flavor-picker--flavor', name: 'Cherry Pop', color: '#fde1e3', item_index: 1, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-picker--flavor', name: 'Orange Burst', color: '#fde9d2', item_index: 2, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-picker--flavor', name: 'Strawberry Lime', color: '#fde2ea', item_index: 3, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-picker--flavor', name: 'Lemon Lime Zing', color: '#eef6cf', item_index: 4, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-picker--flavor', name: 'Mango Tango', color: '#fff0cc', item_index: 5, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-picker--flavor', name: 'Mint Mojito', color: '#d6f1ea', item_index: 6, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-picker--flavor', name: 'Grape Soda', color: '#e8defa', item_index: 7, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-picker--flavor', name: 'Root Beer', color: '#f0e1d1', item_index: 8, item_count: 8 %}{% endblock %}
+{% endblock %}
+
+{%- capture kv_9 -%}{% raw %}15% on every box, for as long as you stay subscribed.{% endraw %}{%- endcapture -%}
+{% block 'blko-soda-qa', bg: '#fbf3e2', text_color: '#0f3b2e', wave_color: '#cdf26b', heading: 'Subscription questions', heading_tag: 'h2', text: 'Quick answers before you start.', more_text: 'Still unsure?', more_label: 'Contact us', more_url: '/pages/contact', child_count: 7 %}
+  {% block 'blko-soda-qa--category', name: 'Plans', item_index: 1, item_count: 7 %}{% endblock %}
+  {% block 'blko-soda-qa--category', name: 'Shipping', item_index: 2, item_count: 7 %}{% endblock %}
+  {% block 'blko-soda-qa--question', category: 'Plans', question: 'Can I skip a box?', answer: 'Yes. Skip, swap flavors or pause from your account page, up to the day before your box ships.', item_index: 3, item_count: 7 %}{% endblock %}
+  {% block 'blko-soda-qa--question', category: 'Plans', question: 'How much do I save?', answer: kv_9, item_index: 4, item_count: 7 %}{% endblock %}
+  {% block 'blko-soda-qa--question', category: 'Plans', question: 'Is there a minimum commitment?', answer: 'No. Cancel whenever you like, no fees and no phone call.', item_index: 5, item_count: 7 %}{% endblock %}
+  {% block 'blko-soda-qa--question', category: 'Shipping', question: 'Is shipping really free?', answer: 'Yes, every subscription box ships free.', item_index: 6, item_count: 7 %}{% endblock %}
+  {% block 'blko-soda-qa--question', category: 'Shipping', question: 'When does my first box arrive?', answer: 'Most first boxes ship within two business days and land in three to seven.', item_index: 7, item_count: 7 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-why', bg: '#cdf26b', text_color: '#0f3b2e', heading: 'Ready for your first box?', text: 'Pick a flavor, pick a pace, and the fridge door takes care of itself.', button_label: 'Subscribe now', button_url: '/products/cherry-pop' %}
+{% endblock %}

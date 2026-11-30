@@ -1,0 +1,64 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-story-hero.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+<section class="blko-soda-story{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
+  <h1>{{ heading | escape }}</h1>
+  <p>{{ text | escape }}</p>
+  {%- if footnote != blank -%}<small>{{ footnote | escape }}</small>{%- endif -%}
+  {% render 'blko-soda-banner', name: banner, image: image, alt: heading %}
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Soda story hero",
+  "settings": [
+    {
+      "type": "color",
+      "id": "wave_color",
+      "label": "Wavy edge color (next section background)"
+    },
+    {
+      "type": "text",
+      "id": "banner",
+      "label": "Banner name (file fizz-banner-NAME.svg in assets)"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Banner image (overrides banner name)"
+    },
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Background",
+      "default": "#0f3b2e"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#f3e8cd"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our story"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Fizz started in a garage with a juicer, a few botanicals and one stubborn idea: soda can taste like summer and still be kind to your gut."
+    },
+    {
+      "type": "text",
+      "id": "footnote",
+      "label": "Footnote",
+      "default": "*Per 12 fl oz can."
+    }
+  ]
+}
+{% endschema %}

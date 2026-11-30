@@ -1,0 +1,14 @@
+{% block 'blko-soda-page-hero', bg: '#ffdcc2', text_color: '#0f3b2e', wave_color: '#fff3b0', eyebrow: 'Our promise', heading: 'The Fizz satisfaction guarantee', text: 'If you do not love your first box, we will make it right. No forms, no fuss.', banner: 'guarantee' %}
+{% endblock %}
+
+{% block 'blko-soda-promise', bg: '#fff3b0', text_color: '#0f3b2e', wave_color: '#fbf3e2', number: '45', unit: 'days', heading: 'Love it or we make it right.', text: 'Try Fizz for 45 days. If it is not for you, tell us and we will refund your order or swap your flavors.', button_label: 'Start with a variety box', button_url: '/collections/all' %}
+{% endblock %}
+
+{% block 'blko-soda-steps', bg: '#fbf3e2', text_color: '#0f3b2e', wave_color: '#c8f1dd', heading: 'How it works', text: 'Three steps, no hoops.', child_count: 3 %}
+  {% block 'blko-soda-steps--step', color: '#ffc9d6', title: 'Tell us', text: 'Email or message us within 45 days of delivery.', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-steps--step', color: '#cdf26b', title: 'We fix it', text: 'Choose a refund or a flavor swap. We handle the rest.', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-steps--step', color: '#d8f0ff', title: 'Keep the cans', text: 'No returns needed on opened cans. Share them with a friend.', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-why', bg: '#c8f1dd', text_color: '#0f3b2e', heading: 'Need to make a claim?', text: 'Write to us and a real person will reply.', button_label: 'Contact us', button_url: '/pages/contact' %}
+{% endblock %}

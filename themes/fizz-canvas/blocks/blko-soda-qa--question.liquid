@@ -1,0 +1,20 @@
+{% doc %}
+  One FAQ question (moved into the list by the parent block).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<details class="blko-soda-qa__item" data-item data-cat="{{ category | handleize }}" {{ block.shopify_attributes }}>
+  <summary>{{ question | escape }}</summary>
+  <p>{{ answer | escape }}</p>
+</details>
+
+{% schema %}
+{
+  "name": "Question",
+  "settings": [
+    {"type": "text", "id": "category", "label": "Category (match a tab name)", "default": "Flavors"},
+    {"type": "text", "id": "question", "label": "Question", "default": "Which flavor should I try first?"},
+    {"type": "textarea", "id": "answer", "label": "Answer", "default": "Start with Cherry Pop or grab a variety pack and pick a favorite."}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,12 @@
+{% block 'blko-search-blog-article-hero', reading_time: '5 minutes' %}
+{% endblock %}
+
+{% block 'blko-search-blog-article-content', products_heading: 'Fizz mentioned in this story', share_label: 'Share the fizz', save_label: 'Save for later', comments_heading: 'Join the chat' %}
+{% endblock %}
+
+{% block 'blko-search-blog-related-articles', eyebrow: 'Keep sipping', heading: 'More fizz reads', link_label: 'Read it' %}
+{% endblock %}
+
+{%- capture kv_3 -%}{% raw %}10% off your first order{% endraw %}{%- endcapture -%}
+{% block 'blko-newsletter', eyebrow: kv_3, heading: 'Join the Fizz Club', message: 'New flavor drops, fridge deals and the odd cheeky pun. Once a week, no spam.', button_label: 'Get my code' %}
+{% endblock %}

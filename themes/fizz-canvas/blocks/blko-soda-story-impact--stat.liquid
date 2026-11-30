@@ -1,0 +1,15 @@
+{% doc %}
+  One stat bubble of the story stats block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<div {{ block.shopify_attributes }}><dt>{{ number | escape }}</dt><dd>{{ label | escape }}</dd></div>
+{% schema %}
+{
+  "name": "Stat",
+  "settings": [
+    {"type": "text", "id": "number", "label": "Number", "default": "2M"},
+    {"type": "text", "id": "label", "label": "Label", "default": "Cans sipped*"}
+  ]
+}
+{% endschema %}

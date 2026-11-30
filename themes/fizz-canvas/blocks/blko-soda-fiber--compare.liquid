@@ -1,0 +1,22 @@
+{% doc %}
+  One comparison bar of the soda fiber block (moved into the compare list by the parent script).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li data-blko-fiber-type="compare" {{ block.shopify_attributes }}>
+  <span>{{ label | escape }}</span>
+  <span class="blko-soda-fiber__bar"><i style="width:{{ percent }}%;background:{{ color }}"></i></span>
+  <b>{{ grams | escape }}</b>
+</li>
+
+{% schema %}
+{
+  "name": "Comparison bar",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Label", "default": "One can of Fizz"},
+    {"type": "text", "id": "grams", "label": "Grams", "default": "9g"},
+    {"type": "range", "id": "percent", "label": "Bar length", "min": 5, "max": 100, "step": 5, "default": 75},
+    {"type": "color", "id": "color", "label": "Bar color", "default": "#cdf26b"}
+  ]
+}
+{% endschema %}

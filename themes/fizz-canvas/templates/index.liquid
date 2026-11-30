@@ -1,0 +1,73 @@
+{% block 'blko-soda-split-hero', heading: 'Big fizz. Small sugar.', subtext: 'Prebiotic soda with real fruit flavor, 2g of sugar and a lot of attitude. Stock up and save on every case.', button_label: 'Shop flavors', button_url: '/collections/drinks', bg: '#c8203a', text_color: '#fff6ea', wave_to: '#f3e8cd' %}
+{% endblock %}
+
+{%- capture kv_13 -%}{% raw %}Can't pick a flavor? Do not.{% endraw %}{%- endcapture -%}
+{% block 'blko-soda-collection-tabs', heading: 'Shop our flavors', wave_to: '#fbf3e2', child_count: 5 %}
+  {% block 'blko-soda-collection-tabs--collection', tab_label: 'Drinks', pick_collection: 'drinks', note: 'All the cans. Ice cold or room temp.', cta_label: 'Shop drinks', limit: 12, item_index: 1, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-collection-tabs--collection', tab_label: 'Variety packs', pick_collection: 'variety-packs', note: kv_13, cta_label: 'Shop variety packs', limit: 12, item_index: 2, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-collection-tabs--collection', tab_label: 'Single flavor packs', pick_collection: 'single-flavor-packs', note: 'Stock up on your favorite.', cta_label: 'Shop single flavor packs', limit: 12, item_index: 3, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-collection-tabs--collection', tab_label: '9g fiber', pick_collection: 'shop-9g-fiber', note: 'Classic cans, 9g of fiber.', cta_label: 'Shop 9g fiber', limit: 12, item_index: 4, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-collection-tabs--collection', tab_label: '6g fiber', pick_collection: 'shop-6g-fiber', note: 'Lighter on fiber, same fizz.', cta_label: 'Shop 6g fiber', limit: 12, item_index: 5, item_count: 5 %}{% endblock %}
+{% endblock %}
+
+{%- capture kv_14 -%}{% raw %}Build a variety pack and save 10%{% endraw %}{%- endcapture -%}
+{% block 'blko-soda-promo-strip', image_name: 'promo-bundle', url: '/products/fan-favorites', alt: kv_14 %}
+{% endblock %}
+
+{% block 'blko-soda-flavor-spotlight', child_count: 8 %}
+  {% block 'blko-soda-flavor-spotlight--flavor', image_name: 'flavor-cherry-pop', name: 'Cherry Pop', text: 'Bright, juicy, and a little bit sweet', url: '/collections/drinks', item_index: 1, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-spotlight--flavor', image_name: 'flavor-orange-burst', name: 'Orange Burst', text: 'Sunny citrus with a zesty finish', url: '/collections/drinks', item_index: 2, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-spotlight--flavor', image_name: 'flavor-strawberry-lime', name: 'Strawberry Lime', text: 'Ripe berries meet a sharp lime twist', url: '/collections/drinks', item_index: 3, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-spotlight--flavor', image_name: 'flavor-lemon-lime-zing', name: 'Lemon Lime Zing', text: 'Crisp, cold, and wildly refreshing', url: '/collections/drinks', item_index: 4, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-spotlight--flavor', image_name: 'flavor-mango-tango', name: 'Mango Tango', text: 'Tropical, golden, summer in a can', url: '/collections/drinks', item_index: 5, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-spotlight--flavor', image_name: 'flavor-mint-mojito', name: 'Mint Mojito', text: 'Cool mint, bright lime, zero guilt', url: '/collections/drinks', item_index: 6, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-spotlight--flavor', image_name: 'flavor-grape-soda', name: 'Grape Soda', text: 'Old-school purple, brand-new fizz', url: '/collections/drinks', item_index: 7, item_count: 8 %}{% endblock %}
+  {% block 'blko-soda-flavor-spotlight--flavor', image_name: 'flavor-root-beer', name: 'Root Beer', text: 'Creamy, bold, and nostalgic', url: '/collections/drinks', item_index: 8, item_count: 8 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-why', heading: 'Why Fizz?', text: 'Fizz pairs prebiotic fiber with real fruit and a short ingredient list. Two grams of sugar, zero guilt, and a flavor you would sip on purpose.', button_label: 'Find your flavor', button_url: '/collections/drinks' %}
+{% endblock %}
+
+{% block 'blko-soda-press-slider', child_count: 3 %}
+  {% block 'blko-soda-press-slider--quote', quote: 'Tastes like the soda you remember, minus the crash.', source: 'Soda Daily', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-press-slider--quote', quote: 'The cherry flavor is loud in the best way.', source: 'The Sip Report', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-press-slider--quote', quote: 'Finally a fizzy drink that makes the fridge look fun.', source: 'Pantry Weekly', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-two-up', child_count: 2 %}
+  {% block 'blko-soda-two-up--item', title: 'Classic cans', text: 'The original lineup: bright fruit, 2g of sugar and fiber that keeps up.', button_label: 'Shop classics', button_url: '/collections/drinks', cans: 'cherry-pop,orange-burst,grape-soda', tile_bg: '#fde9d2', item_index: 1, item_count: 2 %}{% endblock %}
+  {% block 'blko-soda-two-up--item', title: 'Fruit punch line', text: 'Louder fruit, same short ingredient list. Built for sharing.', button_label: 'Shop fruit punch', button_url: '/collections/drinks', cans: 'strawberry-lime,mint-mojito,mango-tango', tile_bg: '#d6f1ea', item_index: 2, item_count: 2 %}{% endblock %}
+{% endblock %}
+
+{%- capture kv_15 -%}{% raw %}Subscribe and save 15% on every box{% endraw %}{%- endcapture -%}
+{% block 'blko-soda-promo-strip', image_name: 'promo-subscribe', url: '/pages/subscribe', alt: kv_15 %}
+{% endblock %}
+
+{% block 'blko-soda-two-columns' %}
+{% endblock %}
+
+{% block 'blko-soda-social-grid', child_count: 6 %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-1', alt: 'Fizz moment 1', item_index: 1, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-2', alt: 'Fizz moment 2', item_index: 2, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-3', alt: 'Fizz moment 3', item_index: 3, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-4', alt: 'Fizz moment 4', item_index: 4, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-5', alt: 'Fizz moment 5', item_index: 5, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-6', alt: 'Fizz moment 6', item_index: 6, item_count: 6 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-retailers', button_url: '/pages/store-locator', child_count: 4 %}
+  {% block 'blko-soda-retailers--retailer', name: 'Corner Market', item_index: 1, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-retailers--retailer', name: 'Green Grocer', item_index: 2, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-retailers--retailer', name: 'Daily Pantry', item_index: 3, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-retailers--retailer', name: 'Fresh Aisle', item_index: 4, item_count: 4 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-home-reviews', kicker: '10,000+ five-star reviews', quote: '“I swapped my 3pm soda for Fizz and honestly forgot I was not drinking the real thing.”', author: '— Verified customer', child_count: 3 %}
+  {% block 'blko-home-reviews--point', title: 'Tastes like a treat', text: 'Cherry Fizz is crisp, fruity and my fridge is never without it. — Maya R.', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-home-reviews--point', title: 'Fizz for days', text: 'Bubbles stay lively to the last sip, no sugar crash after. — Eli R.', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-home-reviews--point', title: 'The snack-slump fix', text: 'Peach Rush at 3pm beats my old afternoon soda every time. — Dev P.', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
+{%- capture kv_16 -%}{% raw %}10% off your first order{% endraw %}{%- endcapture -%}
+{% block 'blko-newsletter', eyebrow: kv_16, heading: 'Join the Fizz Club', message: 'New flavor drops, fridge deals and the odd cheeky pun. Once a week, no spam.', button_label: 'Get my code' %}
+{% endblock %}

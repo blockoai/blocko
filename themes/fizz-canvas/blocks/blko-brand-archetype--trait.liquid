@@ -1,0 +1,14 @@
+{% doc %}
+  One trait pill of the brand archetype block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li {{ block.shopify_attributes }}>{{ trait | escape }}</li>
+{% schema %}
+{
+  "name": "Trait",
+  "settings": [
+    {"type": "text", "id": "trait", "label": "Trait", "default": "Warm"}
+  ]
+}
+{% endschema %}

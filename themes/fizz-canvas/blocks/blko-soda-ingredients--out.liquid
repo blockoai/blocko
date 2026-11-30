@@ -1,0 +1,15 @@
+{% doc %}
+  One "left out" pill (moved into the left-out list by the parent block).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li data-ingr="out" {{ block.shopify_attributes }}>{{ text | escape }}</li>
+
+{% schema %}
+{
+  "name": "Left out",
+  "settings": [
+    {"type": "text", "id": "text", "label": "Text", "default": "Artificial sweeteners"}
+  ]
+}
+{% endschema %}

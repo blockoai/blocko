@@ -1,0 +1,48 @@
+{% doc %}
+  Fizz fiber education block (ported from sections/blko-soda-fiber.liquid). Children render steps (list items in the steps list) and comparison bars (moved into the compare list by a small script).
+  @param {number} [child_count]
+{% enddoc %}
+<section class="blko-soda-fiber{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}" data-blko-fiber="{{ block.id }}">
+  <header class="blko-soda-fiber__head">
+    <p class="blko-soda-fiber__eyebrow">{{ eyebrow | escape }}</p>
+    <h1>{{ heading | escape }}</h1>
+    <p>{{ text | escape }}</p>
+  </header>
+  {% render 'blko-soda-banner', name: banner, image: image, alt: heading %}
+  <ol class="blko-soda-fiber__steps">
+    {{ content }}
+  </ol>
+  <div class="blko-soda-fiber__compare">
+    <h2>{{ compare_heading | escape }}</h2>
+    <ul></ul>
+    <p>{{ note | escape }}</p>
+  </div>
+</section>
+<script>
+  (function () {
+    var root = document.querySelector('[data-blko-fiber="{{ block.id }}"]');
+    if (!root) return;
+    var list = root.querySelector('.blko-soda-fiber__compare ul');
+    root.querySelectorAll('.blko-soda-fiber__steps > [data-blko-fiber-type="compare"]').forEach(function (el) {
+      list.appendChild(el);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Soda fiber education",
+  "settings": [
+    {"type": "color", "id": "wave_color", "label": "Wavy edge color (next section background)"},
+    {"type": "text", "id": "banner", "label": "Banner name (file fizz-banner-NAME.svg in assets)"},
+    {"type": "image_picker", "id": "image", "label": "Banner image (overrides banner name)"},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#fbf3e2"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Fiber 101"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Fiber is the good stuff your gut is missing."},
+    {"type": "textarea", "id": "text", "label": "Intro", "default": "Most of us eat about half the fiber we need. Prebiotic fiber feeds the friendly bugs in your gut, and a can of Fizz brings nine grams to the party."},
+    {"type": "text", "id": "compare_heading", "label": "Comparison heading", "default": "Grams of fiber, side by side"},
+    {"type": "text", "id": "note", "label": "Footnote", "default": "Typical values. Check each label for exact numbers."}
+  ]
+}
+{% endschema %}

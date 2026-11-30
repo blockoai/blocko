@@ -1,0 +1,15 @@
+{% doc %}
+  One subscription perk in the product perks list.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li {{ block.shopify_attributes }}>{{ text | escape }}</li>
+
+{% schema %}
+{
+  "name": "Subscription perk",
+  "settings": [
+    {"type": "text", "id": "text", "label": "Text", "default": "Skip any delivery"}
+  ]
+}
+{% endschema %}

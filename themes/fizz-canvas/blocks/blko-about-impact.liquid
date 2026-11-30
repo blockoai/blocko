@@ -1,0 +1,16 @@
+{% doc %}
+  Campaign proof: kicker, quote, author and a list of points (children via content).
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><blko-content><section class="blko-content-landing-proof"><div><p class="blko-content-kicker">{{ kicker | escape }}</p><blockquote>{{ quote | escape }}</blockquote><p>{{ author | escape }}</p></div><ul>{{ content }}</ul></section></blko-content></div>
+<script type="module" src="{{ 'blko-content.js' | asset_url }}"></script>
+{% schema %}
+{
+  "name": "Campaign proof",
+  "settings": [
+    {"type": "text", "id": "kicker", "label": "Kicker", "default": "By the numbers"},
+    {"type": "text", "id": "quote", "label": "Quote", "default": "“We count what we give the same way we count what we sell.”"},
+    {"type": "text", "id": "author", "label": "Author", "default": "— From the impact report"}
+  ]
+}
+{% endschema %}

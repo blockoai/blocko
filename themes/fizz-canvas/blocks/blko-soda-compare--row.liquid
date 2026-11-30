@@ -1,0 +1,17 @@
+{% doc %}
+  One comparison table row.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<tr {{ block.shopify_attributes }}><th scope="row">{{ label | escape }}</th><td>{{ fizz | escape }}</td><td>{{ other | escape }}</td></tr>
+
+{% schema %}
+{
+  "name": "Row",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Label", "default": "Sugar"},
+    {"type": "text", "id": "fizz", "label": "Fizz", "default": "2g"},
+    {"type": "text", "id": "other", "label": "Other", "default": "39g"}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,25 @@
+{% doc %}
+  One product column of the comparison table: a header cell plus one cell per row (distributed by the parent script).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<th scope="col" data-global-compare-column {{ block.shopify_attributes }}>{% if pick_product != blank %}{{ pick_product.title | escape }}{% else %}{{ name | escape }}{% endif %} <button type="button" data-global-compare-remove>{{ remove_label | escape }}</button></th>
+<td data-blko-compare-cell="finish">{{ finish | escape }}</td>
+<td data-blko-compare-cell="coverage">{{ coverage | escape }}</td>
+<td data-blko-compare-cell="best_for">{{ best_for | escape }}</td>
+<td data-blko-compare-cell="price">{% if pick_product != blank %}{{ pick_product.price | money }}{% else %}{{ price | escape }}{% endif %}</td>
+
+{% schema %}
+{
+  "name": "Product column",
+  "settings": [
+    {"type": "text", "id": "name", "label": "Name", "default": "Single flavor"},
+    {"type": "product", "id": "pick_product", "label": "Product", "info": "Optional. Replaces the name and price with the live product."},
+    {"type": "text", "id": "finish", "label": "Fizz level", "default": "Crisp"},
+    {"type": "text", "id": "coverage", "label": "Coverage", "default": "Fruit-forward"},
+    {"type": "text", "id": "best_for", "label": "Best for", "default": "Everyday sipping"},
+    {"type": "text", "id": "price", "label": "Price", "default": "$29"},
+    {"type": "text", "id": "remove_label", "label": "Remove label", "default": "Remove"}
+  ]
+}
+{% endschema %}

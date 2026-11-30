@@ -1,0 +1,110 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-split-hero.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+<section class="blko-soda-hero" style="--hero-bg:{{ bg }};--hero-text:{{ text_color }}">
+  <div class="blko-soda-hero__text">
+    {%- if eyebrow != blank -%}<p class="blko-soda-hero__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+    <h1>{{ heading | escape }}</h1>
+    <p>{{ subtext | escape }}</p>
+    <a class="blko-soda-hero__btn" href="{{ button_url }}" style="background:{{ button_bg }};color:{{ button_color }}">{{ button_label | escape }}</a>
+  </div>
+  <div class="blko-soda-hero__media">
+    <picture>
+      {%- if image_wide != blank -%}
+        <source media="(min-width: 801px)" srcset="{{ image_wide | image_url: width: 1600 }}">
+      {%- else -%}
+        <source media="(min-width: 801px)" srcset="{{ 'fizz-banner-hero-cherry-pop-wide.svg' | asset_url }}">
+      {%- endif -%}
+      {%- if image != blank -%}
+        {{ image | image_url: width: 1200 | image_tag: loading: 'eager', alt: image_alt }}
+      {%- else -%}
+        <img src="{{ 'fizz-banner-hero-cherry-pop.svg' | asset_url }}" alt="{{ image_alt | escape }}" width="1200" height="1200" loading="eager">
+      {%- endif -%}
+    </picture>
+  </div>
+</section>
+{%- if wave_to != blank -%}{% render 'blko-soda-divider', from: bg, to: wave_to %}{%- endif -%}
+
+
+
+{% schema %}
+{
+  "name": "Soda split hero",
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Background",
+      "default": "#c8203a"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#fff6ea"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow (optional)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Big fizz. Small sugar."
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Prebiotic soda with real fruit flavor, 2g of sugar and a lot of attitude. Stock up and save on every case."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop flavors"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "default": "#cdf26b"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button text",
+      "default": "#0f3b2e"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Square image (mobile, 1:1)"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_wide",
+      "label": "Wide image (desktop, 16:9)"
+    },
+    {
+      "type": "color",
+      "id": "wave_to",
+      "label": "Wavy bottom edge: next section color",
+      "info": "Leave empty for a straight edge."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Three cans of Cherry Pop with fresh cherries"
+    }
+  ]
+}
+{% endschema %}

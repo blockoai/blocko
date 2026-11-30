@@ -1,0 +1,17 @@
+{% doc %}
+  One review filter button in the reviews hub.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<button type="button"{% if active %} class="is-active"{% else %}{% endif %} data-filter="{{ key | escape }}" data-blko-slot="filter" {{ block.shopify_attributes }}>{{ label | escape }}</button>
+
+{% schema %}
+{
+  "name": "Filter",
+  "settings": [
+    {"type": "checkbox", "id": "active", "label": "Active by default", "default": false},
+    {"type": "text", "id": "key", "label": "Filter key (matches review tags)", "default": "all"},
+    {"type": "text", "id": "label", "label": "Label", "default": "All reviews"}
+  ]
+}
+{% endschema %}

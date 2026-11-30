@@ -1,0 +1,12 @@
+{% block 'blko-cart-checkout-tracking-lookup', child_count: 4 %}
+  {% block 'blko-cart-checkout-tracking-lookup--step', item_index: 1, item_count: 4 %}{% endblock %}
+  {% block 'blko-cart-checkout-tracking-lookup--step', title: 'Preparing your items', text: 'Your cans are being carefully packed.', item_index: 2, item_count: 4 %}{% endblock %}
+  {% block 'blko-cart-checkout-tracking-lookup--step', title: 'On its way', text: 'Tracking will appear after handoff.', item_index: 3, item_count: 4 %}{% endblock %}
+  {% block 'blko-cart-checkout-tracking-lookup--step', title: 'Delivered', text: 'Chill them and crack one open.', item_index: 4, item_count: 4 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-cart-checkout-service-strip', child_count: 3 %}
+  {% block 'blko-cart-checkout-service-strip--note', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-cart-checkout-service-strip--note', title: 'Taste guarantee', text: '30 days, or we make it right', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-cart-checkout-service-strip--note', title: 'Need help?', text: 'We’re here for you', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}

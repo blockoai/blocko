@@ -1,0 +1,44 @@
+{% block 'blko-brand-hero' %}
+{% endblock %}
+
+{% block 'blko-brand-archetype', child_count: 5 %}
+  {% block 'blko-brand-archetype--trait', trait: 'Bold', item_index: 1, item_count: 5 %}{% endblock %}
+  {% block 'blko-brand-archetype--trait', trait: 'Playful', item_index: 2, item_count: 5 %}{% endblock %}
+  {% block 'blko-brand-archetype--trait', trait: 'Bubbly', item_index: 3, item_count: 5 %}{% endblock %}
+  {% block 'blko-brand-archetype--trait', trait: 'Honest', item_index: 4, item_count: 5 %}{% endblock %}
+  {% block 'blko-brand-archetype--trait', trait: 'Generous', item_index: 5, item_count: 5 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-brand-palette' %}
+{% endblock %}
+
+{% block 'blko-brand-typography' %}
+{% endblock %}
+
+{% block 'blko-brand-logo-usage', child_count: 6 %}
+  {% block 'blko-brand-logo-usage--do', text: 'Use the primary wordmark on light surfaces and the inverse on dark ones.', item_index: 1, item_count: 6 %}{% endblock %}
+  {% block 'blko-brand-logo-usage--do', text: 'Keep the shadow and bubbles in the accent colour, never a third colour.', item_index: 2, item_count: 6 %}{% endblock %}
+  {% block 'blko-brand-logo-usage--do', text: 'Place the logo on calm areas of a photograph with enough contrast.', item_index: 3, item_count: 6 %}{% endblock %}
+  {% block 'blko-brand-logo-usage--dont', text: 'Do not stretch, rotate or outline the wordmark.', item_index: 4, item_count: 6 %}{% endblock %}
+  {% block 'blko-brand-logo-usage--dont', text: 'Do not remove the shadow, recolour the bubbles or change the offset direction.', item_index: 5, item_count: 6 %}{% endblock %}
+  {% block 'blko-brand-logo-usage--dont', text: 'Do not set the logo on a busy pattern or low-contrast photograph.', item_index: 6, item_count: 6 %}{% endblock %}
+{% endblock %}
+
+{%- capture kv_2 -%}{% raw %}Talk like the friend who always has the good snacks and tells you where she got them. No lectures, no ranking people's habits.{% endraw %}{%- endcapture -%}
+{% block 'blko-brand-voice', child_count: 9 %}
+  {% block 'blko-brand-voice--principle', title: 'Bubbly, never bossy', text: 'Big headlines, short lines, the odd exclamation mark. Energy comes from rhythm and confidence, not from shouting at people.', item_index: 1, item_count: 9 %}{% endblock %}
+  {% block 'blko-brand-voice--principle', title: 'Joke, then the facts', text: 'Land the grin first, then say what is in the can. Never let a gag hide the fiber count or a price.', item_index: 2, item_count: 9 %}{% endblock %}
+  {% block 'blko-brand-voice--principle', title: 'Friend, not guru', text: kv_2, item_index: 3, item_count: 9 %}{% endblock %}
+  {% block 'blko-brand-voice--write', text: 'Cherry, a squeeze of lime and 9g of fiber. Cold in ten minutes.', item_index: 4, item_count: 9 %}{% endblock %}
+  {% block 'blko-brand-voice--write', text: 'Your fridge called. It wants better soda.', item_index: 5, item_count: 9 %}{% endblock %}
+  {% block 'blko-brand-voice--write', text: 'Subscribe and save. Skip or cancel whenever.', item_index: 6, item_count: 9 %}{% endblock %}
+  {% block 'blko-brand-voice--avoid', text: 'Be the healthiest person in the room', item_index: 7, item_count: 9 %}{% endblock %}
+  {% block 'blko-brand-voice--avoid', text: 'Revolutionary formula, unbeatable results', item_index: 8, item_count: 9 %}{% endblock %}
+  {% block 'blko-brand-voice--avoid', text: 'Cure your gut in one can', item_index: 9, item_count: 9 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-brand-imagery', child_count: 3 %}
+  {% block 'blko-brand-imagery--direction', title: 'Cold cans, warm days', text: 'Picnics, patios, bike rides and road trips. Friends mid-laugh with a can in hand, never posed stiffly.', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-brand-imagery--direction', title: 'Hard sun, pastel colour', text: 'Strong daylight against sky blue, lime and cherry pink. Shadows stay crisp, like the offset shadow in the logo.', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-brand-imagery--direction', title: 'Cans in the splash', text: 'Cans on ice, wet tile and fruit slices, with real droplets and bubbles. Close, tactile, slightly imperfect.', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}

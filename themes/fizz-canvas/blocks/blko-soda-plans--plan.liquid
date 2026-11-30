@@ -1,0 +1,25 @@
+{% doc %}
+  One plan card of the soda plans block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li class="blko-soda-plans__card" style="background:{{ color }}" {{ block.shopify_attributes }}>
+  {%- if badge != blank -%}<span class="blko-soda-plans__badge">{{ badge | escape }}</span>{%- endif -%}
+  <h3>{{ title | escape }}</h3>
+  <p>{{ text | escape }}</p>
+  {%- if button_label != blank -%}<a href="{{ button_url }}">{{ button_label | escape }}</a>{%- endif -%}
+</li>
+
+{% schema %}
+{
+  "name": "Plan",
+  "settings": [
+    {"type": "color", "id": "color", "label": "Card color", "default": "#ffffff"},
+    {"type": "text", "id": "badge", "label": "Badge", "default": "Save 15%"},
+    {"type": "text", "id": "title", "label": "Title", "default": "Every 4 weeks"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "A box lands about when the last one runs out."},
+    {"type": "text", "id": "button_label", "label": "Button label", "default": "Choose plan"},
+    {"type": "url", "id": "button_url", "label": "Button link"}
+  ]
+}
+{% endschema %}

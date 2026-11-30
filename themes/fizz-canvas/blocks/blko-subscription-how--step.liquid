@@ -1,0 +1,17 @@
+{% doc %}
+  One step of the subscription how-it-works block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li {{ block.shopify_attributes }}><span>{{ number | escape }}</span><h3>{{ title | escape }}</h3><p>{{ text | escape | newline_to_br }}</p></li>
+
+{% schema %}
+{
+  "name": "Step",
+  "settings": [
+    {"type": "text", "id": "number", "label": "Number", "default": "01"},
+    {"type": "text", "id": "title", "label": "Title", "default": "Pick your flavors"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Choose your cans, packs or variety."}
+  ]
+}
+{% endschema %}

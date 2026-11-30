@@ -1,0 +1,39 @@
+{% doc %}
+  Fizz product comparison table block (ported from sections/blko-global-compare-page.liquid). Each child renders its header cell plus one cell per row into a hidden staging row; a small script distributes the cells into the table rows.
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><blko-global><section class="blko-global-page blko-global-compare" data-global-compare data-blko-compare="{{ block.id }}"><div class="blko-global-page__intro"><p class="blko-global-kicker">{{ kicker | escape }}</p><h1>{{ heading | escape }}</h1><p>{{ text | escape | newline_to_br }}</p></div><div class="blko-global-compare__scroll"><table><thead><tr data-blko-compare-head><th scope="col">{{ details_label | escape }}</th></tr></thead><tbody><tr data-blko-compare-row="finish"><th scope="row">{{ finish_label | escape }}</th></tr><tr data-blko-compare-row="coverage"><th scope="row">{{ coverage_label | escape }}</th></tr><tr data-blko-compare-row="best_for"><th scope="row">{{ best_for_label | escape }}</th></tr><tr data-blko-compare-row="price"><th scope="row">{{ price_label | escape }}</th></tr></tbody></table><table hidden data-blko-compare-stage><tbody><tr>{{ content }}</tr></tbody></table></div><div class="blko-global-empty-state" data-global-compare-empty hidden><p class="blko-global-kicker">{{ empty_kicker | escape }}</p><h2>{{ empty_heading | escape }}</h2><a class="blko-button" href="{{ routes.all_products_collection_url | escape }}">{{ button_label | escape }}</a></div></section></blko-global></div>
+<script>
+  (function () {
+    var root = document.querySelector('[data-blko-compare="{{ block.id }}"]');
+    if (!root) return;
+    var stage = root.querySelector('[data-blko-compare-stage]');
+    var head = root.querySelector('[data-blko-compare-head]');
+    stage.querySelectorAll('th[data-global-compare-column]').forEach(function (el) { head.appendChild(el); });
+    stage.querySelectorAll('td[data-blko-compare-cell]').forEach(function (el) {
+      var row = root.querySelector('[data-blko-compare-row="' + el.getAttribute('data-blko-compare-cell') + '"]');
+      if (row) row.appendChild(el);
+    });
+    stage.remove();
+  })();
+</script>
+<script type="module" src="{{ 'blko-global.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Product comparison",
+  "settings": [
+    {"type": "text", "id": "kicker", "label": "Kicker", "default": "Compare flavors"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Find the fizz that fits."},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Compare the flavors side by side, then choose the one that suits your sip."},
+    {"type": "text", "id": "details_label", "label": "Details label", "default": "Details"},
+    {"type": "text", "id": "finish_label", "label": "Finish label", "default": "Fizz level"},
+    {"type": "text", "id": "coverage_label", "label": "Coverage label", "default": "Flavor"},
+    {"type": "text", "id": "best_for_label", "label": "Best for label", "default": "Best for"},
+    {"type": "text", "id": "price_label", "label": "Price label", "default": "Price"},
+    {"type": "text", "id": "empty_kicker", "label": "Empty kicker", "default": "No products to compare"},
+    {"type": "text", "id": "empty_heading", "label": "Empty heading", "default": "Add a few flavors to see them side by side."},
+    {"type": "text", "id": "button_label", "label": "Button label", "default": "Browse products"}
+  ]
+}
+{% endschema %}

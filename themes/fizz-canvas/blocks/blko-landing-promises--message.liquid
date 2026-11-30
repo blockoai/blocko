@@ -1,0 +1,19 @@
+{% doc %}
+  One message span of the promises band.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<span {{ block.shopify_attributes }}>{{ text | escape }}</span>
+{% schema %}
+{
+  "name": "Message",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "NATURAL INGREDIENTS"
+    }
+  ]
+}
+{% endschema %}

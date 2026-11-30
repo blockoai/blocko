@@ -1,0 +1,32 @@
+{% doc %}
+  One result-type tab link (moved into place by the parent block).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<a{% if type == 'all' %} href="{{ routes.search_url | escape }}?q={{ search.terms | url_encode }}"{% else %} href="{{ routes.search_url | escape }}?q={{ search.terms | url_encode }}&type={{ type | escape }}"{% endif %}{% if type == 'all' %}{% if search.types == blank %} aria-current="page"{% endif %}{% else %}{% if search.types.first == type %} aria-current="page"{% endif %}{% endif %} data-sbsr-tab {{ block.shopify_attributes }}>{{ label | escape }}</a>
+
+{% schema %}
+{
+  "name": "Result tab",
+  "settings": [
+    {
+      "type": "text",
+      "id": "type",
+      "label": "Search type",
+      "default": "all"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "All"
+    },
+    {
+      "type": "text",
+      "id": "key",
+      "label": "Tab key",
+      "default": "all"
+    }
+  ]
+}
+{% endschema %}

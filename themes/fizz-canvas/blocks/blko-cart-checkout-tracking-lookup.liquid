@@ -1,0 +1,25 @@
+{% doc %}
+  Fizz order tracking lookup block (ported from sections/blko-cart-checkout-tracking-lookup.liquid). Children: --step.
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><blko-cart-checkout><blko-cart-drawer><section class="blko-cart-checkout-tracking"><div><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h1>{{ heading | escape }}</h1><p>{{ text | escape | newline_to_br }}</p><form data-cart-checkout-tracking-live data-api="{{ settings.blocko_api_base | escape }}" data-found="{{ found_message | escape }}" data-error="{{ error_message | escape }}" data-unavailable="{{ unavailable_message | escape }}"><label for="tracking-order">{{ order_label | escape }}</label><input id="tracking-order" name="order" autocomplete="off" placeholder="{{ order_placeholder | escape }}" required><label for="tracking-email">{{ email_label | escape }}</label><input id="tracking-email" name="email" type="email" autocomplete="email" placeholder="{{ email_placeholder | escape }}" required><button class="blko-button" type="submit">{{ button_label | escape }}</button><p data-cart-checkout-tracking-message aria-live="polite"></p></form></div><ol class="blko-cart-checkout-timeline" data-cart-checkout-timeline hidden>{{ content }}</ol></section></blko-cart-drawer></blko-cart-checkout></div>
+<script type="module" src="{{ 'blko-cart-drawer.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-cart-checkout.js' | asset_url }}"></script>
+{% schema %}
+{
+  "name": "Order tracking lookup",
+  "settings": [
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Order tracking"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Follow your delivery."},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Enter the details from your confirmation email to see the latest status."},
+    {"type": "text", "id": "found_message", "label": "Found message", "default": "Your latest shipment status is shown."},
+    {"type": "text", "id": "error_message", "label": "Error message", "default": "We could not find that order. Check the details and try again."},
+    {"type": "text", "id": "unavailable_message", "label": "Unavailable message", "default": "Order tracking is not available for this store yet. Please use the link in your shipping confirmation email."},
+    {"type": "text", "id": "order_label", "label": "Order label", "default": "Order number"},
+    {"type": "text", "id": "order_placeholder", "label": "Order placeholder", "default": "e.g. B-10482"},
+    {"type": "text", "id": "email_label", "label": "Email label", "default": "Email address"},
+    {"type": "text", "id": "email_placeholder", "label": "Email placeholder", "default": "Your email"},
+    {"type": "text", "id": "button_label", "label": "Button label", "default": "Track order"}
+  ]
+}
+{% endschema %}

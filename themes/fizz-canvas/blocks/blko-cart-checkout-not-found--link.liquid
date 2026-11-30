@@ -1,0 +1,15 @@
+{% doc %}
+  Not-found page item: one destination link.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<a href="{{ url | default: '#shop' }}" {{ block.shopify_attributes }}>{{ label | escape }}</a>
+{% schema %}
+{
+  "name": "Destination link",
+  "settings": [
+    {"type": "url", "id": "url", "label": "Url"},
+    {"type": "text", "id": "label", "label": "Label", "default": "Shop all"}
+  ]
+}
+{% endschema %}

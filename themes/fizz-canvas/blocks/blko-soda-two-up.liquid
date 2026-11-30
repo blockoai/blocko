@@ -1,0 +1,19 @@
+{% doc %}
+  Fizz two-up tiles (ported from sections/blko-soda-two-up.liquid). Items come from child blocks via content.
+  @param {number} [child_count]
+{% enddoc %}
+<section class="blko-soda-twoup" style="background:{{ bg }};color:{{ text_color }}">
+  <div class="blko-soda-twoup__grid">
+    {{ content }}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Soda 2-up",
+  "settings": [
+    {"type": "color", "id": "bg", "label": "Background", "default": "#f3e8cd"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"}
+  ]
+}
+{% endschema %}

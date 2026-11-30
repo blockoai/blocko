@@ -1,0 +1,19 @@
+{% doc %}
+  One "dont" list item.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li data-usage="dont" {{ block.shopify_attributes }}>{{ text | escape }}</li>
+{% schema %}
+{
+  "name": "Don't",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Stretch or recolour the logo."
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,38 @@
+{% doc %}
+  One flavor filter chip of the store locator.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<button type="button" class="blko-soda-loc__chip" data-flavor="{{ name | handleize }}" aria-pressed="false" style="--chip:{{ color }}" {{ block.shopify_attributes }}>
+  {%- if image != blank -%}{{ image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{%- else -%}{%- assign can_h = can | default: name | handleize -%}<img src="{{ 'fizz-can-' | append: can_h | append: '.svg' | asset_url }}" alt="" width="160" height="160" loading="lazy">{%- endif -%}
+  <span>{{ name | escape }}</span>
+</button>
+{% schema %}
+{
+  "name": "Flavor chip",
+  "settings": [
+    {
+      "type": "text",
+      "id": "name",
+      "label": "Name",
+      "default": "Cherry Pop"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Tile color",
+      "default": "#ffc9d6"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "can",
+      "label": "Can handle (defaults to the flavor name)"
+    }
+  ]
+}
+{% endschema %}

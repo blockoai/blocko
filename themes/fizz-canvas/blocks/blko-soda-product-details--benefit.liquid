@@ -1,0 +1,24 @@
+{% doc %}
+  One benefit icon of the product details block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<div data-blko-benefit {{ block.shopify_attributes }}>
+    {%- case icon -%}
+      {%- when 'leaf' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19c3-5 6-8 11-10"/></svg>
+      {%- when 'drop' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>
+      {%- when 'smile' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 13c1.5 2 6.5 2 8 0M9 9.5h.01M15 9.5h.01"/></svg>
+      {%- else -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
+    {%- endcase -%}
+  <b>{{ title | escape }}</b><span>{{ text | escape }}</span>
+</div>
+{% schema %}
+{
+  "name": "Benefit icon",
+  "settings": [
+    {"type": "select", "id": "icon", "label": "Icon", "default": "leaf", "options": [{"value": "leaf", "label": "Leaf"}, {"value": "drop", "label": "Drop"}, {"value": "smile", "label": "Smile"}, {"value": "star", "label": "Star"}]},
+    {"type": "text", "id": "title", "label": "Title", "default": "Plant fiber"},
+    {"type": "text", "id": "text", "label": "Text", "default": "Prebiotic fiber from plants"}
+  ]
+}
+{% endschema %}

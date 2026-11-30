@@ -1,0 +1,120 @@
+{% doc %}
+  Soda contact page section with channels list and contact form (ported from sections/blko-soda-contact.liquid).
+  @param {number} [child_count]
+{% enddoc %}
+<section class="blko-soda-contact{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
+  <header class="blko-soda-contact__head">
+    <h1>{{ heading | escape }}</h1>
+    <p>{{ text | escape }}</p>
+  </header>
+  {% render 'blko-soda-banner', name: banner, image: image, alt: heading %}
+  <div class="blko-soda-contact__inner">
+    <div class="blko-soda-contact__intro">
+      <ul>
+        {{ content }}
+      </ul>
+    </div>
+    {%- form 'contact', class: 'blko-soda-contact__form' -%}
+      {%- if form.posted_successfully? -%}<p class="blko-soda-contact__ok" role="status">{{ success_text | escape }}</p>{%- endif -%}
+      {%- if form.errors -%}<p class="blko-soda-contact__err" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+      <label><span>{{ name_label | escape }}</span><input type="text" name="contact[name]" autocomplete="name" required></label>
+      <label><span>{{ email_label | escape }}</span><input type="email" name="contact[email]" autocomplete="email" required></label>
+      <label><span>{{ topic_label | escape }}</span>
+        <select name="contact[topic]">
+          {%- assign topic_list = topics | split: ',' -%}
+          {%- for t in topic_list -%}<option value="{{ t | strip | escape }}">{{ t | strip | escape }}</option>{%- endfor -%}
+        </select>
+      </label>
+      <label><span>{{ message_label | escape }}</span><textarea name="contact[body]" rows="5" required></textarea></label>
+      <button type="submit">{{ button_label | escape }}</button>
+    {%- endform -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Soda contact",
+  "settings": [
+    {
+      "type": "color",
+      "id": "wave_color",
+      "label": "Wavy edge color (next section background)"
+    },
+    {
+      "type": "text",
+      "id": "banner",
+      "label": "Banner name (file fizz-banner-NAME.svg in assets)"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Banner image (overrides banner name)"
+    },
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Background",
+      "default": "#ffdcc2"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#0f3b2e"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Say hi."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Intro",
+      "default": "Order question, flavor idea or a stockist inquiry? A real person reads every message."
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name label",
+      "default": "Your name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "topic_label",
+      "label": "Topic label",
+      "default": "Topic"
+    },
+    {
+      "type": "text",
+      "id": "topics",
+      "label": "Topics (comma separated)",
+      "default": "My order, Flavors, Subscriptions, Wholesale, Something else"
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message label",
+      "default": "Message"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Send message"
+    },
+    {
+      "type": "text",
+      "id": "success_text",
+      "label": "Success message",
+      "default": "Thanks! We will reply within one business day."
+    }
+  ]
+}
+{% endschema %}

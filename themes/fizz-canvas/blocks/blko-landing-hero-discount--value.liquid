@@ -1,0 +1,16 @@
+{% doc %}
+  One value card of the values grid block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<article {{ block.shopify_attributes }}><span>{{ number | escape }}</span><h3>{{ title | escape }}</h3><p>{{ text | escape | newline_to_br }}</p></article>
+{% schema %}
+{
+  "name": "Value",
+  "settings": [
+    {"type": "text", "id": "number", "label": "Number", "default": "01"},
+    {"type": "text", "id": "title", "label": "Title", "default": "Make it count"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Plant-based sips that work with your gut-friendly routine, not against it."}
+  ]
+}
+{% endschema %}

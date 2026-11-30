@@ -1,0 +1,24 @@
+{% doc %}
+  One link column of the Fizz footer block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<div {{ block.shopify_attributes }}>
+  <h2>{{ title | escape }}</h2>
+  {%- assign col_links = menu.links -%}
+  {%- if parent_title != blank -%}
+    {%- for top in menu.links -%}{%- if top.title == parent_title -%}{%- assign col_links = top.links -%}{%- endif -%}{%- endfor -%}
+  {%- endif -%}
+  <ul>{%- for link in col_links -%}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{%- endfor -%}{%- if wishlist_label != blank -%}<li><a href="{{ routes.root_url }}pages/wishlist">{{ wishlist_label | escape }}</a></li>{%- endif -%}</ul>
+</div>
+{% schema %}
+{
+  "name": "Link column",
+  "settings": [
+    {"type": "text", "id": "title", "label": "Title", "default": "Shop"},
+    {"type": "link_list", "id": "menu", "label": "Menu", "default": "footer"},
+    {"type": "text", "id": "wishlist_label", "label": "Wishlist link label", "info": "Optional. Adds a link to /pages/wishlist at the end of this column. Leave empty to hide it."},
+    {"type": "text", "id": "parent_title", "label": "Show children of this menu item", "info": "Optional. Type the title of a top-level link (for example Shop) to list only its child links."}
+  ]
+}
+{% endschema %}

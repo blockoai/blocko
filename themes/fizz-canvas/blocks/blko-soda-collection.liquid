@@ -1,0 +1,71 @@
+{% doc %}
+  Soda collection page body with hero, jump pills, grouped product grids and pagination. Renders extra link pills via content.
+  @param {number} [child_count]
+{% enddoc %}
+<section class="blko-soda-coll">
+  <header class="blko-soda-coll__hero" style="background:{{ bg }}">
+    <div class="blko-soda-coll__copy">
+      <h1>{{ collection.title }}</h1>
+      {%- if collection.description != blank -%}<p>{{ collection.description | strip_html }}</p>{%- else -%}<p>{{ fallback_intro }}</p>{%- endif -%}
+    </div>
+    {%- if banner != blank -%}
+      {{ banner | image_url: width: 1600 | image_tag: class: 'blko-soda-coll__banner', loading: 'eager', alt: '' }}
+    {%- else -%}
+      <img class="blko-soda-coll__banner" src="{{ 'fizz-banner-collection-header.svg' | asset_url }}" alt="" width="1600" height="500" loading="eager">
+    {%- endif -%}
+  </header>
+  {%- paginate collection.products by per_page -%}
+    {%- assign line_names = collection.all_types | sort -%}
+    <blko-soda-jump class="blko-soda-coll__jump">
+      <nav class="blko-soda-coll__filters" aria-label="{{ jump_label | escape }}">
+        {%- for line_name in line_names -%}
+          {%- assign group_items = collection.products | where: 'type', line_name -%}
+          {%- if group_items.size > 0 -%}<a class="{% if forloop.first %}is-active{% endif %}" href="#{{ line_name | handleize }}">{{ line_name | escape }}</a>{%- endif -%}
+        {%- endfor -%}
+        {{ content }}
+      </nav>
+    </blko-soda-jump>
+    {%- for line_name in line_names -%}
+      {%- assign group_items = collection.products | where: 'type', line_name -%}
+      {%- if group_items.size > 0 -%}
+        <section class="blko-soda-coll__group" id="{{ line_name | handleize }}" aria-labelledby="h-{{ line_name | handleize }}">
+          <h2 id="h-{{ line_name | handleize }}">{{ line_name | escape }}</h2>
+          <div class="blko-soda-coll__grid">
+            {%- for product in group_items -%}
+              {% render 'blko-soda-product-card', product: product, line: line_name, add_label: add_label, sale_label: sale_label %}
+            {%- endfor -%}
+          </div>
+        </section>
+      {%- endif -%}
+    {%- else -%}
+      <p class="blko-soda-coll__empty">{{ empty_text }}</p>
+    {%- endfor -%}
+    {%- if collection.products.size == 0 -%}<p class="blko-soda-coll__empty">{{ empty_text }}</p>{%- endif -%}
+    {%- if paginate.pages > 1 -%}
+      <nav class="blko-soda-coll__pages" aria-label="Pagination">
+        {%- for part in paginate.parts -%}
+          {%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>{%- else -%}<span aria-current="page">{{ part.title }}</span>{%- endif -%}
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Soda collection",
+  "settings": [
+    {"type": "color", "id": "bg", "label": "Hero background", "default": "#fff0cc"},
+    {"type": "textarea", "id": "fallback_intro", "label": "Intro (when the collection has no description)", "default": "Prebiotic soda with real fruit flavor. Pick a flavor, a pack size, or build your own case."},
+    {"type": "image_picker", "id": "banner", "label": "Header banner (fixed height, cover)"},
+    {"type": "text", "id": "jump_label", "label": "Jump pills label", "default": "Jump to a group"},
+    {"type": "text", "id": "tab_all", "label": "All tab label", "default": "All flavors"},
+    {"type": "text", "id": "handle_all", "label": "All tab collection handle", "default": "drinks"},
+    {"type": "text", "id": "add_label", "label": "Quick add label", "default": "Add 12-pack"},
+    {"type": "text", "id": "sale_label", "label": "Sale badge", "default": "Sale"},
+    {"type": "text", "id": "empty_text", "label": "Empty text", "default": "No products found."},
+    {"type": "range", "id": "per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 48}
+  ]
+}
+{% endschema %}

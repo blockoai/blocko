@@ -1,0 +1,34 @@
+{% doc %}
+  Fizz comparison table (ported from sections/blko-soda-compare.liquid). Rows come from child blocks via content.
+  @param {number} [child_count]
+{% enddoc %}
+<section class="blko-soda-cmp{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
+  <div class="blko-soda-cmp__in">
+    <h2>{{ heading | escape }}</h2>
+    <p>{{ text | escape }}</p>
+    <div class="blko-soda-cmp__card">
+      <table>
+        <thead><tr><th scope="col">{{ col_label | escape }}</th><th scope="col">{{ col_fizz | escape }}</th><th scope="col">{{ col_other | escape }}</th></tr></thead>
+        <tbody>
+          {{ content }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Soda compare table",
+  "settings": [
+    {"type": "color", "id": "bg", "label": "Background", "default": "#fbf3e2"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},
+    {"type": "color", "id": "wave_color", "label": "Wavy edge color (next section's background)"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Fizz vs regular soda"},
+    {"type": "textarea", "id": "text", "label": "Intro", "default": "Same fizz. Very different can."},
+    {"type": "text", "id": "col_label", "label": "First column", "default": "Per 12 fl oz can"},
+    {"type": "text", "id": "col_fizz", "label": "Fizz column", "default": "Fizz"},
+    {"type": "text", "id": "col_other", "label": "Other column", "default": "Regular soda"}
+  ]
+}
+{% endschema %}

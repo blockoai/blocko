@@ -1,0 +1,15 @@
+{% doc %}
+  One timeline step of the order tracking lookup block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li{% if item_index == 1 %} class="blko-is-complete"{% elsif item_index == 2 %} class="is-active"{% endif %} {{ block.shopify_attributes }}><span>{{ item_index }}</span><div><strong>{{ title | escape }}</strong><p>{{ text | escape }}</p></div></li>
+{% schema %}
+{
+  "name": "Timeline step",
+  "settings": [
+    {"type": "text", "id": "title", "label": "Title", "default": "Order confirmed"},
+    {"type": "text", "id": "text", "label": "Text", "default": "We received your order."}
+  ]
+}
+{% endschema %}

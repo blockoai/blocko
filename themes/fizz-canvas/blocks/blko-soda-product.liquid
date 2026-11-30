@@ -1,0 +1,144 @@
+{% doc %}
+  Soda product page: gallery, flavor switcher, variants, subscription selector, add to cart, perks and sticky bar. Renders subscription perks via content.
+  @param {number} [child_count]
+{% enddoc %}
+{%- assign current = product.selected_or_first_available_variant -%}
+{%- assign tile_bg = product.metafields.fizz.tile_bg.value | default: tile_bg -%}
+{%- assign flavor_accent = product.metafields.fizz.accent.value | default: accent -%}
+<div class="blko-soda-pdpwrap" data-flavor-scope style="--tile-bg:{{ tile_bg }};--flv-accent:{{ flavor_accent }}">
+<blko-soda-product class="blko-soda-pdp">
+  <div class="blko-soda-pdp__gallery">
+    {% render 'blko-soda-tile', product: product, size: 'gallery', loading: 'eager', attrs: 'data-main-image' %}
+    {%- if product.images.size > 1 -%}
+      <div class="blko-soda-pdp__thumbs">
+        {%- for image in product.images -%}
+          <button type="button" data-thumb="{{ image | image_url: width: 1200 }}" class="{% if forloop.first %}is-active{% endif %}" aria-label="{{ image_label | escape }} {{ forloop.index }}">
+            {% render 'blko-soda-tile', product: product, image: image, size: 'thumb' %}
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+  <div class="blko-soda-pdp__info">
+    <p class="blko-soda-pdp__line">{{ product.type }}</p>
+    {%- assign flavors = collections[flavor_collection].products -%}
+    {%- if flavors.size > 1 -%}
+      <details class="blko-soda-flavor">
+        <summary><span class="blko-soda-flavor__dot">{% if product.featured_image %}<img src="{{ product.featured_image | image_url: width: 80 }}" alt="" width="24" height="24" loading="lazy">{% endif %}</span><span>{{ flavor_label | escape }}: <b>{{ product.title }}</b></span></summary>
+        <ul>
+          {%- for f in flavors -%}
+            <li><a href="{{ f.url }}"{% if f.id == product.id %} aria-current="true"{% endif %}><span class="blko-soda-flavor__dot" style="--tile-bg:{{ f.metafields.fizz.tile_bg.value | default: tile_bg }}">{% if f.featured_image %}<img src="{{ f.featured_image | image_url: width: 80 }}" alt="" width="24" height="24" loading="lazy">{% endif %}</span>{{ f.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </details>
+    {%- endif -%}
+    <h1>{{ product.title }}</h1>
+    {%- capture stars -%}{% render 'blko-soda-stars', product: product %}{%- endcapture -%}
+    {%- if stars != blank -%}<p class="blko-soda-pdp__rating">{{ stars }}</p>{%- endif -%}
+    <p class="blko-soda-pdp__price"><span data-price>{{ current.price | money }}</span> <s data-compare{% unless current.compare_at_price > current.price %} hidden{% endunless %}>{{ current.compare_at_price | money }}</s></p>
+    <div class="blko-soda-pdp__desc">{{ product.description | strip_html | truncatewords: 40 }}</div>
+    {%- form 'product', product, data-product-form: '' -%}
+      {%- capture variants_json -%}[
+        {%- for v in product.variants -%}
+          {"id":{{ v.id }},"options":{{ v.options | json }},"available":{{ v.available | json }},"price":{{ v.price | money | json }},"compare":{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | json }}{% else %}""{% endif %},"plans":{
+            {%- for a in v.selling_plan_allocations -%}
+              {%- assign unit_price = a.per_delivery_price | default: a.price -%}
+              {%- assign pct = 0 -%}
+              {%- if v.price > 0 and unit_price < v.price -%}{%- assign pct = v.price | minus: unit_price | times: 100.0 | divided_by: v.price | round -%}{%- endif -%}
+              "{{ a.selling_plan.id }}":{"price":{{ unit_price | money | json }},"pct":{{ pct }}}{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]{%- endcapture -%}
+      <script type="application/json" data-variants>{{ variants_json }}</script>
+      <input type="hidden" name="id" value="{{ current.id }}">
+      {%- unless product.has_only_default_variant -%}
+        {%- for option in product.options_with_values -%}
+          <fieldset class="blko-soda-pdp__option">
+            <legend>{{ option.name }}</legend>
+            <div>
+              {%- for value in option.values -%}
+                <input type="radio" data-option id="blko-o{{ option.position }}-{{ forloop.index }}" name="options[{{ option.name | escape }}]" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                <label for="blko-o{{ option.position }}-{{ forloop.index }}">{{ value }}</label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endfor -%}
+      {%- endunless -%}
+      {%- if product.selling_plan_groups.size > 0 -%}
+        {%- assign first_alloc = current.selling_plan_allocations.first -%}
+        {%- assign first_unit = first_alloc.per_delivery_price | default: first_alloc.price | default: current.price -%}
+        {%- assign save_pct = current.price | minus: first_unit | times: 100.0 | divided_by: current.price | round -%}
+        {%- assign sub_default = default_subscribe | default: false -%}
+        {%- if product.requires_selling_plan %}{% assign sub_default = true %}{% endif -%}
+        <div class="blko-soda-purchase" data-purchase data-save-label="{{ save_label | escape }}" data-required="{{ product.requires_selling_plan }}"{% if current.selling_plan_allocations.size == 0 %} hidden{% endif %}>
+          {%- unless product.requires_selling_plan -%}
+          <label class="blko-soda-purchase__opt">
+            <span class="blko-soda-purchase__row"><input type="radio" name="purchase_type" value="once" {% unless sub_default %}checked{% endunless %} data-purchase-type> {{ one_time_label }}<span class="blko-soda-purchase__price" data-once-price>{{ current.price | money }}</span></span>
+          </label>
+          {%- endunless -%}
+          <label class="blko-soda-purchase__opt">
+            <span class="blko-soda-purchase__row"><input type="radio" name="purchase_type" value="sub" {% if sub_default %}checked{% endif %} data-purchase-type> {{ subscribe_label }} <span class="blko-soda-purchase__save" data-save{% unless save_pct > 0 %} hidden{% endunless %}>{{ save_label }} {{ save_pct }}%</span><span class="blko-soda-purchase__price" data-sub-price>{{ first_unit | money }}</span></span>
+            <span class="blko-soda-purchase__freq" data-freq {% unless sub_default %}hidden{% endunless %}>
+              <label for="blko-plan">{{ frequency_label }}</label>
+              <select id="blko-plan" data-plan-select>
+                {%- for group in product.selling_plan_groups -%}
+                  <optgroup label="{{ group.name | escape }}">
+                    {%- for plan in group.selling_plans -%}<option value="{{ plan.id }}" data-name="{{ plan.name | escape }}">{{ plan.name | escape }}</option>{%- endfor -%}
+                  </optgroup>
+                {%- endfor -%}
+              </select>
+            </span>
+          </label>
+          <input type="hidden" name="selling_plan" value="" data-selling-plan disabled>
+        </div>
+      {%- endif -%}
+      <div class="blko-soda-buy">
+      <button type="submit" class="blko-soda-pdp__add" data-submit data-add="{{ add_label }}" data-sold="{{ sold_label }}" {% unless current.available %}disabled{% endunless %}>{% if current.available %}{{ add_label }}{% else %}{{ sold_label }}{% endif %}</button>
+      {% render 'blko-soda-wish', product: product %}
+      </div>
+      {{ form | payment_button }}
+    {%- endform -%}
+    <p class="blko-soda-pdp__ship">{{ shipping_note }}</p>
+    {%- if child_count > 0 -%}
+      <div class="blko-soda-perks">
+        <h2>{{ perks_heading | escape }}</h2>
+        <ul>{{ content }}</ul>
+      </div>
+    {%- endif -%}
+  </div>
+  <div class="blko-soda-sticky" data-sticky aria-hidden="true">
+    <div class="blko-soda-sticky__in">
+      <span class="blko-soda-sticky__thumb" style="--tile-bg:{{ tile_bg }}">{% if product.featured_image %}<img src="{{ product.featured_image | image_url: width: 120 }}" alt="" width="40" height="40" loading="lazy">{% endif %}</span>
+      <b class="blko-soda-sticky__name">{{ product.title }}</b>
+      <span class="blko-soda-sticky__opt" data-sticky-opt>{{ current.title }}</span>
+      <span class="blko-soda-sticky__price"><s data-sticky-compare{% unless current.compare_at_price > current.price %} hidden{% endunless %}>{{ current.compare_at_price | money }}</s><b data-sticky-price>{{ current.price | money }}</b></span>
+      {% render 'blko-soda-wish', product: product, icon: true %}
+      <button type="button" class="blko-soda-sticky__btn" data-sticky-add tabindex="-1"{% unless current.available %} disabled{% endunless %}>{% if current.available %}{{ add_label }}{% else %}{{ sold_label }}{% endif %}</button>
+    </div>
+  </div>
+</blko-soda-product>
+</div>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Soda product",
+  "settings": [
+    {"type": "color", "id": "tile_bg", "label": "Page and tile tint (fallback)", "default": "#fde1e3", "info": "Per product: metafield fizz.tile_bg (color)."},
+    {"type": "color", "id": "accent", "label": "Hover shadow color (fallback)", "default": "#ffd0d6", "info": "Per product: metafield fizz.accent (color)."},
+    {"type": "text", "id": "flavor_collection", "label": "Flavor switcher collection handle", "default": "drinks", "info": "Lists this collection's products in the flavor dropdown."},
+    {"type": "text", "id": "flavor_label", "label": "Flavor switcher label", "default": "Flavor"},
+    {"type": "text", "id": "image_label", "label": "Thumbnail label", "default": "Image"},
+    {"type": "text", "id": "one_time_label", "label": "One-time label", "default": "One-time purchase"},
+    {"type": "text", "id": "subscribe_label", "label": "Subscribe label", "default": "Subscribe & Save"},
+    {"type": "text", "id": "save_label", "label": "Save label", "default": "Save"},
+    {"type": "text", "id": "frequency_label", "label": "Frequency label", "default": "Delivery frequency"},
+    {"type": "text", "id": "add_label", "label": "Add to cart label", "default": "Add to cart"},
+    {"type": "text", "id": "sold_label", "label": "Sold out label", "default": "Sold out"},
+    {"type": "text", "id": "shipping_note", "label": "Shipping note", "default": "Free shipping over $35. Pause or cancel any time."},
+    {"type": "checkbox", "id": "default_subscribe", "label": "Default to subscription", "default": false, "info": "Preselects Subscribe & Save when the product has a selling plan. Plans, prices and percentages come from the product's selling plan groups (Shopify Subscriptions); the selector hides itself when there are none."},
+    {"type": "text", "id": "perks_heading", "label": "Perks heading", "default": "How subscription works"}
+  ]
+}
+{% endschema %}

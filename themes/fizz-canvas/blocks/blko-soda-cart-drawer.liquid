@@ -1,0 +1,229 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-cart-drawer.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+{%- assign threshold = free_shipping_threshold | times: 100 -%}
+<div class="blko-soda-drawer" id="CartDrawer" data-cart-drawer role="dialog" aria-modal="true" aria-label="{{ title | escape }}">
+  <div class="blko-soda-drawer__overlay" data-cart-close></div>
+  <aside class="blko-soda-drawer__panel">
+    {%- if bubbles -%}
+      <div class="blko-soda-drawer__bubbles" aria-hidden="true">
+        <i style="--x:8%;--s:14px;--d:9s;--l:0s"></i><i style="--x:22%;--s:22px;--d:12s;--l:2s"></i><i style="--x:38%;--s:10px;--d:8s;--l:4s"></i><i style="--x:52%;--s:18px;--d:11s;--l:1s"></i><i style="--x:66%;--s:12px;--d:10s;--l:5s"></i><i style="--x:78%;--s:24px;--d:13s;--l:3s"></i><i style="--x:90%;--s:16px;--d:9s;--l:6s"></i>
+      </div>
+    {%- endif -%}
+    <div data-drawer-content data-count="{{ cart.item_count }}">
+      <div class="blko-soda-drawer__head">
+        <h2>{{ title }}{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}</h2>
+        <button type="button" class="blko-soda-drawer__close" data-cart-close aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="blko-soda-drawer__scroll">
+        {%- if threshold > 0 -%}
+          {%- assign left = threshold | minus: cart.total_price -%}
+          {%- assign pct = cart.total_price | times: 100 | divided_by: threshold -%}
+          {%- if pct > 100 %}{% assign pct = 100 %}{% endif -%}
+          {%- assign left_money = left | money -%}
+          <div class="blko-soda-ship">
+            <p>{%- if left > 0 -%}{{ ship_away | replace: '[amount]', left_money }}{%- else -%}{{ ship_done }}{%- endif -%}</p>
+            <div class="blko-soda-ship__track"><span style="width:{{ pct }}%"></span></div>
+          </div>
+        {%- endif -%}
+        {%- if cart.item_count > 0 and promo_text != blank -%}
+          {%- if cart.cart_level_discount_applications.size > 0 or cart.total_discount > 0 -%}<p class="blko-soda-dpromo">{{ promo_text }}</p>{%- endif -%}
+        {%- endif -%}
+        <div class="blko-soda-drawer__items">
+          {%- for item in cart.items -%}
+            <div class="blko-soda-line">
+              <a class="blko-soda-line__img" href="{{ item.url }}">{% if item.image %}<img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="72" height="120" loading="lazy">{% else %}{% render 'blko-fizz-fallback', kind: 'can', n: item.product.id, alt: item.title, class: 'blko-fizz-fb' %}{% endif %}</a>
+              <div class="blko-soda-line__body">
+                <a class="blko-soda-line__title" href="{{ item.url }}">{{ item.product.title }}</a>
+                {%- unless item.product.has_only_default_variant -%}<p class="blko-soda-line__meta">{{ item.variant.title }}</p>{%- endunless -%}
+                {%- if item.selling_plan_allocation -%}<p class="blko-soda-line__meta">{{ subscription_label }}: {{ item.selling_plan_allocation.selling_plan.name }}</p>{%- endif -%}
+                {%- for property in item.properties -%}{%- assign first_char = property.first | slice: 0 -%}{%- if first_char != '_' and property.last != blank -%}<p class="blko-soda-line__meta">{{ property.first }}: {{ property.last }}</p>{%- endif -%}{%- endfor -%}
+                <div class="blko-soda-line__qty">
+                  <button type="button" data-qty="{{ item.key }}" data-to="{{ item.quantity | minus: 1 }}" aria-label="Decrease quantity">&minus;</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" data-qty="{{ item.key }}" data-to="{{ item.quantity | plus: 1 }}" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+              <div class="blko-soda-line__side">
+                <button type="button" class="blko-soda-line__remove" data-qty="{{ item.key }}" data-to="0" aria-label="{{ remove_label | escape }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+                {%- for allocation in item.line_level_discount_allocations -%}<p class="blko-soda-line__disc">{{ allocation.discount_application.title | escape }}</p>{%- endfor -%}
+                <p class="blko-soda-line__price">{% if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money }}</s>{% endif %}{{ item.final_line_price | money }}</p>
+              </div>
+            </div>
+          {%- else -%}
+            <div class="blko-soda-drawer__empty"><p>{{ empty_text }}</p><a class="blko-soda-drawer__btn" href="{{ routes.all_products_collection_url }}">{{ continue_label }}</a></div>
+          {%- endfor -%}
+        </div>
+        {%- if show_recs -%}
+          {%- if cart.item_count > 0 -%}
+            {%- render 'blko-soda-recs', heading: recs_heading, source: recs_source, limit: recs_max, collection: recs_collection, layout: 'row' -%}
+          {%- else -%}
+            {%- render 'blko-soda-recs', heading: recs_empty_heading, source: 'collection', limit: 4, collection: recs_collection, layout: 'grid' -%}
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+      {%- if cart.item_count > 0 -%}
+        <div class="blko-soda-drawer__foot">
+          <svg class="blko-soda-drawer__wave" viewBox="0 0 480 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q30 0 60 12T120 12T180 12T240 12T300 12T360 12T420 12T480 12V24H0Z" fill="currentColor"/></svg>
+          <div class="blko-soda-drawer__foot-in">
+            {%- if cart.cart_level_discount_applications.size > 0 -%}
+              {%- for application in cart.cart_level_discount_applications -%}<p class="blko-soda-drawer__disc"><span>{{ application.title | escape }}</span><span>-{{ application.total_allocated_amount | money }}</span></p>{%- endfor -%}
+            {%- endif -%}
+            <p class="blko-soda-drawer__sub"><span>{{ subtotal_label }}</span><span>{{ cart.total_price | money }}</span></p>
+            <a class="blko-soda-drawer__btn blko-soda-drawer__btn--block" href="{{ routes.root_url | append: 'checkout' }}" data-checkout>{{ checkout_label }}</a>
+            {%- if guarantee != blank -%}<p class="blko-soda-drawer__guarantee">{{ guarantee }}</p>{%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </aside>
+</div>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+
+
+
+{% schema %}
+{
+  "name": "Soda cart drawer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Your Cart"
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold (store currency, 0 hides the bar)",
+      "default": 35
+    },
+    {
+      "type": "text",
+      "id": "ship_away",
+      "label": "Free shipping progress text",
+      "info": "Use [amount] for the remaining amount.",
+      "default": "You are [amount] away from free shipping!"
+    },
+    {
+      "type": "text",
+      "id": "ship_done",
+      "label": "Free shipping unlocked text",
+      "default": "You've unlocked FREE shipping!"
+    },
+    {
+      "type": "text",
+      "id": "promo_text",
+      "label": "Promo strip text",
+      "info": "Shown when a discount is applied to the cart. Leave empty to hide.",
+      "default": "You've unlocked your discount!"
+    },
+    {
+      "type": "text",
+      "id": "subscription_label",
+      "label": "Subscription label",
+      "default": "Subscription"
+    },
+    {
+      "type": "text",
+      "id": "remove_label",
+      "label": "Remove label",
+      "default": "Remove"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty cart text",
+      "default": "Your cart is empty. Let's fix that."
+    },
+    {
+      "type": "text",
+      "id": "continue_label",
+      "label": "Continue shopping label",
+      "default": "Shop flavors"
+    },
+    {
+      "type": "text",
+      "id": "subtotal_label",
+      "label": "Subtotal label",
+      "default": "Subtotal"
+    },
+    {
+      "type": "text",
+      "id": "checkout_label",
+      "label": "Checkout label",
+      "default": "Checkout"
+    },
+    {
+      "type": "text",
+      "id": "guarantee",
+      "label": "Guarantee line",
+      "default": "45-day money-back guarantee"
+    },
+    {
+      "type": "checkbox",
+      "id": "bubbles",
+      "label": "Bubbles overlay",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Recommendations"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_recs",
+      "label": "Show recommendations",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "recs_heading",
+      "label": "Heading",
+      "default": "You may also like"
+    },
+    {
+      "type": "text",
+      "id": "recs_empty_heading",
+      "label": "Heading when the cart is empty",
+      "default": "Start with a favorite"
+    },
+    {
+      "type": "select",
+      "id": "recs_source",
+      "label": "Source",
+      "info": "Related and Complementary use the first cart line. If nothing comes back, the fallback collection is shown.",
+      "options": [
+        {
+          "value": "related",
+          "label": "Related"
+        },
+        {
+          "value": "complementary",
+          "label": "Complementary"
+        },
+        {
+          "value": "collection",
+          "label": "Collection"
+        }
+      ],
+      "default": "related"
+    },
+    {
+      "type": "collection",
+      "id": "recs_collection",
+      "label": "Fallback collection",
+      "info": "Defaults to all products."
+    },
+    {
+      "type": "range",
+      "id": "recs_max",
+      "label": "Max products",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    }
+  ]
+}
+{% endschema %}

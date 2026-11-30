@@ -1,0 +1,19 @@
+{% block 'blko-soda-collection', handle_all: 'drinks', tab_all: 'All drinks', child_count: 5 %}
+  {% block 'blko-soda-collection--filter', label: 'Variety packs', pick_handle: 'variety-packs', item_index: 1, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-collection--filter', label: 'Single flavor packs', pick_handle: 'single-flavor-packs', item_index: 2, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-collection--filter', label: '9g fiber', pick_handle: 'shop-9g-fiber', item_index: 3, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-collection--filter', label: '6g fiber', pick_handle: 'shop-6g-fiber', item_index: 4, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-collection--filter', label: '6g fiber', pick_handle: 'shop-6g-fiber', item_index: 5, item_count: 5 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-collection-faq', eyebrow: 'Fizz questions', heading: 'Quick answers before you buy', child_count: 5 %}
+  {% block 'blko-collection-faq--question', label: 'How much fiber is in a can?', text: 'Every 12 fl oz can has 9g of plant fiber, 2g sugar and 35 calories.', item_index: 1, item_count: 5 %}{% endblock %}
+  {% block 'blko-collection-faq--question', label: 'Are there artificial sweeteners?', text: 'No. Sweetness comes from fruit juice and botanicals, and the ingredient list stays short.', item_index: 2, item_count: 5 %}{% endblock %}
+  {% block 'blko-collection-faq--question', label: 'What are the flavor families?', text: 'Citrus is bright and zesty, Berry is jammy, Tropical is sunny, Classic is nostalgic and Spicy has a ginger kick.', item_index: 3, item_count: 5 %}{% endblock %}
+  {% block 'blko-collection-faq--question', label: 'How should I store my cans?', text: 'Keep them cool and dry, then chill before opening. Unopened cans stay fizzy for months.', item_index: 4, item_count: 5 %}{% endblock %}
+  {% block 'blko-collection-faq--question', label: 'Where does Fizz ship from?', text: 'Every pack is packed and shipped from our own warehouse, so we can check each order ourselves.', item_index: 5, item_count: 5 %}{% endblock %}
+{% endblock %}
+
+{%- capture kv_10 -%}{% raw %}10% off your first order{% endraw %}{%- endcapture -%}
+{% block 'blko-newsletter', eyebrow: kv_10, heading: 'Join the Fizz Club', message: 'New flavor drops, fridge deals and the odd cheeky pun. Once a week, no spam.', button_label: 'Get my code' %}
+{% endblock %}

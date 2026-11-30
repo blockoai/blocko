@@ -1,0 +1,36 @@
+{% block 'blko-soda-page-hero', bg: '#d8f0ff', text_color: '#0f3b2e', wave_color: '#fbf3e2', eyebrow: 'Why Fizz', heading: 'Soda, but make it good for you.', text: 'Real fruit, 2g of sugar and 9g of prebiotic fiber in every can. All the fun, a lot less of the guilt.', button_label: 'Shop flavors', button_url: '/collections/all', banner: 'why-fizz' %}
+{% endblock %}
+
+{% block 'blko-soda-compare', bg: '#fbf3e2', text_color: '#0f3b2e', wave_color: '#ffc9d6', heading: 'Fizz vs regular soda', text: 'Same fizz. Very different can.', col_label: 'Per 12 fl oz can', col_fizz: 'Fizz', col_other: 'Regular soda', child_count: 5 %}
+  {% block 'blko-soda-compare--row', label: 'Sugar', fizz: '2g', other: 'About 39g', item_index: 1, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-compare--row', label: 'Fiber', fizz: '9g', other: '0g', item_index: 2, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-compare--row', label: 'Sweetener', fizz: 'Real fruit juice', other: 'High fructose corn syrup', item_index: 3, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-compare--row', label: 'Artificial colors', fizz: 'None', other: 'Often', item_index: 4, item_count: 5 %}{% endblock %}
+  {% block 'blko-soda-compare--row', label: 'Prebiotics', fizz: 'Chicory root fiber', other: 'None', item_index: 5, item_count: 5 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-story-impact', bg: '#ffc9d6', text_color: '#0f3b2e', wave_color: '#fbf3e2', heading: 'Fizz by the numbers', text: 'Every can swaps added sugar for fiber and fruit.', footnote: '*Typical values per 12 fl oz can. Check each label for exact numbers.', child_count: 4 %}
+  {% block 'blko-soda-story-impact--stat', number: '2g', label: 'Sugar per can', item_index: 1, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-story-impact--stat', number: '9g', label: 'Prebiotic fiber*', item_index: 2, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-story-impact--stat', number: '8', label: 'Fruity flavors', item_index: 3, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-story-impact--stat', number: '0', label: 'Artificial sweeteners', item_index: 4, item_count: 4 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-cards', bg: '#fbf3e2', text_color: '#0f3b2e', wave_color: '#fff3b0', heading: 'Short list. Real stuff.', text: 'If you cannot picture it growing somewhere, it is not in Fizz.', columns: 4, child_count: 4 %}
+  {% block 'blko-soda-cards--card', color: '#ffc9d6', can: 'cherry-pop', title: 'Real fruit juice', text: 'Pressed fruit gives the flavor, not a lab.', item_index: 1, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-cards--card', color: '#fff3b0', can: 'mango-tango', title: 'Chicory fiber', text: 'Prebiotic fiber from chicory root.', item_index: 2, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-cards--card', color: '#d8f0ff', can: 'mint-mojito', title: 'Sparkling water', text: 'Cold, crisp, first on the label.', item_index: 3, item_count: 4 %}{% endblock %}
+  {% block 'blko-soda-cards--card', color: '#c8f1dd', can: 'lemon-lime-zing', title: 'Botanicals', text: 'A touch of mint, ginger and lime peel.', item_index: 4, item_count: 4 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-social-grid', bg: '#fff3b0', text_color: '#0f3b2e', wave_color: '#cdf26b', heading: 'Fizz in the wild', text: 'Cans on porches, picnics and desks. Tag us to be featured.', child_count: 6 %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-1', alt: 'Fizz cans in the wild', item_index: 1, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-2', alt: 'Fizz cans in the wild', item_index: 2, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-3', alt: 'Fizz cans in the wild', item_index: 3, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-4', alt: 'Fizz cans in the wild', item_index: 4, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-5', alt: 'Fizz cans in the wild', item_index: 5, item_count: 6 %}{% endblock %}
+  {% block 'blko-soda-social-grid--tile', name: 'social-6', alt: 'Fizz cans in the wild', item_index: 6, item_count: 6 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-why', bg: '#cdf26b', text_color: '#0f3b2e', heading: 'Taste the difference.', text: 'Start with a variety box and find your favorite.', button_label: 'Shop Fizz', button_url: '/collections/all' %}
+{% endblock %}

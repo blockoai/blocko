@@ -1,0 +1,77 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-why.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+<section class="blko-soda-why{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background-color:{{ bg }};color:{{ text_color }}">
+  <h2>{{ heading | escape }}</h2>
+  <p>{% assign tx = text | escape %}{% render 'blko-shop-mail', text: tx %}</p>
+  {%- assign bl = button_label | escape -%}
+  {%- capture why_label -%}{% render 'blko-shop-mail', text: bl, mail: 'addr' %}{%- endcapture -%}
+  {%- capture why_url -%}{% render 'blko-shop-mail', text: button_url, mail: 'url' %}{%- endcapture -%}
+  {%- if why_label != blank -%}<a href="{{ why_url | default: routes.root_url }}">{{ why_label }}</a>{%- endif -%}
+  {%- if image != blank -%}
+    {{ image | image_url: width: 1500 | image_tag: class: 'blko-soda-why__art', loading: 'lazy', alt: image_alt }}
+  {%- else -%}
+    <img class="blko-soda-why__art" src="{{ 'fizz-banner-story.svg' | asset_url }}" alt="{{ image_alt | escape }}" width="1500" height="1000" loading="lazy">
+  {%- endif -%}
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Soda why block",
+  "settings": [
+    {
+      "type": "color",
+      "id": "wave_color",
+      "label": "Wavy edge color (next section background)"
+    },
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Background",
+      "default": "#cdf26b"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#0f3b2e"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why Fizz?"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Fizz pairs prebiotic fiber with real fruit and a short ingredient list. Two grams of sugar, zero guilt, and a flavor you would sip on purpose."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Find your flavor"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Illustration (fixed height, cover)"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Illustration alt text",
+      "default": "Five Fizz cans on a kitchen counter"
+    }
+  ]
+}
+{% endschema %}

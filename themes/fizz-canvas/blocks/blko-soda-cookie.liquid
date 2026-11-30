@@ -1,0 +1,153 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-cookie.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+<blko-soda-cookie class="blko-soda-cookie" data-regions-only="{{ regions_only }}" hidden style="--cookie-bg:{{ bg }};--cookie-text:{{ text_color }};--cookie-btn:{{ button_color }};--cookie-btn-text:{{ button_text_color }}">
+  <div class="blko-soda-cookie__card" role="dialog" aria-label="{{ title | escape }}">
+    <div class="blko-soda-cookie__main">
+      <p class="blko-soda-cookie__text">{{ text | escape }}{% if link_label != blank %} <a href="{{ link_url | default: routes.root_url }}">{{ link_label | escape }}</a>{% endif %}</p>
+      <div class="blko-soda-cookie__btns">
+        <button type="button" data-cookie-accept>{{ accept_label | escape }}</button>
+        <button type="button" class="is-outline" data-cookie-custom>{{ customize_label | escape }}</button>
+      </div>
+    </div>
+    <form class="blko-soda-cookie__panel" data-cookie-panel hidden>
+      <label class="blko-soda-cookie__row"><span><b>{{ necessary_label | escape }}</b><small>{{ necessary_text | escape }}</small></span><input type="checkbox" name="necessary" checked disabled><span class="blko-soda-cookie__sw" aria-hidden="true"></span></label>
+      <label class="blko-soda-cookie__row"><span><b>{{ analytics_label | escape }}</b><small>{{ analytics_text | escape }}</small></span><input type="checkbox" name="analytics"><span class="blko-soda-cookie__sw" aria-hidden="true"></span></label>
+      <label class="blko-soda-cookie__row"><span><b>{{ marketing_label | escape }}</b><small>{{ marketing_text | escape }}</small></span><input type="checkbox" name="marketing"><span class="blko-soda-cookie__sw" aria-hidden="true"></span></label>
+      <label class="blko-soda-cookie__row"><span><b>{{ preferences_label | escape }}</b><small>{{ preferences_text | escape }}</small></span><input type="checkbox" name="preferences"><span class="blko-soda-cookie__sw" aria-hidden="true"></span></label>
+      <button type="submit">{{ save_label | escape }}</button>
+    </form>
+  </div>
+</blko-soda-cookie>
+<script type="module" src="{{ 'blko-soda-chrome.js' | asset_url }}"></script>
+
+
+
+{% schema %}
+{
+  "name": "Soda cookie banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Dialog label",
+      "default": "Cookie consent"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "We use cookies to keep Fizz running and to make it better."
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "Learn more"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link",
+      "info": "Your privacy policy."
+    },
+    {
+      "type": "checkbox",
+      "id": "regions_only",
+      "label": "Show only in regions that need consent",
+      "info": "Uses Shopify's Customer Privacy API. Turn off to always ask visitors who have not chosen yet.",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#0f3b2e"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Buttons",
+      "default": "#0f3b2e"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "accept_label",
+      "label": "Accept button",
+      "default": "Accept all"
+    },
+    {
+      "type": "text",
+      "id": "customize_label",
+      "label": "Customize button",
+      "default": "Customize"
+    },
+    {
+      "type": "text",
+      "id": "save_label",
+      "label": "Save button",
+      "default": "Save"
+    },
+    {
+      "type": "text",
+      "id": "necessary_label",
+      "label": "Necessary: title",
+      "default": "Necessary"
+    },
+    {
+      "type": "text",
+      "id": "necessary_text",
+      "label": "Necessary: text",
+      "default": "Keeps the store working. Always on."
+    },
+    {
+      "type": "text",
+      "id": "analytics_label",
+      "label": "Analytics: title",
+      "default": "Analytics"
+    },
+    {
+      "type": "text",
+      "id": "analytics_text",
+      "label": "Analytics: text",
+      "default": "Helps us see what works."
+    },
+    {
+      "type": "text",
+      "id": "marketing_label",
+      "label": "Marketing: title",
+      "default": "Marketing"
+    },
+    {
+      "type": "text",
+      "id": "marketing_text",
+      "label": "Marketing: text",
+      "default": "Lets us show relevant offers."
+    },
+    {
+      "type": "text",
+      "id": "preferences_label",
+      "label": "Preferences: title",
+      "default": "Preferences"
+    },
+    {
+      "type": "text",
+      "id": "preferences_text",
+      "label": "Preferences: text",
+      "default": "Remembers your settings."
+    }
+  ]
+}
+{% endschema %}

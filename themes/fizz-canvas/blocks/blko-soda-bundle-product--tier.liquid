@@ -1,0 +1,26 @@
+{% doc %}
+  One volume tier radio label of the bundle product block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<label class="blko-soda-tier" {{ block.shopify_attributes }}>
+  <input type="radio" name="tier" value="{{ quantity }}" data-tier data-off="{{ discount }}" {% if item_index == 1 %}checked{% endif %}>
+  <span class="blko-soda-tier__badge" {% if badge == blank %}hidden{% endif %}>{{ badge | escape }}</span>
+  <span class="blko-soda-tier__name">{{ quantity }} {% if quantity == 1 %}{{ box_label | escape }}{% else %}{{ boxes_label | escape }}{% endif %}</span>
+  <span class="blko-soda-tier__save">{% if discount > 0 %}{{ save_label | escape }} {{ discount }}%{% else %}&nbsp;{% endif %}</span>
+  <span class="blko-soda-tier__per" data-tier-per></span>
+</label>
+
+{% schema %}
+{
+  "name": "Volume tier",
+  "settings": [
+    {"type": "range", "id": "quantity", "label": "Quantity", "min": 1, "max": 12, "step": 1, "default": 1},
+    {"type": "range", "id": "discount", "label": "Discount (%)", "min": 0, "max": 50, "step": 1, "default": 0},
+    {"type": "text", "id": "badge", "label": "Badge"},
+    {"type": "text", "id": "box_label", "label": "One box label", "default": "box"},
+    {"type": "text", "id": "boxes_label", "label": "Many boxes label", "default": "boxes"},
+    {"type": "text", "id": "save_label", "label": "Save label", "default": "Save"}
+  ]
+}
+{% endschema %}

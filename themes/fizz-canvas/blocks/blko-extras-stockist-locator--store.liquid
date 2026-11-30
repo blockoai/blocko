@@ -1,0 +1,19 @@
+{% doc %}
+  One stockist card (moved into the store list by the parent block).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<article data-extras-store data-country="{{ country | escape }}" {{ block.shopify_attributes }}><div><p class="blko-eyebrow">{{ country | escape }}</p><h2>{{ name | escape }}</h2><p>{{ place | escape }}</p></div><a href="{{ directions_url | default: '#' }}">{{ directions_label | escape }}</a></article>
+
+{% schema %}
+{
+  "name": "Stockist",
+  "settings": [
+    {"type": "text", "id": "country", "label": "Country code", "default": "us"},
+    {"type": "text", "id": "name", "label": "Name", "default": "Harbor Market"},
+    {"type": "text", "id": "place", "label": "Place", "default": "New York, NY"},
+    {"type": "url", "id": "directions_url", "label": "Directions url"},
+    {"type": "text", "id": "directions_label", "label": "Directions label", "default": "Directions"}
+  ]
+}
+{% endschema %}

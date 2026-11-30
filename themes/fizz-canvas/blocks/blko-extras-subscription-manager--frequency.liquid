@@ -1,0 +1,25 @@
+{% doc %}
+  One subscription frequency button.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<button type="button" data-value="{{ label | escape }}"{% if selected %} aria-pressed="true"{% endif %} {{ block.shopify_attributes }}>{{ label | escape }}</button>
+{% schema %}
+{
+  "name": "Frequency",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "4 weeks"
+    },
+    {
+      "type": "checkbox",
+      "id": "selected",
+      "label": "Selected by default",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

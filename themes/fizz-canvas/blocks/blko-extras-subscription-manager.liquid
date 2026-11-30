@@ -1,0 +1,97 @@
+{% doc %}
+  Fizz Club subscription manager (ported from sections/blko-extras-subscription-manager.liquid). Children render the frequency buttons.
+  @param {number} [child_count]
+{% enddoc %}
+{%- liquid
+  assign product = pick_product | default: product
+-%}
+<div class="blko-theme"><blko-extras><section class="blko-extras-subscriptions blko-extras-panel" data-extras-subscriptions>
+  <header><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h1>{{ heading | escape }}</h1><p>{{ text | escape | newline_to_br }}</p></header>
+  <div class="blko-extras-subscription-grid"><article class="blko-extras-next-shipment"><p class="blko-eyebrow">{{ shipment_eyebrow | escape }}</p><h2>{{ shipment_heading | escape }}</h2><div class="blko-cart-line">{% if product.featured_image != blank %}{{ product.featured_image | image_url: width: 280 | image_tag: loading: 'lazy', widths: '210, 280', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'can', n: product.id, alt: product.title %}{% endif %}<div><h3>{{ product.title | escape }}</h3><p>{{ variant_label | escape }} · {{ product.price | money_without_trailing_zeros }}</p></div></div><p>{{ shipment_note | escape }}</p></article>
+  <aside><p class="blko-eyebrow">{{ frequency_eyebrow | escape }}</p><div class="blko-extras-frequency" data-extras-frequency>{{ content }}</div><p data-extras-frequency-copy>{{ frequency_copy | escape }}</p><button class="blko-button" type="button" data-extras-skip>{{ skip_label | escape }}</button><button class="blko-extras-text-button" type="button" data-extras-swap>{{ swap_label | escape }}</button><p data-extras-subscription-note aria-live="polite"></p></aside></div>
+</section></blko-extras></div>
+<script type="module" src="{{ 'blko-extras.js' | asset_url }}"></script>
+{% schema %}
+{
+  "name": "Subscription manager",
+  "settings": [
+    {
+      "type": "product",
+      "id": "pick_product",
+      "label": "Subscribed product"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Fizz Club"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Fizz on autopilot."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Pick your flavors once. A fresh box lands every four weeks with free shipping, and you can edit it whenever you feel like it."
+    },
+    {
+      "type": "text",
+      "id": "shipment_eyebrow",
+      "label": "Shipment eyebrow",
+      "default": "Next box"
+    },
+    {
+      "type": "text",
+      "id": "shipment_heading",
+      "label": "Shipment heading",
+      "default": "Leaves the warehouse on the 18th"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt",
+      "default": "Twelve cans in a shipping box"
+    },
+    {
+      "type": "text",
+      "id": "variant_label",
+      "label": "Variant label",
+      "default": "12 cans · mixed flavors"
+    },
+    {
+      "type": "text",
+      "id": "shipment_note",
+      "label": "Shipment note",
+      "default": "Delivered free to your saved address."
+    },
+    {
+      "type": "text",
+      "id": "frequency_eyebrow",
+      "label": "Frequency eyebrow",
+      "default": "Ship every"
+    },
+    {
+      "type": "text",
+      "id": "frequency_copy",
+      "label": "Frequency copy",
+      "default": "Right now you receive a box every 4 weeks."
+    },
+    {
+      "type": "text",
+      "id": "skip_label",
+      "label": "Skip label",
+      "default": "Skip this box"
+    },
+    {
+      "type": "text",
+      "id": "swap_label",
+      "label": "Swap label",
+      "default": "Swap flavors"
+    }
+  ]
+}
+{% endschema %}

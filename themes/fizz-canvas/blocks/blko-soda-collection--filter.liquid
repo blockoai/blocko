@@ -1,0 +1,16 @@
+{% doc %}
+  One extra link pill in the collection jump nav.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<a href="{{ collections[pick_handle].url | default: routes.collections_url }}" {{ block.shopify_attributes }}>{{ label | escape }}</a>
+
+{% schema %}
+{
+  "name": "Extra link pill",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Label", "default": "Classics"},
+    {"type": "text", "id": "pick_handle", "label": "Collection handle", "default": "drinks", "info": "Handle of a real store collection. The tab links to it."}
+  ]
+}
+{% endschema %}

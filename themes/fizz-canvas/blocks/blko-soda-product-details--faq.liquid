@@ -1,0 +1,15 @@
+{% doc %}
+  One FAQ entry of the product details block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<details data-blko-faq {{ block.shopify_attributes }}><summary>{{ question | escape }}</summary><div>{{ answer }}</div></details>
+{% schema %}
+{
+  "name": "FAQ",
+  "settings": [
+    {"type": "text", "id": "question", "label": "Question", "default": "Question"},
+    {"type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Answer</p>"}
+  ]
+}
+{% endschema %}

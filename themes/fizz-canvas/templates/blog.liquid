@@ -1,0 +1,15 @@
+{% block 'blko-search-blog-journal-hero', crumb: 'The Fizz Journal', eyebrow: 'The Fizz Journal', heading: 'Soda talk without the sugar rush.', text: 'Short reads on flavors, fiber, recipes and snack-slump swaps, written by the Fizz team.', image_alt: 'A cold can of soda on a picnic blanket with fresh fruit' %}
+{% endblock %}
+
+{% block 'blko-search-blog-featured-post', eyebrow_prefix: 'Pick of the week', reading_time: '6 minutes', button_label: 'Read it' %}
+{% endblock %}
+
+{% block 'blko-search-blog-article-grid', eyebrow: 'Browse by topic', heading: 'More from the Fizz Journal', link_label: 'Read it' %}
+{% endblock %}
+
+{% block 'blko-search-blog-pagination' %}
+{% endblock %}
+
+{%- capture kv_17 -%}{% raw %}10% off your first order{% endraw %}{%- endcapture -%}
+{% block 'blko-newsletter', eyebrow: kv_17, heading: 'Join the Fizz Club', message: 'New flavor drops, fridge deals and the odd cheeky pun. Once a week, no spam.', button_label: 'Get my code' %}
+{% endblock %}

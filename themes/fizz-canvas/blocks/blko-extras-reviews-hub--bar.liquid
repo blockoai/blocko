@@ -1,0 +1,16 @@
+{% doc %}
+  One rating bar row in the reviews hub.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<p data-blko-slot="bar" {{ block.shopify_attributes }}><span>{{ label | escape }}</span><i><b style="width:{{ percent | escape }}%"></b></i></p>
+
+{% schema %}
+{
+  "name": "Rating bar",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Label", "default": "5 stars"},
+    {"type": "range", "id": "percent", "label": "Share of reviews", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 92}
+  ]
+}
+{% endschema %}

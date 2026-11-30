@@ -1,0 +1,22 @@
+{% doc %}
+  Soda social grid item: one linked image tile.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li {{ block.shopify_attributes }}>
+  <a class="blko-soda-sgrid__tile" href="{{ url | default: '#' }}">
+    {%- if image != blank -%}{{ image | image_url: width: 800 | image_tag: loading: 'lazy', alt: alt }}{%- else -%}<img src="{{ 'fizz-banner-' | append: name | append: '.svg' | asset_url }}" alt="{{ alt | escape }}" width="1000" height="1000" loading="lazy">{%- endif -%}
+  </a>
+</li>
+
+{% schema %}
+{
+  "name": "Tile",
+  "settings": [
+    {"type": "text", "id": "name", "label": "Banner name (social-1 ... social-6)", "default": "social-1"},
+    {"type": "image_picker", "id": "image", "label": "Image (overrides name)"},
+    {"type": "text", "id": "alt", "label": "Alt text", "default": "Fizz cans"},
+    {"type": "url", "id": "url", "label": "Link"}
+  ]
+}
+{% endschema %}

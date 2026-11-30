@@ -1,0 +1,15 @@
+{% doc %}
+  Editorial mega menu item: one text link.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<a data-mm-link href="{{ url | default: '#shop' }}" {{ block.shopify_attributes }}>{{ label | escape }}</a>
+{% schema %}
+{
+  "name": "Menu link",
+  "settings": [
+    {"type": "url", "id": "url", "label": "Url"},
+    {"type": "text", "id": "label", "label": "Label", "default": "Cherry Fizz"}
+  ]
+}
+{% endschema %}

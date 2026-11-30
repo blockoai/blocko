@@ -1,0 +1,8 @@
+{% block 'blko-cart-checkout-cart-empty' %}
+{% endblock %}
+
+{% block 'blko-cart-checkout-service-strip', child_count: 3 %}
+  {% block 'blko-cart-checkout-service-strip--note', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-cart-checkout-service-strip--note', title: 'Taste guarantee', text: '30 days, or we make it right', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-cart-checkout-service-strip--note', title: 'Need help?', text: 'We’re here for you', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}

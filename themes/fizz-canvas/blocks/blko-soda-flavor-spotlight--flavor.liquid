@@ -1,0 +1,32 @@
+{% doc %}
+  One flavor card in the flavor spotlight slider.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li class="blko-soda-slider__item blko-soda-spot__li"><a class="blko-soda-spot__item" href="{{ url }}" {{ block.shopify_attributes }}>
+  {%- if image != blank -%}
+    {{ image | image_url: width: 600 | image_tag: loading: 'lazy', alt: name }}
+  {%- else -%}
+    <img src="{{ 'fizz-banner-' | append: image_name | append: '.svg' | asset_url }}" alt="{{ name | escape }}" width="600" height="600" loading="lazy">
+  {%- endif -%}
+  <b>{{ name | escape }}</b>
+  <span>{{ text | escape }}</span>
+</a>
+{%- assign wl_handle = pick_product.handle -%}
+{%- if wl_handle == blank and url contains '/products/' -%}{%- assign wl_handle = url | split: '/products/' | last | split: '?' | first -%}{%- endif -%}
+{%- render 'blko-soda-heart', handle: wl_handle, name: name -%}
+</li>
+
+{% schema %}
+{
+  "name": "Flavor",
+  "settings": [
+    {"type": "image_picker", "id": "image", "label": "Image (1:1, cover)"},
+    {"type": "text", "id": "image_name", "label": "Fallback banner name (fizz-banner-NAME.svg)", "default": "flavor-cherry-pop"},
+    {"type": "text", "id": "name", "label": "Name", "default": "Cherry Pop"},
+    {"type": "text", "id": "text", "label": "Text", "default": "Bright, juicy, and a little bit sweet"},
+    {"type": "url", "id": "url", "label": "Link"},
+    {"type": "product", "id": "pick_product", "label": "Product (for the wishlist heart)", "info": "Optional. Defaults to the product in the link."}
+  ]
+}
+{% endschema %}

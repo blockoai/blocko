@@ -1,0 +1,190 @@
+{% doc %}
+  Brand logo usage with do and dont lists (ported from sections/blko-brand-logo-usage.liquid). Children are do/dont items; a small inline script moves the dont items into their list.
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><section id="lu-{{ block.id }}" class="blko-brand-section blko-{{ color_scheme.id | escape }}"><header class="blko-brand-head"><p class="blko-brand-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2><p class="blko-brand-lede">{{ lede | escape | newline_to_br }}</p></header><div class="blko-brand-tiles"><figure class="blko-brand-tile blko-brand-tone-plain blko-brand-tile--primary"><div class="blko-brand-tile__art"><img src="{{ 'brand-logo.svg' | asset_url }}" alt="" width="256" height="102" loading="lazy"></div><figcaption><strong>{{ primary_name | escape }}</strong> {{ primary_note | escape }}</figcaption></figure><figure class="blko-brand-tile blko-brand-tone-ink blko-brand-tile--inverse"><div class="blko-brand-tile__art"><img src="{{ 'brand-logo-inverse.svg' | asset_url }}" alt="" width="256" height="102" loading="lazy"></div><figcaption><strong>{{ inverse_name | escape }}</strong> {{ inverse_note | escape }}</figcaption></figure><figure class="blko-brand-tile blko-brand-tone-plain blko-brand-tile--mark"><div class="blko-brand-tile__art"><img src="{{ 'brand-logo.svg' | asset_url }}" alt="" width="256" height="102" loading="lazy"></div><figcaption><strong>{{ mark_name | escape }}</strong> {{ mark_note | escape }}</figcaption></figure><figure class="blko-brand-tile blko-brand-tone-accent blko-brand-tile--accent"><div class="blko-brand-tile__art"><img src="{{ 'brand-logo.svg' | asset_url }}" alt="" width="256" height="102" loading="lazy"></div><figcaption><strong>{{ accent_name | escape }}</strong> {{ accent_note | escape }}</figcaption></figure></div><div class="blko-brand-rules"><div class="blko-brand-rule"><div class="blko-brand-clear"><div class="blko-brand-clear__logo"><svg aria-hidden="true" focusable="false" viewBox="0 0 160 64">
+  <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(3 3)" d="M14 58V26Q14 14 30 14M5 33H31M50 33V58M66 33H92L66 58H92M108 33H134L108 58H134" stroke="var(--color-accent, currentColor)"/>
+    <path d="M14 58V26Q14 14 30 14M5 33H31M50 33V58M66 33H92L66 58H92M108 33H134L108 58H134" stroke="currentColor"/>
+    <circle cx="50" cy="13" r="3" fill="currentColor" stroke="currentColor" stroke-width="4"/>
+    <g stroke="currentColor" stroke-width="3"><circle cx="146" cy="40" r="6"/><circle cx="153" cy="22" r="3.5"/><circle cx="144" cy="9" r="2.5"/></g>
+  </g>
+</svg></div></div><p><strong>{{ clear_title | escape }}</strong> {{ clearspace | escape }}</p></div><div class="blko-brand-rule"><div class="blko-brand-min"><div class="blko-brand-min__logo"><svg aria-hidden="true" focusable="false" viewBox="0 0 160 64">
+  <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(3 3)" d="M14 58V26Q14 14 30 14M5 33H31M50 33V58M66 33H92L66 58H92M108 33H134L108 58H134" stroke="var(--color-accent, currentColor)"/>
+    <path d="M14 58V26Q14 14 30 14M5 33H31M50 33V58M66 33H92L66 58H92M108 33H134L108 58H134" stroke="currentColor"/>
+    <circle cx="50" cy="13" r="3" fill="currentColor" stroke="currentColor" stroke-width="4"/>
+    <g stroke="currentColor" stroke-width="3"><circle cx="146" cy="40" r="6"/><circle cx="153" cy="22" r="3.5"/><circle cx="144" cy="9" r="2.5"/></g>
+  </g>
+</svg></div></div><p><strong>{{ min_title | escape }}</strong> {{ minsize | escape }}</p></div></div><ul class="blko-brand-downloads"><li><a href="{{ 'brand-logo.svg' | asset_url }}" class="blko-brand-download">{{ dl_logo_svg | escape }}</a></li><li><a href="{{ 'brand-logo-1024.png' | asset_url }}" class="blko-brand-download">{{ dl_logo_png | escape }}</a></li><li><a href="{{ 'brand-logo-1024.webp' | asset_url }}" class="blko-brand-download">{{ dl_logo_webp | escape }}</a></li><li><a href="{{ 'brand-logo-inverse.svg' | asset_url }}" class="blko-brand-download">{{ dl_inverse_svg | escape }}</a></li><li><a href="{{ 'brand-logo-inverse-1024.png' | asset_url }}" class="blko-brand-download">{{ dl_inverse_png | escape }}</a></li><li><a href="{{ 'brand-mark.svg' | asset_url }}" class="blko-brand-download">{{ dl_mark_svg | escape }}</a></li><li><a href="{{ 'brand-mark-512.png' | asset_url }}" class="blko-brand-download">{{ dl_mark_png | escape }}</a></li><li><a href="{{ 'brand-mark-512.webp' | asset_url }}" class="blko-brand-download">{{ dl_mark_webp | escape }}</a></li></ul><div class="blko-brand-dosdonts"><div class="blko-brand-do"><h3>{{ do_title | escape }}</h3><ul data-usage-list="do">{{ content }}</ul></div><div class="blko-brand-dont"><h3>{{ dont_title | escape }}</h3><ul data-usage-list="dont"></ul></div></div></section></div>
+<script>
+  (function () {
+    var root = document.getElementById('lu-{{ block.id }}');
+    if (!root) return;
+    var dont = root.querySelector('[data-usage-list="dont"]');
+    Array.prototype.slice.call(root.querySelectorAll('li[data-usage="dont"]')).forEach(function (li) { dont.appendChild(li); });
+  })();
+</script>
+{% schema %}
+{
+  "name": "Brand logo usage",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-6"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Logo"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Logo and usage"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede",
+      "default": "Four fat, round lowercase letters with a soft offset shadow in the cherry accent colour. Three bubbles rise off the last z: the fizz itself. The mark keeps a single bold z inside a lime circle, with bubbles above."
+    },
+    {
+      "type": "text",
+      "id": "primary_name",
+      "label": "Primary wordmark name",
+      "default": "Primary wordmark"
+    },
+    {
+      "type": "text",
+      "id": "primary_note",
+      "label": "Primary wordmark note",
+      "default": "Default on light surfaces."
+    },
+    {
+      "type": "text",
+      "id": "inverse_name",
+      "label": "Inverse wordmark name",
+      "default": "Inverse wordmark"
+    },
+    {
+      "type": "text",
+      "id": "inverse_note",
+      "label": "Inverse wordmark note",
+      "default": "On dark photography and the footer colour."
+    },
+    {
+      "type": "text",
+      "id": "mark_name",
+      "label": "Mark name",
+      "default": "Mark"
+    },
+    {
+      "type": "text",
+      "id": "mark_note",
+      "label": "Mark note",
+      "default": "Favicon, avatar and small spaces."
+    },
+    {
+      "type": "text",
+      "id": "accent_name",
+      "label": "Mark on accent name",
+      "default": "Mark on accent"
+    },
+    {
+      "type": "text",
+      "id": "accent_note",
+      "label": "Mark on accent note",
+      "default": "Stickers, packaging, social."
+    },
+    {
+      "type": "text",
+      "id": "clear_title",
+      "label": "Clear title",
+      "default": "Clear space"
+    },
+    {
+      "type": "text",
+      "id": "clearspace",
+      "label": "Clear space rule",
+      "default": "Keep a margin equal to the height of the letter L on every side. Nothing, including text and photo edges, enters it."
+    },
+    {
+      "type": "text",
+      "id": "min_title",
+      "label": "Min title",
+      "default": "Minimum size"
+    },
+    {
+      "type": "text",
+      "id": "minsize",
+      "label": "Minimum size rule",
+      "default": "Wordmark: 96 px wide on screen, 24 mm in print. Mark: 24 px, 8 mm. Below that, use the mark alone."
+    },
+    {
+      "type": "text",
+      "id": "dl_logo_svg",
+      "label": "Wordmark SVG link label",
+      "default": "Wordmark SVG"
+    },
+    {
+      "type": "text",
+      "id": "dl_logo_png",
+      "label": "Wordmark PNG link label",
+      "default": "Wordmark PNG"
+    },
+    {
+      "type": "text",
+      "id": "dl_logo_webp",
+      "label": "Wordmark WebP link label",
+      "default": "Wordmark WebP"
+    },
+    {
+      "type": "text",
+      "id": "dl_inverse_svg",
+      "label": "Inverse SVG link label",
+      "default": "Inverse SVG"
+    },
+    {
+      "type": "text",
+      "id": "dl_inverse_png",
+      "label": "Inverse PNG link label",
+      "default": "Inverse PNG"
+    },
+    {
+      "type": "text",
+      "id": "dl_mark_svg",
+      "label": "Mark SVG link label",
+      "default": "Mark SVG"
+    },
+    {
+      "type": "text",
+      "id": "dl_mark_png",
+      "label": "Mark PNG link label",
+      "default": "Mark PNG"
+    },
+    {
+      "type": "text",
+      "id": "dl_mark_webp",
+      "label": "Mark WebP link label",
+      "default": "Mark WebP"
+    },
+    {
+      "type": "text",
+      "id": "do_title",
+      "label": "Do title",
+      "default": "Do"
+    },
+    {
+      "type": "text",
+      "id": "dont_title",
+      "label": "Dont title",
+      "default": "Don't"
+    }
+  ]
+}
+{% endschema %}

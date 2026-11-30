@@ -1,0 +1,25 @@
+{% doc %}
+  Fizz retailers block (ported from sections/blko-soda-retailers.liquid). Children render the retailer list items.
+  @param {number} [child_count]
+{% enddoc %}
+<section class="blko-soda-retailers{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
+  <h2>{{ heading | escape }}</h2>
+  <ul>
+    {{ content }}
+  </ul>
+  <a href="{{ button_url }}">{{ button_label | escape }}</a>
+</section>
+
+{% schema %}
+{
+  "name": "Soda retailers",
+  "settings": [
+    {"type": "color", "id": "wave_color", "label": "Wavy edge color (next section background)"},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#fff3b0"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Find Fizz near you"},
+    {"type": "text", "id": "button_label", "label": "Button label", "default": "Find in store"},
+    {"type": "url", "id": "button_url", "label": "Button link"}
+  ]
+}
+{% endschema %}

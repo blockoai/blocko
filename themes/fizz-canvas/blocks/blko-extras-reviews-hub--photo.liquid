@@ -1,0 +1,19 @@
+{% doc %}
+  One photo review in the reviews hub grid.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<figure data-extras-review data-tags="{{ tags | escape }}" data-blko-slot="photo" {{ block.shopify_attributes }}>{% if image != blank %}{{ image | image_url: width: 560 | image_tag: loading: 'lazy', widths: '280, 420, 560', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'social', n: item_index, alt: image_alt, alt2: title %}{% endif %}<figcaption>{{ caption | escape }} <span>{% assign blko_rating = rating | round %}{% for blko_star in (1..5) %}{% if blko_star <= blko_rating %}★{% else %}☆{% endif %}{% endfor %}</span></figcaption></figure>
+
+{% schema %}
+{
+  "name": "Photo review",
+  "settings": [
+    {"type": "text", "id": "tags", "label": "Tags (space separated)", "default": "soap photos"},
+    {"type": "image_picker", "id": "image", "label": "Image"},
+    {"type": "text", "id": "image_alt", "label": "Image alt text", "default": "Cans on a picnic blanket"},
+    {"type": "text", "id": "caption", "label": "Caption", "default": "“My everyday reach-for.”"},
+    {"type": "range", "id": "rating", "label": "Rating", "min": 1, "max": 5, "step": 1, "default": 5}
+  ]
+}
+{% endschema %}

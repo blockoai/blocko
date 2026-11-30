@@ -1,0 +1,41 @@
+{% doc %}
+  One collection tab (button plus panel) of the Fizz collection tabs block. The parent script moves the button into the tab bar.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<button type="button" role="tab" class="blko-soda-tabs__tab{% if item_index == 1 %} is-active{% endif %}" aria-selected="{% if item_index == 1 %}true{% else %}false{% endif %}" data-tab="{{ block.id }}" {{ block.shopify_attributes }}>{{ tab_label | escape }}</button>
+{%- assign coll = collections[pick_collection] -%}
+<div class="blko-soda-tabs__panel{% if item_index == 1 %} is-active{% endif %}" data-panel="{{ block.id }}" role="tabpanel">
+  <p class="blko-soda-tabs__note">{{ note | escape }}</p>
+  <blko-soda-slider class="blko-soda-tabs__slider" loop edge-arrows>
+    {% render 'blko-soda-slider-btn', dir: 'prev', glyph: 'long', label: prev_label %}
+    <div class="blko-soda-slider__viewport">
+      <ul class="blko-soda-slider__track blko-soda-tabs__track">
+      {%- for product in coll.products limit: limit -%}
+        <li class="blko-soda-slider__item">{% render 'blko-soda-product-card', product: product, line: tab_label, add_label: add_label, sale_label: sale_label, show_price: false %}</li>
+      {%- else -%}
+        <li class="blko-soda-slider__item"><p class="blko-soda-tabs__empty">{{ empty_text }}</p></li>
+      {%- endfor -%}
+      </ul>
+    </div>
+    {% render 'blko-soda-slider-btn', dir: 'next', glyph: 'long', label: next_label %}
+  </blko-soda-slider>
+  <p class="blko-soda-tabs__cta"><a href="{{ coll.url | default: routes.collections_url }}">{{ cta_label | escape }}</a></p>
+</div>
+{% schema %}
+{
+  "name": "Collection tab",
+  "settings": [
+    {"type": "text", "id": "tab_label", "label": "Tab label", "default": "Classics"},
+    {"type": "text", "id": "pick_collection", "label": "Collection handle", "default": "drinks", "info": "Handle of a real store collection, for example drinks or variety-packs."},
+    {"type": "text", "id": "note", "label": "Note", "default": "2g sugar. Ice cold or room temp."},
+    {"type": "text", "id": "cta_label", "label": "Button label", "default": "Shop all"},
+    {"type": "range", "id": "limit", "label": "Products", "min": 2, "max": 24, "step": 1, "default": 12},
+    {"type": "text", "id": "add_label", "label": "Quick add label", "default": "Add 12-pack"},
+    {"type": "text", "id": "sale_label", "label": "Sale badge", "default": "Sale"},
+    {"type": "text", "id": "prev_label", "label": "Previous arrow label", "default": "Previous"},
+    {"type": "text", "id": "next_label", "label": "Next arrow label", "default": "Next"},
+    {"type": "text", "id": "empty_text", "label": "Empty text", "default": "Flavors coming soon."}
+  ]
+}
+{% endschema %}

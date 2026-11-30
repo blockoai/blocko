@@ -1,0 +1,150 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-wishlist.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+{%- comment -%}
+  Wishlist page. Saved handles live in the browser (localStorage "blko-wishlist"); blko-soda-wishlist.js renders the grid with
+  fetch('/products/<handle>.js'), skipping handles that 404. Share links use ?items=handle1,handle2 and open read-only.
+{%- endcomment -%}
+{%- assign recs = recs_collection | default: collections.all -%}
+<blko-soda-wishlist-page class="blko-soda-wl" data-root="{{ routes.root_url }}" data-add-label="{{ add_label | escape }}" data-badge="{{ 'fizz-badge-sale.svg' | asset_url }}" data-sale-label="{{ sale_label | escape }}" data-currency="{{ cart.currency.iso_code }}" data-count-one="{{ count_one | escape }}" data-count-other="{{ count_other | escape }}">
+  <header class="blko-soda-wl__hero">
+    <h1>{{ heading | escape }}</h1>
+    <p class="blko-soda-wl__count" data-wl-count aria-live="polite" hidden></p>
+  </header>
+  <div class="blko-soda-wl__shared" data-wl-shared hidden>
+    <p>{{ shared_text | escape }}</p>
+    <button type="button" class="blko-soda-wl__btn blko-soda-wl__btn--solid" data-wl-merge>{{ merge_label | escape }}</button>
+  </div>
+  <div class="blko-soda-wl__bar" data-wl-bar hidden>
+    <button type="button" class="blko-soda-wl__btn blko-soda-wl__btn--solid" data-wl-add-all>{{ add_all_label | escape }}</button>
+    <button type="button" class="blko-soda-wl__btn" data-wl-share>{{ share_label | escape }}</button>
+    <button type="button" class="blko-soda-wl__btn" data-wl-clear>{{ clear_label | escape }}</button>
+  </div>
+  <ul class="blko-soda-wl__grid" data-wl-grid aria-live="polite"></ul>
+  <div class="blko-soda-wl__empty" data-wl-empty>
+    <svg class="blko-soda-wl__art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 536" width="150" height="268" role="img" aria-label="Soda can with a heart"><g transform="translate(0 -22)"><path d="M62 524Q62 534 76 536L224 536Q238 534 238 524L238 500L62 500Z" fill="#d9dde0"/><path d="M50 112Q50 96 66 90L84 56Q150 44 216 56L234 90Q250 96 250 112L250 500Q150 512 50 500Z" fill="#d9dde0"/><path d="M50 112L250 112L250 500Q150 512 50 500Z" fill="#ff6b8b"/><path d="M50 112Q150 122 250 112" fill="none" stroke="#5a1a2b" stroke-width="3" opacity=".5"/><path d="M84 56Q150 44 216 56L234 90L66 90Z" fill="#c5cacf"/><ellipse cx="150" cy="52" rx="66" ry="12" fill="#eef0f2" stroke="#aeb4b9" stroke-width="2"/><ellipse cx="150" cy="52" rx="50" ry="8" fill="#cfd4d8"/><rect x="132" y="46" width="36" height="12" rx="6" fill="#eef0f2" stroke="#aeb4b9" stroke-width="2"/><rect x="62" y="128" width="176" height="358" rx="22" fill="none" stroke="#fff3d6" stroke-width="3" opacity=".9"/><rect x="68" y="134" width="164" height="346" rx="17" fill="none" stroke="#fff3d6" stroke-width="1.2" stroke-dasharray="2 5" opacity=".6"/><rect x="60" y="112" width="26" height="388" fill="#fff" opacity=".2"/><rect x="94" y="112" width="7" height="388" fill="#fff" opacity=".14"/><rect x="222" y="112" width="28" height="388" fill="#000" opacity=".12"/><path id="wl-arc-{{ block.id }}" d="M68 190Q150 130 232 190" fill="none"/><text font-family="Fraunces,Georgia,serif" font-weight="900" font-size="64" text-anchor="middle" fill="#fff3d6" stroke="#5a1a2b" stroke-width="7" stroke-linejoin="round" paint-order="stroke" letter-spacing="1"><textPath href="#wl-arc-{{ block.id }}" startOffset="50%">fizz</textPath></text><circle cx="150" cy="292" r="74" fill="#fff3d6" stroke="#5a1a2b" stroke-width="3"/><circle cx="150" cy="292" r="67" fill="#ffd0d6" opacity=".55"/><path d="M150 342C112 314 98 292 98 270C98 250 112 238 128 238C140 238 148 245 150 254C152 245 160 238 172 238C188 238 202 250 202 270C202 292 188 314 150 342Z" fill="none" stroke="#5a1a2b" stroke-width="6" stroke-linejoin="round" stroke-dasharray="2 11" stroke-linecap="round"/><circle cx="262" cy="170" r="9" fill="#cdf26b" stroke="#0f3b2e" stroke-width="3"/><circle cx="282" cy="120" r="6" fill="#fff3d6" stroke="#0f3b2e" stroke-width="3"/><circle cx="30" cy="150" r="7" fill="#cdf26b" stroke="#0f3b2e" stroke-width="3"/></g></svg>
+    <h2>{{ empty_heading | escape }}</h2>
+    <p>{{ empty_text | escape }}</p>
+    <a class="blko-soda-wl__btn blko-soda-wl__btn--solid" href="{{ cta_url | default: routes.collections_url }}">{{ cta_label | default: 'Shop flavors' | escape }}</a>
+    {%- if recs.products_count > 0 -%}
+      <section class="blko-soda-wl__recs" aria-labelledby="wl-recs-{{ block.id }}">
+        <h3 id="wl-recs-{{ block.id }}">{{ recs_heading | escape }}</h3>
+        <ul>
+          {%- for product in recs.products limit: 4 -%}<li class="blko-soda-wl__item">{% render 'blko-soda-product-card', product: product, add_label: add_label %}</li>{%- endfor -%}
+        </ul>
+      </section>
+    {%- endif -%}
+  </div>
+</blko-soda-wishlist-page>
+<script type="module" src="{{ 'blko-soda-wishlist.js' | asset_url }}"></script>
+
+
+
+{% schema %}
+{
+  "name": "Soda wishlist",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your wishlist"
+    },
+    {
+      "type": "text",
+      "id": "count_one",
+      "label": "Count (one item)",
+      "default": "{n} saved item",
+      "info": "{n} is replaced with the number."
+    },
+    {
+      "type": "text",
+      "id": "count_other",
+      "label": "Count (many items)",
+      "default": "{n} saved items"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Quick add label",
+      "default": "Add 12-pack"
+    },
+    {
+      "type": "text",
+      "id": "sale_label",
+      "label": "Sale badge text",
+      "default": "Sale"
+    },
+    {
+      "type": "text",
+      "id": "add_all_label",
+      "label": "Add all button",
+      "default": "Add all to cart"
+    },
+    {
+      "type": "text",
+      "id": "share_label",
+      "label": "Share button",
+      "default": "Share wishlist"
+    },
+    {
+      "type": "text",
+      "id": "clear_label",
+      "label": "Clear button",
+      "default": "Clear wishlist"
+    },
+    {
+      "type": "text",
+      "id": "shared_text",
+      "label": "Shared list banner",
+      "default": "Someone shared this wishlist with you."
+    },
+    {
+      "type": "text",
+      "id": "merge_label",
+      "label": "Shared list button",
+      "default": "Add all to my wishlist"
+    },
+    {
+      "type": "header",
+      "content": "Empty state"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Heading",
+      "default": "Nothing saved yet"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Text",
+      "default": "Tap the heart on any flavor and it will wait for you here."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "Shop flavors"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button link",
+      "info": "Defaults to the collections page."
+    },
+    {
+      "type": "text",
+      "id": "recs_heading",
+      "label": "Recommendations heading",
+      "default": "You might like"
+    },
+    {
+      "type": "collection",
+      "id": "recs_collection",
+      "label": "Recommendations collection",
+      "info": "Four products from this collection. Defaults to all products."
+    }
+  ]
+}
+{% endschema %}

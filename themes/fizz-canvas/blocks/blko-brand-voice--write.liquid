@@ -1,0 +1,15 @@
+{% doc %}
+  One "we write" list item of the brand voice block (moved into the do column by the parent script).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li data-blko-bv-type="write" {{ block.shopify_attributes }}>{{ text | escape }}</li>
+
+{% schema %}
+{
+  "name": "We write",
+  "settings": [
+    {"type": "text", "id": "text", "label": "Text", "default": "Short, warm sentences."}
+  ]
+}
+{% endschema %}

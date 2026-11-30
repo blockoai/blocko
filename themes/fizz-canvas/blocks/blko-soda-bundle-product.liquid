@@ -1,0 +1,541 @@
+{% doc %}
+  Fizz bundle product block (ported from sections/blko-soda-bundle-product.liquid). Children render the volume tier radio labels.
+  @param {number} [child_count]
+{% enddoc %}
+{%- liquid
+  assign pack_col = pack_collection
+  if pack_col == blank
+    assign pack_col = collections.all
+  endif
+  assign current = product.selected_or_first_available_variant
+  assign tile_bg = product.metafields.fizz.tile_bg.value | default: tile_bg
+  assign flavor_accent = product.metafields.fizz.accent.value | default: accent
+  assign cans_each = cans_each | default: 3
+  assign components = current.metafields.custom.components.value
+  if components == blank
+    assign components = components
+  endif
+  assign bundle_mode = bundle_mode
+  assign cans = cans_per_unit | default: 12
+  assign flavor_count = 0
+  if bundle_mode and components.size > 0
+    assign flavor_count = components.size
+    assign cans = flavor_count | times: cans_each
+  endif
+  assign pack_size = pack_size | default: 3
+  assign pack_discount = pack_discount | default: 10
+  assign meta_flavors = flavor_count
+  assign pick_price = current.price | times: 1.0 | divided_by: pack_size | round
+  if only_bundle
+    assign meta_flavors = pack_size
+    assign cans = pack_size | times: cans_each
+  endif
+  assign sub_pct = sub_discount | default: 15
+  assign first_alloc = current.selling_plan_allocations.first
+  if first_alloc and current.price > 0
+    assign first_unit = first_alloc.per_delivery_price | default: first_alloc.price
+    assign alloc_pct = current.price | minus: first_unit | times: 100.0 | divided_by: current.price | round
+    if alloc_pct > 0
+      assign sub_pct = alloc_pct
+    endif
+  endif
+-%}
+{% render 'blko-soda-pdp-base' %}
+{% render 'blko-soda-bundle-base' %}
+{%- capture includes -%}{%- for c in components -%}{{ c.title }} ×{{ cans_each }}{% unless forloop.last %}, {% endunless %}{%- endfor -%}{%- endcapture -%}
+{%- capture gallery_html -%}
+  <div class="blko-soda-pdp__gallery">
+    {% render 'blko-soda-tile', product: product, size: 'gallery', loading: 'eager', attrs: 'data-main-image' %}
+    {%- if product.images.size > 1 or components.size > 0 -%}
+      <div class="blko-soda-pdp__thumbs">
+        {%- for image in product.images -%}
+          <button type="button" data-thumb="{{ image | image_url: width: 1200 }}" class="{% if forloop.first %}is-active{% endif %}" aria-label="{{ image_label | escape }} {{ forloop.index }}">
+            {% render 'blko-soda-tile', product: product, image: image, size: 'thumb' %}
+          </button>
+        {%- endfor -%}
+        {%- if bundle_mode -%}
+          {%- for c in components -%}
+            {%- if c.featured_image -%}
+              <button type="button" data-thumb="{{ c.featured_image | image_url: width: 1200 }}" aria-label="{{ c.title | escape }}">
+                {% render 'blko-soda-tile', product: c, size: 'thumb' %}
+              </button>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endcapture -%}
+{%- capture head_html -%}
+    <p class="blko-soda-pdp__line">{{ product.type }}</p>
+    <h1>{{ product.title }}</h1>
+    {%- capture stars -%}{% render 'blko-soda-stars', product: product %}{%- endcapture -%}
+    {%- if stars != blank -%}<p class="blko-soda-pdp__rating">{{ stars }}</p>{%- endif -%}
+    <p class="blko-soda-pdp__price"><span>{{ current.price | money }}</span> <s{% unless current.compare_at_price > current.price %} hidden{% endunless %}>{{ current.compare_at_price | money }}</s></p>
+    {%- if meta_flavors > 0 -%}
+      <p class="blko-soda-pdp__meta">{{ meta_flavors }} {{ flavors_label | escape }} · {{ cans }} {{ cans_label | escape }}</p>
+    {%- endif -%}
+    <div class="blko-soda-pdp__desc">{{ product.description | strip_html | truncatewords: 40 }}</div>
+
+{%- endcapture -%}
+<div class="blko-soda-pdpwrap" data-flavor-scope style="--tile-bg:{{ tile_bg }};--flv-accent:{{ flavor_accent }}">
+{%- if only_bundle -%}
+<blko-soda-bundle class="blko-soda-bundle blko-soda-bundle--builder" data-builder data-price="{{ current.price }}" data-cans="{{ cans }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-pack="{{ pack_size }}" data-discount="{{ pack_discount }}" data-product-id="{{ product.id }}" data-save-label="{{ save_label | escape }}" data-flavor-label="{{ flavor_prop_label | escape }}" data-note-aov="{{ note_aov | escape }}">
+  <script type="application/json" data-aov-offers>{{ shop.metafields.avada_bundle.offer | json }}</script>
+  <blko-soda-product class="blko-soda-pdp blko-soda-pdp--builder">
+    {{ gallery_html }}
+    <div class="blko-soda-pdp__info">
+      {{ head_html }}
+      <div class="blko-soda-pack" data-pack-panel>
+        <h2>{{ step2_heading | escape }}</h2>
+        {%- if request.design_mode -%}<p class="blko-soda-bundle__note" data-note="pack" hidden>{{ note_pack | escape }}</p>{%- endif -%}
+        {%- form 'product', product, data-pack-form: '' -%}
+          <input type="hidden" name="id" value="{{ current.id }}">
+          <p class="blko-soda-pack__title">{{ pack_panel_heading | escape }}</p>
+          <ol class="blko-soda-slots" data-slots>
+            {%- for i in (1..pack_size) -%}<li><button type="button" class="blko-soda-slot" data-slot disabled aria-label="{{ remove_label | escape }}"></button></li>{%- endfor -%}
+          </ol>
+          <div class="blko-soda-pick__bar">
+            <div class="blko-soda-pick__progress"><span data-bar></span></div>
+            <p data-progress data-template="{{ progress_label | escape }}" aria-live="polite"></p>
+            <p class="blko-soda-pick__price"><s data-was hidden></s> <b data-total></b> <span class="blko-soda-pick__off" data-off hidden>{{ save_label | escape }} {{ pack_discount }}%</span></p>
+            <p class="blko-soda-pick__hint" data-hint data-template="{{ hint_label | escape }}" aria-live="polite"></p>
+          </div>
+          <input type="hidden" data-bundle-items value="">
+          <div class="blko-soda-buy"><button type="submit" class="blko-soda-bundle__add" data-pack-add data-label="{{ builder_add_label | escape }}" disabled>{{ builder_add_label | escape }}</button>{% render 'blko-soda-wish', product: product %}</div>
+          <button type="button" class="blko-soda-pack__surprise" data-surprise>{{ surprise_label | escape }}</button>
+        {%- endform -%}
+      </div>
+      <p class="blko-soda-pdp__ship">{{ shipping_note | escape }}</p>
+    </div>
+    <div class="blko-soda-builder__pick">
+      {%- assign step1 = step1_heading | replace: '{size}', pack_size | replace: '{cans}', cans_each -%}<h2>{{ step1 | escape }}</h2>
+      {%- if pack_col == blank -%}
+        {%- if request.design_mode -%}<p class="blko-soda-bundle__empty">{{ empty_text | escape }}</p>{%- endif -%}
+      {%- else -%}
+        <div class="blko-soda-pick">
+          {%- for p in pack_col.products limit: 12 -%}
+            {%- assign v = p.selected_or_first_available_variant -%}
+            <div class="blko-soda-pick__item" data-pick data-id="{{ v.id }}" data-price="{{ pick_price }}" {% unless v.available %}data-soldout{% endunless %}>
+              {% render 'blko-soda-tile', product: p, size: 'pick' %}
+              <b>{{ p.title | escape }}</b>
+              <span class="blko-soda-pick__qty">
+                <button type="button" data-minus aria-label="{{ remove_label | escape }} {{ p.title | escape }}" disabled>&minus;</button>
+                <output data-count>0</output>
+                <button type="button" data-plus aria-label="{{ add_label | escape }} {{ p.title | escape }}" {% unless v.available %}disabled{% endunless %}>+</button>
+              </span>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </blko-soda-product>
+</blko-soda-bundle>
+{%- else -%}
+<blko-soda-product class="blko-soda-pdp blko-soda-pdp--bundle">
+  {{ gallery_html }}
+  <div class="blko-soda-pdp__info">
+    {{ head_html }}
+    <blko-soda-bundle class="blko-soda-bundle blko-soda-bundle--buybox" data-price="{{ current.price }}" data-cans="{{ cans }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-pack="{{ pack_size }}" data-discount="{{ pack_discount }}" data-sub-pct="{{ sub_pct }}" data-product-id="{{ product.id }}" data-save-label="{{ save_label | escape }}" data-buy-label="{{ buy_label | escape }}" data-can-label="{{ can_label | escape }}" data-note-aov="{{ note_aov | escape }}">
+      <script type="application/json" data-aov-offers>{{ shop.metafields.avada_bundle.offer | json }}</script>
+
+      {%- if bundle_mode and components.size > 0 -%}
+        <div class="blko-soda-bundle__block blko-soda-inside">
+          <h2>{{ inside_heading | escape }}</h2>
+          <ul class="blko-soda-inside__list">
+            {%- for c in components -%}
+              <li>
+                <span class="blko-soda-inside__can" style="--tile-bg:{{ c.metafields.fizz.tile_bg.value | default: '#fde1e3' }}">{% if c.featured_image %}<img src="{{ c.featured_image | image_url: width: 120 }}" alt="" width="36" height="36" loading="lazy">{% endif %}</span>
+                <span class="blko-soda-inside__txt"><b>{{ c.title | escape }}</b><span>{{ cans_each }} {{ cans_label | escape }}</span></span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      <div class="blko-soda-bundle__block" data-tier-block{% if child_count == blank or child_count == 0 %} hidden{% endif %}>
+        <h2>{{ tiers_heading | escape }}</h2>
+        {%- if request.design_mode -%}<p class="blko-soda-bundle__note" data-note="tiers" hidden>{{ note_tiers | escape }}</p>{%- endif -%}
+        {%- form 'product', product, data-tier-form: '' -%}
+          <input type="hidden" name="id" value="{{ current.id }}">
+          <input type="hidden" name="quantity" value="1" data-tier-qty>
+          {%- if includes != blank -%}<input type="hidden" name="properties[{{ includes_label | escape }}]" value="{{ includes | escape }}">{%- endif -%}
+          <div class="blko-soda-tiers" data-tiers role="radiogroup" aria-label="{{ tiers_heading | escape }}">
+            {{ content }}
+          </div>
+          {%- if product.selling_plan_groups.size > 0 and current.selling_plan_allocations.size > 0 -%}
+            <div class="blko-soda-purchase blko-soda-purchase--bundle" data-sub-box>
+              <label class="blko-soda-purchase__opt">
+                <span class="blko-soda-purchase__row"><input type="radio" name="purchase_type" value="once" checked data-sub-type> {{ one_time_label | escape }}</span>
+              </label>
+              <label class="blko-soda-purchase__opt">
+                <span class="blko-soda-purchase__row"><input type="radio" name="purchase_type" value="sub" data-sub-type> {{ subscribe_label | escape }} <span class="blko-soda-purchase__save">{{ save_label | escape }} {{ sub_pct }}%</span></span>
+                <span class="blko-soda-purchase__freq" data-sub-freq hidden>
+                  <label for="blko-bundle-plan">{{ frequency_label | escape }}</label>
+                  <select id="blko-bundle-plan" data-sub-plan>
+                    {%- for group in product.selling_plan_groups -%}
+                      <optgroup label="{{ group.name | escape }}">
+                        {%- for plan in group.selling_plans -%}<option value="{{ plan.id }}">{{ plan.name | escape }}</option>{%- endfor -%}
+                      </optgroup>
+                    {%- endfor -%}
+                  </select>
+                </span>
+              </label>
+            </div>
+          {%- endif -%}
+          <div class="blko-soda-buy"><button type="submit" class="blko-soda-bundle__add" data-tier-add data-label="{{ tier_add_label | escape }}" {% unless current.available %}disabled{% endunless %}>{{ tier_add_label | escape }}</button>{% render 'blko-soda-wish', product: product %}</div>
+        {%- endform -%}
+      </div>
+
+      <div class="blko-soda-bundle__block" id="build">
+        <h2>{{ pack_heading | escape }}</h2>
+        {%- if request.design_mode -%}<p class="blko-soda-bundle__note" data-note="pack" hidden>{{ note_pack | escape }}</p>{%- endif -%}
+        {%- if pack_col == blank -%}
+          {%- if request.design_mode -%}<p class="blko-soda-bundle__empty">{{ empty_text | escape }}</p>{%- endif -%}
+        {%- else -%}
+          {%- form 'product', product, data-pack-form: '' -%}
+            <div class="blko-soda-pick">
+              {%- for p in pack_col.products limit: 12 -%}
+                {%- assign v = p.selected_or_first_available_variant -%}
+                <div class="blko-soda-pick__item" data-pick data-id="{{ v.id }}" data-price="{{ v.price }}" {% unless v.available %}data-soldout{% endunless %}>
+                  {% render 'blko-soda-tile', product: p, size: 'pick' %}
+                  <b>{{ p.title | escape }}</b>
+                  <span class="blko-soda-pick__qty">
+                    <button type="button" data-minus aria-label="{{ remove_label | escape }} {{ p.title | escape }}" disabled>&minus;</button>
+                    <output data-count>0</output>
+                    <button type="button" data-plus aria-label="{{ add_label | escape }} {{ p.title | escape }}" {% unless v.available %}disabled{% endunless %}>+</button>
+                  </span>
+                </div>
+              {%- endfor -%}
+            </div>
+            <div class="blko-soda-pick__bar">
+              <div class="blko-soda-pick__progress"><span data-bar></span></div>
+              <p data-progress data-template="{{ progress_label | escape }}" aria-live="polite"></p>
+              <p class="blko-soda-pick__price"><s data-was hidden></s> <b data-total></b> <span class="blko-soda-pick__off" data-off hidden>{{ save_label | escape }} {{ pack_discount }}%</span></p>
+              <p class="blko-soda-pick__hint" data-hint data-template="{{ hint_label | escape }}" aria-live="polite"></p>
+            </div>
+            <input type="hidden" data-bundle-items value="">
+            <button type="submit" class="blko-soda-bundle__add" data-pack-add data-label="{{ pack_add_label | escape }}" disabled>{{ pack_add_label | escape }}</button>
+          {%- endform -%}
+        {%- endif -%}
+      </div>
+    </blko-soda-bundle>
+    <p class="blko-soda-pdp__ship">{{ shipping_note | escape }}</p>
+  </div>
+</blko-soda-product>
+{%- endif -%}
+</div>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Soda bundle product",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Bundle"
+    },
+    {
+      "type": "checkbox",
+      "id": "only_bundle",
+      "label": "Only bundle mode",
+      "default": false,
+      "info": "For a product sold only as a bundle: no volume tiers or subscription. Shoppers pick the flavors (flavors to pick, set below) into a sticky pack panel and the pack is added as one line."
+    },
+    {
+      "type": "checkbox",
+      "id": "bundle_mode",
+      "label": "Bundle mode",
+      "default": true,
+      "info": "Shows What's inside and the flavor and can count. Components come from the variant metafield custom.components (list of products) when set, otherwise from the list below."
+    },
+    {
+      "type": "product_list",
+      "id": "components",
+      "label": "Bundle components",
+      "limit": 8,
+      "info": "Fallback when the variant has no custom.components metafield."
+    },
+    {
+      "type": "range",
+      "id": "cans_each",
+      "label": "Cans per flavor",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "cans_per_unit",
+      "label": "Cans per box (no components)",
+      "min": 1,
+      "max": 48,
+      "step": 1,
+      "default": 12,
+      "info": "Used for the per-can price when no components are set."
+    },
+    {
+      "type": "color",
+      "id": "tile_bg",
+      "label": "Page and tile tint (fallback)",
+      "default": "#fff0cc",
+      "info": "Per product: metafield fizz.tile_bg (color)."
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Hover shadow color (fallback)",
+      "default": "#ffe0b8",
+      "info": "Per product: metafield fizz.accent (color)."
+    },
+    {
+      "type": "text",
+      "id": "image_label",
+      "label": "Thumbnail label",
+      "default": "Image"
+    },
+    {
+      "type": "text",
+      "id": "flavors_label",
+      "label": "Flavors label",
+      "default": "flavors"
+    },
+    {
+      "type": "text",
+      "id": "cans_label",
+      "label": "Cans label",
+      "default": "cans"
+    },
+    {
+      "type": "text",
+      "id": "inside_heading",
+      "label": "What's inside heading",
+      "default": "What's inside"
+    },
+    {
+      "type": "text",
+      "id": "includes_label",
+      "label": "Cart line property name",
+      "default": "Includes",
+      "info": "Added to each bundle line so the cart drawer lists the included flavors."
+    },
+    {
+      "type": "header",
+      "content": "Choose your bundle"
+    },
+    {
+      "type": "text",
+      "id": "tiers_heading",
+      "label": "Heading",
+      "default": "Choose your bundle"
+    },
+    {
+      "type": "text",
+      "id": "box_label",
+      "label": "One box label",
+      "default": "box"
+    },
+    {
+      "type": "text",
+      "id": "boxes_label",
+      "label": "Many boxes label",
+      "default": "boxes"
+    },
+    {
+      "type": "text",
+      "id": "buy_label",
+      "label": "Buy label",
+      "default": "Buy"
+    },
+    {
+      "type": "text",
+      "id": "save_label",
+      "label": "Save label",
+      "default": "Save"
+    },
+    {
+      "type": "text",
+      "id": "can_label",
+      "label": "Per-unit label",
+      "default": "can"
+    },
+    {
+      "type": "text",
+      "id": "tier_add_label",
+      "label": "Add to cart label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "one_time_label",
+      "label": "One-time label",
+      "default": "One-time purchase"
+    },
+    {
+      "type": "text",
+      "id": "subscribe_label",
+      "label": "Subscribe label",
+      "default": "Subscribe & Save"
+    },
+    {
+      "type": "text",
+      "id": "frequency_label",
+      "label": "Frequency label",
+      "default": "Delivery frequency"
+    },
+    {
+      "type": "range",
+      "id": "sub_discount",
+      "label": "Subscribe discount (%)",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 15,
+      "info": "Display fallback. The percentage comes from the variant's selling plan allocation when there is one."
+    },
+    {
+      "type": "text",
+      "id": "note_tiers",
+      "label": "Editor note: section tiers",
+      "default": "No active AOV.ai volume offer covers this product, so these section tiers are display only. Create a Shopify automatic discount that matches each tier."
+    },
+    {
+      "type": "text",
+      "id": "note_aov",
+      "label": "Editor note: AOV.ai offer in use",
+      "default": "Using the active AOV.ai offer. Its code is applied to the cart after add."
+    },
+    {
+      "type": "header",
+      "content": "Or build your own"
+    },
+    {
+      "type": "text",
+      "id": "pack_heading",
+      "label": "Heading",
+      "default": "Or build your own"
+    },
+    {
+      "type": "collection",
+      "id": "pack_collection",
+      "label": "Flavor collection"
+    },
+    {
+      "type": "range",
+      "id": "pack_size",
+      "label": "Flavors to pick",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "pack_discount",
+      "label": "Pack discount (%)",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 10,
+      "info": "Used when no AOV.ai mix-and-match offer is active. Create a matching Shopify automatic discount for items with the _bundle property."
+    },
+    {
+      "type": "text",
+      "id": "hint_label",
+      "label": "Hint text",
+      "default": "Pick {left} more to save {discount}",
+      "info": "Shown until the pack is full. Use {left} and {discount}."
+    },
+    {
+      "type": "text",
+      "id": "progress_label",
+      "label": "Progress text",
+      "default": "{picked} of {total} picked",
+      "info": "Use {picked} and {total}."
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Add flavor label",
+      "default": "Add"
+    },
+    {
+      "type": "text",
+      "id": "remove_label",
+      "label": "Remove flavor label",
+      "default": "Remove"
+    },
+    {
+      "type": "text",
+      "id": "pack_add_label",
+      "label": "Add bundle button label",
+      "default": "Add bundle to cart"
+    },
+    {
+      "type": "text",
+      "id": "note_pack",
+      "label": "Editor note: variety pack",
+      "default": "No active AOV.ai mix-and-match offer found. The pack discount is display only; create a matching Shopify automatic discount for items with the _bundle property."
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "default": "Choose a flavor collection in the section settings."
+    },
+    {
+      "type": "header",
+      "content": "Only bundle mode"
+    },
+    {
+      "type": "text",
+      "id": "step1_heading",
+      "label": "Step 1 heading",
+      "default": "1. Pick {size} flavors ({cans} cans each)",
+      "info": "Use {size} and {cans}."
+    },
+    {
+      "type": "text",
+      "id": "step2_heading",
+      "label": "Step 2 heading",
+      "default": "Your 12-pack"
+    },
+    {
+      "type": "text",
+      "id": "pack_panel_heading",
+      "label": "Pack panel title",
+      "default": "Your pack"
+    },
+    {
+      "type": "text",
+      "id": "surprise_label",
+      "label": "Surprise me label",
+      "default": "Surprise me"
+    },
+    {
+      "type": "text",
+      "id": "builder_add_label",
+      "label": "Add pack button label",
+      "default": "Add pack to cart"
+    },
+    {
+      "type": "text",
+      "id": "flavor_prop_label",
+      "label": "Cart line property name",
+      "default": "Flavor",
+      "info": "Each pick is added to the cart line as Flavor 1, Flavor 2 and so on."
+    },
+    {
+      "type": "header",
+      "content": "Footer"
+    },
+    {
+      "type": "text",
+      "id": "shipping_note",
+      "label": "Shipping note",
+      "default": "Free shipping over $35. Pause or cancel any time."
+    }
+  ]
+}
+{% endschema %}

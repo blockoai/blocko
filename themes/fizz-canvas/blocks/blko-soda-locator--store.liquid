@@ -1,0 +1,61 @@
+{% doc %}
+  One store entry of the store locator.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+{%- assign store_flavors = '' -%}
+{%- assign flavor_list = flavors | split: ',' -%}{%- for f in flavor_list -%}{%- assign hf = f | handleize -%}{%- assign store_flavors = store_flavors | append: hf | append: ',' -%}{%- endfor -%}
+<li class="blko-soda-loc__store" data-store data-zip="{{ zip | strip | escape }}" data-flavors="{{ store_flavors | escape }}" data-text="{{ name | append: ' ' | append: address | append: ' ' | append: city | append: ' ' | append: zip | downcase | escape }}" {{ block.shopify_attributes }}>
+  <h3>{{ name | escape }}</h3>
+  <p>{{ address | escape }}<br>{{ city | escape }} {{ zip | escape }}</p>
+  <p class="blko-soda-loc__tags">{{ flavors | escape }}</p>
+  {%- if url != blank -%}<a href="{{ url }}">{{ directions_label | escape }}</a>{%- endif -%}
+</li>
+{% schema %}
+{
+  "name": "Store",
+  "settings": [
+    {
+      "type": "text",
+      "id": "name",
+      "label": "Name",
+      "default": "Corner Market"
+    },
+    {
+      "type": "text",
+      "id": "address",
+      "label": "Street",
+      "default": "120 Larimer St"
+    },
+    {
+      "type": "text",
+      "id": "city",
+      "label": "City and state",
+      "default": "Denver, CO"
+    },
+    {
+      "type": "text",
+      "id": "zip",
+      "label": "Zip",
+      "default": "80202"
+    },
+    {
+      "type": "text",
+      "id": "flavors",
+      "label": "Flavors (comma separated)",
+      "default": "Cherry Pop, Orange Burst"
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "Directions link"
+    },
+    {
+      "type": "text",
+      "id": "directions_label",
+      "label": "Link label",
+      "default": "Get directions"
+    }
+  ]
+}
+{% endschema %}

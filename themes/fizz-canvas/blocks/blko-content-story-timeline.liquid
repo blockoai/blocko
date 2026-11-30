@@ -1,0 +1,15 @@
+{% doc %}
+  Story timeline: kicker, heading and an ordered list of milestones (children via content).
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><blko-content><section class="blko-content-story-timeline"><div class="blko-content-section-intro"><p class="blko-content-kicker">{{ kicker | escape }}</p><h2>{{ heading | escape }}</h2></div><ol>{{ content }}</ol></section></blko-content></div>
+<script type="module" src="{{ 'blko-content.js' | asset_url }}"></script>
+{% schema %}
+{
+  "name": "Story timeline",
+  "settings": [
+    {"type": "text", "id": "kicker", "label": "Kicker", "default": "How we got here"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "From one pot to a whole aisle."}
+  ]
+}
+{% endschema %}

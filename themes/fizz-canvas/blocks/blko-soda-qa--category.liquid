@@ -1,0 +1,13 @@
+{% doc %}
+  One FAQ category tab button (moved into the tab row by the parent block).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<button type="button" data-qa-tab data-cat="{{ name | handleize }}" aria-pressed="false" {{ block.shopify_attributes }}>{{ name | escape }}</button>
+
+{% schema %}
+{
+  "name": "Category tab",
+  "settings": [{"type": "text", "id": "name", "label": "Name", "default": "Flavors"}]
+}
+{% endschema %}

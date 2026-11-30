@@ -1,0 +1,16 @@
+{% doc %}
+  One imagery direction card.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<article class="blko-brand-card" {{ block.shopify_attributes }}><h3>{{ title | escape }}</h3><p>{{ text | escape | newline_to_br }}</p></article>
+
+{% schema %}
+{
+  "name": "Direction",
+  "settings": [
+    {"type": "text", "id": "title", "label": "Title", "default": "Natural light"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Hard sun, cold cans."}
+  ]
+}
+{% endschema %}

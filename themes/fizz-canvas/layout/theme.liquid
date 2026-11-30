@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <title>{{ page_title | escape }}{% if current_tags %} &ndash; {{ 'general.tagged' | t: tags: current_tags | join: ', ' }}{% endif %}{% unless page_title contains shop.name %} &ndash; {{ shop.name | escape }}{% endunless %}</title>
+  {% if page_description %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
+  {%- if settings.brand_favicon != blank -%}<link rel="icon" href="{{ settings.brand_favicon | image_url: width: 64 }}">{%- else -%}<link rel="icon" type="image/svg+xml" href="{{ 'brand-mark.svg' | asset_url }}">{%- endif -%}
+  {% render 'blko-theme-styles' %}
+  {{ 'blko-theme.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-fizz-sections-1.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-fizz-sections-2.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-fizz-sections-3.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-fizz-sections-4.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-fizz-sections-5.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-fizz-sections-6.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-fizz-sections-7.css' | asset_url | stylesheet_tag }}
+  {{ content_for_header }}
+</head>
+<body class="blko-theme">
+  <a class="blko-skip-link" href="#content">{{ 'blko.general.skip_to_content' | t }}</a>
+  <blko-soda-cart data-root="{{ routes.root_url }}">
+  {%- comment -%} Global shell: header blocks are layout-owned (Canvas themes have no section groups). {%- endcomment -%}
+  {%- capture kv_19 -%}{% raw %}Subscribe and save 15% on every box.{% endraw %}{%- endcapture -%}
+  {% block 'blko-soda-announcement', child_count: 2 %}
+    {% block 'blko-soda-announcement--message', text: 'Free shipping on orders over $35.', link_label: 'Shop now', link_url: collections['all'].url, item_index: 1, item_count: 2 %}{% endblock %}
+    {% block 'blko-soda-announcement--message', text: kv_19, link_label: 'How it works', item_index: 2, item_count: 2 %}{% endblock %}
+  {% endblock %}
+  {% block 'blko-soda-header', menu: linklists['main-menu'], find_url: pages['store-locator'].url, find_label: 'Where to buy' %}
+  {% endblock %}
+  <main id="content">{{ content_for_layout }}</main>
+  {% block 'blko-soda-footer', child_count: 3 %}
+    {% block 'blko-soda-footer--column', title: 'Shop', menu: linklists['main-menu'], parent_title: 'Shop', item_index: 1, item_count: 3 %}{% endblock %}
+    {% block 'blko-soda-footer--column', title: 'Learn', menu: linklists['main-menu'], parent_title: 'Learn', item_index: 2, item_count: 3 %}{% endblock %}
+    {% block 'blko-soda-footer--column', title: 'Help', menu: linklists['footer'], wishlist_label: 'Wishlist', item_index: 3, item_count: 3 %}{% endblock %}
+  {% endblock %}
+  {% block 'blko-soda-cart-drawer' %}
+  {% endblock %}
+  {% block 'blko-soda-cookie' %}
+  {% endblock %}
+  {% block 'blko-soda-promo-modal' %}
+  {% endblock %}
+  </blko-soda-cart>
+  <script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+  {% render 'blko-soda-wishlist-base' %}
+</body>
+</html>

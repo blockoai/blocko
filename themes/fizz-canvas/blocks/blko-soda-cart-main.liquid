@@ -1,0 +1,228 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-cart-main.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+{%- assign threshold = free_shipping_threshold | times: 100 -%}
+<blko-soda-cartpage class="blko-soda-cartpage" data-section-id="{{ block.id }}">
+  <h1>{{ heading | escape }}</h1>
+  {%- if cart.item_count == 0 -%}
+    <p class="blko-soda-cartpage__empty" data-cp-count="0">{{ empty_text }} <a href="{{ routes.all_products_collection_url }}">{{ continue_label }}</a></p>
+  {%- else -%}
+    <form action="{{ routes.cart_url }}" method="post" class="blko-soda-cartpage__form">
+      <div class="blko-soda-cartpage__grid">
+        <div class="blko-soda-cartpage__main" data-cp-count="{{ cart.item_count }}">
+          <div class="blko-soda-cartpage__cols" aria-hidden="true"><span>{{ col_product }}</span><span></span><span>{{ col_quantity }}</span><span>{{ col_total }}</span></div>
+          <ul class="blko-soda-cartpage__items">
+            {%- for item in cart.items -%}
+              {%- assign n = forloop.index0 | modulo: 5 | plus: 1 -%}
+              <li>
+                <a class="blko-soda-cartpage__tile" href="{{ item.url }}" style="--tile-bg:var(--color-pastel-{{ n }}, #ffc9d6)">{%- if item.image -%}<img src="{{ item.image | image_url: width: 240 }}" alt="{{ item.title | escape }}" width="96" height="96" loading="lazy">{%- else -%}{% render 'blko-fizz-fallback', kind: 'can', n: item.product.id, alt: item.title, class: 'blko-fizz-fb' %}{%- endif -%}</a>
+                <div class="blko-soda-cartpage__info">
+                  <a class="blko-soda-cartpage__title" href="{{ item.url }}">{{ item.product.title }}</a>
+                  {%- unless item.product.has_only_default_variant -%}<p>{{ item.variant.title }}</p>{%- endunless -%}
+                  {%- if item.selling_plan_allocation -%}<p>{{ item.selling_plan_allocation.selling_plan.name }}</p>{%- endif -%}
+                  {%- for allocation in item.line_level_discount_allocations -%}<p class="blko-soda-cartpage__disc">{{ allocation.discount_application.title | escape }}</p>{%- endfor -%}
+                  <button type="button" class="blko-soda-cartpage__remove" data-cp-key="{{ item.key }}" data-cp-to="0">{{ remove_label }}</button>
+                </div>
+                <div class="blko-soda-cartpage__step">
+                  <button type="button" data-cp-key="{{ item.key }}" data-cp-to="{{ item.quantity | minus: 1 }}" aria-label="Decrease quantity">&minus;</button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" data-cp-key="{{ item.key }}" data-cp-to="{{ item.quantity | plus: 1 }}" aria-label="Increase quantity">+</button>
+                </div>
+                <p class="blko-soda-cartpage__price">{% if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money }}</s>{% endif %}<strong>{{ item.final_line_price | money }}</strong></p>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+        <aside class="blko-soda-cartpage__summary">
+          <h2>{{ summary_title }}</h2>
+          {%- if threshold > 0 -%}
+            {%- assign left = threshold | minus: cart.total_price -%}
+            {%- assign pct = cart.total_price | times: 100 | divided_by: threshold -%}
+            {%- if pct > 100 %}{% assign pct = 100 %}{% endif -%}
+            {%- assign left_money = left | money -%}
+            <div class="blko-soda-cartpage__ship"><b>{%- if left > 0 -%}{{ ship_away | replace: '[amount]', left_money }}{%- else -%}{{ ship_done }}{%- endif -%}</b><i><span style="width:{{ pct }}%"></span></i></div>
+          {%- endif -%}
+          {%- assign saved = cart.original_total_price | minus: cart.total_price -%}
+          <p><span>{{ subtotal_label }}</span><strong>{{ cart.original_total_price | money }}</strong></p>
+          {%- if saved > 0 -%}<p class="is-save"><span>{{ savings_label }}</span><strong>-{{ saved | money }}</strong></p>{%- endif -%}
+          <p><span>{{ shipping_label }}</span><span>{%- if threshold > 0 and cart.total_price >= threshold -%}{{ shipping_free }}{%- else -%}{{ shipping_later }}{%- endif -%}</span></p>
+          <p class="is-total"><span>{{ total_label }}</span><span>{{ cart.total_price | money }}</span></p>
+          <button type="submit" name="checkout">{{ checkout_label }}</button>
+          <small>{{ tax_note }}</small>
+        </aside>
+      </div>
+    </form>
+  {%- endif -%}
+  {%- if upsell_title != blank -%}
+    {%- render 'blko-soda-recs', heading: upsell_title, source: upsell_source, limit: upsell_max, collection: upsell_collection, layout: 'grid' -%}
+  {%- endif -%}
+</blko-soda-cartpage>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-soda-chrome.js' | asset_url }}"></script>
+
+
+
+{% schema %}
+{
+  "name": "Soda cart",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your cart"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty text",
+      "default": "Nothing fizzy in here yet."
+    },
+    {
+      "type": "text",
+      "id": "continue_label",
+      "label": "Continue label",
+      "default": "Shop flavors"
+    },
+    {
+      "type": "text",
+      "id": "remove_label",
+      "label": "Remove label",
+      "default": "Remove"
+    },
+    {
+      "type": "text",
+      "id": "col_product",
+      "label": "Column: product",
+      "default": "Product"
+    },
+    {
+      "type": "text",
+      "id": "col_quantity",
+      "label": "Column: quantity",
+      "default": "Quantity"
+    },
+    {
+      "type": "text",
+      "id": "col_total",
+      "label": "Column: total",
+      "default": "Total"
+    },
+    {
+      "type": "text",
+      "id": "summary_title",
+      "label": "Summary title",
+      "default": "Order summary"
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Free shipping threshold (store currency, 0 hides the bar)",
+      "default": 35
+    },
+    {
+      "type": "text",
+      "id": "ship_away",
+      "label": "Free shipping progress text",
+      "info": "Use [amount] for the remaining amount.",
+      "default": "You are [amount] away from free shipping!"
+    },
+    {
+      "type": "text",
+      "id": "ship_done",
+      "label": "Free shipping unlocked text",
+      "default": "You've unlocked FREE shipping!"
+    },
+    {
+      "type": "text",
+      "id": "subtotal_label",
+      "label": "Subtotal label",
+      "default": "Subtotal"
+    },
+    {
+      "type": "text",
+      "id": "savings_label",
+      "label": "Savings label",
+      "default": "Savings"
+    },
+    {
+      "type": "text",
+      "id": "shipping_label",
+      "label": "Shipping label",
+      "default": "Shipping"
+    },
+    {
+      "type": "text",
+      "id": "shipping_free",
+      "label": "Shipping: free",
+      "default": "Free"
+    },
+    {
+      "type": "text",
+      "id": "shipping_later",
+      "label": "Shipping: not free yet",
+      "default": "Calculated at checkout"
+    },
+    {
+      "type": "text",
+      "id": "total_label",
+      "label": "Total label",
+      "default": "Total"
+    },
+    {
+      "type": "text",
+      "id": "tax_note",
+      "label": "Tax note",
+      "default": "Taxes are calculated at checkout."
+    },
+    {
+      "type": "text",
+      "id": "checkout_label",
+      "label": "Checkout label",
+      "default": "Check out"
+    },
+    {
+      "type": "text",
+      "id": "upsell_title",
+      "label": "Upsell heading (empty hides the row)",
+      "default": "You might also like"
+    },
+    {
+      "type": "select",
+      "id": "upsell_source",
+      "label": "Upsell source",
+      "info": "Related and Complementary use the first cart line. If nothing comes back, the fallback collection is shown.",
+      "options": [
+        {
+          "value": "related",
+          "label": "Related"
+        },
+        {
+          "value": "complementary",
+          "label": "Complementary"
+        },
+        {
+          "value": "collection",
+          "label": "Collection"
+        }
+      ],
+      "default": "related"
+    },
+    {
+      "type": "collection",
+      "id": "upsell_collection",
+      "label": "Upsell fallback collection",
+      "info": "Products already in the cart are hidden. Defaults to all products."
+    },
+    {
+      "type": "range",
+      "id": "upsell_max",
+      "label": "Upsell max products",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    }
+  ]
+}
+{% endschema %}

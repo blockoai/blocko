@@ -1,0 +1,18 @@
+{% doc %}
+  One text review in the reviews hub list.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<article data-extras-review data-tags="{{ tags | escape }}" data-blko-slot="review" {{ block.shopify_attributes }}><p>{% assign blko_rating = rating | round %}{% for blko_star in (1..5) %}{% if blko_star <= blko_rating %}★{% else %}☆{% endif %}{% endfor %}</p><h3>{{ title | escape }}</h3><p>{{ meta | escape }}</p></article>
+
+{% schema %}
+{
+  "name": "Review",
+  "settings": [
+    {"type": "text", "id": "tags", "label": "Tags (space separated)", "default": "soap"},
+    {"type": "range", "id": "rating", "label": "Rating", "min": 1, "max": 5, "step": 1, "default": 5},
+    {"type": "text", "id": "title", "label": "Title", "default": "Fresh finish, no fuss."},
+    {"type": "text", "id": "meta", "label": "Meta", "default": "Verified customer · 12-pack"}
+  ]
+}
+{% endschema %}

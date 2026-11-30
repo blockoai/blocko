@@ -1,0 +1,36 @@
+{% doc %}
+  One contact channel list item.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li {{ block.shopify_attributes }}><b>{{ title | escape }}</b><span>{{ text | escape }}</span><a href="{% render 'blko-shop-mail', text: url, mail: 'url' %}">{% assign ll = link_label | escape %}{% render 'blko-shop-mail', text: ll, mail: 'addr' %}</a></li>
+{% schema %}
+{
+  "name": "Channel",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Help desk"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Orders, returns and flavor questions."
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "Link"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "info": "Leave blank to show the store email."
+    }
+  ]
+}
+{% endschema %}

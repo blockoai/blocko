@@ -1,0 +1,16 @@
+{% doc %}
+  One FAQ accordion item.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<blko-accordion {{ block.shopify_attributes }}><article class="blko-accordion" data-accordion><button type="button" data-accordion-trigger aria-expanded="false">{{ label | escape }}<span>+</span></button><div data-accordion-panel hidden><p>{{ text | escape | newline_to_br }}</p></div></article></blko-accordion>
+
+{% schema %}
+{
+  "name": "Question",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Label", "default": "How do I choose a flavor?"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Straight-talking info for everyday sipping."}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,15 @@
+{% doc %}
+  One benefit bullet in the registration list.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li {{ block.shopify_attributes }}>{{ text | escape }}</li>
+
+{% schema %}
+{
+  "name": "Benefit",
+  "settings": [
+    {"type": "text", "id": "text", "label": "Text", "default": "See your order history"}
+  ]
+}
+{% endschema %}

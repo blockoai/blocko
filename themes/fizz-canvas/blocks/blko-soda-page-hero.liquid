@@ -1,0 +1,93 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-page-hero.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+<section class="blko-soda-phero{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
+  <div class="blko-soda-phero__in">
+    {%- if eyebrow != blank -%}<p class="blko-soda-phero__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+    <h1>{{ heading | escape }}</h1>
+    <p class="blko-soda-phero__text">{{ text | escape }}</p>
+    {%- if button_label != blank -%}
+      <div class="blko-soda-phero__btns">
+        <a class="is-primary" href="{% render 'blko-shop-mail', text: button_url, mail: 'url' %}">{{ button_label | escape }}</a>
+        {%- if button2_label != blank -%}<a class="is-ghost" href="{{ button2_url }}">{{ button2_label | escape }}</a>{%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+  {% render 'blko-soda-banner', name: banner, image: image, alt: heading %}
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Soda page hero",
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Background",
+      "default": "#d8f0ff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#0f3b2e"
+    },
+    {
+      "type": "color",
+      "id": "wave_color",
+      "label": "Wavy edge color (next section's background)"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Why Fizz"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Soda, but make it good for you."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Prebiotic soda with real fruit, 2g of sugar and 9g of fiber in every can."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "button2_label",
+      "label": "Second button label"
+    },
+    {
+      "type": "url",
+      "id": "button2_url",
+      "label": "Second button link"
+    },
+    {
+      "type": "text",
+      "id": "banner",
+      "label": "Banner name (file fizz-banner-NAME.svg in assets)",
+      "default": "why-fizz"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Banner image (overrides banner name)"
+    }
+  ]
+}
+{% endschema %}

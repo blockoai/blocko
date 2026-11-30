@@ -1,0 +1,18 @@
+{% doc %}
+  Fizz subscription how-it-works block (ported from sections/blko-subscription-how.liquid). Children render the step list items.
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><blko-fizz-signature><section class="blko-fizz-subscribe"><div class="blko-fizz-head"><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></div><ol class="blko-fizz-steps">{{ content }}</ol><div class="blko-fizz-cta"><a class="blko-button" href="{{ button_url | default: '/pages/faq' }}">{{ button_label | escape }}</a></div></section></blko-fizz-signature></div>
+<script type="module" src="{{ 'blko-fizz-signature.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Subscribe and save",
+  "settings": [
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "How Fizz Club works"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Set it. Forget it. Change it."},
+    {"type": "url", "id": "button_url", "label": "Button url"},
+    {"type": "text", "id": "button_label", "label": "Button label", "default": "Start my pack"}
+  ]
+}
+{% endschema %}

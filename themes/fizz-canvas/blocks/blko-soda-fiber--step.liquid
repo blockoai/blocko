@@ -1,0 +1,21 @@
+{% doc %}
+  One numbered step tile of the soda fiber block. Assumes steps come first among the children, so item_index is the step number.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li style="background:{{ color }}" data-blko-fiber-type="step" {{ block.shopify_attributes }}>
+  <span class="blko-soda-fiber__num">{{ item_index }}</span>
+  <h2>{{ title | escape }}</h2>
+  <p>{{ text | escape }}</p>
+</li>
+
+{% schema %}
+{
+  "name": "Step",
+  "settings": [
+    {"type": "color", "id": "color", "label": "Tile color", "default": "#ffc9d6"},
+    {"type": "text", "id": "title", "label": "Title", "default": "Fiber arrives"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Plant fiber from chicory and cassava skips digestion in your stomach."}
+  ]
+}
+{% endschema %}

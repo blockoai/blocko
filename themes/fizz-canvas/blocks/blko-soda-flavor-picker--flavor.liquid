@@ -1,0 +1,23 @@
+{% doc %}
+  Soda flavor picker item: one radio flavor tile.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<label class="blko-soda-fpick__opt" style="--tile:{{ color }}" {{ block.shopify_attributes }}>
+  <input type="radio" name="flavor-pick" value="{{ name | handleize }}"{% if item_index == 1 %} checked{% endif %}>
+  <span class="blko-soda-fpick__tile">
+    {%- if image != blank -%}{{ image | image_url: width: 400 | image_tag: loading: 'lazy', alt: name }}{%- else -%}<img src="{{ 'fizz-can-' | append: name | handleize | append: '.svg' | asset_url }}" alt="{{ name | escape }}" width="400" height="400" loading="lazy">{%- endif -%}
+  </span>
+  <b>{{ name | escape }}</b>
+</label>
+
+{% schema %}
+{
+  "name": "Flavor",
+  "settings": [
+    {"type": "text", "id": "name", "label": "Name (handle matches the can file, e.g. Cherry Pop)", "default": "Cherry Pop"},
+    {"type": "color", "id": "color", "label": "Tile color", "default": "#fde1e3"},
+    {"type": "image_picker", "id": "image", "label": "Can image (optional)"}
+  ]
+}
+{% endschema %}

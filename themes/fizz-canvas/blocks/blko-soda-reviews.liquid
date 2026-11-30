@@ -1,0 +1,255 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-reviews.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+{%- comment -%}
+  Reviews through the Blocko app proxy. The theme talks only to the Blocko app; Blocko talks to the reviews app.
+  First paint (server): the summary reads the standard Shopify review metafields reviews.rating and reviews.rating_count, which any review app writes.
+  Without them the "No reviews yet" state shows with the Write button.
+  Then blko-soda.js GETs {review_endpoint}?product_id=..&page=1&per_page=12&sort=recent and renders the cards, bars, filters and load more.
+  If the request fails (app not installed, proxy missing) the server-rendered state stays. The form POSTs to the same endpoint.
+{%- endcomment -%}
+{%- liquid
+  assign avg = product.metafields.reviews.rating.value.rating
+  assign total = product.metafields.reviews.rating_count.value
+  assign can_write = allow_reviews
+  # Blocko app proxy URL, prefixed with the store's locale root (routes.root_url) when the setting is a root-relative path.
+  assign endpoint = review_endpoint | strip
+  assign first_char = endpoint | slice: 0, 1
+  if endpoint == blank
+    assign endpoint = routes.root_url | append: 'apps/blocko/reviews'
+  elsif first_char == '/'
+    assign tail = endpoint | remove_first: '/'
+    assign endpoint = routes.root_url | append: tail
+  endif
+-%}
+<section class="blko-soda-reviews" id="pdp-reviews">
+  <blko-soda-reviews data-mode="proxy" data-write="{% if can_write %}1{% else %}0{% endif %}" data-endpoint="{{ endpoint | escape }}" data-product-id="{{ product.id }}" data-handle="{{ product.handle | escape }}" data-product-title="{{ product.title | escape }}" data-success="{{ success_message | escape }}" data-error="{{ error_message | escape }}" data-step="{{ page_size }}" data-total="{{ total | default: 0 }}" data-count-text="{{ count_text | escape }}" data-based-on="{{ based_on | escape }}" data-verified-label="{{ verified_label | escape }}">
+    <h2 class="blko-soda-reviews__title">{{ heading | escape }}</h2>
+    <div class="blko-soda-reviews__summary" data-summary{% if avg == blank %} hidden{% endif %}>
+      <div class="blko-soda-reviews__avg">
+        <span class="blko-soda-reviews__num">{{ avg | times: 1.0 | round: 1 }}</span>
+        <span class="blko-soda-rstars blko-soda-rstars--lg" style="--rating:{{ avg | times: 1.0 | round: 1 }}" role="img" aria-label="{{ avg | times: 1.0 | round: 1 }} / 5"></span>
+        <p class="blko-soda-reviews__based">{%- if total != blank -%}{%- assign based_on = based_on | replace: '{count}', total -%}{{ based_on | escape }}{%- endif -%}</p>
+      </div>
+      <div class="blko-soda-reviews__bars" data-bars aria-label="{{ heading | escape }}" hidden>
+        {%- for i in (1..5) -%}
+          {%- assign s = 6 | minus: i -%}
+          <button type="button" class="blko-soda-reviews__bar" data-star="{{ s }}" aria-pressed="false" aria-label="{{ s }} / 5"><span>{{ s }} {% if s == 1 %}{{ star_label | escape }}{% else %}{{ stars_label | escape }}{% endif %}</span><i style="--pct:0%"></i><b>0</b></button>
+        {%- endfor -%}
+      </div>
+      {%- if can_write -%}
+        <button type="button" class="blko-soda-reviews__write" aria-haspopup="dialog">{{ write_label | escape }}</button>
+      {%- endif -%}
+    </div>
+    <div class="blko-soda-reviews__first" data-first{% if avg != blank %} hidden{% endif %}>
+      <p>{{ first_text | escape }}</p>
+      {%- if can_write -%}
+        <button type="button" class="blko-soda-reviews__write" aria-haspopup="dialog">{{ write_label | escape }}</button>
+      {%- endif -%}
+    </div>
+    <div data-list hidden>
+      <div class="blko-soda-reviews__filters">
+        <div class="blko-soda-reviews__chips">
+          <button type="button" class="blko-soda-reviews__chip is-active" data-star="0" aria-pressed="true">{{ all_label | escape }}</button>
+          {%- for i in (1..5) -%}
+            {%- assign s = 6 | minus: i -%}
+            <button type="button" class="blko-soda-reviews__chip" data-star="{{ s }}" aria-pressed="false" aria-label="{{ s }} / 5">{{ s }}★</button>
+          {%- endfor -%}
+          <button type="button" class="blko-soda-reviews__chip" data-photo-only aria-pressed="false">{{ photos_label | escape }}</button>
+        </div>
+        <div class="blko-soda-reviews__controls">
+          <input class="blko-soda-reviews__field" type="search" data-q placeholder="{{ search_label | escape }}" aria-label="{{ search_label | escape }}">
+          <select class="blko-soda-reviews__field" data-flavor aria-label="{{ flavors_label | escape }}">
+            <option value="">{{ flavors_label | escape }}</option>
+          </select>
+          <select class="blko-soda-reviews__field" data-sort aria-label="{{ sort_label | escape }}">
+            <option value="recent">{{ sort_recent | escape }}</option>
+            <option value="highest">{{ sort_highest | escape }}</option>
+            <option value="lowest">{{ sort_lowest | escape }}</option>
+            <option value="helpful">{{ sort_helpful | escape }}</option>
+          </select>
+        </div>
+      </div>
+      <p class="blko-soda-reviews__status"><span data-count aria-live="polite"></span><button type="button" class="blko-soda-reviews__clear" data-clear hidden>{{ clear_label | escape }}</button></p>
+      <div class="blko-soda-reviews__grid" data-grid></div>
+      <p class="blko-soda-reviews__empty" data-empty hidden>{{ empty_text | escape }} <button type="button" class="blko-soda-reviews__clear" data-clear>{{ clear_label | escape }}</button></p>
+      <div class="blko-soda-reviews__more-wrap"><button type="button" class="blko-soda-reviews__more" data-more>{{ load_more_label | escape }}</button></div>
+    </div>
+  </blko-soda-reviews>
+</section>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+
+
+
+{% schema %}
+{
+  "name": "Soda reviews",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Reviews load from the Blocko app. Blocko connects to your reviews app, so this section only needs the Blocko app installed. The summary above the list reads the standard review metafields until the app answers."
+    },
+    {
+      "type": "range",
+      "id": "page_size",
+      "label": "Reviews per page",
+      "min": 3,
+      "max": 12,
+      "step": 3,
+      "default": 6
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Reviews"
+    },
+    {
+      "type": "text",
+      "id": "based_on",
+      "label": "Based on text",
+      "default": "Based on {count} reviews",
+      "info": "Use {count}."
+    },
+    {
+      "type": "checkbox",
+      "id": "allow_reviews",
+      "label": "Allow customers to write reviews",
+      "default": true,
+      "info": "Shows the Write a review button. The review is posted to the review endpoint below, where Blocko holds it until it syncs to your reviews app."
+    },
+    {
+      "type": "text",
+      "id": "review_endpoint",
+      "label": "Review endpoint",
+      "default": "/apps/blocko/reviews",
+      "info": "Blocko app proxy URL. Used to load reviews (GET) and to send new ones (POST)."
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thanks! Your review was sent and will appear after approval."
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "We could not send your review. Please try again in a moment."
+    },
+    {
+      "type": "text",
+      "id": "write_label",
+      "label": "Write a review label",
+      "default": "Write a review"
+    },
+    {
+      "type": "text",
+      "id": "first_text",
+      "label": "No reviews yet text",
+      "default": "No reviews yet. Be the first to tell us what you think."
+    },
+    {
+      "type": "header",
+      "content": "Filter labels"
+    },
+    {
+      "type": "text",
+      "id": "all_label",
+      "label": "All",
+      "default": "All"
+    },
+    {
+      "type": "text",
+      "id": "star_label",
+      "label": "Star (singular)",
+      "default": "star"
+    },
+    {
+      "type": "text",
+      "id": "stars_label",
+      "label": "Stars (plural)",
+      "default": "stars"
+    },
+    {
+      "type": "text",
+      "id": "photos_label",
+      "label": "With photos",
+      "default": "With photos"
+    },
+    {
+      "type": "text",
+      "id": "search_label",
+      "label": "Search placeholder",
+      "default": "Search reviews"
+    },
+    {
+      "type": "text",
+      "id": "flavors_label",
+      "label": "All flavors",
+      "default": "All flavors"
+    },
+    {
+      "type": "text",
+      "id": "sort_label",
+      "label": "Sort label",
+      "default": "Sort reviews"
+    },
+    {
+      "type": "text",
+      "id": "sort_recent",
+      "label": "Sort: recent",
+      "default": "Most recent"
+    },
+    {
+      "type": "text",
+      "id": "sort_highest",
+      "label": "Sort: highest",
+      "default": "Highest rating"
+    },
+    {
+      "type": "text",
+      "id": "sort_lowest",
+      "label": "Sort: lowest",
+      "default": "Lowest rating"
+    },
+    {
+      "type": "text",
+      "id": "sort_helpful",
+      "label": "Sort: helpful",
+      "default": "Most helpful"
+    },
+    {
+      "type": "text",
+      "id": "count_text",
+      "label": "Count text",
+      "default": "Showing {shown} of {total}",
+      "info": "Use {shown} and {total}."
+    },
+    {
+      "type": "text",
+      "id": "clear_label",
+      "label": "Clear filters",
+      "default": "Clear filters"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty state",
+      "default": "No reviews match these filters."
+    },
+    {
+      "type": "text",
+      "id": "load_more_label",
+      "label": "Load more",
+      "default": "Load more"
+    },
+    {
+      "type": "text",
+      "id": "verified_label",
+      "label": "Verified badge",
+      "default": "Verified buyer"
+    }
+  ]
+}
+{% endschema %}

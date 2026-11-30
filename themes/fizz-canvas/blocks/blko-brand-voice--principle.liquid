@@ -1,0 +1,16 @@
+{% doc %}
+  One principle card of the brand voice block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<article class="blko-brand-card" {{ block.shopify_attributes }}><h3>{{ title | escape }}</h3><p>{{ text | escape | newline_to_br }}</p></article>
+
+{% schema %}
+{
+  "name": "Principle",
+  "settings": [
+    {"type": "text", "id": "title", "label": "Title", "default": "Plain and kind"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Say it simply."}
+  ]
+}
+{% endschema %}

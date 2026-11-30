@@ -1,0 +1,19 @@
+{% block 'blko-soda-page-hero', bg: '#c8f1dd', text_color: '#0f3b2e', wave_color: '#fbf3e2', eyebrow: 'Sustainability', heading: 'Good for your gut. Kind to the planet.', text: 'We are small, so we are honest: here is how we think about every can, and where we are still working.', banner: 'sustainability' %}
+{% endblock %}
+
+{% block 'blko-soda-cards', bg: '#fbf3e2', text_color: '#0f3b2e', wave_color: '#fff3b0', heading: 'Three pillars', text: 'What we hold ourselves to as we grow.', columns: 3, child_count: 3 %}
+  {% block 'blko-soda-cards--card', color: '#d8f0ff', tag: 'Packaging', title: 'Cans, not plastic', text: 'Aluminum cans chill fast, ship light and are widely recycled.', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-cards--card', color: '#ffc9d6', tag: 'Sourcing', title: 'Fruit with a story', text: 'We buy fruit and chicory from growers we can name and visit.', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-cards--card', color: '#cdf26b', tag: 'Operations', title: 'Smaller footprint', text: 'Small batches, full pallets and shorter routes to cut waste.', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
+{%- capture kv_11 -%}{% raw %}100%{% endraw %}{%- endcapture -%}
+{%- capture kv_12 -%}{% raw %}50%{% endraw %}{%- endcapture -%}
+{% block 'blko-soda-story-impact', bg: '#fff3b0', text_color: '#0f3b2e', wave_color: '#fbf3e2', heading: 'Where we are headed', text: 'Goals we are working toward, shared openly.', footnote: '*Placeholder goals, replace with your own numbers.', child_count: 3 %}
+  {% block 'blko-soda-story-impact--stat', number: kv_11, label: 'Recyclable cans', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-story-impact--stat', number: kv_12, label: 'Recycled aluminum goal*', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-story-impact--stat', number: '0', label: 'Plastic in the box*', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-why', bg: '#cdf26b', text_color: '#0f3b2e', heading: 'Questions about our footprint?', text: 'We love hard questions. Ask away.', button_label: 'Contact us', button_url: '/pages/contact' %}
+{% endblock %}

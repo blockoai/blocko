@@ -1,0 +1,33 @@
+{% doc %}
+  One announcement slide.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<p class="blko-soda-announce__slide{% if item_index == 1 %} is-active{% endif %}" data-slide {{ block.shopify_attributes }}>
+  {{ text | escape }}
+  {%- if link_label != blank %} <a href="{{ link_url }}">{{ link_label | escape }}</a>{% endif -%}
+</p>
+{% schema %}
+{
+  "name": "Message",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Free shipping on orders over $35."
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link"
+    }
+  ]
+}
+{% endschema %}

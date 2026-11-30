@@ -1,0 +1,17 @@
+{% doc %}
+  Editorial mega menu item: one image tile.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<a data-mm-tile href="{{ url | default: '#shop' }}" {{ block.shopify_attributes }}>{% if image != blank %}{{ image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300, 450, 600', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'mega-promo', alt: image_alt, alt2: title %}{% endif %}<span>{{ label | escape }}</span></a>
+{% schema %}
+{
+  "name": "Image tile",
+  "settings": [
+    {"type": "url", "id": "url", "label": "Url"},
+    {"type": "image_picker", "id": "image", "label": "Image"},
+    {"type": "text", "id": "image_alt", "label": "Image alt text", "default": "Classic"},
+    {"type": "text", "id": "label", "label": "Label", "default": "Cherry Fizz"}
+  ]
+}
+{% endschema %}

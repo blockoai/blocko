@@ -1,0 +1,29 @@
+{% doc %}
+  Soda announcement rotator (ported from sections/blko-soda-announcement.liquid). Children render the slides.
+  @param {number} [child_count]
+{% enddoc %}
+<blko-soda-rotator class="blko-soda-announce" style="background:{{ bg | default: '#cdf26b' }};color:{{ text_color | default: '#0f3b2e' }}">
+  {%- if child_count > 1 -%}<button type="button" class="blko-soda-announce__arrow" data-dir="-1" aria-label="Previous">&#8249;</button>{%- endif -%}
+  {{ content }}
+  {%- if child_count > 1 -%}<button type="button" class="blko-soda-announce__arrow" data-dir="1" aria-label="Next">&#8250;</button>{%- endif -%}
+</blko-soda-rotator>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+{% schema %}
+{
+  "name": "Soda announcement",
+  "settings": [
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Background",
+      "default": "#cdf26b"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#0f3b2e"
+    }
+  ]
+}
+{% endschema %}

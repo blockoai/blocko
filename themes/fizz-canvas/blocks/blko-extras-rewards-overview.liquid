@@ -1,0 +1,36 @@
+{% doc %}
+  Fizz rewards overview block (ported from sections/blko-extras-rewards-overview.liquid). Children: --earn, --tier. A small script sorts the children into the earn list and the tier grid.
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme" id="blko-rewards-{{ block.id }}"><blko-extras><section class="blko-extras-rewards blko-extras-panel"><div class="blko-extras-reward-hero"><div><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h1>{{ heading | escape }}</h1><p>{{ text | escape | newline_to_br }}</p><a class="blko-button" href="{{ routes.account_register_url | escape }}">{{ button_label | escape }}</a></div>{% if image != blank %}{{ image | image_url: width: 960 | image_tag: loading: 'lazy', widths: '240, 480, 720, 960', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'promo-subscribe', alt: image_alt, alt2: heading %}{% endif %}</div>
+  <div class="blko-extras-earn"><div><p class="blko-eyebrow">{{ earn_eyebrow | escape }}</p><h2>{{ earn_heading | escape }}</h2></div></div>
+  <div class="blko-extras-tiers"><p class="blko-eyebrow">{{ tiers_eyebrow | escape }}</p><h2>{{ tiers_heading | escape }}</h2><div></div></div></section><div data-blko-stash hidden>{{ content }}</div></blko-extras></div>
+<script type="module" src="{{ 'blko-extras.js' | asset_url }}"></script>
+<script>
+  (function () {
+    var root = document.getElementById('blko-rewards-{{ block.id }}');
+    if (!root) return;
+    var stash = root.querySelector('[data-blko-stash]');
+    var earn = root.querySelector('.blko-extras-earn');
+    var tiers = root.querySelector('.blko-extras-tiers > div');
+    stash.querySelectorAll('[data-blko-earn]').forEach(function (n) { earn.appendChild(n); });
+    stash.querySelectorAll('[data-blko-tier]').forEach(function (n) { tiers.appendChild(n); });
+  })();
+</script>
+{% schema %}
+{
+  "name": "Rewards overview",
+  "settings": [
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Free to join"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Sip up. Cash in."},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Collect Fizz Points on orders, reviews and birthdays, then swap them for dollars off your next pack. Spend a little more over time and you level up."},
+    {"type": "text", "id": "button_label", "label": "Button label", "default": "Join Fizz Points"},
+    {"type": "image_picker", "id": "image", "label": "Image"},
+    {"type": "text", "id": "image_alt", "label": "Image alt text", "default": "Cans of Fizz arranged next to a points card"},
+    {"type": "text", "id": "earn_eyebrow", "label": "Earn eyebrow", "default": "Three steps"},
+    {"type": "text", "id": "earn_heading", "label": "Earn heading", "default": "Join, earn, redeem"},
+    {"type": "text", "id": "tiers_eyebrow", "label": "Tiers eyebrow", "default": "Lifetime spend tiers"},
+    {"type": "text", "id": "tiers_heading", "label": "Tiers heading", "default": "The more you sip, the more you unlock"}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,53 @@
+{% doc %}
+  One flavor hub card.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<a class="blko-fizz-card" href="{{ url | default: '#' }}" data-family="{{ family | escape }}" {{ block.shopify_attributes }}>{% if image != blank %}{{ image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'can', n: item_index, alt: image_alt %}{% endif %}<span class="blko-fizz-card-family">{{ family | escape }}</span><strong>{{ name | escape }}</strong><span class="blko-fizz-card-note">{{ note | escape }}</span><span class="blko-fizz-card-price">{{ price | escape }}</span></a>
+{% schema %}
+{
+  "name": "Flavor card",
+  "settings": [
+    {
+      "type": "url",
+      "id": "url",
+      "label": "Url"
+    },
+    {
+      "type": "text",
+      "id": "family",
+      "label": "Family",
+      "default": "Classic"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "A cold can of Cherry Fizz"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "Name",
+      "default": "Cherry Fizz"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Note",
+      "default": "Dark cherry, vanilla, bubbles"
+    },
+    {
+      "type": "text",
+      "id": "price",
+      "label": "Price",
+      "default": "$9.00"
+    }
+  ]
+}
+{% endschema %}

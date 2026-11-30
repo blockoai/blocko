@@ -1,0 +1,16 @@
+{% doc %}
+  One country option (moved into the select by the parent block).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<option data-stockist-country value="{{ value | escape }}" {{ block.shopify_attributes }}>{{ label | escape }}</option>
+
+{% schema %}
+{
+  "name": "Country",
+  "settings": [
+    {"type": "text", "id": "value", "label": "Country code (matches store country)", "default": "all"},
+    {"type": "text", "id": "label", "label": "Label", "default": "All countries"}
+  ]
+}
+{% endschema %}

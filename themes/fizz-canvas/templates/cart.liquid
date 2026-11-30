@@ -1,0 +1,8 @@
+{% block 'blko-soda-cart-main' %}
+{% endblock %}
+
+{% block 'blko-cart-checkout-service-strip', child_count: 3 %}
+  {% block 'blko-cart-checkout-service-strip--note', item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-cart-checkout-service-strip--note', title: 'Free shipping', text: 'on Fizz Club orders', item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-cart-checkout-service-strip--note', title: 'Need help?', text: 'Real humans, fast replies', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}

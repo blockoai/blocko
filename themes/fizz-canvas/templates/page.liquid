@@ -1,0 +1,9 @@
+{%- comment -%} Default page: Fizz page hero with the page title, then the page body from the admin editor. {%- endcomment -%}
+{% block 'blko-soda-page-hero', heading: page.title, text: '' %}
+{% endblock %}
+
+<section class="blko-soda-page-body">
+  <div class="blko-rte" style="max-width:48rem;margin:0 auto;padding:clamp(2rem,6vw,4rem) 1.25rem;line-height:1.65">
+    {{ page.content }}
+  </div>
+</section>

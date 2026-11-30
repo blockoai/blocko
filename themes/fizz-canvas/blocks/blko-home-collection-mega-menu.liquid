@@ -1,0 +1,30 @@
+{% doc %}
+  Editorial mega menu: eyebrow, heading, text links and image tiles. Children render both kinds into a staging node; a small script moves links and tiles into place.
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme" id="mm-{{ block.id }}"><blko-home-collection><section class="blko-home-collection-mega-menu" data-mega-menu aria-hidden="true" data-mega-menu-trigger="{{ trigger_href | escape }}"><div class="blko-home-collection-mega-menu__panel"><div data-mm-links><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></div><div class="blko-home-collection-mega-menu__tiles" data-mm-tiles></div></div><div data-mm-src style="display:none">{{ content }}</div></section></blko-home-collection></div>
+<script>
+  (function () {
+    var root = document.getElementById('mm-{{ block.id }}');
+    if (!root) return;
+    var src = root.querySelector('[data-mm-src]');
+    var links = root.querySelector('[data-mm-links]');
+    var tiles = root.querySelector('[data-mm-tiles]');
+    Array.prototype.slice.call(src.children).forEach(function (el) {
+      if (el.hasAttribute('data-mm-tile')) tiles.appendChild(el);
+      else if (el.hasAttribute('data-mm-link')) links.appendChild(el);
+    });
+    src.remove();
+  })();
+</script>
+<script type="module" src="{{ 'blko-home-collection.js' | asset_url }}"></script>
+{% schema %}
+{
+  "name": "Editorial mega menu",
+  "settings": [
+    {"type": "text", "id": "trigger_href", "label": "Header link URL that opens this menu", "default": "/collections/all"},
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by aisle"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Pick a lane and go."}
+  ]
+}
+{% endschema %}

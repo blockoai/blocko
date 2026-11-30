@@ -1,0 +1,62 @@
+{% doc %}
+  Fizz product details block (ported from sections/blko-soda-product-details.liquid). Children: --benefit, --faq. A small script sorts the children into the benefits strip and the FAQ list.
+  @param {number} [child_count]
+{% enddoc %}
+{%- assign mf = product.metafields.custom -%}
+{%- assign fiber = mf.fiber.value | default: fiber -%}
+{%- assign calories = mf.calories.value | default: calories -%}
+<section class="blko-soda-details" id="blko-details-{{ block.id }}">
+  <div class="blko-soda-benefits" hidden></div>
+  <h2>{{ nutrition_heading | escape }}</h2>
+  <div class="blko-soda-nutri">
+    <div class="blko-soda-nutri__fiber"><b>{{ fiber }}g</b><span>{{ fiber_caption | escape }}</span></div>
+    <dl class="blko-soda-nutri__facts">
+      <h3>Nutrition facts</h3>
+      <div><dt>Serving size</dt><dd>{{ serving | escape }}</dd></div>
+      <div class="is-big"><dt>Calories</dt><dd>{{ calories }}</dd></div>
+      <div><dt>Total fat</dt><dd>{{ mf.fat.value | default: fat }}</dd></div>
+      <div><dt>Sodium</dt><dd>{{ mf.sodium.value | default: sodium }}</dd></div>
+      <div><dt>Total carbohydrate</dt><dd>{{ mf.carbs.value | default: carbs }}</dd></div>
+      <div class="is-fiber"><dt>Dietary fiber</dt><dd>{{ fiber }}g</dd></div>
+      <div class="is-sub"><dt>Total sugars</dt><dd>{{ mf.sugars.value | default: sugars }}</dd></div>
+      <div class="is-sub"><dt>Includes added sugars</dt><dd>{{ mf.added_sugars.value | default: added_sugars }}</dd></div>
+      <div><dt>Protein</dt><dd>{{ protein | escape }}</dd></div>
+    </dl>
+  </div>
+  <h2 data-faq-heading hidden>{{ faq_heading | escape }}</h2>
+  <div class="blko-soda-faq" hidden></div>
+  <div data-blko-stash hidden>{{ content }}</div>
+</section>
+<script>
+  (function () {
+    var root = document.getElementById('blko-details-{{ block.id }}');
+    if (!root) return;
+    var stash = root.querySelector('[data-blko-stash]');
+    function place(sel, box, extra) {
+      var items = stash.querySelectorAll(sel);
+      items.forEach(function (n) { box.appendChild(n); });
+      if (items.length) { box.hidden = false; if (extra) extra.hidden = false; }
+    }
+    place('[data-blko-benefit]', root.querySelector('.blko-soda-benefits'));
+    place('[data-blko-faq]', root.querySelector('.blko-soda-faq'), root.querySelector('[data-faq-heading]'));
+  })();
+</script>
+{% schema %}
+{
+  "name": "Soda product details",
+  "settings": [
+    {"type": "text", "id": "nutrition_heading", "label": "Nutrition heading", "default": "What's inside"},
+    {"type": "text", "id": "fiber", "label": "Fiber grams (product metafield custom.fiber overrides)", "default": "9"},
+    {"type": "text", "id": "fiber_caption", "label": "Fiber caption", "default": "grams of prebiotic fiber per can"},
+    {"type": "text", "id": "serving", "label": "Serving size", "default": "1 can (355 mL)"},
+    {"type": "text", "id": "calories", "label": "Calories", "default": "35"},
+    {"type": "text", "id": "fat", "label": "Total fat", "default": "0g (0%)"},
+    {"type": "text", "id": "sodium", "label": "Sodium", "default": "15mg (1%)"},
+    {"type": "text", "id": "carbs", "label": "Total carbohydrate", "default": "11g (4%)"},
+    {"type": "text", "id": "sugars", "label": "Total sugars", "default": "2g"},
+    {"type": "text", "id": "added_sugars", "label": "Added sugars", "default": "0g (0%)"},
+    {"type": "text", "id": "protein", "label": "Protein", "default": "0g"},
+    {"type": "text", "id": "faq_heading", "label": "FAQ heading", "default": "Questions? Answers."}
+  ]
+}
+{% endschema %}

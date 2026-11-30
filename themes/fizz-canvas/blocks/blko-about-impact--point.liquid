@@ -1,0 +1,15 @@
+{% doc %}
+  Campaign proof item: one reassurance point.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li {{ block.shopify_attributes }}><strong>{{ title | escape }}</strong><span>{{ text | escape }}</span></li>
+{% schema %}
+{
+  "name": "Reassurance",
+  "settings": [
+    {"type": "text", "id": "title", "label": "Title", "default": "Simple to build"},
+    {"type": "text", "id": "text", "label": "Text", "default": "Layer at your own pace"}
+  ]
+}
+{% endschema %}

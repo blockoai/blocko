@@ -1,0 +1,180 @@
+{% doc %}
+  Fizz region block (ported from sections/blko-soda-header.liquid). Owns its own <section>; settings are read by bare name.
+{% enddoc %}
+{%- assign menu = linklists[menu] -%}
+<blko-soda-nav class="blko-soda-header">
+  <div class="blko-soda-header__inner">
+    <div class="blko-soda-header__left">
+      <button type="button" class="blko-soda-header__toggle" data-toggle aria-expanded="false" aria-label="Menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <nav class="blko-soda-header__nav" aria-label="Primary">
+        <ul>
+          {%- for link in menu.links -%}
+            {%- assign is_mega = false -%}
+            {%- if link.links.size > 0 and link.title == mega_title -%}{%- assign is_mega = true -%}{%- endif -%}
+            <li class="blko-soda-header__item{% if is_mega %} has-mega{% elsif link.links.size > 0 %} has-drop{% endif %}">
+              <a href="{{ link.url }}"{% if link.active or link.child_active %} class="is-active" aria-current="page"{% endif %}>{{ link.title }}</a>
+              {%- if is_mega -%}
+                <blko-soda-mega class="blko-soda-mega">
+                  <div class="blko-soda-mega__rail">
+                    <ul class="blko-soda-mega__rows">
+                      {%- for child in link.links -%}
+                        <li><a class="blko-soda-mega__row{% if forloop.first %} is-active{% endif %}" href="{{ child.url }}" data-mega-row="{{ forloop.index0 }}">{{ child.title }}<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></a></li>
+                      {%- endfor -%}
+                    </ul>
+                    <a class="blko-soda-mega__all" href="{{ link.url }}">{{ shop_all_label }}</a>
+                  </div>
+                  <div class="blko-soda-mega__panels">
+                    {%- for child in link.links -%}
+                      {%- assign coll = collections.all -%}
+                      {%- if child.type == 'collection_link' -%}{%- assign coll = child.object -%}{%- endif -%}
+                      <section class="blko-soda-mega__panel{% if forloop.first %} is-active{% endif %}" data-mega-panel="{{ forloop.index0 }}">
+                        <blko-soda-slider class="blko-soda-mega__slider">
+                        <div class="blko-soda-mega__top">
+                          <div class="blko-soda-mega__copy">
+                            <h3 class="blko-soda-mega__title">{{ heading_prefix }} {{ child.title }}</h3>
+                            {%- if tagline != blank -%}<p class="blko-soda-mega__tag">{{ tagline }}</p>{%- endif -%}
+                            {%- assign body = coll.description | strip_html | truncate: 120 -%}
+                            {%- if body == blank -%}{%- assign body = body -%}{%- endif -%}
+                            {%- if body != blank -%}<p class="blko-soda-mega__body">{{ body }}</p>{%- endif -%}
+                          </div>
+                          <div class="blko-soda-mega__ctl">
+                            <a class="blko-soda-mega__cta" href="{{ child.url }}">{{ heading_prefix }} {{ child.title }}</a>
+                            <div class="blko-soda-mega__arrows">
+                              {% render 'blko-soda-slider-btn', dir: 'prev' %}
+                              {% render 'blko-soda-slider-btn', dir: 'next' %}
+                            </div>
+                          </div>
+                        </div>
+                        <div class="blko-soda-slider__viewport">
+                        <ul class="blko-soda-slider__track blko-soda-mega__track">
+                          {%- for product in coll.products limit: 12 -%}
+                            <li class="blko-soda-mega__item">
+                              <a class="blko-soda-mega__can" href="{{ product.url }}">
+                                <span class="blko-soda-mega__media">
+                                  {%- if product.featured_image -%}<img src="{{ product.featured_image | image_url: height: 360 }}" alt="" width="134" height="180" loading="lazy">{%- endif -%}
+                                  {%- if product.compare_at_price > product.price -%}<img class="blko-soda-mega__badge" src="{{ 'blko-badge-sale.svg' | asset_url }}" alt="{{ sale_label | escape }}" width="56" height="56" loading="lazy">{%- endif -%}
+                                </span>
+                                <span class="blko-soda-mega__name">{{ product.title | escape }}</span>
+                              </a>
+                              {% render 'blko-soda-heart', product: product, small: true %}
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                        </div>
+                        </blko-soda-slider>
+                      </section>
+                    {%- endfor -%}
+                  </div>
+                </blko-soda-mega>
+              {%- elsif link.links.size > 0 -%}
+                <ul class="blko-soda-drop">
+                  {%- for child in link.links -%}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    </div>
+    <a class="blko-soda-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+      {%- if settings.brand_logo != blank -%}
+        {{ settings.brand_logo | image_url: width: 480 | image_tag: alt: shop.name, width: 120, height: 48 }}
+      {%- else -%}
+        <img src="{{ 'brand-logo.svg' | asset_url }}" alt="{{ shop.name | escape }}" width="120" height="48">
+      {%- endif -%}
+    </a>
+    <div class="blko-soda-header__tools">
+      {%- if find_label != blank -%}<a class="blko-soda-header__find" href="{{ find_url }}">{{ find_label | escape }}</a>{%- endif -%}
+      <a class="blko-soda-header__wish" href="{{ routes.root_url }}pages/wishlist" data-wishlist-link data-wl-labelled aria-label="Wishlist"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.8 7.3 4.8c1.8 0 3.5 1 4.7 2.9 1.2-1.9 2.9-2.9 4.7-2.9C19 4.8 21 6.6 21 9.2c0 3.4-2.5 6.8-9 11.3z"/></svg><span class="blko-soda-header__count" data-wishlist-count hidden>0</span></a>
+      <a class="blko-soda-header__acct" href="{{ routes.account_url }}" aria-label="Account"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></a>
+      <a href="{{ routes.cart_url }}" data-cart-open aria-controls="CartDrawer" aria-label="Cart"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="blko-soda-header__count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span></a>
+    </div>
+  </div>
+  <nav class="blko-soda-header__mobile" data-menu aria-label="Mobile">
+    {%- for link in menu.links -%}
+      {%- if link.links.size > 0 -%}
+        <details class="blko-soda-header__sub">
+          <summary>{{ link.title }}</summary>
+          <a href="{{ link.url }}">{{ shop_all_label }}</a>
+          {%- for child in link.links -%}
+            <a href="{{ child.url }}">{{ child.title }}</a>
+            {%- for grand in child.links -%}<a class="is-grand" href="{{ grand.url }}">{{ grand.title }}</a>{%- endfor -%}
+          {%- endfor -%}
+        </details>
+      {%- else -%}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if find_label != blank and find_url != blank -%}<a href="{{ find_url }}">{{ find_label | escape }}</a>{%- endif -%}
+    <a href="{{ routes.root_url }}pages/wishlist">Wishlist<span class="blko-soda-header__count" data-wishlist-count hidden>0</span></a>
+    <a href="{{ routes.account_url }}">Account</a>
+  </nav>
+</blko-soda-nav>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-soda-chrome.js' | asset_url }}"></script>
+
+
+
+{% schema %}
+{
+  "name": "Soda header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "info": "The top-level link named below opens the mega menu: its child links become the left rail and each child's collection fills the can carousel. Other links with children open a small dropdown.",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "mega_title",
+      "label": "Mega menu link title",
+      "default": "Shop"
+    },
+    {
+      "type": "text",
+      "id": "shop_all_label",
+      "label": "Shop all button",
+      "default": "Shop All"
+    },
+    {
+      "type": "text",
+      "id": "heading_prefix",
+      "label": "Panel heading prefix",
+      "default": "Shop"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Panel tagline",
+      "default": "Real fruit. 2g sugar. 9g fiber."
+    },
+    {
+      "type": "text",
+      "id": "body",
+      "label": "Panel text (used when the collection has no description)",
+      "default": "Prebiotic soda that tastes like soda."
+    },
+    {
+      "type": "text",
+      "id": "sale_label",
+      "label": "Sale badge text",
+      "default": "Sale"
+    },
+    {
+      "type": "text",
+      "id": "find_label",
+      "label": "Store finder label",
+      "default": "Where to buy"
+    },
+    {
+      "type": "url",
+      "id": "find_url",
+      "label": "Store finder link"
+    }
+  ]
+}
+{% endschema %}

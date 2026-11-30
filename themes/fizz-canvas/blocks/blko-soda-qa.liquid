@@ -1,0 +1,52 @@
+{% doc %}
+  Fizz FAQ with category tabs (ported from sections/blko-soda-qa.liquid).
+  Child blocks render into a staging div; a small inline script moves tab buttons and question items into place.
+  @param {number} [child_count]
+{% enddoc %}
+{%- assign qa_tag = heading_tag | default: 'h1' -%}
+<section class="blko-soda-qa{% if wave_color != blank %} blko-soda-wave{% endif %}" style="--sec-bg:{{ bg }};{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
+  <blko-soda-qa class="blko-soda-qa__inner">
+    <header class="blko-soda-qa__head">
+      <{{ qa_tag }}>{{ heading | escape }}</{{ qa_tag }}>
+      <p>{{ text | escape }}</p>
+    </header>
+  {% render 'blko-soda-banner', name: banner, image: image, alt: heading %}
+    <div class="blko-soda-qa__tabs" role="group" aria-label="{{ heading | escape }}">
+      <button type="button" data-cat="" aria-pressed="true">{{ all_label | escape }}</button>
+    </div>
+    <div class="blko-soda-qa__list"></div>
+    <div data-qa-stage>{{ content }}</div>
+    <p class="blko-soda-qa__more">{{ more_text | escape }} <a href="{{ more_url }}">{{ more_label | escape }}</a></p>
+    <script>
+      (function () {
+        var root = document.currentScript.closest('.blko-soda-qa__inner');
+        var stage = root.querySelector('[data-qa-stage]');
+        var tabs = root.querySelector('.blko-soda-qa__tabs');
+        var list = root.querySelector('.blko-soda-qa__list');
+        stage.querySelectorAll('[data-qa-tab]').forEach(function (b) { tabs.appendChild(b); });
+        stage.querySelectorAll('[data-item]').forEach(function (d) { list.appendChild(d); });
+        stage.remove();
+      })();
+    </script>
+  </blko-soda-qa>
+</section>
+
+{% schema %}
+{
+  "name": "Soda FAQ",
+  "settings": [
+    {"type": "color", "id": "wave_color", "label": "Wavy edge color (next section background)"},
+    {"type": "text", "id": "banner", "label": "Banner name (file fizz-banner-NAME.svg in assets)"},
+    {"type": "image_picker", "id": "image", "label": "Banner image (overrides banner name)"},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#c8f1dd"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},
+    {"type": "select", "id": "heading_tag", "label": "Heading tag", "options": [{"value": "h1", "label": "H1"}, {"value": "h2", "label": "H2"}], "default": "h1"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Questions, answered."},
+    {"type": "textarea", "id": "text", "label": "Intro", "default": "Flavors, fiber, shipping and subscriptions. Still stuck? We are one message away."},
+    {"type": "text", "id": "all_label", "label": "All tab label", "default": "All"},
+    {"type": "text", "id": "more_text", "label": "Footer text", "default": "Did not find it?"},
+    {"type": "text", "id": "more_label", "label": "Footer link label", "default": "Contact us"},
+    {"type": "url", "id": "more_url", "label": "Footer link"}
+  ]
+}
+{% endschema %}

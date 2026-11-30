@@ -1,0 +1,35 @@
+{% doc %}
+  One two-up tile.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<article {{ block.shopify_attributes }}>
+  {%- if image != blank -%}
+    {{ image | image_url: width: 900 | image_tag: loading: 'lazy', alt: title }}
+  {%- else -%}
+    <div class="blko-soda-fan" style="--tile-bg:{{ tile_bg }}">
+      {%- assign fan_cans = cans | split: ',' -%}
+      {%- for can in fan_cans limit: 3 -%}
+        <img class="blko-soda-fan__can is-{{ forloop.index0 }}" src="{{ 'fizz-can-' | append: can | strip | append: '.svg' | asset_url }}" alt="" width="200" height="360" loading="lazy">
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+  <h3>{{ title | escape }}</h3>
+  <p>{{ text | escape }}</p>
+  <a href="{{ button_url }}">{{ button_label | escape }}</a>
+</article>
+
+{% schema %}
+{
+  "name": "Item",
+  "settings": [
+    {"type": "image_picker", "id": "image", "label": "Image (optional, replaces the can fan)"},
+    {"type": "text", "id": "cans", "label": "Can fan: 3 flavor handles, comma separated", "default": "cherry-pop,orange-burst,grape-soda", "info": "Uses fizz-can-HANDLE.svg theme assets."},
+    {"type": "color", "id": "tile_bg", "label": "Fan background", "default": "#fde9d2"},
+    {"type": "text", "id": "title", "label": "Title", "default": "Classic cans"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "The original lineup: bright fruit, 2g of sugar and fiber that keeps up."},
+    {"type": "text", "id": "button_label", "label": "Button label", "default": "Shop classics"},
+    {"type": "url", "id": "button_url", "label": "Button link"}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,15 @@
+{% doc %}
+  Fizz values grid block (ported from sections/blko-landing-hero-discount.liquid). Children: --value.
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><blko-content><section class="blko-content-values"><div class="blko-content-section-intro"><p class="blko-content-kicker">{{ kicker | escape }}</p><h2>{{ heading | escape }}</h2></div><div class="blko-content-values-grid">{{ content }}</div></section></blko-content></div>
+<script type="module" src="{{ 'blko-content.js' | asset_url }}"></script>
+{% schema %}
+{
+  "name": "Values in practice",
+  "settings": [
+    {"type": "text", "id": "kicker", "label": "Kicker", "default": "Hero discount"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Ten percent off for those who serve"}
+  ]
+}
+{% endschema %}

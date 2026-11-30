@@ -1,0 +1,19 @@
+{% doc %}
+  Soda press slider item: one quote slide.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<figure class="blko-soda-press__slide{% if item_index == 1 %} is-active{% endif %}" data-slide {{ block.shopify_attributes }}>
+  <blockquote>{{ quote | escape }}</blockquote>
+  {%- if source != blank -%}<figcaption>{{ source | escape }}</figcaption>{%- endif -%}
+</figure>
+
+{% schema %}
+{
+  "name": "Quote",
+  "settings": [
+    {"type": "textarea", "id": "quote", "label": "Quote", "default": "Tastes like the soda you remember, minus the crash."},
+    {"type": "text", "id": "source", "label": "Source", "default": "Soda Daily"}
+  ]
+}
+{% endschema %}

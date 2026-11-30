@@ -1,0 +1,23 @@
+{% doc %}
+  One ingredient tile (moved into the grid by the parent block).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li data-ingr="tile" style="background:{{ color }}" {{ block.shopify_attributes }}>
+  {%- if image != blank -%}<span class="blko-soda-ingr__tile">{{ image | image_url: width: 600 | image_tag: loading: 'lazy', alt: name }}</span>{%- else -%}<span class="blko-soda-ingr__tile"><img src="{{ 'fizz-can-' | append: can | append: '.svg' | asset_url }}" alt="{{ name | escape }}" width="600" height="600" loading="lazy"></span>{%- endif -%}
+  <h2>{{ name | escape }}</h2>
+  <p>{{ text | escape }}</p>
+</li>
+
+{% schema %}
+{
+  "name": "Ingredient",
+  "settings": [
+    {"type": "color", "id": "color", "label": "Tile color", "default": "#ffc9d6"},
+    {"type": "image_picker", "id": "image", "label": "Image"},
+    {"type": "text", "id": "can", "label": "Can handle (e.g. cherry-pop)", "default": "cherry-pop"},
+    {"type": "text", "id": "name", "label": "Name", "default": "Real fruit juice"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Pressed cherries and citrus give the flavor, not a lab."}
+  ]
+}
+{% endschema %}

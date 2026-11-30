@@ -1,0 +1,22 @@
+{% doc %}
+  Brand imagery moodboard plus direction cards (ported from sections/blko-brand-imagery.liquid).
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><section class="blko-brand-section blko-{{ color_scheme.id | escape }}"><header class="blko-brand-head"><p class="blko-brand-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></header><div class="blko-brand-mood">{% if image_1 != blank %}{{ image_1 | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', alt: image_1_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'social', n: 1, alt: image_1_alt, alt2: heading %}{% endif %}{% if image_2 != blank %}{{ image_2 | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', alt: image_2_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'social', n: 2, alt: image_2_alt, alt2: heading %}{% endif %}{% if image_3 != blank %}{{ image_3 | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', alt: image_3_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'social', n: 3, alt: image_3_alt, alt2: heading %}{% endif %}</div><div class="blko-brand-cards">{{ content }}</div></section></div>
+
+{% schema %}
+{
+  "name": "Brand imagery",
+  "settings": [
+    {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-6"},
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Imagery"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Photography"},
+    {"type": "image_picker", "id": "image_1", "label": "Moodboard image 1"},
+    {"type": "text", "id": "image_1_alt", "label": "Moodboard image 1 alt text", "default": "Fizz imagery 1"},
+    {"type": "image_picker", "id": "image_2", "label": "Moodboard image 2"},
+    {"type": "text", "id": "image_2_alt", "label": "Moodboard image 2 alt text", "default": "Fizz imagery 2"},
+    {"type": "image_picker", "id": "image_3", "label": "Moodboard image 3"},
+    {"type": "text", "id": "image_3_alt", "label": "Moodboard image 3 alt text", "default": "Fizz imagery 3"}
+  ]
+}
+{% endschema %}

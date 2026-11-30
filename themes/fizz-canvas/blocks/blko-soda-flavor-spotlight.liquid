@@ -1,0 +1,28 @@
+{% doc %}
+  Soda flavor spotlight slider. Renders child flavors via content.
+  @param {number} [child_count]
+{% enddoc %}
+<section class="blko-soda-spot" style="background:{{ bg }};color:{{ text_color }}">
+  <h2>{{ heading | escape }}</h2>
+  <blko-soda-slider class="blko-soda-spot__slider">
+    {% render 'blko-soda-slider-btn', dir: 'prev' %}
+    <div class="blko-soda-slider__viewport">
+      <ul class="blko-soda-slider__track blko-soda-spot__row">
+    {{ content }}
+      </ul>
+    </div>
+    {% render 'blko-soda-slider-btn', dir: 'next' %}
+  </blko-soda-slider>
+</section>
+<script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Soda flavor spotlight",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Meet the flavors"},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#fbf3e2"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"}
+  ]
+}
+{% endschema %}

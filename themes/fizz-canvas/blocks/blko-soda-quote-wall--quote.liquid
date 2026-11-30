@@ -1,0 +1,36 @@
+{% doc %}
+  One quote card of the quote wall.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li style="display:contents" {{ block.shopify_attributes }}>
+  <figure class="blko-soda-qw__card" style="background:{{ color }}">
+    <blockquote>{{ quote | escape }}</blockquote>
+    <figcaption>{{ outlet | escape }}</figcaption>
+  </figure>
+</li>
+{% schema %}
+{
+  "name": "Quote",
+  "settings": [
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Card color",
+      "default": "#ffc9d6"
+    },
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "Quote",
+      "default": "A fizzy surprise."
+    },
+    {
+      "type": "text",
+      "id": "outlet",
+      "label": "Outlet",
+      "default": "Daily Sip"
+    }
+  ]
+}
+{% endschema %}

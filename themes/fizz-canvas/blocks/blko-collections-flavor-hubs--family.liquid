@@ -1,0 +1,19 @@
+{% doc %}
+  One flavor family tab button.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<button type="button" data-fizz-tab="{{ label | escape }}" aria-pressed="false" {{ block.shopify_attributes }}>{{ label | escape }}</button>
+{% schema %}
+{
+  "name": "Flavor family",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Classic"
+    }
+  ]
+}
+{% endschema %}

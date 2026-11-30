@@ -1,0 +1,29 @@
+{% doc %}
+  Fizz brand voice block (ported from sections/blko-brand-voice.liquid). Children render principle cards and do/don't list items; a small script moves list items into their columns.
+  @param {number} [child_count]
+{% enddoc %}
+<div class="blko-theme"><section class="blko-brand-section blko-{{ color_scheme.id | escape }}" data-blko-bv="{{ block.id }}"><header class="blko-brand-head"><p class="blko-brand-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></header><div class="blko-brand-cards">{{ content }}</div><div class="blko-brand-dosdonts"><div class="blko-brand-do"><h3>{{ write_title | escape }}</h3><ul></ul></div><div class="blko-brand-dont"><h3>{{ avoid_title | escape }}</h3><ul></ul></div></div></section></div>
+<script>
+  (function () {
+    var root = document.querySelector('[data-blko-bv="{{ block.id }}"]');
+    if (!root) return;
+    var targets = { write: root.querySelector('.blko-brand-do ul'), avoid: root.querySelector('.blko-brand-dont ul') };
+    root.querySelectorAll('[data-blko-bv-type]').forEach(function (el) {
+      var ul = targets[el.getAttribute('data-blko-bv-type')];
+      if (ul) ul.appendChild(el);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Brand voice",
+  "settings": [
+    {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-6"},
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Voice"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "How we sound"},
+    {"type": "text", "id": "write_title", "label": "Write title", "default": "We write"},
+    {"type": "text", "id": "avoid_title", "label": "Avoid title", "default": "We avoid"}
+  ]
+}
+{% endschema %}

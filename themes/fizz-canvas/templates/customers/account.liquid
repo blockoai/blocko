@@ -1,0 +1,13 @@
+{% block 'blko-account-dashboard' %}
+{% endblock %}
+
+{% block 'blko-account-order-list' %}
+{% endblock %}
+
+{% block 'blko-account-empty-orders' %}
+{% endblock %}
+
+{% block 'blko-product-recommendations', eyebrow: 'Add to your pack', heading: 'Fizz fans also grab these', child_count: 2 %}
+  {% block 'blko-product-recommendations--tab', item_index: 1, item_count: 2 %}{% endblock %}
+  {% block 'blko-product-recommendations--tab', label: 'New arrivals', key: 'new', item_index: 2, item_count: 2 %}{% endblock %}
+{% endblock %}

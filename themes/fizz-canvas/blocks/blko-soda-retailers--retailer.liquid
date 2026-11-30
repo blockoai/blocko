@@ -1,0 +1,18 @@
+{% doc %}
+  One retailer list item of the soda retailers block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li {{ block.shopify_attributes }}>
+  {%- if image != blank -%}{{ image | image_url: width: 240 | image_tag: loading: 'lazy', alt: name }}{%- else -%}<span>{{ name | escape }}</span>{%- endif -%}
+</li>
+
+{% schema %}
+{
+  "name": "Retailer",
+  "settings": [
+    {"type": "text", "id": "name", "label": "Name", "default": "Corner Market"},
+    {"type": "image_picker", "id": "image", "label": "Logo (optional)"}
+  ]
+}
+{% endschema %}

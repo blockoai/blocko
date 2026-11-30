@@ -1,0 +1,16 @@
+{% doc %}
+  One tab button of the product recommendations block. The first tab is selected.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<button role="tab"{% if item_index == 1 %} aria-selected="true"{% else %} aria-selected="false"{% endif %} data-tab="{{ key | escape }}" {{ block.shopify_attributes }}>{{ label | escape }}</button>
+
+{% schema %}
+{
+  "name": "Tab",
+  "settings": [
+    {"type": "text", "id": "key", "label": "Tab key", "default": "best"},
+    {"type": "text", "id": "label", "label": "Label", "default": "Best sellers"}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,15 @@
+{% doc %}
+  One "we avoid" list item of the brand voice block (moved into the don't column by the parent script).
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+<li data-blko-bv-type="avoid" {{ block.shopify_attributes }}>{{ text | escape }}</li>
+
+{% schema %}
+{
+  "name": "We avoid",
+  "settings": [
+    {"type": "text", "id": "text", "label": "Text", "default": "Hype and exclamation marks."}
+  ]
+}
+{% endschema %}

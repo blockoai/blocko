@@ -1,0 +1,35 @@
+{% block 'blko-home-collection-mega-menu', eyebrow: 'Shop by flavor', heading: 'Pick a flavor and pop it.', child_count: 10 %}
+  {% block 'blko-home-collection-mega-menu--link', url: '/collections/all', label: 'Single flavors', item_index: 1, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--link', label: 'Citrus', url: '/collections/all', item_index: 2, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--link', label: 'Berry', url: '/collections/all', item_index: 3, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--link', label: 'Tropical', url: '/collections/all', item_index: 4, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--link', label: 'Spicy', url: '/collections/all', item_index: 5, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--link', label: 'Variety packs', url: '/collections/all', item_index: 6, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--link', label: 'Fizz Club', url: '/pages/faq', item_index: 7, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--link', label: 'Find Fizz near you', url: '/pages/contact', item_index: 8, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--tile', url: '/collections/all', image_alt: 'A fridge shelf stacked with colorful cans of Fizz soda', label: 'Variety packs', item_index: 9, item_count: 10 %}{% endblock %}
+  {% block 'blko-home-collection-mega-menu--tile', url: '/collections/all', image_alt: 'Cans of Cherry Fizz lined up on a picnic blanket', label: 'Single flavors', item_index: 10, item_count: 10 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-home-collection-collections-directory', eyebrow: 'Every flavor', heading: 'From citrus to spicy', text: 'Five flavor families, nine cans and one rule: if you drink it, you should be able to read the label.' %}
+{% endblock %}
+
+{% block 'blko-collections-flavor-hubs', eyebrow: 'Shop by craving', heading: 'Flavor hubs', all_label: 'All hubs', child_count: 10 %}
+  {% block 'blko-collections-flavor-hubs--family', label: 'Citrus', item_index: 1, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--family', label: 'Berry', item_index: 2, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--family', label: 'Tropical', item_index: 3, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--family', label: 'Classic', item_index: 4, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--family', label: 'Spicy', item_index: 5, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--scent', name: 'Lemon Lime hub', note: '12-pack, single cans and variety', price: '4 items', url: '/collections/all', family: 'Citrus', item_index: 6, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--scent', family: 'Citrus', name: 'Orange Pop hub', note: '12-pack, single cans and variety', price: '3 items', url: '/collections/all', item_index: 7, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--scent', family: 'Berry', name: 'Berry Blast hub', note: '12-pack, single cans and variety', price: '4 items', url: '/collections/all', item_index: 8, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--scent', family: 'Classic', name: 'Cherry Fizz hub', note: '12-pack, single cans and Fizz Club', price: '5 items', url: '/collections/all', item_index: 9, item_count: 10 %}{% endblock %}
+  {% block 'blko-collections-flavor-hubs--scent', family: 'Tropical', name: 'Tropical Splash hub', note: '12-pack, single cans and variety', price: '3 items', url: '/collections/all', item_index: 10, item_count: 10 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-home-collection-quick-view-modal' %}
+{% endblock %}
+
+{%- capture kv_18 -%}{% raw %}10% off your first order{% endraw %}{%- endcapture -%}
+{% block 'blko-newsletter', eyebrow: kv_18, heading: 'Join the Fizz Club', message: 'New flavor drops, fridge deals and the odd cheeky pun. Once a week, no spam.', button_label: 'Get my code' %}
+{% endblock %}
