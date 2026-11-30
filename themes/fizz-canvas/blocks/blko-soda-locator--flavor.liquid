@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign name = name | default: 'Cherry Pop'
+  assign color = color | default: '#ffc9d6'
+-%}
 <button type="button" class="blko-soda-loc__chip" data-flavor="{{ name | handleize }}" aria-pressed="false" style="--chip:{{ color }}" {{ block.shopify_attributes }}>
   {%- if image != blank -%}{{ image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{%- else -%}{%- assign can_h = can | default: name | handleize -%}<img src="{{ 'fizz-can-' | append: can_h | append: '.svg' | asset_url }}" alt="" width="160" height="160" loading="lazy">{%- endif -%}
   <span>{{ name | escape }}</span>

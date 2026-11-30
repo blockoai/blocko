@@ -3,6 +3,13 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign color = color | default: '#ffc9d6'
+  assign can = can | default: 'cherry-pop'
+  assign name = name | default: 'Real fruit juice'
+  assign text = text | default: 'Pressed cherries and citrus give the flavor, not a lab.'
+-%}
 <li data-ingr="tile" style="background:{{ color }}" {{ block.shopify_attributes }}>
   {%- if image != blank -%}<span class="blko-soda-ingr__tile">{{ image | image_url: width: 600 | image_tag: loading: 'lazy', alt: name }}</span>{%- else -%}<span class="blko-soda-ingr__tile"><img src="{{ 'fizz-can-' | append: can | append: '.svg' | asset_url }}" alt="{{ name | escape }}" width="600" height="600" loading="lazy"></span>{%- endif -%}
   <h2>{{ name | escape }}</h2>

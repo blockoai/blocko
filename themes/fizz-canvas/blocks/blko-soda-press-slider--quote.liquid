@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign quote = quote | default: 'Tastes like the soda you remember, minus the crash.'
+  assign source = source | default: 'Soda Daily'
+-%}
 <figure class="blko-soda-press__slide{% if item_index == 1 %} is-active{% endif %}" data-slide {{ block.shopify_attributes }}>
   <blockquote>{{ quote | escape }}</blockquote>
   {%- if source != blank -%}<figcaption>{{ source | escape }}</figcaption>{%- endif -%}

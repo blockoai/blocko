@@ -3,6 +3,12 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign type = type | default: 'all'
+  assign label = label | default: 'All'
+  assign key = key | default: 'all'
+-%}
 <a{% if type == 'all' %} href="{{ routes.search_url | escape }}?q={{ search.terms | url_encode }}"{% else %} href="{{ routes.search_url | escape }}?q={{ search.terms | url_encode }}&type={{ type | escape }}"{% endif %}{% if type == 'all' %}{% if search.types == blank %} aria-current="page"{% endif %}{% else %}{% if search.types.first == type %} aria-current="page"{% endif %}{% endif %} data-sbsr-tab {{ block.shopify_attributes }}>{{ label | escape }}</a>
 
 {% schema %}

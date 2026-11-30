@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign label = label | default: '5 stars'
+  assign percent = percent | default: 92
+-%}
 <p data-blko-slot="bar" {{ block.shopify_attributes }}><span>{{ label | escape }}</span><i><b style="width:{{ percent | escape }}%"></b></i></p>
 
 {% schema %}

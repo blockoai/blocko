@@ -2,6 +2,19 @@
   Fizz footer block (ported from sections/blko-soda-footer.liquid). Children: --column.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#0f6e4f'
+  assign text_color = text_color | default: '#fbf3e2'
+  assign headline = headline | default: 'Sign up to get 15% off your first order'
+  assign email_label = email_label | default: 'Your email'
+  assign button_label = button_label | default: 'Subscribe'
+  assign success_text = success_text | default: 'You are in!'
+  assign search_label = search_label | default: 'Search'
+  assign account_label = account_label | default: 'Account'
+  assign cookie_label = cookie_label | default: 'Cookie settings'
+  assign legal = legal | default: 'These statements have not been evaluated by the FDA.'
+-%}
 <footer class="blko-soda-footer" style="color:{{ text_color }}">
   <svg class="blko-soda-footer__wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" style="color:{{ bg }}"><path d="M0 30Q60 0 120 30T240 30T360 30T480 30T600 30T720 30T840 30T960 30T1080 30T1200 30T1320 30T1440 30V60H0Z" fill="currentColor"/></svg>
   <div class="blko-soda-footer__panel" style="background:{{ bg }}">

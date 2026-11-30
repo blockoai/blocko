@@ -2,6 +2,11 @@
   Soda announcement rotator (ported from sections/blko-soda-announcement.liquid). Children render the slides.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#cdf26b'
+  assign text_color = text_color | default: '#0f3b2e'
+-%}
 <blko-soda-rotator class="blko-soda-announce" style="background:{{ bg | default: '#cdf26b' }};color:{{ text_color | default: '#0f3b2e' }}">
   {%- if child_count > 1 -%}<button type="button" class="blko-soda-announce__arrow" data-dir="-1" aria-label="Previous">&#8249;</button>{%- endif -%}
   {{ content }}

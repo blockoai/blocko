@@ -2,6 +2,18 @@
   Soda collection page body with hero, jump pills, grouped product grids and pagination. Renders extra link pills via content.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fff0cc'
+  assign fallback_intro = fallback_intro | default: 'Prebiotic soda with real fruit flavor. Pick a flavor, a pack size, or build your own case.'
+  assign jump_label = jump_label | default: 'Jump to a group'
+  assign tab_all = tab_all | default: 'All flavors'
+  assign handle_all = handle_all | default: 'drinks'
+  assign add_label = add_label | default: 'Add 12-pack'
+  assign sale_label = sale_label | default: 'Sale'
+  assign empty_text = empty_text | default: 'No products found.'
+  assign per_page = per_page | default: 48
+-%}
 <section class="blko-soda-coll">
   <header class="blko-soda-coll__hero" style="background:{{ bg }}">
     <div class="blko-soda-coll__copy">

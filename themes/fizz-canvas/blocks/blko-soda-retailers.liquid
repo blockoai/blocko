@@ -2,6 +2,13 @@
   Fizz retailers block (ported from sections/blko-soda-retailers.liquid). Children render the retailer list items.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fff3b0'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Find Fizz near you'
+  assign button_label = button_label | default: 'Find in store'
+-%}
 <section class="blko-soda-retailers{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <h2>{{ heading | escape }}</h2>
   <ul>

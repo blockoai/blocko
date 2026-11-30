@@ -3,6 +3,17 @@
   Child blocks render into a staging div; a small inline script moves tab buttons and question items into place.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#c8f1dd'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading_tag = heading_tag | default: 'h1'
+  assign heading = heading | default: 'Questions, answered.'
+  assign text = text | default: 'Flavors, fiber, shipping and subscriptions. Still stuck? We are one message away.'
+  assign all_label = all_label | default: 'All'
+  assign more_text = more_text | default: 'Did not find it?'
+  assign more_label = more_label | default: 'Contact us'
+-%}
 {%- assign qa_tag = heading_tag | default: 'h1' -%}
 <section class="blko-soda-qa{% if wave_color != blank %} blko-soda-wave{% endif %}" style="--sec-bg:{{ bg }};{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <blko-soda-qa class="blko-soda-qa__inner">

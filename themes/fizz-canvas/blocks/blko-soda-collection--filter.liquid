@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign label = label | default: 'Classics'
+  assign pick_handle = pick_handle | default: 'drinks'
+-%}
 <a href="{{ collections[pick_handle].url | default: routes.collections_url }}" {{ block.shopify_attributes }}>{{ label | escape }}</a>
 
 {% schema %}

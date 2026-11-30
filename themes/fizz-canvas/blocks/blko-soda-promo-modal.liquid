@@ -1,6 +1,29 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-promo-modal.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign enabled = enabled | default: true, allow_false: true
+  assign image_alt = image_alt | default: 'Fizz cans at a party'
+  assign eyebrow = eyebrow | default: 'Fizzy Friday came early'
+  assign headline = headline | default: '50% off'
+  assign sub = sub | default: 'Sitewide on orders of 2 or more cases'
+  assign headline_2 = headline_2 | default: 'Free shipping'
+  assign sub_2 = sub_2 | default: 'on orders of $50+'
+  assign cta_label = cta_label | default: 'Shop the sale'
+  assign fine_print = fine_print | default: '<p>*Some exclusions may apply. Offer cannot be combined with other offers. We use your information in accordance with our <a href="/policies/privacy-policy">Privacy Policy</a>.</p>'
+  assign email_mode = email_mode | default: false, allow_false: true
+  assign email_label = email_label | default: 'Your email'
+  assign success_text = success_text | default: 'You are in! Check your inbox.'
+  assign panel_color = panel_color | default: '#0f6b4f'
+  assign headline_color = headline_color | default: '#f5f06b'
+  assign cta_bg = cta_bg | default: '#f5f06b'
+  assign cta_text = cta_text | default: '#0f3b2e'
+  assign trigger = trigger | default: 'timer'
+  assign delay = delay | default: 4
+  assign scroll_percent = scroll_percent | default: 40
+  assign frequency_days = frequency_days | default: 3
+-%}
 {%- liquid
   assign tpl_list = templates | downcase | remove: ' ' | split: ','
   assign show = false

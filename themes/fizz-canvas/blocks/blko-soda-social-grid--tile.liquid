@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign name = name | default: 'social-1'
+  assign alt = alt | default: 'Fizz cans'
+-%}
 <li {{ block.shopify_attributes }}>
   <a class="blko-soda-sgrid__tile" href="{{ url | default: '#' }}">
     {%- if image != blank -%}{{ image | image_url: width: 800 | image_tag: loading: 'lazy', alt: alt }}{%- else -%}<img src="{{ 'fizz-banner-' | append: name | append: '.svg' | asset_url }}" alt="{{ alt | escape }}" width="1000" height="1000" loading="lazy">{%- endif -%}

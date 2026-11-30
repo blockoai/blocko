@@ -3,6 +3,12 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign active = active | default: false, allow_false: true
+  assign key = key | default: 'all'
+  assign label = label | default: 'All reviews'
+-%}
 <button type="button"{% if active %} class="is-active"{% else %}{% endif %} data-filter="{{ key | escape }}" data-blko-slot="filter" {{ block.shopify_attributes }}>{{ label | escape }}</button>
 
 {% schema %}

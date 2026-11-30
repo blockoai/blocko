@@ -2,6 +2,16 @@
   Fizz comparison table (ported from sections/blko-soda-compare.liquid). Rows come from child blocks via content.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Fizz vs regular soda'
+  assign text = text | default: 'Same fizz. Very different can.'
+  assign col_label = col_label | default: 'Per 12 fl oz can'
+  assign col_fizz = col_fizz | default: 'Fizz'
+  assign col_other = col_other | default: 'Regular soda'
+-%}
 <section class="blko-soda-cmp{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <div class="blko-soda-cmp__in">
     <h2>{{ heading | escape }}</h2>

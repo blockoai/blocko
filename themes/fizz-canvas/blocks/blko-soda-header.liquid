@@ -1,6 +1,17 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-header.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign menu = menu | default: 'main-menu'
+  assign mega_title = mega_title | default: 'Shop'
+  assign shop_all_label = shop_all_label | default: 'Shop All'
+  assign heading_prefix = heading_prefix | default: 'Shop'
+  assign tagline = tagline | default: 'Real fruit. 2g sugar. 9g fiber.'
+  assign body = body | default: 'Prebiotic soda that tastes like soda.'
+  assign sale_label = sale_label | default: 'Sale'
+  assign find_label = find_label | default: 'Where to buy'
+-%}
 {%- assign menu = linklists[menu] -%}
 <blko-soda-nav class="blko-soda-header">
   <div class="blko-soda-header__inner">

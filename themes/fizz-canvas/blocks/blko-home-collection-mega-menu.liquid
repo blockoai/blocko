@@ -2,6 +2,12 @@
   Editorial mega menu: eyebrow, heading, text links and image tiles. Children render both kinds into a staging node; a small script moves links and tiles into place.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign trigger_href = trigger_href | default: '/collections/all'
+  assign eyebrow = eyebrow | default: 'Shop by aisle'
+  assign heading = heading | default: 'Pick a lane and go.'
+-%}
 <div class="blko-theme" id="mm-{{ block.id }}"><blko-home-collection><section class="blko-home-collection-mega-menu" data-mega-menu aria-hidden="true" data-mega-menu-trigger="{{ trigger_href | escape }}"><div class="blko-home-collection-mega-menu__panel"><div data-mm-links><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></div><div class="blko-home-collection-mega-menu__tiles" data-mm-tiles></div></div><div data-mm-src style="display:none">{{ content }}</div></section></blko-home-collection></div>
 <script>
   (function () {

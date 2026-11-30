@@ -2,6 +2,21 @@
   Fizz Club subscription manager (ported from sections/blko-extras-subscription-manager.liquid). Children render the frequency buttons.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign eyebrow = eyebrow | default: 'Fizz Club'
+  assign heading = heading | default: 'Fizz on autopilot.'
+  assign text = text | default: 'Pick your flavors once. A fresh box lands every four weeks with free shipping, and you can edit it whenever you feel like it.'
+  assign shipment_eyebrow = shipment_eyebrow | default: 'Next box'
+  assign shipment_heading = shipment_heading | default: 'Leaves the warehouse on the 18th'
+  assign image_alt = image_alt | default: 'Twelve cans in a shipping box'
+  assign variant_label = variant_label | default: '12 cans · mixed flavors'
+  assign shipment_note = shipment_note | default: 'Delivered free to your saved address.'
+  assign frequency_eyebrow = frequency_eyebrow | default: 'Ship every'
+  assign frequency_copy = frequency_copy | default: 'Right now you receive a box every 4 weeks.'
+  assign skip_label = skip_label | default: 'Skip this box'
+  assign swap_label = swap_label | default: 'Swap flavors'
+-%}
 {%- liquid
   assign product = pick_product | default: product
 -%}

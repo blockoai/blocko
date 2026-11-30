@@ -3,6 +3,13 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign country = country | default: 'us'
+  assign name = name | default: 'Harbor Market'
+  assign place = place | default: 'New York, NY'
+  assign directions_label = directions_label | default: 'Directions'
+-%}
 <article data-extras-store data-country="{{ country | escape }}" {{ block.shopify_attributes }}><div><p class="blko-eyebrow">{{ country | escape }}</p><h2>{{ name | escape }}</h2><p>{{ place | escape }}</p></div><a href="{{ directions_url | default: '#' }}">{{ directions_label | escape }}</a></article>
 
 {% schema %}

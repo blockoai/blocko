@@ -2,6 +2,12 @@
   Fizz collection tabs block (ported from sections/blko-soda-collection-tabs.liquid). Children: --collection (each renders its own tab button and panel; a small script moves the buttons into the tab bar).
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign heading = heading | default: 'Shop our flavors'
+  assign bg = bg | default: '#f3e8cd'
+  assign heading_color = heading_color | default: '#0f3b2e'
+-%}
 <section class="blko-soda-tabs" style="background:{{ bg }}">
   <blko-soda-tabs id="blko-tabs-{{ block.id }}">
     <h2 class="blko-soda-tabs__heading" style="color:{{ heading_color }}">{{ heading | escape }}</h2>

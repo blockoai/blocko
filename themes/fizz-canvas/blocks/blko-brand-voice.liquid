@@ -2,6 +2,14 @@
   Fizz brand voice block (ported from sections/blko-brand-voice.liquid). Children render principle cards and do/don't list items; a small script moves list items into their columns.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign color_scheme = color_scheme | default: 'scheme-6'
+  assign eyebrow = eyebrow | default: 'Voice'
+  assign heading = heading | default: 'How we sound'
+  assign write_title = write_title | default: 'We write'
+  assign avoid_title = avoid_title | default: 'We avoid'
+-%}
 <div class="blko-theme"><section class="blko-brand-section blko-{{ color_scheme.id | escape }}" data-blko-bv="{{ block.id }}"><header class="blko-brand-head"><p class="blko-brand-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></header><div class="blko-brand-cards">{{ content }}</div><div class="blko-brand-dosdonts"><div class="blko-brand-do"><h3>{{ write_title | escape }}</h3><ul></ul></div><div class="blko-brand-dont"><h3>{{ avoid_title | escape }}</h3><ul></ul></div></div></section></div>
 <script>
   (function () {

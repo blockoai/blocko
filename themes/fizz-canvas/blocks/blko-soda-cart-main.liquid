@@ -1,6 +1,31 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-cart-main.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign heading = heading | default: 'Your cart'
+  assign empty_text = empty_text | default: 'Nothing fizzy in here yet.'
+  assign continue_label = continue_label | default: 'Shop flavors'
+  assign remove_label = remove_label | default: 'Remove'
+  assign col_product = col_product | default: 'Product'
+  assign col_quantity = col_quantity | default: 'Quantity'
+  assign col_total = col_total | default: 'Total'
+  assign summary_title = summary_title | default: 'Order summary'
+  assign free_shipping_threshold = free_shipping_threshold | default: 35
+  assign ship_away = ship_away | default: 'You are [amount] away from free shipping!'
+  assign ship_done = ship_done | default: "You've unlocked FREE shipping!"
+  assign subtotal_label = subtotal_label | default: 'Subtotal'
+  assign savings_label = savings_label | default: 'Savings'
+  assign shipping_label = shipping_label | default: 'Shipping'
+  assign shipping_free = shipping_free | default: 'Free'
+  assign shipping_later = shipping_later | default: 'Calculated at checkout'
+  assign total_label = total_label | default: 'Total'
+  assign tax_note = tax_note | default: 'Taxes are calculated at checkout.'
+  assign checkout_label = checkout_label | default: 'Check out'
+  assign upsell_title = upsell_title | default: 'You might also like'
+  assign upsell_source = upsell_source | default: 'related'
+  assign upsell_max = upsell_max | default: 4
+-%}
 {%- assign threshold = free_shipping_threshold | times: 100 -%}
 <blko-soda-cartpage class="blko-soda-cartpage" data-section-id="{{ block.id }}">
   <h1>{{ heading | escape }}</h1>

@@ -3,6 +3,14 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign color = color | default: '#ffffff'
+  assign badge = badge | default: 'Save 15%'
+  assign title = title | default: 'Every 4 weeks'
+  assign text = text | default: 'A box lands about when the last one runs out.'
+  assign button_label = button_label | default: 'Choose plan'
+-%}
 <li class="blko-soda-plans__card" style="background:{{ color }}" {{ block.shopify_attributes }}>
   {%- if badge != blank -%}<span class="blko-soda-plans__badge">{{ badge | escape }}</span>{%- endif -%}
   <h3>{{ title | escape }}</h3>

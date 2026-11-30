@@ -2,6 +2,12 @@
   Soda flavor spotlight slider. Renders child flavors via content.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign heading = heading | default: 'Meet the flavors'
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+-%}
 <section class="blko-soda-spot" style="background:{{ bg }};color:{{ text_color }}">
   <h2>{{ heading | escape }}</h2>
   <blko-soda-slider class="blko-soda-spot__slider">

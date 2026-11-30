@@ -3,6 +3,13 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign datetime = datetime | default: '2018'
+  assign label = label | default: '2018'
+  assign title = title | default: 'A garage and a stove'
+  assign text = text | default: 'A small team starts with a simple belief: soda can be fizzy and still feed your good bacteria.'
+-%}
 <li {{ block.shopify_attributes }}><time datetime="{{ datetime | escape }}">{{ label | escape }}</time><div><h3>{{ title | escape }}</h3><p>{{ text | escape | newline_to_br }}</p></div></li>
 
 {% schema %}

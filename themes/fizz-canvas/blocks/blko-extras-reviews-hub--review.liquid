@@ -3,6 +3,13 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign tags = tags | default: 'soap'
+  assign rating = rating | default: 5
+  assign title = title | default: 'Fresh finish, no fuss.'
+  assign meta = meta | default: 'Verified customer · 12-pack'
+-%}
 <article data-extras-review data-tags="{{ tags | escape }}" data-blko-slot="review" {{ block.shopify_attributes }}><p>{% assign blko_rating = rating | round %}{% for blko_star in (1..5) %}{% if blko_star <= blko_rating %}★{% else %}☆{% endif %}{% endfor %}</p><h3>{{ title | escape }}</h3><p>{{ meta | escape }}</p></article>
 
 {% schema %}

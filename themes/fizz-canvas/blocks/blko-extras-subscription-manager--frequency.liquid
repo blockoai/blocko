@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign label = label | default: '4 weeks'
+  assign selected = selected | default: false, allow_false: true
+-%}
 <button type="button" data-value="{{ label | escape }}"{% if selected %} aria-pressed="true"{% endif %} {{ block.shopify_attributes }}>{{ label | escape }}</button>
 {% schema %}
 {

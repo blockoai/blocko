@@ -3,6 +3,12 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign category = category | default: 'Flavors'
+  assign question = question | default: 'Which flavor should I try first?'
+  assign answer = answer | default: 'Start with Cherry Pop or grab a variety pack and pick a favorite.'
+-%}
 <details class="blko-soda-qa__item" data-item data-cat="{{ category | handleize }}" {{ block.shopify_attributes }}>
   <summary>{{ question | escape }}</summary>
   <p>{{ answer | escape }}</p>

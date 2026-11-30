@@ -2,6 +2,15 @@
   Brand imagery moodboard plus direction cards (ported from sections/blko-brand-imagery.liquid).
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign color_scheme = color_scheme | default: 'scheme-6'
+  assign eyebrow = eyebrow | default: 'Imagery'
+  assign heading = heading | default: 'Photography'
+  assign image_1_alt = image_1_alt | default: 'Fizz imagery 1'
+  assign image_2_alt = image_2_alt | default: 'Fizz imagery 2'
+  assign image_3_alt = image_3_alt | default: 'Fizz imagery 3'
+-%}
 <div class="blko-theme"><section class="blko-brand-section blko-{{ color_scheme.id | escape }}"><header class="blko-brand-head"><p class="blko-brand-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></header><div class="blko-brand-mood">{% if image_1 != blank %}{{ image_1 | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', alt: image_1_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'social', n: 1, alt: image_1_alt, alt2: heading %}{% endif %}{% if image_2 != blank %}{{ image_2 | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', alt: image_2_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'social', n: 2, alt: image_2_alt, alt2: heading %}{% endif %}{% if image_3 != blank %}{{ image_3 | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', alt: image_3_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'social', n: 3, alt: image_3_alt, alt2: heading %}{% endif %}</div><div class="blko-brand-cards">{{ content }}</div></section></div>
 
 {% schema %}

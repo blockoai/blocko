@@ -2,6 +2,17 @@
   Fizz brand archetype block (ported from sections/blko-brand-archetype.liquid). Children: --trait.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign color_scheme = color_scheme | default: 'scheme-6'
+  assign eyebrow = eyebrow | default: 'Archetype'
+  assign heading = heading | default: 'Personality'
+  assign primary = primary | default: 'Jester'
+  assign secondary_label = secondary_label | default: 'Supported by'
+  assign secondary = secondary | default: 'Caregiver'
+  assign description = description | default: 'Fizz takes soda out of the sugar-rush aisle. It jokes, it shows off and it brings the party to the fridge, but it always names what is in the can and what it does. The humour opens the door; the substance keeps people there.'
+  assign promise = promise | default: 'Soda that is fun to open and honest about what is inside, from the first pop to the last sip.'
+-%}
 <div class="blko-theme"><section class="blko-brand-section blko-{{ color_scheme.id | escape }}"><header class="blko-brand-head"><p class="blko-brand-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></header><div class="blko-brand-archetype"><div><p class="blko-brand-archetype__name">{{ primary | escape }}</p><p class="blko-brand-archetype__second">{{ secondary_label | escape }} {{ secondary | escape }}</p><p class="blko-brand-lede">{{ description | escape | newline_to_br }}</p><blockquote class="blko-brand-promise">{{ promise | escape }}</blockquote></div><ul class="blko-brand-traits">{{ content }}</ul></div></section></div>
 {% schema %}
 {

@@ -3,6 +3,13 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign tags = tags | default: 'soap photos'
+  assign image_alt = image_alt | default: 'Cans on a picnic blanket'
+  assign caption = caption | default: '“My everyday reach-for.”'
+  assign rating = rating | default: 5
+-%}
 <figure data-extras-review data-tags="{{ tags | escape }}" data-blko-slot="photo" {{ block.shopify_attributes }}>{% if image != blank %}{{ image | image_url: width: 560 | image_tag: loading: 'lazy', widths: '280, 420, 560', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'social', n: item_index, alt: image_alt, alt2: title %}{% endif %}<figcaption>{{ caption | escape }} <span>{% assign blko_rating = rating | round %}{% for blko_star in (1..5) %}{% if blko_star <= blko_rating %}★{% else %}☆{% endif %}{% endfor %}</span></figcaption></figure>
 
 {% schema %}

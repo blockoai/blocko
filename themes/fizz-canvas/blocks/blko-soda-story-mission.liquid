@@ -1,6 +1,14 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-story-mission.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fff3b0'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign eyebrow = eyebrow | default: 'Our mission'
+  assign statement = statement | default: 'Make the fridge door the fun part of your day.'
+  assign subtext = subtext | default: 'Yes, we said fun and fiber in the same breath.'
+-%}
 <section class="blko-soda-mission{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <p class="blko-soda-mission__eyebrow">{{ eyebrow | escape }}</p>
   <h2>{{ statement | escape }}</h2>

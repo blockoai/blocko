@@ -2,6 +2,12 @@
   Fizz subscription how-it-works block (ported from sections/blko-subscription-how.liquid). Children render the step list items.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign eyebrow = eyebrow | default: 'How Fizz Club works'
+  assign heading = heading | default: 'Set it. Forget it. Change it.'
+  assign button_label = button_label | default: 'Start my pack'
+-%}
 <div class="blko-theme"><blko-fizz-signature><section class="blko-fizz-subscribe"><div class="blko-fizz-head"><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></div><ol class="blko-fizz-steps">{{ content }}</ol><div class="blko-fizz-cta"><a class="blko-button" href="{{ button_url | default: '/pages/faq' }}">{{ button_label | escape }}</a></div></section></blko-fizz-signature></div>
 <script type="module" src="{{ 'blko-fizz-signature.js' | asset_url }}"></script>
 

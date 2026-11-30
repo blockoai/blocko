@@ -3,6 +3,15 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign name = name | default: 'Corner Market'
+  assign address = address | default: '120 Larimer St'
+  assign city = city | default: 'Denver, CO'
+  assign zip = zip | default: '80202'
+  assign flavors = flavors | default: 'Cherry Pop, Orange Burst'
+  assign directions_label = directions_label | default: 'Get directions'
+-%}
 {%- assign store_flavors = '' -%}
 {%- assign flavor_list = flavors | split: ',' -%}{%- for f in flavor_list -%}{%- assign hf = f | handleize -%}{%- assign store_flavors = store_flavors | append: hf | append: ',' -%}{%- endfor -%}
 <li class="blko-soda-loc__store" data-store data-zip="{{ zip | strip | escape }}" data-flavors="{{ store_flavors | escape }}" data-text="{{ name | append: ' ' | append: address | append: ' ' | append: city | append: ' ' | append: zip | downcase | escape }}" {{ block.shopify_attributes }}>

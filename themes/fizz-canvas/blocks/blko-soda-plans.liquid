@@ -2,6 +2,13 @@
   Fizz subscription plan cards block (ported from sections/blko-soda-plans.liquid). Children render the plan cards.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fff3b0'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Pick your pace'
+  assign text = text | default: 'Every plan saves 15% and ships free. Skip, swap or pause any time.'
+-%}
 <section class="blko-soda-plans{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <div class="blko-soda-plans__in">
     <h2>{{ heading | escape }}</h2>

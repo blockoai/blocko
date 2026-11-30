@@ -2,6 +2,11 @@
   Values in practice: kicker, heading and a grid of value cards (children via content).
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign kicker = kicker | default: 'Pick a pack size'
+  assign heading = heading | default: 'More cans, bigger savings'
+-%}
 <div class="blko-theme"><blko-content><section class="blko-content-values"><div class="blko-content-section-intro"><p class="blko-content-kicker">{{ kicker | escape }}</p><h2>{{ heading | escape }}</h2></div><div class="blko-content-values-grid">{{ content }}</div></section></blko-content></div>
 <script type="module" src="{{ 'blko-content.js' | asset_url }}"></script>
 {% schema %}

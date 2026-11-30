@@ -2,6 +2,12 @@
   Soda quote wall (ported from sections/blko-soda-quote-wall.liquid). Children render the quote cards.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Fizz in the news'
+-%}
 <section class="blko-soda-qw{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <div class="blko-soda-qw__in">
     <h2>{{ heading | escape }}</h2>

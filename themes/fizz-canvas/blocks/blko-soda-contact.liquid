@@ -2,6 +2,20 @@
   Soda contact page section with channels list and contact form (ported from sections/blko-soda-contact.liquid).
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#ffdcc2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Say hi.'
+  assign text = text | default: 'Order question, flavor idea or a stockist inquiry? A real person reads every message.'
+  assign name_label = name_label | default: 'Your name'
+  assign email_label = email_label | default: 'Email'
+  assign topic_label = topic_label | default: 'Topic'
+  assign topics = topics | default: 'My order, Flavors, Subscriptions, Wholesale, Something else'
+  assign message_label = message_label | default: 'Message'
+  assign button_label = button_label | default: 'Send message'
+  assign success_text = success_text | default: 'Thanks! We will reply within one business day.'
+-%}
 <section class="blko-soda-contact{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <header class="blko-soda-contact__head">
     <h1>{{ heading | escape }}</h1>

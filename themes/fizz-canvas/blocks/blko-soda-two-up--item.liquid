@@ -3,6 +3,14 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign cans = cans | default: 'cherry-pop,orange-burst,grape-soda'
+  assign tile_bg = tile_bg | default: '#fde9d2'
+  assign title = title | default: 'Classic cans'
+  assign text = text | default: 'The original lineup: bright fruit, 2g of sugar and fiber that keeps up.'
+  assign button_label = button_label | default: 'Shop classics'
+-%}
 <article {{ block.shopify_attributes }}>
   {%- if image != blank -%}
     {{ image | image_url: width: 900 | image_tag: loading: 'lazy', alt: title }}

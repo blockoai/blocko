@@ -2,6 +2,23 @@
   Soda product page: gallery, flavor switcher, variants, subscription selector, add to cart, perks and sticky bar. Renders subscription perks via content.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign tile_bg = tile_bg | default: '#fde1e3'
+  assign accent = accent | default: '#ffd0d6'
+  assign flavor_collection = flavor_collection | default: 'drinks'
+  assign flavor_label = flavor_label | default: 'Flavor'
+  assign image_label = image_label | default: 'Image'
+  assign one_time_label = one_time_label | default: 'One-time purchase'
+  assign subscribe_label = subscribe_label | default: 'Subscribe & Save'
+  assign save_label = save_label | default: 'Save'
+  assign frequency_label = frequency_label | default: 'Delivery frequency'
+  assign add_label = add_label | default: 'Add to cart'
+  assign sold_label = sold_label | default: 'Sold out'
+  assign shipping_note = shipping_note | default: 'Free shipping over $35. Pause or cancel any time.'
+  assign default_subscribe = default_subscribe | default: false, allow_false: true
+  assign perks_heading = perks_heading | default: 'How subscription works'
+-%}
 {%- assign current = product.selected_or_first_available_variant -%}
 {%- assign tile_bg = product.metafields.fizz.tile_bg.value | default: tile_bg -%}
 {%- assign flavor_accent = product.metafields.fizz.accent.value | default: accent -%}

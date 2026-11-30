@@ -3,6 +3,10 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign name = name | default: 'Corner Market'
+-%}
 <li {{ block.shopify_attributes }}>
   {%- if image != blank -%}{{ image | image_url: width: 240 | image_tag: loading: 'lazy', alt: name }}{%- else -%}<span>{{ name | escape }}</span>{%- endif -%}
 </li>

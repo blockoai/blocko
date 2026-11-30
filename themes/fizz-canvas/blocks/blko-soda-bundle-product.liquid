@@ -2,6 +2,50 @@
   Fizz bundle product block (ported from sections/blko-soda-bundle-product.liquid). Children render the volume tier radio labels.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign only_bundle = only_bundle | default: false, allow_false: true
+  assign bundle_mode = bundle_mode | default: true, allow_false: true
+  assign cans_each = cans_each | default: 3
+  assign cans_per_unit = cans_per_unit | default: 12
+  assign tile_bg = tile_bg | default: '#fff0cc'
+  assign accent = accent | default: '#ffe0b8'
+  assign image_label = image_label | default: 'Image'
+  assign flavors_label = flavors_label | default: 'flavors'
+  assign cans_label = cans_label | default: 'cans'
+  assign inside_heading = inside_heading | default: "What's inside"
+  assign includes_label = includes_label | default: 'Includes'
+  assign tiers_heading = tiers_heading | default: 'Choose your bundle'
+  assign box_label = box_label | default: 'box'
+  assign boxes_label = boxes_label | default: 'boxes'
+  assign buy_label = buy_label | default: 'Buy'
+  assign save_label = save_label | default: 'Save'
+  assign can_label = can_label | default: 'can'
+  assign tier_add_label = tier_add_label | default: 'Add to cart'
+  assign one_time_label = one_time_label | default: 'One-time purchase'
+  assign subscribe_label = subscribe_label | default: 'Subscribe & Save'
+  assign frequency_label = frequency_label | default: 'Delivery frequency'
+  assign sub_discount = sub_discount | default: 15
+  assign note_tiers = note_tiers | default: 'No active AOV.ai volume offer covers this product, so these section tiers are display only. Create a Shopify automatic discount that matches each tier.'
+  assign note_aov = note_aov | default: 'Using the active AOV.ai offer. Its code is applied to the cart after add.'
+  assign pack_heading = pack_heading | default: 'Or build your own'
+  assign pack_size = pack_size | default: 3
+  assign pack_discount = pack_discount | default: 10
+  assign hint_label = hint_label | default: 'Pick {left} more to save {discount}'
+  assign progress_label = progress_label | default: '{picked} of {total} picked'
+  assign add_label = add_label | default: 'Add'
+  assign remove_label = remove_label | default: 'Remove'
+  assign pack_add_label = pack_add_label | default: 'Add bundle to cart'
+  assign note_pack = note_pack | default: 'No active AOV.ai mix-and-match offer found. The pack discount is display only; create a matching Shopify automatic discount for items with the _bundle property.'
+  assign empty_text = empty_text | default: 'Choose a flavor collection in the section settings.'
+  assign step1_heading = step1_heading | default: '1. Pick {size} flavors ({cans} cans each)'
+  assign step2_heading = step2_heading | default: 'Your 12-pack'
+  assign pack_panel_heading = pack_panel_heading | default: 'Your pack'
+  assign surprise_label = surprise_label | default: 'Surprise me'
+  assign builder_add_label = builder_add_label | default: 'Add pack to cart'
+  assign flavor_prop_label = flavor_prop_label | default: 'Flavor'
+  assign shipping_note = shipping_note | default: 'Free shipping over $35. Pause or cancel any time.'
+-%}
 {%- liquid
   assign pack_col = pack_collection
   if pack_col == blank

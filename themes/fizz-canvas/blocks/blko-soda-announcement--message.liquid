@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign text = text | default: 'Free shipping on orders over $35.'
+  assign link_label = link_label | default: 'Shop now'
+-%}
 <p class="blko-soda-announce__slide{% if item_index == 1 %} is-active{% endif %}" data-slide {{ block.shopify_attributes }}>
   {{ text | escape }}
   {%- if link_label != blank %} <a href="{{ link_url }}">{{ link_label | escape }}</a>{% endif -%}

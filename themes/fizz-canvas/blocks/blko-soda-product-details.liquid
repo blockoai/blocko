@@ -2,6 +2,21 @@
   Fizz product details block (ported from sections/blko-soda-product-details.liquid). Children: --benefit, --faq. A small script sorts the children into the benefits strip and the FAQ list.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign nutrition_heading = nutrition_heading | default: "What's inside"
+  assign fiber = fiber | default: '9'
+  assign fiber_caption = fiber_caption | default: 'grams of prebiotic fiber per can'
+  assign serving = serving | default: '1 can (355 mL)'
+  assign calories = calories | default: '35'
+  assign fat = fat | default: '0g (0%)'
+  assign sodium = sodium | default: '15mg (1%)'
+  assign carbs = carbs | default: '11g (4%)'
+  assign sugars = sugars | default: '2g'
+  assign added_sugars = added_sugars | default: '0g (0%)'
+  assign protein = protein | default: '0g'
+  assign faq_heading = faq_heading | default: 'Questions? Answers.'
+-%}
 {%- assign mf = product.metafields.custom -%}
 {%- assign fiber = mf.fiber.value | default: fiber -%}
 {%- assign calories = mf.calories.value | default: calories -%}

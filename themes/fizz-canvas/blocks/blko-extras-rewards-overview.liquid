@@ -2,6 +2,18 @@
   Fizz rewards overview block (ported from sections/blko-extras-rewards-overview.liquid). Children: --earn, --tier. A small script sorts the children into the earn list and the tier grid.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign eyebrow = eyebrow | default: 'Free to join'
+  assign heading = heading | default: 'Sip up. Cash in.'
+  assign text = text | default: 'Collect Fizz Points on orders, reviews and birthdays, then swap them for dollars off your next pack. Spend a little more over time and you level up.'
+  assign button_label = button_label | default: 'Join Fizz Points'
+  assign image_alt = image_alt | default: 'Cans of Fizz arranged next to a points card'
+  assign earn_eyebrow = earn_eyebrow | default: 'Three steps'
+  assign earn_heading = earn_heading | default: 'Join, earn, redeem'
+  assign tiers_eyebrow = tiers_eyebrow | default: 'Lifetime spend tiers'
+  assign tiers_heading = tiers_heading | default: 'The more you sip, the more you unlock'
+-%}
 <div class="blko-theme" id="blko-rewards-{{ block.id }}"><blko-extras><section class="blko-extras-rewards blko-extras-panel"><div class="blko-extras-reward-hero"><div><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h1>{{ heading | escape }}</h1><p>{{ text | escape | newline_to_br }}</p><a class="blko-button" href="{{ routes.account_register_url | escape }}">{{ button_label | escape }}</a></div>{% if image != blank %}{{ image | image_url: width: 960 | image_tag: loading: 'lazy', widths: '240, 480, 720, 960', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'promo-subscribe', alt: image_alt, alt2: heading %}{% endif %}</div>
   <div class="blko-extras-earn"><div><p class="blko-eyebrow">{{ earn_eyebrow | escape }}</p><h2>{{ earn_heading | escape }}</h2></div></div>
   <div class="blko-extras-tiers"><p class="blko-eyebrow">{{ tiers_eyebrow | escape }}</p><h2>{{ tiers_heading | escape }}</h2><div></div></div></section><div data-blko-stash hidden>{{ content }}</div></blko-extras></div>

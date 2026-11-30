@@ -3,6 +3,12 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign title = title | default: 'Sparkle'
+  assign points = points | default: '0 points'
+  assign perks = perks | default: 'Birthday treat · early access'
+-%}
 <article data-blko-tier {{ block.shopify_attributes }}><h3>{{ title | escape }}</h3><p>{{ points | escape }}</p><hr><p>{{ perks | escape }}</p></article>
 {% schema %}
 {

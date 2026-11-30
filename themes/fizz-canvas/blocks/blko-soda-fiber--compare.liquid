@@ -3,6 +3,13 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign label = label | default: 'One can of Fizz'
+  assign grams = grams | default: '9g'
+  assign percent = percent | default: 75
+  assign color = color | default: '#cdf26b'
+-%}
 <li data-blko-fiber-type="compare" {{ block.shopify_attributes }}>
   <span>{{ label | escape }}</span>
   <span class="blko-soda-fiber__bar"><i style="width:{{ percent }}%;background:{{ color }}"></i></span>

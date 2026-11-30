@@ -1,6 +1,17 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-split-hero.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#c8203a'
+  assign text_color = text_color | default: '#fff6ea'
+  assign heading = heading | default: 'Big fizz. Small sugar.'
+  assign subtext = subtext | default: 'Prebiotic soda with real fruit flavor, 2g of sugar and a lot of attitude. Stock up and save on every case.'
+  assign button_label = button_label | default: 'Shop flavors'
+  assign button_bg = button_bg | default: '#cdf26b'
+  assign button_color = button_color | default: '#0f3b2e'
+  assign image_alt = image_alt | default: 'Three cans of Cherry Pop with fresh cherries'
+-%}
 <section class="blko-soda-hero" style="--hero-bg:{{ bg }};--hero-text:{{ text_color }}">
   <div class="blko-soda-hero__text">
     {%- if eyebrow != blank -%}<p class="blko-soda-hero__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}

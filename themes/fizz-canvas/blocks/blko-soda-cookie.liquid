@@ -1,6 +1,28 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-cookie.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign title = title | default: 'Cookie consent'
+  assign text = text | default: 'We use cookies to keep Fizz running and to make it better.'
+  assign link_label = link_label | default: 'Learn more'
+  assign regions_only = regions_only | default: true, allow_false: true
+  assign bg = bg | default: '#ffffff'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign button_color = button_color | default: '#0f3b2e'
+  assign button_text_color = button_text_color | default: '#ffffff'
+  assign accept_label = accept_label | default: 'Accept all'
+  assign customize_label = customize_label | default: 'Customize'
+  assign save_label = save_label | default: 'Save'
+  assign necessary_label = necessary_label | default: 'Necessary'
+  assign necessary_text = necessary_text | default: 'Keeps the store working. Always on.'
+  assign analytics_label = analytics_label | default: 'Analytics'
+  assign analytics_text = analytics_text | default: 'Helps us see what works.'
+  assign marketing_label = marketing_label | default: 'Marketing'
+  assign marketing_text = marketing_text | default: 'Lets us show relevant offers.'
+  assign preferences_label = preferences_label | default: 'Preferences'
+  assign preferences_text = preferences_text | default: 'Remembers your settings.'
+-%}
 <blko-soda-cookie class="blko-soda-cookie" data-regions-only="{{ regions_only }}" hidden style="--cookie-bg:{{ bg }};--cookie-text:{{ text_color }};--cookie-btn:{{ button_color }};--cookie-btn-text:{{ button_text_color }}">
   <div class="blko-soda-cookie__card" role="dialog" aria-label="{{ title | escape }}">
     <div class="blko-soda-cookie__main">

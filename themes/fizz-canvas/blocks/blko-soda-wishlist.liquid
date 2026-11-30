@@ -1,6 +1,23 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-wishlist.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign heading = heading | default: 'Your wishlist'
+  assign count_one = count_one | default: '{n} saved item'
+  assign count_other = count_other | default: '{n} saved items'
+  assign add_label = add_label | default: 'Add 12-pack'
+  assign sale_label = sale_label | default: 'Sale'
+  assign add_all_label = add_all_label | default: 'Add all to cart'
+  assign share_label = share_label | default: 'Share wishlist'
+  assign clear_label = clear_label | default: 'Clear wishlist'
+  assign shared_text = shared_text | default: 'Someone shared this wishlist with you.'
+  assign merge_label = merge_label | default: 'Add all to my wishlist'
+  assign empty_heading = empty_heading | default: 'Nothing saved yet'
+  assign empty_text = empty_text | default: 'Tap the heart on any flavor and it will wait for you here.'
+  assign cta_label = cta_label | default: 'Shop flavors'
+  assign recs_heading = recs_heading | default: 'You might like'
+-%}
 {%- comment -%}
   Wishlist page. Saved handles live in the browser (localStorage "blko-wishlist"); blko-soda-wishlist.js renders the grid with
   fetch('/products/<handle>.js'), skipping handles that 404. Share links use ?items=handle1,handle2 and open read-only.

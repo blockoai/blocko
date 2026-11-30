@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign title = title | default: 'Order confirmed'
+  assign text = text | default: 'We received your order.'
+-%}
 <li{% if item_index == 1 %} class="blko-is-complete"{% elsif item_index == 2 %} class="is-active"{% endif %} {{ block.shopify_attributes }}><span>{{ item_index }}</span><div><strong>{{ title | escape }}</strong><p>{{ text | escape }}</p></div></li>
 {% schema %}
 {

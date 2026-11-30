@@ -2,6 +2,11 @@
   FAQ accordion: eyebrow, heading and question items (children via content).
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign eyebrow = eyebrow | default: 'Program questions'
+  assign heading = heading | default: 'How Fizz Points really work'
+-%}
 <div class="blko-theme"><blko-accordion><section class="blko-faq"><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2>{{ content }}</section></blko-accordion></div>
 <script type="module" src="{{ 'blko-accordion.js' | asset_url }}"></script>
 {% schema %}

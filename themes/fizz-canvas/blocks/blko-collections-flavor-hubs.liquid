@@ -2,6 +2,12 @@
   Flavor line-up with family tabs and cards (ported from sections/blko-collections-flavor-hubs.liquid). Children are family tab buttons and flavor cards; a small inline script moves the tab buttons into the tab row.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign eyebrow = eyebrow | default: 'Shop by flavor'
+  assign heading = heading | default: 'Flavor hubs'
+  assign all_label = all_label | default: 'All hubs'
+-%}
 <div class="blko-theme" id="fh-{{ block.id }}"><blko-fizz-signature><section class="blko-fizz-lineup" data-fizz-lineup><div class="blko-fizz-head"><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2></div><div class="blko-fizz-tabs" role="group" aria-label="Flavor families"><button type="button" data-fizz-tab="all" aria-pressed="true">{{ all_label | escape }}</button></div><blko-soda-slider class="blko-fizz-slider">{% render 'blko-soda-slider-btn', dir: 'prev' %}<div class="blko-soda-slider__viewport"><div class="blko-soda-slider__track blko-fizz-cards">{{ content }}</div></div>{% render 'blko-soda-slider-btn', dir: 'next' %}</blko-soda-slider></section></blko-fizz-signature></div>
 <script>
   (function () {

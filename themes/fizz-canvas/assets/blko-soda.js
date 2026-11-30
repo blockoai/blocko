@@ -773,8 +773,9 @@
         bump(next ? Number(next.dataset.count) : 0);
       };
       var refresh = function () {
-        return fetch(base + '/?sections=cart-drawer', { headers: { Accept: 'application/json' } })
-          .then(function (r) { return r.json(); }).then(paint);
+        /* Canvas themes have no Section Rendering API: templates/cart.drawer.liquid renders just the drawer block. */
+        return fetch(base + '/cart?view=drawer', { headers: { Accept: 'text/html' } })
+          .then(function (r) { return r.text(); }).then(function (html) { paint({ 'cart-drawer': html }); });
       };
       var post = function (url, body) {
         return fetch(base + url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
@@ -818,8 +819,8 @@
         var q = t.closest('[data-qty]');
         if (q && !demo) {
           var d = drawer(); if (d) d.classList.add('is-loading');
-          post('/cart/change.js', { id: q.dataset.qty, quantity: Number(q.dataset.to), sections: 'cart-drawer' })
-            .then(function (res) { paint(res.sections); })
+          post('/cart/change.js', { id: q.dataset.qty, quantity: Number(q.dataset.to) })
+            .then(refresh)
             .then(function () { var d2 = drawer(); if (d2) d2.classList.remove('is-loading'); }, function () { var d3 = drawer(); if (d3) d3.classList.remove('is-loading'); });
           return;
         }
@@ -883,7 +884,8 @@
           recsCache[key] = fetch(url + q, { headers: { Accept: 'text/html' } }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
           recsCache[key].then(function (h) { if (!h) delete recsCache[key]; });
         }
-        recsCache[key].then(apply);
+        /* No sections in Canvas themes, so the recommendations endpoint may not return cards: keep the server fallback visible. */
+        recsCache[key].then(function (h) { if (h && h.indexOf('data-rec-id') > -1) apply(h); else root.hidden = false; });
       };
       if (recsCache[key]) { load(); return; }
       clearTimeout(recsTimer);

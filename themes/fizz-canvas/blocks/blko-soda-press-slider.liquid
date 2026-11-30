@@ -2,6 +2,11 @@
   Soda press slider: rotating quotes. Children render slides; dots are built from the slides on load.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#0f3b2e'
+  assign text_color = text_color | default: '#f3e8cd'
+-%}
 <blko-soda-rotator class="blko-soda-press" data-interval="6000" style="background-color:{{ bg }};color:{{ text_color }}">
   {{ content }}
   <div class="blko-soda-press__dots">{%- for i in (1..child_count) -%}<button type="button" class="blko-soda-press__dot{% if i == 1 %} is-active{% endif %}" data-dot aria-label="Slide {{ i }}"></button>{%- endfor -%}</div>

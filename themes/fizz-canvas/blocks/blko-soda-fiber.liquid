@@ -2,6 +2,16 @@
   Fizz fiber education block (ported from sections/blko-soda-fiber.liquid). Children render steps (list items in the steps list) and comparison bars (moved into the compare list by a small script).
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign eyebrow = eyebrow | default: 'Fiber 101'
+  assign heading = heading | default: 'Fiber is the good stuff your gut is missing.'
+  assign text = text | default: 'Most of us eat about half the fiber we need. Prebiotic fiber feeds the friendly bugs in your gut, and a can of Fizz brings nine grams to the party.'
+  assign compare_heading = compare_heading | default: 'Grams of fiber, side by side'
+  assign note = note | default: 'Typical values. Check each label for exact numbers.'
+-%}
 <section class="blko-soda-fiber{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}" data-blko-fiber="{{ block.id }}">
   <header class="blko-soda-fiber__head">
     <p class="blko-soda-fiber__eyebrow">{{ eyebrow | escape }}</p>

@@ -1,6 +1,34 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-reviews.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign page_size = page_size | default: 6
+  assign heading = heading | default: 'Reviews'
+  assign based_on = based_on | default: 'Based on {count} reviews'
+  assign allow_reviews = allow_reviews | default: true, allow_false: true
+  assign review_endpoint = review_endpoint | default: '/apps/blocko/reviews'
+  assign success_message = success_message | default: 'Thanks! Your review was sent and will appear after approval.'
+  assign error_message = error_message | default: 'We could not send your review. Please try again in a moment.'
+  assign write_label = write_label | default: 'Write a review'
+  assign first_text = first_text | default: 'No reviews yet. Be the first to tell us what you think.'
+  assign all_label = all_label | default: 'All'
+  assign star_label = star_label | default: 'star'
+  assign stars_label = stars_label | default: 'stars'
+  assign photos_label = photos_label | default: 'With photos'
+  assign search_label = search_label | default: 'Search reviews'
+  assign flavors_label = flavors_label | default: 'All flavors'
+  assign sort_label = sort_label | default: 'Sort reviews'
+  assign sort_recent = sort_recent | default: 'Most recent'
+  assign sort_highest = sort_highest | default: 'Highest rating'
+  assign sort_lowest = sort_lowest | default: 'Lowest rating'
+  assign sort_helpful = sort_helpful | default: 'Most helpful'
+  assign count_text = count_text | default: 'Showing {shown} of {total}'
+  assign clear_label = clear_label | default: 'Clear filters'
+  assign empty_text = empty_text | default: 'No reviews match these filters.'
+  assign load_more_label = load_more_label | default: 'Load more'
+  assign verified_label = verified_label | default: 'Verified buyer'
+-%}
 {%- comment -%}
   Reviews through the Blocko app proxy. The theme talks only to the Blocko app; Blocko talks to the reviews app.
   First paint (server): the summary reads the standard Shopify review metafields reviews.rating and reviews.rating_count, which any review app writes.

@@ -3,6 +3,10 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign text = text | default: 'Stretch or recolour the logo.'
+-%}
 <li data-usage="dont" {{ block.shopify_attributes }}>{{ text | escape }}</li>
 {% schema %}
 {

@@ -2,6 +2,20 @@
   Fizz order tracking lookup block (ported from sections/blko-cart-checkout-tracking-lookup.liquid). Children: --step.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign eyebrow = eyebrow | default: 'Order tracking'
+  assign heading = heading | default: 'Follow your delivery.'
+  assign text = text | default: 'Enter the details from your confirmation email to see the latest status.'
+  assign found_message = found_message | default: 'Your latest shipment status is shown.'
+  assign error_message = error_message | default: 'We could not find that order. Check the details and try again.'
+  assign unavailable_message = unavailable_message | default: 'Order tracking is not available for this store yet. Please use the link in your shipping confirmation email.'
+  assign order_label = order_label | default: 'Order number'
+  assign order_placeholder = order_placeholder | default: 'e.g. B-10482'
+  assign email_label = email_label | default: 'Email address'
+  assign email_placeholder = email_placeholder | default: 'Your email'
+  assign button_label = button_label | default: 'Track order'
+-%}
 <div class="blko-theme"><blko-cart-checkout><blko-cart-drawer><section class="blko-cart-checkout-tracking"><div><p class="blko-eyebrow">{{ eyebrow | escape }}</p><h1>{{ heading | escape }}</h1><p>{{ text | escape | newline_to_br }}</p><form data-cart-checkout-tracking-live data-api="{{ settings.blocko_api_base | escape }}" data-found="{{ found_message | escape }}" data-error="{{ error_message | escape }}" data-unavailable="{{ unavailable_message | escape }}"><label for="tracking-order">{{ order_label | escape }}</label><input id="tracking-order" name="order" autocomplete="off" placeholder="{{ order_placeholder | escape }}" required><label for="tracking-email">{{ email_label | escape }}</label><input id="tracking-email" name="email" type="email" autocomplete="email" placeholder="{{ email_placeholder | escape }}" required><button class="blko-button" type="submit">{{ button_label | escape }}</button><p data-cart-checkout-tracking-message aria-live="polite"></p></form></div><ol class="blko-cart-checkout-timeline" data-cart-checkout-timeline hidden>{{ content }}</ol></section></blko-cart-drawer></blko-cart-checkout></div>
 <script type="module" src="{{ 'blko-cart-drawer.js' | asset_url }}"></script>
 <script type="module" src="{{ 'blko-cart-checkout.js' | asset_url }}"></script>

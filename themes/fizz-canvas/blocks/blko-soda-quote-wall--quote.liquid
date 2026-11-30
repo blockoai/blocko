@@ -3,6 +3,12 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign color = color | default: '#ffc9d6'
+  assign quote = quote | default: 'A fizzy surprise.'
+  assign outlet = outlet | default: 'Daily Sip'
+-%}
 <li style="display:contents" {{ block.shopify_attributes }}>
   <figure class="blko-soda-qw__card" style="background:{{ color }}">
     <blockquote>{{ quote | escape }}</blockquote>

@@ -3,6 +3,15 @@
   Child blocks render into a staging div; a small inline script moves them into the grid or the left-out list.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign eyebrow = eyebrow | default: 'What is in the can'
+  assign heading = heading | default: 'Short list. Real stuff.'
+  assign text = text | default: 'If you cannot picture it growing somewhere, it is not in Fizz. Here is the whole cast.'
+  assign out_heading = out_heading | default: 'What we left out'
+-%}
 <section class="blko-soda-ingr{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <header class="blko-soda-ingr__head">
     <p class="blko-soda-ingr__eyebrow">{{ eyebrow | escape }}</p>

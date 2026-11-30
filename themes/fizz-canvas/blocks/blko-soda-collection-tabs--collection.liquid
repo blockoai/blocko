@@ -3,6 +3,19 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign tab_label = tab_label | default: 'Classics'
+  assign pick_collection = pick_collection | default: 'drinks'
+  assign note = note | default: '2g sugar. Ice cold or room temp.'
+  assign cta_label = cta_label | default: 'Shop all'
+  assign limit = limit | default: 12
+  assign add_label = add_label | default: 'Add 12-pack'
+  assign sale_label = sale_label | default: 'Sale'
+  assign prev_label = prev_label | default: 'Previous'
+  assign next_label = next_label | default: 'Next'
+  assign empty_text = empty_text | default: 'Flavors coming soon.'
+-%}
 <button type="button" role="tab" class="blko-soda-tabs__tab{% if item_index == 1 %} is-active{% endif %}" aria-selected="{% if item_index == 1 %}true{% else %}false{% endif %}" data-tab="{{ block.id }}" {{ block.shopify_attributes }}>{{ tab_label | escape }}</button>
 {%- assign coll = collections[pick_collection] -%}
 <div class="blko-soda-tabs__panel{% if item_index == 1 %} is-active{% endif %}" data-panel="{{ block.id }}" role="tabpanel">

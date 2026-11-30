@@ -2,6 +2,12 @@
   Fizz campaign proof block (ported from sections/blko-content-landing-proof.liquid). Children render the reassurance list items.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign kicker = kicker | default: 'Backed by guys like you'
+  assign quote = quote | default: '“I stocked up on the sale and I am set until spring.”'
+  assign author = author | default: '— Verified customer'
+-%}
 <div class="blko-theme"><blko-content><section class="blko-content-landing-proof"><div><p class="blko-content-kicker">{{ kicker | escape }}</p><blockquote>{{ quote | escape }}</blockquote><p>{{ author | escape }}</p></div><ul>{{ content }}</ul></section></blko-content></div>
 <script type="module" src="{{ 'blko-content.js' | asset_url }}"></script>
 

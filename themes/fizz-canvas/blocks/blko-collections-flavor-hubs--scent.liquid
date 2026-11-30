@@ -3,6 +3,14 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign family = family | default: 'Classic'
+  assign image_alt = image_alt | default: 'A cold can of Cherry Fizz'
+  assign name = name | default: 'Cherry Fizz'
+  assign note = note | default: 'Dark cherry, vanilla, bubbles'
+  assign price = price | default: '$9.00'
+-%}
 <a class="blko-fizz-card" href="{{ url | default: '#' }}" data-family="{{ family | escape }}" {{ block.shopify_attributes }}>{% if image != blank %}{{ image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'can', n: item_index, alt: image_alt %}{% endif %}<span class="blko-fizz-card-family">{{ family | escape }}</span><strong>{{ name | escape }}</strong><span class="blko-fizz-card-note">{{ note | escape }}</span><span class="blko-fizz-card-price">{{ price | escape }}</span></a>
 {% schema %}
 {

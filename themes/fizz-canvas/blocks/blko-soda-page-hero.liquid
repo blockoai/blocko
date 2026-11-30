@@ -1,6 +1,15 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-page-hero.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#d8f0ff'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign eyebrow = eyebrow | default: 'Why Fizz'
+  assign heading = heading | default: 'Soda, but make it good for you.'
+  assign text = text | default: 'Prebiotic soda with real fruit, 2g of sugar and 9g of fiber in every can.'
+  assign banner = banner | default: 'why-fizz'
+-%}
 <section class="blko-soda-phero{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <div class="blko-soda-phero__in">
     {%- if eyebrow != blank -%}<p class="blko-soda-phero__eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}

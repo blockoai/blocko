@@ -45,7 +45,7 @@
       };
       var rerender = function () {
         var id = root.dataset.sectionId;
-        var url = location.pathname + '?section_id=' + encodeURIComponent(id);
+        var url = location.pathname + location.search;
         return fetch(url, { headers: { Accept: 'text/html' } }).then(function (r) { return r.text(); }).then(function (html) {
           var next = new DOMParser().parseFromString(html, 'text/html').querySelector('blko-soda-cartpage');
           if (next) { root.innerHTML = next.innerHTML; last = count(); }
@@ -56,9 +56,10 @@
         if (!b || busy) return;
         busy = true;
         root.classList.add('is-loading');
-        fetch(base + '/cart/change.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ id: b.dataset.cpKey, quantity: Number(b.dataset.cpTo), sections: 'cart-drawer' }) })
+        fetch(base + '/cart/change.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ id: b.dataset.cpKey, quantity: Number(b.dataset.cpTo) }) })
           .then(function (r) { return r.json(); })
-          .then(function (res) { swapDrawer(res.sections); return rerender(); })
+          .then(function () { return fetch(base + '/cart?view=drawer', { headers: { Accept: 'text/html' } }).then(function (r) { return r.text(); }); })
+          .then(function (html) { swapDrawer({ 'cart-drawer': html }); return rerender(); })
           .catch(function () {})
           .then(function () { busy = false; root.classList.remove('is-loading'); });
       });

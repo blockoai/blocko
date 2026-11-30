@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign image_alt = image_alt | default: 'Classic'
+  assign label = label | default: 'Cherry Fizz'
+-%}
 <a data-mm-tile href="{{ url | default: '#shop' }}" {{ block.shopify_attributes }}>{% if image != blank %}{{ image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300, 450, 600', alt: image_alt }}{% else %}{% render 'blko-fizz-fallback', kind: 'mega-promo', alt: image_alt, alt2: title %}{% endif %}<span>{{ label | escape }}</span></a>
 {% schema %}
 {

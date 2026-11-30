@@ -1,6 +1,12 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-promo-strip.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#f3e8cd'
+  assign image_name = image_name | default: 'promo-bundle'
+  assign alt = alt | default: 'Build a variety pack and save 10%'
+-%}
 <div class="blko-soda-strip" style="background:{{ bg }}">
   <a class="blko-soda-promo" href="{{ url }}">
     {%- if image != blank -%}

@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign name = name | default: 'Cherry Pop'
+  assign color = color | default: '#fde1e3'
+-%}
 <label class="blko-soda-fpick__opt" style="--tile:{{ color }}" {{ block.shopify_attributes }}>
   <input type="radio" name="flavor-pick" value="{{ name | handleize }}"{% if item_index == 1 %} checked{% endif %}>
   <span class="blko-soda-fpick__tile">

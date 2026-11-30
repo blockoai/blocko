@@ -2,6 +2,13 @@
   Soda cards: heading, intro and a grid of cards (children render via content).
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Three things we care about'
+  assign columns = columns | default: 3
+-%}
 <section class="blko-soda-cards{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--cols:{{ columns }};background:{{ bg }};color:{{ text_color }}">
   <div class="blko-soda-cards__in">
     <h2>{{ heading | escape }}</h2>

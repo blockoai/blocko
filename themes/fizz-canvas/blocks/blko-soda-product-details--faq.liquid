@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign question = question | default: 'Question'
+  assign answer = answer | default: '<p>Answer</p>'
+-%}
 <details data-blko-faq {{ block.shopify_attributes }}><summary>{{ question | escape }}</summary><div>{{ answer }}</div></details>
 {% schema %}
 {

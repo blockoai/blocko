@@ -2,6 +2,35 @@
   Brand logo usage with do and dont lists (ported from sections/blko-brand-logo-usage.liquid). Children are do/dont items; a small inline script moves the dont items into their list.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign color_scheme = color_scheme | default: 'scheme-6'
+  assign eyebrow = eyebrow | default: 'Logo'
+  assign heading = heading | default: 'Logo and usage'
+  assign lede = lede | default: 'Four fat, round lowercase letters with a soft offset shadow in the cherry accent colour. Three bubbles rise off the last z: the fizz itself. The mark keeps a single bold z inside a lime circle, with bubbles above.'
+  assign primary_name = primary_name | default: 'Primary wordmark'
+  assign primary_note = primary_note | default: 'Default on light surfaces.'
+  assign inverse_name = inverse_name | default: 'Inverse wordmark'
+  assign inverse_note = inverse_note | default: 'On dark photography and the footer colour.'
+  assign mark_name = mark_name | default: 'Mark'
+  assign mark_note = mark_note | default: 'Favicon, avatar and small spaces.'
+  assign accent_name = accent_name | default: 'Mark on accent'
+  assign accent_note = accent_note | default: 'Stickers, packaging, social.'
+  assign clear_title = clear_title | default: 'Clear space'
+  assign clearspace = clearspace | default: 'Keep a margin equal to the height of the letter L on every side. Nothing, including text and photo edges, enters it.'
+  assign min_title = min_title | default: 'Minimum size'
+  assign minsize = minsize | default: 'Wordmark: 96 px wide on screen, 24 mm in print. Mark: 24 px, 8 mm. Below that, use the mark alone.'
+  assign dl_logo_svg = dl_logo_svg | default: 'Wordmark SVG'
+  assign dl_logo_png = dl_logo_png | default: 'Wordmark PNG'
+  assign dl_logo_webp = dl_logo_webp | default: 'Wordmark WebP'
+  assign dl_inverse_svg = dl_inverse_svg | default: 'Inverse SVG'
+  assign dl_inverse_png = dl_inverse_png | default: 'Inverse PNG'
+  assign dl_mark_svg = dl_mark_svg | default: 'Mark SVG'
+  assign dl_mark_png = dl_mark_png | default: 'Mark PNG'
+  assign dl_mark_webp = dl_mark_webp | default: 'Mark WebP'
+  assign do_title = do_title | default: 'Do'
+  assign dont_title = dont_title | default: "Don't"
+-%}
 <div class="blko-theme"><section id="lu-{{ block.id }}" class="blko-brand-section blko-{{ color_scheme.id | escape }}"><header class="blko-brand-head"><p class="blko-brand-eyebrow">{{ eyebrow | escape }}</p><h2>{{ heading | escape }}</h2><p class="blko-brand-lede">{{ lede | escape | newline_to_br }}</p></header><div class="blko-brand-tiles"><figure class="blko-brand-tile blko-brand-tone-plain blko-brand-tile--primary"><div class="blko-brand-tile__art"><img src="{{ 'brand-logo.svg' | asset_url }}" alt="" width="256" height="102" loading="lazy"></div><figcaption><strong>{{ primary_name | escape }}</strong> {{ primary_note | escape }}</figcaption></figure><figure class="blko-brand-tile blko-brand-tone-ink blko-brand-tile--inverse"><div class="blko-brand-tile__art"><img src="{{ 'brand-logo-inverse.svg' | asset_url }}" alt="" width="256" height="102" loading="lazy"></div><figcaption><strong>{{ inverse_name | escape }}</strong> {{ inverse_note | escape }}</figcaption></figure><figure class="blko-brand-tile blko-brand-tone-plain blko-brand-tile--mark"><div class="blko-brand-tile__art"><img src="{{ 'brand-logo.svg' | asset_url }}" alt="" width="256" height="102" loading="lazy"></div><figcaption><strong>{{ mark_name | escape }}</strong> {{ mark_note | escape }}</figcaption></figure><figure class="blko-brand-tile blko-brand-tone-accent blko-brand-tile--accent"><div class="blko-brand-tile__art"><img src="{{ 'brand-logo.svg' | asset_url }}" alt="" width="256" height="102" loading="lazy"></div><figcaption><strong>{{ accent_name | escape }}</strong> {{ accent_note | escape }}</figcaption></figure></div><div class="blko-brand-rules"><div class="blko-brand-rule"><div class="blko-brand-clear"><div class="blko-brand-clear__logo"><svg aria-hidden="true" focusable="false" viewBox="0 0 160 64">
   <g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
     <path transform="translate(3 3)" d="M14 58V26Q14 14 30 14M5 33H31M50 33V58M66 33H92L66 58H92M108 33H134L108 58H134" stroke="var(--color-accent, currentColor)"/>

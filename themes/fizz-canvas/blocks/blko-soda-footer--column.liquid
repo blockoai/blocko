@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign title = title | default: 'Shop'
+  assign menu = menu | default: 'footer'
+-%}
 <div {{ block.shopify_attributes }}>
   <h2>{{ title | escape }}</h2>
   {%- assign col_links = menu.links -%}

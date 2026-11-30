@@ -1,6 +1,27 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-cart-drawer.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign title = title | default: 'Your Cart'
+  assign free_shipping_threshold = free_shipping_threshold | default: 35
+  assign ship_away = ship_away | default: 'You are [amount] away from free shipping!'
+  assign ship_done = ship_done | default: "You've unlocked FREE shipping!"
+  assign promo_text = promo_text | default: "You've unlocked your discount!"
+  assign subscription_label = subscription_label | default: 'Subscription'
+  assign remove_label = remove_label | default: 'Remove'
+  assign empty_text = empty_text | default: "Your cart is empty. Let's fix that."
+  assign continue_label = continue_label | default: 'Shop flavors'
+  assign subtotal_label = subtotal_label | default: 'Subtotal'
+  assign checkout_label = checkout_label | default: 'Checkout'
+  assign guarantee = guarantee | default: '45-day money-back guarantee'
+  assign bubbles = bubbles | default: false, allow_false: true
+  assign show_recs = show_recs | default: true, allow_false: true
+  assign recs_heading = recs_heading | default: 'You may also like'
+  assign recs_empty_heading = recs_empty_heading | default: 'Start with a favorite'
+  assign recs_source = recs_source | default: 'related'
+  assign recs_max = recs_max | default: 4
+-%}
 {%- assign threshold = free_shipping_threshold | times: 100 -%}
 <div class="blko-soda-drawer" id="CartDrawer" data-cart-drawer role="dialog" aria-modal="true" aria-label="{{ title | escape }}">
   <div class="blko-soda-drawer__overlay" data-cart-close></div>

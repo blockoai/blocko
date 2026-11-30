@@ -3,6 +3,12 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign icon = icon | default: 'leaf'
+  assign title = title | default: 'Plant fiber'
+  assign text = text | default: 'Prebiotic fiber from plants'
+-%}
 <div data-blko-benefit {{ block.shopify_attributes }}>
     {%- case icon -%}
       {%- when 'leaf' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19c3-5 6-8 11-10"/></svg>

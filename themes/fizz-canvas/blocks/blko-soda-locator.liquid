@@ -2,6 +2,22 @@
   Soda store locator (ported from sections/blko-soda-locator.liquid). Children are flavor chips and stores; a small inline script moves the chips into the chip row.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fff3b0'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Where to buy'
+  assign text = text | default: 'Pick a flavor, add your zip and find a cold can near you. No map needed.'
+  assign flavor_heading = flavor_heading | default: 'Which flavor are you after?'
+  assign search_label = search_label | default: 'Store or city'
+  assign search_placeholder = search_placeholder | default: 'Try Denver or Corner Market'
+  assign zip_label = zip_label | default: 'Zip code'
+  assign zip_placeholder = zip_placeholder | default: '80202'
+  assign button_label = button_label | default: 'Find stores'
+  assign count_label = count_label | default: 'stores found'
+  assign directions_label = directions_label | default: 'Get directions'
+  assign empty_text = empty_text | default: 'No stores match yet. Try fewer filters, or shop Fizz online.'
+-%}
 <section class="blko-soda-loc{% if wave_color != blank %} blko-soda-wave{% endif %}" id="loc-{{ block.id }}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <blko-soda-locator class="blko-soda-loc__inner">
     <header class="blko-soda-loc__head">

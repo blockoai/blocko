@@ -3,6 +3,11 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign title = title | default: 'Help desk'
+  assign text = text | default: 'Orders, returns and flavor questions.'
+-%}
 <li {{ block.shopify_attributes }}><b>{{ title | escape }}</b><span>{{ text | escape }}</span><a href="{% render 'blko-shop-mail', text: url, mail: 'url' %}">{% assign ll = link_label | escape %}{% render 'blko-shop-mail', text: ll, mail: 'addr' %}</a></li>
 {% schema %}
 {

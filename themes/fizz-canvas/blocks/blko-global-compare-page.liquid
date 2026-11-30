@@ -2,6 +2,20 @@
   Fizz product comparison table block (ported from sections/blko-global-compare-page.liquid). Each child renders its header cell plus one cell per row into a hidden staging row; a small script distributes the cells into the table rows.
   @param {number} [child_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign kicker = kicker | default: 'Compare flavors'
+  assign heading = heading | default: 'Find the fizz that fits.'
+  assign text = text | default: 'Compare the flavors side by side, then choose the one that suits your sip.'
+  assign details_label = details_label | default: 'Details'
+  assign finish_label = finish_label | default: 'Fizz level'
+  assign coverage_label = coverage_label | default: 'Flavor'
+  assign best_for_label = best_for_label | default: 'Best for'
+  assign price_label = price_label | default: 'Price'
+  assign empty_kicker = empty_kicker | default: 'No products to compare'
+  assign empty_heading = empty_heading | default: 'Add a few flavors to see them side by side.'
+  assign button_label = button_label | default: 'Browse products'
+-%}
 <div class="blko-theme"><blko-global><section class="blko-global-page blko-global-compare" data-global-compare data-blko-compare="{{ block.id }}"><div class="blko-global-page__intro"><p class="blko-global-kicker">{{ kicker | escape }}</p><h1>{{ heading | escape }}</h1><p>{{ text | escape | newline_to_br }}</p></div><div class="blko-global-compare__scroll"><table><thead><tr data-blko-compare-head><th scope="col">{{ details_label | escape }}</th></tr></thead><tbody><tr data-blko-compare-row="finish"><th scope="row">{{ finish_label | escape }}</th></tr><tr data-blko-compare-row="coverage"><th scope="row">{{ coverage_label | escape }}</th></tr><tr data-blko-compare-row="best_for"><th scope="row">{{ best_for_label | escape }}</th></tr><tr data-blko-compare-row="price"><th scope="row">{{ price_label | escape }}</th></tr></tbody></table><table hidden data-blko-compare-stage><tbody><tr>{{ content }}</tr></tbody></table></div><div class="blko-global-empty-state" data-global-compare-empty hidden><p class="blko-global-kicker">{{ empty_kicker | escape }}</p><h2>{{ empty_heading | escape }}</h2><a class="blko-button" href="{{ routes.all_products_collection_url | escape }}">{{ button_label | escape }}</a></div></section></blko-global></div>
 <script>
   (function () {

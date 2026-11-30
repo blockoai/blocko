@@ -1,6 +1,15 @@
 {% doc %}
   Fizz region block (ported from sections/blko-soda-promise.liquid). Owns its own <section>; settings are read by bare name.
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fff3b0'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign number = number | default: '45'
+  assign unit = unit | default: 'days'
+  assign heading = heading | default: 'Love it or we make it right.'
+  assign text = text | default: 'Try Fizz for 45 days. If it is not for you, tell us and we will refund your order.'
+-%}
 <section class="blko-soda-promise{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}background:{{ bg }};color:{{ text_color }}">
   <div class="blko-soda-promise__in">
     <div class="blko-soda-promise__badge"><b>{{ number | escape }}</b><span>{{ unit | escape }}</span></div>

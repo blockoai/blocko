@@ -3,6 +3,10 @@
   @param {number} [item_index]
   @param {number} [item_count]
 {% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign name = name | default: 'Flavors'
+-%}
 <button type="button" data-qa-tab data-cat="{{ name | handleize }}" aria-pressed="false" {{ block.shopify_attributes }}>{{ name | escape }}</button>
 
 {% schema %}
