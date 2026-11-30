@@ -524,7 +524,6 @@
       var panel = root.querySelector('.blko-fb-lau__panel');
       var badge = root.querySelector('[data-badge]');
       var account = root.querySelector('[data-account]');
-      var lists = root.querySelector('[data-lists]');
       var signedIn = d0.loggedIn === 'true';
       var loaded = false;
       var data = null;
@@ -545,20 +544,55 @@
         s.appendChild(p);
         parent.appendChild(s);
       };
-      var card = function (parent, icon, title, value) {
+      var ICON = {
+        earn: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+        redeem: 'M20 12v9H4v-9M2 7h20v5H2zM12 22V7',
+        tiers: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+        mine: 'M4 7h16v12H4zM8 7V5h8v2M9 13h6'
+      };
+      var homeView = root.querySelector('[data-home]');
+      var subView = root.querySelector('[data-sub]');
+      var nav = root.querySelector('[data-nav]');
+      var backBtn = root.querySelector('[data-back]');
+      var title = root.querySelector('.blko-fb-lau__title');
+      var current = '';
+      var syncers = [];
+      var rewardsKey = 'blko-fizz-rewards';
+      var readRewards = function () {
+        try { var r = JSON.parse(localStorage.getItem(rewardsKey) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; }
+      };
+      var saveReward = function (r) {
+        try { var all = readRewards(); all.unshift(r); localStorage.setItem(rewardsKey, JSON.stringify(all.slice(0, 50))); } catch (e) {}
+      };
+      var row = function (parent, icon, label, value, onClick) {
+        var li = el('li', null, null, parent);
+        var b = el('button', 'blko-fb-lau__row', null, li);
+        b.type = 'button';
+        var ic = el('span', 'blko-fb-lau__icon', null, b);
+        svg(icon, ic);
+        var tx = el('span', 'blko-fb-lau__ctext', null, b);
+        el('strong', null, label, tx);
+        if (value) el('small', null, value, tx);
+        svg('M9 6l6 6-6 6', b);
+        b.addEventListener('click', onClick);
+      };
+      var card = function (parent, icon, label, value) {
         var li = el('li', 'blko-fb-lau__card', null, parent);
         var ic = el('span', 'blko-fb-lau__icon', null, li);
         svg(icon, ic);
         var tx = el('span', 'blko-fb-lau__ctext', null, li);
-        el('strong', null, title, tx);
-        el('small', null, value, tx);
-        svg('M9 6l6 6-6 6', li);
+        el('strong', null, label, tx);
+        if (value) el('small', null, value, tx);
+        return li;
       };
-      var group = function (heading, rows, icon, title, value) {
-        if (!rows || !rows.length) return;
-        el('h3', 'blko-fb-lau__h', heading, lists);
-        var ul = el('ul', 'blko-fb-lau__list', null, lists);
-        rows.forEach(function (r) { card(ul, icon, title(r), value(r)); });
+      var customerPoints = function () { return data && data.customer ? num(data.customer.points) : 0; };
+      var canRedeem = function () { return signedIn && !!(data && data.customer); };
+      var setPoints = function (n) {
+        data.customer.points = n;
+        badge.textContent = String(n);
+        badge.hidden = false;
+        paintAccount(data);
+        syncers.forEach(function (f) { f(); });
       };
       var paintAccount = function (d) {
         if (!account || !d || !d.customer) return;
@@ -571,19 +605,182 @@
         var tiers = (d.program.tiers || []).slice().sort(function (a, b) { return num(a.threshold) - num(b.threshold); });
         var next = tiers.filter(function (t) { return num(t.threshold) > points; })[0];
         var cur = tiers.filter(function (t) { return t.name === c.tier; })[0];
-        var row = el('div', 'blko-fb-lau__tier', null, account);
-        if (c.tier) el('p', null, (d0.tierLabel || 'Tier') + ': ' + c.tier, row);
+        var trow = el('div', 'blko-fb-lau__tier', null, account);
+        if (c.tier) el('p', null, (d0.tierLabel || 'Tier') + ': ' + c.tier, trow);
         if (tiers.length) {
           var low = cur ? num(cur.threshold) : 0;
           var pct = next ? Math.max(0, Math.min(100, ((points - low) / (num(next.threshold) - low || 1)) * 100)) : 100;
-          var bar = el('div', 'blko-fb-lau__bar', null, row);
+          var bar = el('div', 'blko-fb-lau__bar', null, trow);
           bar.setAttribute('role', 'progressbar');
           bar.setAttribute('aria-valuemin', '0');
           bar.setAttribute('aria-valuemax', '100');
           bar.setAttribute('aria-valuenow', String(Math.round(pct)));
           el('span', null, null, bar).style.inlineSize = pct + '%';
-          el('small', null, next ? (num(next.threshold) - points) + ' ' + pts + ' ' + (d0.nextLabel || 'to next tier') : (d0.topLabel || 'Top tier reached'), row);
+          el('small', null, next ? (num(next.threshold) - points) + ' ' + pts + ' ' + (d0.nextLabel || 'to next tier') : (d0.topLabel || 'Top tier reached'), trow);
         }
+      };
+      /* Sub-views: rebuilt every time they open. */
+      var viewEarn = function (ul) {
+        (data.program.earn || []).forEach(function (r) { card(ul, ICON.earn, r.title, r.label || '+' + num(r.points) + ' ' + pts); });
+      };
+      var applyCode = function (code, btn) {
+        var root0 = d0.root || '/';
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        fetch(root0 + 'cart.js', { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.json(); })
+          .then(function (c) {
+            var codes = (c.discount_codes || []).map(function (x) { return x.code; });
+            if (codes.indexOf(code) < 0) codes.push(code);
+            return fetch(root0 + 'cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ discount: codes.join(',') }) });
+          })
+          .then(function (r) { if (!r.ok) throw new Error('cart'); return fetch(root0 + 'cart?view=drawer', { headers: { Accept: 'text/html' } }); })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            /* same drawer refresh as blko-soda-cart */
+            var next = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-drawer-content]');
+            var cur = document.querySelector('[data-cart-drawer] [data-drawer-content]');
+            if (next && cur) cur.replaceWith(next);
+            var n = next ? Number(next.dataset.count) || 0 : 0;
+            document.querySelectorAll('[data-cart-count]').forEach(function (c) { c.textContent = n; c.hidden = n === 0; });
+            btn.textContent = d0.appliedLabel || 'Applied to cart';
+            btn.removeAttribute('aria-busy');
+          })
+          .catch(function () {
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+            btn.textContent = d0.errorLabel || 'Something went wrong. Try again.';
+          });
+      };
+      var showResult = function (after, res) {
+        var li = el('li', 'blko-fb-lau__result', null, null);
+        el('small', null, d0.codeLabel || 'Your code', li);
+        el('strong', 'blko-fb-lau__code', res.code, li);
+        var acts = el('div', 'blko-fb-lau__acts', null, li);
+        var cp = el('button', 'blko-fb-lau__sbtn', d0.copyLabel || 'Copy', acts);
+        cp.type = 'button';
+        cp.addEventListener('click', function () {
+          var done = function () { cp.textContent = d0.copiedLabel || 'Copied'; };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(res.code).then(done, function () {});
+          else done();
+        });
+        var ap = el('button', 'blko-fb-lau__sbtn blko-fb-lau__sbtn--main', d0.applyLabel || 'Apply to cart', acts);
+        ap.type = 'button';
+        ap.addEventListener('click', function () { applyCode(res.code, ap); });
+        after.parentNode.insertBefore(li, after.nextSibling);
+      };
+      var redeem = function (item, li, btn, note) {
+        btn.disabled = true;
+        btn.classList.add('is-loading');
+        btn.setAttribute('aria-busy', 'true');
+        btn.textContent = d0.redeemingLabel || 'Redeeming...';
+        var fin = function () { btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); btn.textContent = d0.redeemLabel || 'Redeem'; };
+        fetch(d0.endpoint + '/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ programId: item.id }) })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            fin();
+            if (res && res.ok) {
+              note.textContent = '';
+              note.dataset.sys = '';
+              var left = res.points != null ? num(res.points) : Math.max(0, customerPoints() - num(res.pointsSpent != null ? res.pointsSpent : item.cost));
+              saveReward({ code: res.code, title: res.title || item.title, date: new Date().toISOString() });
+              showResult(li, res);
+              setPoints(left);
+            } else {
+              note.textContent = (res && res.message) || d0.errorLabel || 'Something went wrong. Try again.';
+              note.dataset.sys = '';
+              syncers.forEach(function (f) { f(); });
+            }
+          })
+          .catch(function () {
+            fin();
+            note.textContent = d0.errorLabel || 'Something went wrong. Try again.';
+            note.dataset.sys = '';
+            syncers.forEach(function (f) { f(); });
+          });
+      };
+      var viewRedeem = function (ul) {
+        (data.program.redeem || []).forEach(function (r) {
+          var li = card(ul, ICON.redeem, r.title, num(r.cost) + ' ' + pts);
+          var tx = li.querySelector('.blko-fb-lau__ctext');
+          var note = el('small', 'blko-fb-lau__note', null, tx);
+          note.setAttribute('role', 'status');
+          var btn = el('button', 'blko-fb-lau__sbtn blko-fb-lau__sbtn--main', d0.redeemLabel || 'Redeem', li);
+          btn.type = 'button';
+          btn.addEventListener('click', function () { redeem(r, li, btn, note); });
+          var sync = function () {
+            if (btn.getAttribute('aria-busy')) return;
+            var sys = function (t) { note.textContent = t; note.dataset.sys = '1'; };
+            if (!canRedeem()) { btn.disabled = true; sys(d0.signinRedeemLabel || 'Sign in to redeem'); return; }
+            var short = num(r.cost) - customerPoints();
+            btn.disabled = short > 0 || !r.id;
+            if (short > 0) sys((d0.needLabel || 'Need %n more points').replace('%n', String(short)));
+            else if (note.dataset.sys === '1') { note.textContent = ''; note.dataset.sys = ''; }
+          };
+          syncers.push(sync);
+          sync();
+        });
+      };
+      var viewTiers = function (ul) {
+        var tiers = (data.program.tiers || []).slice().sort(function (a, b) { return num(a.threshold) - num(b.threshold); });
+        var cur = data.customer ? data.customer.tier : null;
+        if (!cur && tiers.length) cur = tiers[0].name;
+        tiers.forEach(function (t) {
+          var li = card(ul, ICON.tiers, t.name, num(t.threshold) + ' ' + pts);
+          if (signedIn && t.name === cur) {
+            li.classList.add('is-current');
+            li.setAttribute('aria-current', 'true');
+            el('span', 'blko-fb-lau__tag', d0.currentTierLabel || 'Current', li);
+          }
+        });
+      };
+      var viewMine = function (ul) {
+        var all = readRewards();
+        if (!all.length) { el('li', 'blko-fb-lau__empty', d0.noRewardsLabel || 'No rewards redeemed in this browser yet.', ul); return; }
+        all.forEach(function (r) {
+          var when = '';
+          try { when = new Date(r.date).toLocaleDateString(); } catch (e) {}
+          var li = card(ul, ICON.mine, r.code, (r.title || '') + (when ? ' - ' + when : ''));
+          var b = el('button', 'blko-fb-lau__sbtn', d0.copyLabel || 'Copy', li);
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.code).then(function () { b.textContent = d0.copiedLabel || 'Copied'; }, function () {});
+          });
+        });
+      };
+      var VIEWS = {
+        earn: { head: function () { return d0.earnHeading || 'Ways to earn'; }, fn: viewEarn },
+        redeem: { head: function () { return d0.redeemHeading || 'Ways to redeem'; }, fn: viewRedeem },
+        tiers: { head: function () { return d0.tiersHeading || 'VIP tiers'; }, fn: viewTiers },
+        mine: { head: function () { return d0.rewardsHeading || 'Your rewards'; }, fn: viewMine }
+      };
+      var show = function (key) {
+        if (!data) return;
+        syncers = [];
+        subView.textContent = '';
+        var v = VIEWS[key];
+        el('ul', 'blko-fb-lau__list', null, subView);
+        v.fn(subView.firstChild);
+        subView.scrollTop = 0;
+        current = key;
+        title.textContent = v.head();
+        backBtn.hidden = false;
+        subView.setAttribute('aria-hidden', 'false');
+        homeView.setAttribute('aria-hidden', 'true');
+        panel.classList.add('is-sub');
+        panel.setAttribute('data-view', key);
+        backBtn.focus();
+      };
+      var home = function (focusRow) {
+        current = '';
+        syncers = [];
+        title.textContent = d0.title || 'Rewards';
+        backBtn.hidden = true;
+        subView.setAttribute('aria-hidden', 'true');
+        homeView.setAttribute('aria-hidden', 'false');
+        panel.classList.remove('is-sub');
+        panel.removeAttribute('data-view');
+        if (focusRow) { var f = nav.querySelector('[data-key="' + focusRow + '"]'); if (f) f.focus(); else panel.focus(); }
       };
       var paint = function (d) {
         if (!d) return;
@@ -592,11 +789,15 @@
           badge.hidden = false;
           paintAccount(d);
         }
-        lists.textContent = '';
-        group(d0.earnHeading || 'Ways to earn', d.program.earn, 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
-          function (r) { return r.title; }, function (r) { return r.label || '+' + num(r.points) + ' ' + pts; });
-        group(d0.redeemHeading || 'Rewards', d.program.redeem, 'M20 12v9H4v-9M2 7h20v5H2zM12 22V7',
-          function (r) { return r.title; }, function (r) { return num(r.cost) + ' ' + pts; });
+        nav.textContent = '';
+        var add = function (key, label) {
+          row(nav, ICON[key], label, '', function () { show(key); });
+          nav.lastChild.firstChild.setAttribute('data-key', key);
+        };
+        add('earn', d0.earnHeading || 'Ways to earn');
+        add('redeem', d0.redeemHeading || 'Ways to redeem');
+        add('tiers', d0.tiersHeading || 'VIP tiers');
+        if (signedIn) add('mine', d0.rewardsHeading || 'Your rewards');
       };
       var load = function () {
         if (loaded) return data;
@@ -627,11 +828,12 @@
       var close = function (restore) {
         btn.setAttribute('aria-expanded', 'false');
         root.classList.remove('is-open');
-        closeTimer = setTimeout(function () { panel.hidden = true; }, 220);
+        closeTimer = setTimeout(function () { panel.hidden = true; if (current) home(); }, 220);
         if (restore) btn.focus();
       };
       btn.addEventListener('click', function () { if (isOpen()) close(true); else open(); });
       root.querySelector('[data-close]').addEventListener('click', function () { close(true); });
+      backBtn.addEventListener('click', function () { var k = current; home(k); });
       root.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && isOpen()) { e.stopPropagation(); close(true); }
       });

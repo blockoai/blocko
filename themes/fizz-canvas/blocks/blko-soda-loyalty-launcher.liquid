@@ -17,7 +17,22 @@
   assign next_label = next_label | default: 'to next tier'
   assign top_label = top_label | default: 'Top tier reached'
   assign earn_heading = earn_heading | default: 'Ways to earn'
-  assign redeem_heading = redeem_heading | default: 'Rewards'
+  assign redeem_heading = redeem_heading | default: 'Ways to redeem'
+  assign tiers_heading = tiers_heading | default: 'VIP tiers'
+  assign rewards_heading = rewards_heading | default: 'Your rewards'
+  assign back_label = back_label | default: 'Back'
+  assign redeem_label = redeem_label | default: 'Redeem'
+  assign redeeming_label = redeeming_label | default: 'Redeeming...'
+  assign need_label = need_label | default: 'Need %n more points'
+  assign signin_redeem_label = signin_redeem_label | default: 'Sign in to redeem'
+  assign code_label = code_label | default: 'Your code'
+  assign copy_label = copy_label | default: 'Copy'
+  assign copied_label = copied_label | default: 'Copied'
+  assign apply_label = apply_label | default: 'Apply to cart'
+  assign applied_label = applied_label | default: 'Applied to cart'
+  assign current_tier_label = current_tier_label | default: 'Current'
+  assign no_rewards_label = no_rewards_label | default: 'No rewards redeemed in this browser yet.'
+  assign error_label = error_label | default: 'Something went wrong. Try again.'
   assign rewards_link_label = rewards_link_label | default: 'See all rewards'
   assign accent = accent | default: '#ff6b8b'
   assign rewards_url = rewards_page_url | default: '/pages/rewards'
@@ -27,29 +42,37 @@
   endif
 -%}
 {%- if enabled -%}
-<blko-fizz-loyalty-launcher class="blko-fb-lau blko-fb-lau--{{ position }}" style="--lau-accent:{{ accent }}" data-endpoint="{{ routes.root_url }}apps/blocko/loyalty" data-logged-in="{{ signed_in }}" data-points-label="{{ points_label | escape }}" data-tier-label="{{ tier_label | escape }}" data-next-label="{{ next_label | escape }}" data-top-label="{{ top_label | escape }}" data-earn-heading="{{ earn_heading | escape }}" data-redeem-heading="{{ redeem_heading | escape }}" data-points-heading="{{ points_heading | escape }}">
+<blko-fizz-loyalty-launcher class="blko-fb-lau blko-fb-lau--{{ position }}" style="--lau-accent:{{ accent }}" data-endpoint="{{ routes.root_url }}apps/blocko/loyalty" data-logged-in="{{ signed_in }}" data-points-label="{{ points_label | escape }}" data-tier-label="{{ tier_label | escape }}" data-next-label="{{ next_label | escape }}" data-top-label="{{ top_label | escape }}" data-earn-heading="{{ earn_heading | escape }}" data-redeem-heading="{{ redeem_heading | escape }}" data-tiers-heading="{{ tiers_heading | escape }}" data-rewards-heading="{{ rewards_heading | escape }}" data-back-label="{{ back_label | escape }}" data-redeem-label="{{ redeem_label | escape }}" data-redeeming-label="{{ redeeming_label | escape }}" data-need-label="{{ need_label | escape }}" data-signin-redeem-label="{{ signin_redeem_label | escape }}" data-code-label="{{ code_label | escape }}" data-copy-label="{{ copy_label | escape }}" data-copied-label="{{ copied_label | escape }}" data-apply-label="{{ apply_label | escape }}" data-applied-label="{{ applied_label | escape }}" data-current-tier-label="{{ current_tier_label | escape }}" data-no-rewards-label="{{ no_rewards_label | escape }}" data-error-label="{{ error_label | escape }}" data-root="{{ routes.root_url }}" data-title="{{ panel_heading | escape }}" data-points-heading="{{ points_heading | escape }}">
   <div class="blko-fb-lau__panel" id="blko-fb-lau-panel" role="dialog" aria-labelledby="blko-fb-lau-title" tabindex="-1" hidden>
     <div class="blko-fb-lau__head">
+      <button type="button" class="blko-fb-lau__back" data-back aria-label="{{ back_label | escape }}" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
       <h2 class="blko-fb-lau__title" id="blko-fb-lau-title">{{ panel_heading | escape }}</h2>
       <button type="button" class="blko-fb-lau__close" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
     </div>
-    <div class="blko-fb-lau__body">
-      <div class="blko-fb-lau__member" data-member>
-        {%- if customer -%}
-          {%- assign first = customer.first_name | default: customer.name -%}
-          <p class="blko-fb-lau__welcome">{{ welcome_label | escape }} {{ first | escape }}</p>
-          <div data-account><p class="blko-fb-lau__text">&hellip;</p></div>
-        {%- else -%}
-          <p class="blko-fb-lau__text">{{ guest_text | escape }}</p>
-          <div class="blko-fb-lau__cta">
-            <a class="blko-fb-btn" href="{{ routes.account_register_url }}">{{ join_label | escape }}</a>
-            <a class="blko-fb-btn blko-fb-btn--ghost" href="{{ routes.account_login_url }}">{{ signin_label | escape }}</a>
-          </div>
-        {%- endif -%}
+    <div class="blko-fb-lau__views">
+      <div class="blko-fb-lau__view blko-fb-lau__view--home" data-home>
+        <div class="blko-fb-lau__member" data-member>
+          {%- if customer -%}
+            {%- assign first = customer.first_name | default: customer.name -%}
+            <p class="blko-fb-lau__welcome">{{ welcome_label | escape }} {{ first | escape }}</p>
+            <div data-account><p class="blko-fb-lau__text">&hellip;</p></div>
+          {%- else -%}
+            <div class="blko-fb-lau__guest">
+              <p class="blko-fb-lau__text">{{ guest_text | escape }}</p>
+              <div class="blko-fb-lau__cta">
+                <a class="blko-fb-btn" href="{{ routes.account_register_url }}">{{ join_label | escape }}</a>
+                <a class="blko-fb-btn blko-fb-btn--ghost" href="{{ routes.account_login_url }}">{{ signin_label | escape }}</a>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+        <ul class="blko-fb-lau__nav" data-nav></ul>
       </div>
-      <div class="blko-fb-lau__lists" data-lists></div>
+      <div class="blko-fb-lau__view blko-fb-lau__view--sub" data-sub aria-hidden="true"></div>
     </div>
     <a class="blko-fb-lau__more" href="{{ rewards_url }}">{{ rewards_link_label | escape }}</a>
   </div>
@@ -79,7 +102,22 @@
     {"type": "text", "id": "next_label", "label": "Next tier text", "default": "to next tier"},
     {"type": "text", "id": "top_label", "label": "Top tier text", "default": "Top tier reached"},
     {"type": "text", "id": "earn_heading", "label": "Ways to earn heading", "default": "Ways to earn"},
-    {"type": "text", "id": "redeem_heading", "label": "Rewards heading", "default": "Rewards"},
+    {"type": "text", "id": "redeem_heading", "label": "Redeem heading", "default": "Ways to redeem"},
+    {"type": "text", "id": "tiers_heading", "label": "Tiers heading", "default": "VIP tiers"},
+    {"type": "text", "id": "rewards_heading", "label": "Rewards heading", "default": "Your rewards"},
+    {"type": "text", "id": "back_label", "label": "Back label", "default": "Back"},
+    {"type": "text", "id": "redeem_label", "label": "Redeem label", "default": "Redeem"},
+    {"type": "text", "id": "redeeming_label", "label": "Redeeming label", "default": "Redeeming..."},
+    {"type": "text", "id": "need_label", "label": "Need label", "default": "Need %n more points"},
+    {"type": "text", "id": "signin_redeem_label", "label": "Signin redeem label", "default": "Sign in to redeem"},
+    {"type": "text", "id": "code_label", "label": "Code label", "default": "Your code"},
+    {"type": "text", "id": "copy_label", "label": "Copy label", "default": "Copy"},
+    {"type": "text", "id": "copied_label", "label": "Copied label", "default": "Copied"},
+    {"type": "text", "id": "apply_label", "label": "Apply label", "default": "Apply to cart"},
+    {"type": "text", "id": "applied_label", "label": "Applied label", "default": "Applied to cart"},
+    {"type": "text", "id": "current_tier_label", "label": "Current tier label", "default": "Current"},
+    {"type": "text", "id": "no_rewards_label", "label": "No rewards label", "default": "No rewards redeemed in this browser yet."},
+    {"type": "text", "id": "error_label", "label": "Error label", "default": "Something went wrong. Try again."},
     {"type": "text", "id": "rewards_link_label", "label": "Rewards link text", "default": "See all rewards"},
     {"type": "url", "id": "rewards_page_url", "label": "Rewards page"},
     {"type": "color", "id": "accent", "label": "Accent", "default": "#ff6b8b"}
