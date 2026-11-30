@@ -424,7 +424,8 @@
       };
       var sync = function () {
         var n = 0, sum = 0;
-        picks.forEach(function (p) { var c = counts.get(p) || 0; n += c; sum += c * Number(p.dataset.price); });
+        /* With an AOV mix & match offer the cart charges each flavor's real variant price, so show that. */
+        picks.forEach(function (p) { var c = counts.get(p) || 0; n += c; sum += c * Number(mixAov && p.dataset.vprice ? p.dataset.vprice : p.dataset.price); });
         var full = n === size;
         picks.forEach(function (p) {
           var c = counts.get(p) || 0;

@@ -160,7 +160,7 @@
         <div class="blko-soda-pick">
           {%- for p in pack_col.products limit: 12 -%}
             {%- assign v = p.selected_or_first_available_variant -%}
-            <div class="blko-soda-pick__item" data-pick data-id="{{ v.id }}" data-handle="{{ p.handle }}" data-price="{{ pick_price }}" {% unless v.available %}data-soldout{% endunless %}>
+            <div class="blko-soda-pick__item" data-pick data-id="{{ v.id }}" data-handle="{{ p.handle }}" data-price="{{ pick_price }}" data-vprice="{{ v.price }}" {% unless v.available %}data-soldout{% endunless %}>
               {% render 'blko-soda-tile', product: p, size: 'pick' %}
               <b>{{ p.title | escape }}</b>
               <span class="blko-soda-pick__qty">
