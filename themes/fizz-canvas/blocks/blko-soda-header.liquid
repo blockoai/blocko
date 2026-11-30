@@ -12,7 +12,15 @@
   assign sale_label = sale_label | default: 'Sale'
   assign find_label = find_label | default: 'Where to buy'
 -%}
-{%- assign menu = linklists[menu] -%}
+{%- comment -%} The layout passes a menu object; a handle string (schema default) is looked up. Canvas drops the block if a menu object is looked up again. {%- endcomment -%}
+{%- liquid
+  if menu.links
+    assign menu_obj = menu
+  else
+    assign menu_obj = linklists[menu]
+  endif
+  assign menu = menu_obj
+-%}
 <blko-soda-nav class="blko-soda-header">
   <div class="blko-soda-header__inner">
     <div class="blko-soda-header__left">
