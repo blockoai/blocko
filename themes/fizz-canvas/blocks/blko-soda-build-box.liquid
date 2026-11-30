@@ -1,0 +1,100 @@
+{% doc %}
+  Fizz build-a-box: product grid from a collection with +/- per product and a sticky progress bar toward tiered goals. Goals come from the active AOV.ai mix-and-match offer (Blocko proxy) or the child goal blocks. Owns its own <section>.
+  @param {number} [child_count]
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Build your box'
+  assign subtext = subtext | default: 'Mix any flavors. The bigger the box, the bigger the saving.'
+  assign limit = limit | default: 12
+  assign unit_label = unit_label | default: 'cans'
+  assign progress_text = progress_text | default: 'Pick {n} more {unit} to save {off}'
+  assign unlocked_text = unlocked_text | default: 'You are saving {off}'
+  assign start_text = start_text | default: 'Pick your first {unit} to start saving'
+  assign add_label = add_label | default: 'Add box to cart'
+  assign total_label = total_label | default: 'Total'
+  assign add_one_label = add_one_label | default: 'Add one'
+  assign remove_one_label = remove_one_label | default: 'Remove one'
+  assign sold_out_label = sold_out_label | default: 'Sold out'
+  assign empty_text = empty_text | default: 'Choose a collection in the block settings.'
+  assign note_fallback = note_fallback | default: 'No active AOV.ai mix-and-match offer found, so the goals are display only. Create a matching Shopify automatic discount for items with the _bundle property.'
+  assign note_aov = note_aov | default: 'Using the active AOV.ai mix-and-match offer. Its code is applied to the cart after add.'
+  assign col = pick_collection
+  if col == blank
+    assign col = collections['all']
+  endif
+  assign offer_p = offer_product | default: product | default: col.products.first
+-%}
+<section class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
+  <blko-fizz-build-box class="blko-fb__inner blko-fb-bb" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ offer_p.id }}" data-product-handle="{{ offer_p.handle }}" data-unit="{{ unit_label | escape }}" data-progress-text="{{ progress_text | escape }}" data-unlocked-text="{{ unlocked_text | escape }}" data-start-text="{{ start_text | escape }}" data-add-label="{{ add_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
+    <h2 class="blko-fb__title">{{ heading | escape }}</h2>
+    <p class="blko-fb__sub">{{ subtext | escape }}</p>
+    {%- if request.design_mode -%}<p class="blko-fb__note" data-note data-text-aov="{{ note_aov | escape }}" hidden>{{ note_fallback | escape }}</p>{%- endif -%}
+    <ul class="blko-fb-bb__goals" data-goals aria-label="{{ heading | escape }}">
+      {{ content }}
+    </ul>
+    {%- if col.products.size > 0 -%}
+      <ul class="blko-fb-bb__grid">
+        {%- for item in col.products limit: limit -%}
+          {%- assign v = item.selected_or_first_available_variant -%}
+          {%- if v != blank -%}
+          <li class="blko-fb-bb__item" data-item data-variant="{{ v.id }}" data-handle="{{ item.handle }}" data-price="{{ v.price }}">
+            <div class="blko-fb-bb__img">{% render 'blko-soda-tile', product: item, size: 'pick' %}</div>
+            <p class="blko-fb-bb__name">{{ item.title | escape }}</p>
+            <p class="blko-fb-bb__price">{{ v.price | money }}</p>
+            {%- if v.available -%}
+              <div class="blko-fb-bb__step" role="group" aria-label="{{ item.title | escape }}">
+                <button type="button" data-minus aria-label="{{ remove_one_label | escape }}: {{ item.title | escape }}" disabled>&minus;</button>
+                <output data-count aria-live="polite">0</output>
+                <button type="button" data-plus aria-label="{{ add_one_label | escape }}: {{ item.title | escape }}">+</button>
+              </div>
+            {%- else -%}
+              <p class="blko-fb-bb__sold">{{ sold_out_label | escape }}</p>
+            {%- endif -%}
+          </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="blko-fb__note">{{ empty_text | escape }}</p>
+    {%- endif -%}
+    <div class="blko-fb-bb__bar" data-bar>
+      <p class="blko-fb-bb__msg" role="status" aria-live="polite" data-msg>{{ start_text | replace: '{unit}', unit_label | escape }}</p>
+      <div class="blko-fb-bb__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{{ heading | escape }}"><i data-fill></i></div>
+      <div class="blko-fb-bb__cta">
+        <p class="blko-fb-bb__sum"><span data-n>0</span> {{ unit_label | escape }} &middot; {{ total_label | escape }} <s data-was hidden></s> <strong data-total></strong></p>
+        <button type="button" class="blko-fb-btn" data-add disabled>{{ add_label | escape }}</button>
+      </div>
+    </div>
+  </blko-fizz-build-box>
+</section>
+
+{% schema %}
+{
+  "name": "Soda build a box",
+  "settings": [
+    {"type": "collection", "id": "pick_collection", "label": "Collection", "info": "Products shown in the grid (first available variant)."},
+    {"type": "product", "id": "offer_product", "label": "Offer product", "info": "Product whose AOV.ai mix and match offer drives the box. Defaults to the current product, then the first product in the collection. The box only uses the offer when picks match its options one to one."},
+    {"type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 24, "step": 1, "default": 12},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Build your box"},
+    {"type": "text", "id": "subtext", "label": "Subtext", "default": "Mix any flavors. The bigger the box, the bigger the saving."},
+    {"type": "text", "id": "unit_label", "label": "Unit label", "default": "cans"},
+    {"type": "text", "id": "progress_text", "label": "Progress message", "default": "Pick {n} more {unit} to save {off}", "info": "{n}, {unit} and {off} are filled in."},
+    {"type": "text", "id": "unlocked_text", "label": "Unlocked message", "default": "You are saving {off}"},
+    {"type": "text", "id": "start_text", "label": "Empty message", "default": "Pick your first {unit} to start saving"},
+    {"type": "text", "id": "add_label", "label": "Button label", "default": "Add box to cart"},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#fbf3e2"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},
+    {"type": "color", "id": "wave_color", "label": "Wavy edge color (next section background)"},
+    {"type": "text", "id": "total_label", "label": "Total label", "default": "Total"},
+    {"type": "text", "id": "add_one_label", "label": "Plus button label", "default": "Add one"},
+    {"type": "text", "id": "remove_one_label", "label": "Minus button label", "default": "Remove one"},
+    {"type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out"},
+    {"type": "text", "id": "empty_text", "label": "No collection message", "default": "Choose a collection in the block settings."},
+    {"type": "textarea", "id": "note_fallback", "label": "Editor note: display only", "default": "No active AOV.ai mix-and-match offer found, so the goals are display only. Create a matching Shopify automatic discount for items with the _bundle property."},
+    {"type": "textarea", "id": "note_aov", "label": "Editor note: AOV offer", "default": "Using the active AOV.ai mix-and-match offer. Its code is applied to the cart after add."}
+  ]
+}
+{% endschema %}

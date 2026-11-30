@@ -4,6 +4,18 @@
   {% block 'blko-soda-bundle-product--tier', quantity: 3, discount: 15, badge: 'Best value', item_index: 3, item_count: 3 %}{% endblock %}
 {% endblock %}
 
+{% block 'blko-soda-quantity-breaks', cans_per_unit: 12, child_count: 3 %}
+  {% block 'blko-soda-quantity-breaks--tier', quantity: 1, discount: 0, item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-quantity-breaks--tier', quantity: 2, discount: 10, badge: 'Most popular', is_default: true, item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-quantity-breaks--tier', quantity: 3, discount: 15, badge: 'Best value', item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
+{% block 'blko-soda-fbt', discount: 10, child_count: 3 %}
+  {% block 'blko-soda-fbt--item', pick_product: all_products['fan-favorites'], item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-fbt--item', pick_product: collections['drinks'].products[0], item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-fbt--item', pick_product: collections['drinks'].products[1], item_index: 3, item_count: 3 %}{% endblock %}
+{% endblock %}
+
 {% block 'blko-soda-product-details', child_count: 7 %}
   {% block 'blko-soda-product-details--benefit', icon: 'leaf', title: 'Prebiotic fiber', text: '9g of plant fiber in every can', item_index: 1, item_count: 7 %}{% endblock %}
   {% block 'blko-soda-product-details--benefit', icon: 'drop', title: '2g sugar', text: 'Fruit sweetened, no sugar bomb', item_index: 2, item_count: 7 %}{% endblock %}

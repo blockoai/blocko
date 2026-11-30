@@ -1,0 +1,35 @@
+{% doc %}
+  One fallback tier card of the quantity breaks block. Replaced by the AOV.ai volume offer tiers when one is connected.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign quantity = quantity | default: 1
+  assign discount = discount | default: 0
+  assign name_label = name_label | default: 'Buy'
+  assign save_label = save_label | default: 'Save'
+  assign is_default = is_default | default: false, allow_false: true
+-%}
+<label class="blko-fb-qb__tier" {{ block.shopify_attributes }}>
+  <input type="radio" name="fb-tier" value="{{ quantity }}" data-off="{{ discount }}" data-fixed="0"{% if is_default %} checked data-default{% endif %}>
+  <span class="blko-fb-qb__badge"{% if badge == blank %} hidden{% endif %}>{{ badge | escape }}</span>
+  <span class="blko-fb-qb__name">{{ name_label | escape }} {{ quantity }}</span>
+  <span class="blko-fb-qb__save">{% if discount > 0 %}{{ save_label | escape }} {{ discount }}%{% else %}&nbsp;{% endif %}</span>
+  <span class="blko-fb-qb__per" data-per></span>
+  <span class="blko-fb-qb__total" data-total></span>
+</label>
+
+{% schema %}
+{
+  "name": "Quantity tier",
+  "settings": [
+    {"type": "range", "id": "quantity", "label": "Quantity", "min": 1, "max": 24, "step": 1, "default": 1},
+    {"type": "range", "id": "discount", "label": "Discount (%)", "min": 0, "max": 50, "step": 1, "default": 0},
+    {"type": "text", "id": "badge", "label": "Badge", "info": "For example: Most popular"},
+    {"type": "checkbox", "id": "is_default", "label": "Selected by default", "default": false},
+    {"type": "text", "id": "name_label", "label": "Name prefix", "default": "Buy"},
+    {"type": "text", "id": "save_label", "label": "Save label", "default": "Save"}
+  ]
+}
+{% endschema %}

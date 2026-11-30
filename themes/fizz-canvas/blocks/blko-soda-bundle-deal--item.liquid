@@ -1,0 +1,30 @@
+{% doc %}
+  One product of the bundle deal block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign quantity = quantity | default: 1
+  assign p = pick_product
+  assign v = p.selected_or_first_available_variant
+-%}
+{%- if p != blank and v != blank -%}
+<li class="blko-fb-deal__item" data-item data-variant="{{ v.id }}" data-handle="{{ p.handle }}" data-product-id="{{ p.id }}" data-qty="{{ quantity }}" data-price="{{ v.price }}" data-compare="{{ v.compare_at_price | default: v.price }}" data-available="{{ v.available }}" {{ block.shopify_attributes }}>
+  <div class="blko-fb-deal__img">{% render 'blko-soda-tile', product: p, size: 'pick' %}</div>
+  <p class="blko-fb-deal__name">{% if quantity > 1 %}{{ quantity }} &times; {% endif %}{{ p.title | escape }}</p>
+  <p class="blko-fb-deal__each">{{ v.price | money }}</p>
+</li>
+{%- elsif request.design_mode -%}
+<li class="blko-fb-deal__item" {{ block.shopify_attributes }}><p class="blko-fb-deal__name">Pick a product</p></li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Deal product",
+  "settings": [
+    {"type": "product", "id": "pick_product", "label": "Product"},
+    {"type": "range", "id": "quantity", "label": "Quantity", "min": 1, "max": 12, "step": 1, "default": 1}
+  ]
+}
+{% endschema %}

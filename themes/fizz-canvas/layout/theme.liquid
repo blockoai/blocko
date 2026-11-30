@@ -16,6 +16,7 @@
   {{ 'blko-fizz-sections-5.css' | asset_url | stylesheet_tag }}
   {{ 'blko-fizz-sections-6.css' | asset_url | stylesheet_tag }}
   {{ 'blko-fizz-sections-7.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-fizz-bundles.css' | asset_url | stylesheet_tag }}
   {{ content_for_header }}
 </head>
 <body class="blko-theme">
@@ -43,6 +44,7 @@
   {% endblock %}
   </blko-soda-cart>
   <script type="module" src="{{ 'blko-soda.js' | asset_url }}"></script>
+  <script type="module" src="{{ 'blko-fizz-bundles.js' | asset_url }}"></script>
   {% render 'blko-soda-wishlist-base' %}
 </body>
 </html>

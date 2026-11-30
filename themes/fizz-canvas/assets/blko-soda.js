@@ -239,6 +239,14 @@
     if (list && !Array.isArray(list)) list = list.id ? [list] : Object.keys(list).map(function (k) { return list[k]; });
     return (list || []).filter(function (o) { return o && o.status === 'active'; });
   };
+  /* AOV.ai mix & match offers live in shop metafield avada_bundle.mixMatchOffers (array, map or JSON string; items may be wrapped in {setting}). */
+  var aovMix = function (scope) {
+    var el = scope.querySelector('[data-aov-mix]');
+    var list = [];
+    try { list = JSON.parse(el.textContent); if (typeof list === 'string') list = JSON.parse(list); } catch (e) { list = []; }
+    if (list && !Array.isArray(list)) list = list.id || list.setting ? [list] : Object.keys(list).map(function (k) { return list[k]; });
+    return (list || []).map(function (o) { return o && (o.setting || o); }).filter(function (o) { return o && o.status === 'active' && (o.bundleOptions || []).length; });
+  };
   var gidOf = function (id) { return String(id == null ? '' : id).split('/').pop(); };
   var triggers = function (o, pid) { return (o.triggerProducts || []).some(function (p) { return gidOf(p.id) === pid; }); };
   /* Best discount of an offer as { pct, fixed } where fixed is in cents. */
@@ -283,6 +291,9 @@
       var volume = offers.filter(function (o) { return /volume/i.test(o.type || '') && triggers(o, pid); })[0] || null;
       var mix = offers.filter(function (o) { return /mix/i.test(o.type || '') && triggers(o, pid); })[0] ||
         offers.filter(function (o) { return /mix/i.test(o.type || '') && !(o.triggerProducts || []).length; })[0] || null;
+      /* AOV mix & match: the offer for this bundle product, or one whose options can hold the picks. Needs one pick per option. */
+      var mixAov = aovMix(root).filter(function (o) { return o.mixMatchProductHandle === root.dataset.handle; })[0] || aovMix(root)[0] || null;
+      if (mixAov) size = mixAov.bundleOptions.length;
       var note = function (name, aovText) {
         var n = root.querySelector('[data-note="' + name + '"]');
         if (!n) return;
@@ -382,7 +393,11 @@
       }
 
       /* Variety pack */
-      if (mix) {
+      if (mixAov) {
+        packOff = mixAov.discountType === 'percentage' ? Number(mixAov.discountValue) || 0 : 0;
+        packFixed = mixAov.discountType === 'percentage' ? 0 : Math.round((Number(mixAov.discountValue) || 0) * 100);
+        note('pack', root.dataset.noteAov);
+      } else if (mix) {
         var d = offerDiscount(mix);
         packOff = d.pct;
         packFixed = d.fixed;
@@ -478,6 +493,26 @@
           var n = list.reduce(function (s, i) { return s + i.quantity; }, 0);
           if (n !== size) return;
           var group = Math.random().toString(36).slice(2, 5).toUpperCase();
+          /* AOV mix & match: one line per option, pick i fills option i (AOV validates the composition). */
+          if (mixAov) {
+            var flat = [];
+            picks.forEach(function (p) { for (var k = 0; k < (counts.get(p) || 0); k++) flat.push(p); });
+            var opts = mixAov.bundleOptions;
+            var used = [];
+            var lines = [];
+            var zz = Array.from({ length: 3 }, function () { return String.fromCharCode(65 + Math.floor(Math.random() * 26)); }).join('');
+            var fits = flat.length === opts.length && opts.every(function (o, i) {
+              var j = flat.findIndex(function (p, x) {
+                return used.indexOf(x) < 0 && (o.products || []).some(function (op) { return op.handle === p.dataset.handle; });
+              });
+              if (j < 0) return false;
+              used.push(j);
+              var op = (o.products || []).filter(function (q) { return q.handle === flat[j].dataset.handle; })[0];
+              lines.push({ id: Number(flat[j].dataset.id), quantity: (op && op.quantity) || 1, properties: { _aov_offerId: mixAov.id, _aov_offerType: 'mix-match-bundle', _aov_bundleGroup: mixAov.id + '|' + zz + '|' + i } });
+              return true;
+            });
+            if (fits) { add(lines, mixAov.code || null, addPack); return; }
+          }
           if (root.hasAttribute('data-builder')) {
             /* One bundle line; every pick becomes a line property (Flavor 1, Flavor 2, ...). */
             var props = mix

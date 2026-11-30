@@ -1,0 +1,33 @@
+{% doc %}
+  One picked product of the frequently bought together block.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign checked = checked | default: true, allow_false: true
+  assign p = pick_product
+  assign v = p.selected_or_first_available_variant
+-%}
+{%- if p != blank and v != blank -%}
+<li class="blko-fb-fbt__item" data-item data-variant="{{ v.id }}" data-handle="{{ p.handle }}" data-price="{{ v.price }}" {{ block.shopify_attributes }}>
+  <label class="blko-fb-fbt__card">
+    <input type="checkbox" {% if checked and v.available %}checked{% endif %} {% unless v.available %}disabled{% endunless %} data-check aria-label="{{ p.title | escape }}">
+    <span class="blko-fb-fbt__img">{% render 'blko-soda-tile', product: p, size: 'pick' %}</span>
+    <span class="blko-fb-fbt__name">{{ p.title | escape }}</span>
+    <span class="blko-fb-fbt__price">{{ v.price | money }}</span>
+  </label>
+</li>
+{%- elsif request.design_mode -%}
+<li class="blko-fb-fbt__item" {{ block.shopify_attributes }}><span class="blko-fb-fbt__card">Pick a product</span></li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Bought together item",
+  "settings": [
+    {"type": "product", "id": "pick_product", "label": "Product"},
+    {"type": "checkbox", "id": "checked", "label": "Ticked by default", "default": true}
+  ]
+}
+{% endschema %}

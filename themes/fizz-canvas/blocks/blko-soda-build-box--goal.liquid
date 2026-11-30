@@ -1,0 +1,25 @@
+{% doc %}
+  One savings goal of the build-a-box block (for example 6 cans, 5% off). Replaced by the AOV.ai mix-and-match tiers when an offer is connected.
+  @param {number} [item_index]
+  @param {number} [item_count]
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign quantity = quantity | default: 6
+  assign discount = discount | default: 5
+  assign goal_label = goal_label | default: 'Save'
+-%}
+<li class="blko-fb-bb__goal" data-goal data-qty="{{ quantity }}" data-off="{{ discount }}" data-fixed="0" {{ block.shopify_attributes }}>
+  <b>{{ quantity }}</b> <span>{{ goal_label | escape }} {{ discount }}%</span>
+</li>
+
+{% schema %}
+{
+  "name": "Box goal",
+  "settings": [
+    {"type": "range", "id": "quantity", "label": "Items in box", "min": 2, "max": 48, "step": 1, "default": 6},
+    {"type": "range", "id": "discount", "label": "Discount (%)", "min": 1, "max": 50, "step": 1, "default": 5},
+    {"type": "text", "id": "goal_label", "label": "Label", "default": "Save"}
+  ]
+}
+{% endschema %}
