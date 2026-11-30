@@ -1,14 +1,12 @@
 /* Fizz write-a-review dialog. Loaded on demand by <blko-soda-reviews> (blko-soda.js). No libraries.
-   Modes (root.dataset.mode): "demo" saves locally through root.addLocalReview, "jdgm" posts to Judge.me's public API,
-   anything else posts JSON to the app proxy in data-endpoint. */
+   Modes (root.dataset.mode): "demo" (or none) saves locally through root.addLocalReview,
+   anything else posts JSON to the Blocko app proxy in data-endpoint. */
 var uid = 0;
 var STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg>';
 var slug = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
 
 function build(root) {
   var id = 'rf' + (++uid);
-  var mode = root.dataset.mode || 'demo';
-  var d = root.dataset;
   var dlg = document.createElement('dialog');
   dlg.className = 'blko-soda-rform';
   dlg.setAttribute('aria-labelledby', id + '-t');
@@ -32,8 +30,7 @@ function build(root) {
     field('email', 'Email <span aria-hidden="true">*</span>', '<input class="blko-soda-rform__input" id="' + id + '-email" name="email" type="email" autocomplete="email" aria-describedby="' + id + '-email-e ' + id + '-email-h">', '<p class="blko-soda-rform__help" id="' + id + '-email-h">Never shown. Used only to verify your review.</p>') +
     '</div>' +
     field('flavor', 'Flavor', '<select class="blko-soda-rform__input" id="' + id + '-flavor" name="flavor"></select>') +
-    (mode === 'jdgm' ? '' :
-      '<div class="blko-soda-rform__field" data-rf-photo-wrap><span class="blko-soda-rform__lbl" style="font-size:.9rem;font-weight:700">Photo (optional)</span><div class="blko-soda-rform__photo"><label class="blko-soda-rform__btn" for="' + id + '-photo">Add a photo</label><input type="file" id="' + id + '-photo" accept="image/*" aria-describedby="' + id + '-photo-h ' + id + '-photo-e"><img alt="Your photo" hidden><button type="button" class="blko-soda-rform__btn" data-rf-unphoto hidden>Remove</button></div><p class="blko-soda-rform__help" id="' + id + '-photo-h">Image files only, up to 5MB.</p><p class="blko-soda-rform__err" id="' + id + '-photo-e" data-err="photo" hidden></p></div>') +
+    ('<div class="blko-soda-rform__field" data-rf-photo-wrap><span class="blko-soda-rform__lbl" style="font-size:.9rem;font-weight:700">Photo (optional)</span><div class="blko-soda-rform__photo"><label class="blko-soda-rform__btn" for="' + id + '-photo">Add a photo</label><input type="file" id="' + id + '-photo" accept="image/*" aria-describedby="' + id + '-photo-h ' + id + '-photo-e"><img alt="Your photo" hidden><button type="button" class="blko-soda-rform__btn" data-rf-unphoto hidden>Remove</button></div><p class="blko-soda-rform__help" id="' + id + '-photo-h">Image files only, up to 5MB.</p><p class="blko-soda-rform__err" id="' + id + '-photo-e" data-err="photo" hidden></p></div>') +
     '<fieldset class="blko-soda-rform__field"><legend>Recommend this?</legend><div class="blko-soda-rform__choices"><input type="radio" name="recommend" value="yes" id="' + id + '-ry"><label for="' + id + '-ry">Yes</label><input type="radio" name="recommend" value="no" id="' + id + '-rn"><label for="' + id + '-rn">No</label></div></fieldset>' +
     '<div class="blko-soda-rform__field"><label class="blko-soda-rform__consent"><input type="checkbox" name="consent" aria-describedby="' + id + '-consent-e"><span>I confirm this review is about my own experience</span></label><p class="blko-soda-rform__err" id="' + id + '-consent-e" data-err="consent" hidden></p></div>' +
     '<div class="blko-soda-rform__actions"><button type="submit" class="blko-soda-rform__btn blko-soda-rform__btn--solid" data-rf-submit>Submit review</button><button type="button" class="blko-soda-rform__btn" data-rf-close>Cancel</button></div>' +
@@ -210,24 +207,17 @@ function setup(root) {
       }
       return;
     }
-    var url, body;
-    if (mode === 'jdgm') {
-      url = 'https://judge.me/api/v1/reviews';
-      body = { shop_domain: d.shop, platform: 'shopify', id: Number(d.productId), name: data.name, email: data.email, rating: data.rating, title: data.title, body: data.body };
-      if (d.nameFormat && d.nameFormat !== 'full') body.reviewer_name_format = d.nameFormat;
-    } else {
-      url = d.endpoint || '/apps/blocko/reviews';
-      body = {
-        product_id: d.productId, handle: d.handle, rating: data.rating, title: data.title, body: data.body, name: data.name,
-        email: data.email, flavor: data.flavor, recommend: data.recommend, photo: st.photo || null, source: 'fizz-theme'
-      };
-    }
-    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+    var body = {
+      product_id: d.productId, handle: d.handle, rating: data.rating, title: data.title, body: data.body, name: data.name,
+      email: data.email, flavor: data.flavor, recommend: data.recommend, photo: st.photo || undefined
+    };
+    var msg = d.error || 'We could not send your review. Please try again in a moment.';
+    fetch(d.endpoint || '/apps/blocko/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
-        if (r.ok) showDone(mode === 'jdgm' ? (d.successJdgm || 'Thanks! Your review was sent and will appear in a few minutes.') : (d.success || 'Thanks! Your review was submitted and will appear after approval.'));
-        else fail(d.error || "Reviews aren't connected yet. Please try again later.");
+        if (r.ok) showDone(d.success || 'Thanks! Your review was sent and will appear after approval.');
+        else fail(msg);
       })
-      .catch(function () { fail(d.error || "Reviews aren't connected yet. Please try again later."); });
+      .catch(function () { fail(msg); });
   });
 
   var lock = '';

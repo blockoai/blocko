@@ -536,6 +536,7 @@
         lowest: function (a, b) { return num(a, 'rating') - num(b, 'rating') || b.dataset.date.localeCompare(a.dataset.date); },
         helpful: function (a, b) { return num(b, 'helpful') - num(a, 'helpful') || b.dataset.date.localeCompare(a.dataset.date); }
       };
+      var hasMore = false, lastHits = 0;
       var active = function () { return !!(st.star || st.photo || st.flavor || st.q.trim()); };
       var apply = function () {
         var term = st.q.trim().toLowerCase();
@@ -555,7 +556,8 @@
         var shown = Math.min(st.shown, hits.length);
         if (count) count.textContent = tpl.replace('{shown}', shown).replace('{total}', active() ? hits.length : Math.max(all, hits.length));
         if (empty) empty.hidden = hits.length > 0;
-        if (more) more.hidden = st.shown >= hits.length;
+        lastHits = hits.length;
+        if (more) more.hidden = st.shown >= hits.length && !hasMore;
         root.querySelectorAll('[data-clear]').forEach(function (b) { if (!empty || !empty.contains(b)) b.hidden = !active(); });
         root.querySelectorAll('[data-star]').forEach(function (b) {
           var on = Number(b.dataset.star) === st.star;
@@ -578,17 +580,21 @@
           apply();
           return;
         }
-        if (more && t.closest('[data-more]')) { st.shown += step; apply(); }
+        if (more && t.closest('[data-more]')) {
+          if (hasMore && st.shown >= lastHits && root.loadMore) root.loadMore();
+          else { st.shown += step; apply(); }
+        }
       });
       if (q) q.addEventListener('input', function () { st.q = q.value; change(); });
       if (flavor) flavor.addEventListener('change', function () { st.flavor = flavor.value; change(); });
       if (sort) sort.addEventListener('change', function () { st.sort = sort.value; change(); });
 
+      var mk = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
       /* Demo mode (no data-mode): reviews are saved in localStorage "fizz-demo-reviews" per product handle and merged into the list. */
       if (!root.dataset.mode) {
         var KEY = 'fizz-demo-reviews';
         var handle = root.dataset.handle || (location.pathname.split('/').pop() || 'product').replace(/\.html?$/, '');
-        var mk = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
         var readAll = function () { try { var o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
         var base = {}, local = [];
         root.querySelectorAll('.blko-soda-reviews__bar').forEach(function (b) { base[b.dataset.star] = Number((b.querySelector('b') || {}).textContent) || 0; });
@@ -658,6 +664,85 @@
           return c;
         };
         summary();
+      }
+      /* Blocko proxy mode (data-mode="proxy"): GET {endpoint}?product_id&page&per_page&sort returns
+         { summary: { average, count, histogram: {5:n,...} }, reviews: [{ id, rating, title, body, author, created_at, flavor, photo_url, verified, helpful }], has_more }.
+         On any failure the server-rendered state (summary from metafields, or the empty state with the Write button) stays. */
+      if (root.dataset.mode === 'proxy' && root.dataset.endpoint) {
+        var list = root.querySelector('[data-list]'), sumEl = root.querySelector('[data-summary]'), firstEl = root.querySelector('[data-first]'), barsEl = root.querySelector('[data-bars]');
+        var page = 0, gen = 0;
+        var slugOf = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+        var reqUrl = function (p) {
+          var u = root.dataset.endpoint;
+          return u + (u.indexOf('?') < 0 ? '?' : '&') + 'product_id=' + encodeURIComponent(root.dataset.productId) + '&page=' + p + '&per_page=12&sort=' + encodeURIComponent(st.sort);
+        };
+        var showSummary = function (s) {
+          var n = Number(s && s.count) || 0;
+          if (!n) { if (!cards.length) { sumEl.hidden = true; firstEl.hidden = false; } return; }
+          var avg = Math.round((Number(s.average) || 0) * 10) / 10;
+          var num = root.querySelector('.blko-soda-reviews__num'), rs = root.querySelector('.blko-soda-rstars--lg'), bs = root.querySelector('.blko-soda-reviews__based');
+          if (num) num.textContent = avg.toFixed(1);
+          if (rs) { rs.style.setProperty('--rating', avg); rs.setAttribute('aria-label', avg.toFixed(1) + ' / 5'); }
+          if (bs) bs.textContent = (root.dataset.basedOn || '{count}').replace('{count}', n);
+          var h = s.histogram || {};
+          root.querySelectorAll('.blko-soda-reviews__bar').forEach(function (b) {
+            var c = Number(h[b.dataset.star]) || 0;
+            b.querySelector('i').style.setProperty('--pct', Math.round(c * 100 / n) + '%');
+            b.querySelector('b').textContent = c;
+          });
+          if (barsEl) barsEl.hidden = false;
+          sumEl.hidden = false; firstEl.hidden = true;
+          all = n; root.dataset.total = n;
+        };
+        var addCard = function (r) {
+          var rating = Math.max(0, Math.min(5, Number(r.rating) || 0));
+          var fl = String(r.flavor || '').trim(), fs = slugOf(fl);
+          var c = mk('article', 'blko-soda-review');
+          c.setAttribute('data-review', '');
+          c.dataset.rating = Math.round(rating); c.dataset.flavor = fs; c.dataset.photo = r.photo_url ? '1' : '0';
+          c.dataset.date = String(r.created_at || ''); c.dataset.helpful = Number(r.helpful) || 0;
+          var rs = mk('span', 'blko-soda-rstars');
+          rs.style.setProperty('--rating', rating); rs.setAttribute('role', 'img'); rs.setAttribute('aria-label', rating + ' / 5');
+          c.appendChild(rs);
+          c.appendChild(mk('h3', '', r.title || ''));
+          c.appendChild(mk('p', '', r.body || ''));
+          if (r.photo_url) { var im = mk('img', 'blko-soda-review__photo'); im.src = r.photo_url; im.alt = r.title || ''; im.loading = 'lazy'; c.appendChild(im); }
+          var foot = mk('div', 'blko-soda-review__foot'), who = mk('span', 'blko-soda-review__who');
+          who.appendChild(mk('b', '', r.author || ''));
+          if (r.verified) who.appendChild(mk('span', 'blko-soda-review__badge', root.dataset.verifiedLabel || 'Verified buyer'));
+          foot.appendChild(who);
+          var d = r.created_at ? new Date(r.created_at) : null;
+          if (d && !isNaN(d)) {
+            var t = mk('time', '', d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
+            t.setAttribute('datetime', d.toISOString().slice(0, 10));
+            foot.appendChild(t);
+          }
+          c.appendChild(foot);
+          if (fl) {
+            c.appendChild(mk('span', 'blko-soda-review__flavor', fl));
+            if (flavor && !flavor.querySelector('option[value="' + fs + '"]')) { var o = mk('option', '', fl); o.value = fs; flavor.appendChild(o); }
+          }
+          cards.push(c); grid.appendChild(c);
+        };
+        var load = function (reset) {
+          var mine = ++gen, p = reset ? 1 : page + 1;
+          fetch(reqUrl(p), { headers: { Accept: 'application/json' } })
+            .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+            .then(function (j) {
+              if (mine !== gen) return;
+              if (reset) { cards.forEach(function (c) { c.remove(); }); cards.length = 0; }
+              else st.shown += step;
+              page = p; hasMore = !!j.has_more;
+              (j.reviews || []).forEach(addCard);
+              showSummary(j.summary);
+              list.hidden = !cards.length;
+              apply();
+            })
+            .catch(function () { /* keep the server-rendered state; never show a broken section */ });
+        };
+        root.loadMore = function () { load(false); };
+        if (sort) sort.addEventListener('change', function () { load(true); });
+        load(true);
       }
       apply();
     }
