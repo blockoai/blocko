@@ -2,6 +2,17 @@
   Fizz loyalty: points balance and VIP tier for the signed-in shopper, ways to earn, rewards and VIP tiers. Data comes from the Joy program (read through the Blocko proxy, /apps/blocko/loyalty); the lists in the settings are the fallback shown when Joy is not connected. Owns its own <section>.
 {% enddoc %}
 {%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- if fallback_earn == blank -%}{%- capture fallback_earn -%}Sign up | 30
+Place an order | 1
+Birthday | 70
+Follow us | 15{%- endcapture -%}{%- endif -%}
+{%- if fallback_redeem == blank -%}{%- capture fallback_redeem -%}$5 off | 50
+$10 off | 100
+$20 off | 200
+$30 off | 300{%- endcapture -%}{%- endif -%}
+{%- if fallback_tiers == blank -%}{%- capture fallback_tiers -%}Sipper | 0
+Regular | 75
+Fizz Legend | 150{%- endcapture -%}{%- endif -%}
 {%- liquid
   assign bg = bg | default: '#fbf3e2'
   assign text_color = text_color | default: '#0f3b2e'
@@ -14,17 +25,6 @@
   assign earn_heading = earn_heading | default: 'Ways to earn'
   assign redeem_heading = redeem_heading | default: 'Rewards'
   assign tiers_heading = tiers_heading | default: 'VIP tiers'
-  assign fallback_earn = fallback_earn | default: 'Sign up | 30
-Place an order | 1
-Birthday | 70
-Follow us | 15'
-  assign fallback_redeem = fallback_redeem | default: '$5 off | 50
-$10 off | 100
-$20 off | 200
-$30 off | 300'
-  assign fallback_tiers = fallback_tiers | default: 'Sipper | 0
-Regular | 75
-Fizz Legend | 150'
   assign earn_lines = fallback_earn | strip | newline_to_br | strip_newlines | split: '<br />'
   assign redeem_lines = fallback_redeem | strip | newline_to_br | strip_newlines | split: '<br />'
   assign tier_lines = fallback_tiers | strip | newline_to_br | strip_newlines | split: '<br />'
