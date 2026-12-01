@@ -1,6 +1,7 @@
 {%- comment -%}
   Free gift progress bar (AOV.ai Free Gift & BXGY) for the cart drawer. Rendered inside [data-drawer-content] so it refreshes with the drawer.
-  Params: away, done, bar, bg, fg. Text tokens: [amount] remaining, [gift] gift title.
+  Params: away, done, bxgy_away, bxgy_done, bar, bg, fg. Text tokens: [amount] remaining, [gift] gift title, [count] units left and [trigger] product title (buy-x-get-y).
+  buy-x-get-y (BXGY) campaigns are handled in JS: triggerProducts + triggerQuantity decide the gift count, line property _aovCampId = <id>~txy~d<n>.
   Campaigns: shop metafield avada_free_gifts.giftCampaigns (array or JSON string; JS handles both). Logic lives in blko-fizz-bundles.js (blko-soda-gift).
 {%- endcomment -%}
 {%- assign gift_campaigns = shop.metafields.avada_free_gifts.giftCampaigns.value -%}
@@ -21,7 +22,7 @@
       {%- endfor -%}
     {%- endif -%}
   }{%- endcapture -%}
-  <blko-soda-gift class="blko-soda-gift" data-away="{{ away | escape }}" data-done="{{ done | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-root="{{ routes.root_url }}" style="--gift-bar:{{ bar }};--gift-bg:{{ bg }};--gift-fg:{{ fg }}" hidden>
+  <blko-soda-gift class="blko-soda-gift" data-away="{{ away | escape }}" data-done="{{ done | escape }}" data-bxgy-away="{{ bxgy_away | escape }}" data-bxgy-done="{{ bxgy_done | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-root="{{ routes.root_url }}" style="--gift-bar:{{ bar }};--gift-bg:{{ bg }};--gift-fg:{{ fg }}" hidden>
     <script type="application/json" data-gift-campaigns>{{ gift_campaigns | json }}</script>
     <script type="application/json" data-gift-products>{{ gift_products }}</script>
     <div class="blko-soda-gift__ui" data-gift-ui aria-live="polite"></div>

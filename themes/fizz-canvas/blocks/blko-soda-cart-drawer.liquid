@@ -24,6 +24,8 @@
   assign gift_enabled = gift_enabled | default: true, allow_false: true
   assign gift_away = gift_away | default: 'Spend [amount] more to get a free [gift]'
   assign gift_done = gift_done | default: 'You unlocked a free [gift]!'
+  assign gift_bxgy_away = gift_bxgy_away | default: 'Add [count] more [trigger] to get [gift] free'
+  assign gift_bxgy_done = gift_bxgy_done | default: 'You got [gift] free!'
   assign gift_bar = gift_bar | default: '#0f6e4f'
   assign gift_bg = gift_bg | default: '#fff4d6'
   assign gift_fg = gift_fg | default: '#0f3b2e'
@@ -43,7 +45,7 @@
         <button type="button" class="blko-soda-drawer__close" data-cart-close aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="blko-soda-drawer__scroll">
-        {%- if gift_enabled and cart.item_count > 0 -%}{% render 'blko-soda-free-gift', away: gift_away, done: gift_done, bar: gift_bar, bg: gift_bg, fg: gift_fg %}{%- endif -%}
+        {%- if gift_enabled and cart.item_count > 0 -%}{% render 'blko-soda-free-gift', away: gift_away, done: gift_done, bxgy_away: gift_bxgy_away, bxgy_done: gift_bxgy_done, bar: gift_bar, bg: gift_bg, fg: gift_fg %}{%- endif -%}
         {%- if threshold > 0 -%}
           {%- assign left = threshold | minus: cart.total_price -%}
           {%- assign pct = cart.total_price | times: 100 | divided_by: threshold -%}
@@ -266,6 +268,19 @@
       "id": "gift_done",
       "label": "Unlocked text",
       "default": "You unlocked a free [gift]!"
+    },
+    {
+      "type": "text",
+      "id": "gift_bxgy_away",
+      "label": "Buy X get Y progress text",
+      "info": "Use [count] units left, [trigger] product name, [gift] gift name.",
+      "default": "Add [count] more [trigger] to get [gift] free"
+    },
+    {
+      "type": "text",
+      "id": "gift_bxgy_done",
+      "label": "Buy X get Y unlocked text",
+      "default": "You got [gift] free!"
     },
     {
       "type": "color",

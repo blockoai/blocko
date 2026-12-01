@@ -984,7 +984,8 @@
      On connect it reads /cart.js, works out which campaign gifts the cart has earned, and fixes the cart when it differs:
      add/remove the gift line (property _aovCampId) and merge/drop the campaign code in the cart discount codes.
      AOV's discount Function does not enforce the threshold, so this block does. Only state changes cause writes; a shared flag prevents overlap
-     and a failed attempt is not repeated for the same state. Types: gift-with-cart-value (~tca) and milestone-reward (~tmr). */
+     and a failed attempt is not repeated for the same state. Types: gift-with-cart-value (~tca), milestone-reward (~tmr) and buy-x-get-y (~txy).
+     buy-x-get-y (BXGY): buy triggerQuantity units of triggerProducts, get floor(units / triggerQuantity) gifts (max maximumGifts, default 1). AOV's Function does not enforce the trigger, so this does. */
   var giftBusy = false;
   var giftFailed = {};
   var giftParse = function (node) {
@@ -995,7 +996,8 @@
       return v;
     } catch (e) { return null; }
   };
-  var giftCodes = { 'gift-with-cart-value': 'ca', 'milestone-reward': 'mr' };
+  var giftCodes = { 'gift-with-cart-value': 'ca', 'milestone-reward': 'mr', 'buy-x-get-y': 'xy' };
+  var giftTail = function (v) { return String(v == null ? '' : v).split('/').pop(); };
   /* Active campaigns as { id, code, type, discountId, tiers: [{ threshold (cents), gifts: [{ handle, qty }] }] }. */
   var giftCampaigns = function (list) {
     var now = Date.now();
@@ -1010,7 +1012,15 @@
         return (src || []).map(function (g) { return { handle: g.handle, qty: num(g.quantity) || 1, variants: g.variants || [] }; }).filter(function (g) { return g.handle; });
       };
       var tiers = [];
-      if (c.type === 'gift-with-cart-value') {
+      var bx = null;
+      if (c.type === 'buy-x-get-y') {
+        /* buy-x-get-y: only product triggers are matched (collection triggers need data the cart lines do not carry) */
+        var ids = (c.triggerProducts || []).map(function (t) { return giftTail(t && t.id); }).filter(Boolean);
+        var tq = Math.floor(num(c.triggerQuantity));
+        if (!ids.length || tq < 1) return;
+        bx = { ids: ids, qty: tq, max: Math.max(1, Math.floor(num(c.maximumGifts)) || 1) };
+        tiers.push({ threshold: 1, gifts: gifts(c.giftProducts) });
+      } else if (c.type === 'gift-with-cart-value') {
         tiers.push({ threshold: Math.round(num(c.minimumTriggerValue) * 100), gifts: gifts(c.giftProducts) });
       } else {
         (c.discountInformation || []).forEach(function (t) {
@@ -1020,7 +1030,7 @@
         tiers.sort(function (a, b) { return a.threshold - b.threshold; });
       }
       tiers = tiers.filter(function (t) { return t.gifts.length && t.threshold > 0; });
-      if (tiers.length && did) out.push({ id: c.id, code: c.code, type: c.type, discountId: did, tiers: tiers });
+      if (tiers.length && did) out.push({ id: c.id, code: c.code, type: c.type, discountId: did, tiers: tiers, bx: bx });
     });
     return out;
   };
@@ -1080,7 +1090,28 @@
           /* what the cart has earned, per campaign: highest reached tier, first gift of it */
           var want = [];
           var next = null;
+          var bxRows = [];
           campaigns.forEach(function (camp) {
+            if (camp.bx) {
+              /* buy-x-get-y: qualifying units = trigger product lines (gift lines excluded) */
+              var q = 0;
+              var tname = '';
+              lines.forEach(function (l) {
+                if (isGift(l) || camp.bx.ids.indexOf(String(l.product_id)) < 0) return;
+                q += l.quantity;
+                if (!tname) tname = l.product_title;
+              });
+              var gx = camp.tiers[0].gifts[0];
+              var px = known[gx.handle];
+              var n = Math.min(Math.floor(q / camp.bx.qty), camp.bx.max);
+              if (n > 0 && px && px.variant && px.available) {
+                want.push({ camp: camp, key: camp.id + '~t' + giftCodes[camp.type] + '~d' + camp.discountId, variant: Number(px.variant), qty: n * gx.qty, handle: gx.handle });
+                bxRows.push({ done: true, handle: gx.handle });
+              } else if (q > 0 && px) {
+                bxRows.push({ done: false, handle: gx.handle, left: camp.bx.qty - q, trigger: tname, pct: Math.round(q * 100 / camp.bx.qty) });
+              }
+              return;
+            }
             var reached = null;
             camp.tiers.forEach(function (t) { if (subtotal >= t.threshold) reached = t; else if (!next || t.threshold - subtotal < next.left) next = { left: t.threshold - subtotal, camp: camp, tier: t }; });
             if (!reached) return;
@@ -1109,7 +1140,7 @@
           want.forEach(function (w) { if (w.camp.code && target.indexOf(w.camp.code) < 0) target.push(w.camp.code); });
           var codesChanged = target.slice().sort().join(',') !== codes.slice().sort().join(',');
           var sig = [ops.map(function (o) { return o.id + ':' + o.quantity; }).join('|'), adds.map(function (a) { return a.key + a.variant; }).join('|'), codesChanged ? target.join(',') : ''].join('#');
-          paint(subtotal, next, want, cart);
+          paint(subtotal, next, want.filter(function (w) { return !w.camp.bx; }), bxRows);
           if (sig === '##' || giftFailed[sig]) return null;
           var chain = Promise.resolve();
           ops.forEach(function (o) { chain = chain.then(function () { return post('/cart/change.js', o); }); });
@@ -1133,26 +1164,35 @@
         }).then(function () { giftBusy = false; }, function () { giftBusy = false; });
       };
       var fmt = function (cents) { return money(cents, root.dataset.currency); };
-      var paint = function (subtotal, next, want, cart) {
+      var paint = function (subtotal, next, want, bxRows) {
         var title = function (handle) { return known[handle] ? known[handle].title : ''; };
-        var shown = next ? { left: next.left, g: next.tier.gifts[0], pct: Math.min(100, Math.round(subtotal * 100 / next.tier.threshold)) } : null;
-        if (!shown && !want.length) { root.hidden = true; return; }
-        var g = shown ? shown.g : want[want.length - 1];
-        var handle = g.handle;
-        var text = shown ? root.dataset.away.replace('[amount]', fmt(shown.left)) : root.dataset.done;
-        text = text.replace('[gift]', title(handle) || 'gift');
+        var row = function (handle, text, pct) {
+          var r = el('div', 'blko-soda-gift__row', null, ui);
+          if (known[handle] && known[handle].image) {
+            var img = el('img', 'blko-soda-gift__img', null, r);
+            img.src = known[handle].image; img.alt = ''; img.width = 40; img.height = 40;
+          }
+          var body = el('div', 'blko-soda-gift__body', null, r);
+          el('p', 'blko-soda-gift__text', text, body);
+          var track = el('div', 'blko-soda-gift__track', null, body);
+          var bar = el('span', null, null, track);
+          bar.style.width = pct + '%';
+        };
         ui.textContent = '';
-        var row = el('div', 'blko-soda-gift__row', null, ui);
-        if (known[handle] && known[handle].image) {
-          var img = el('img', 'blko-soda-gift__img', null, row);
-          img.src = known[handle].image; img.alt = ''; img.width = 40; img.height = 40;
+        var shown = next ? { left: next.left, g: next.tier.gifts[0], pct: Math.min(100, Math.round(subtotal * 100 / next.tier.threshold)) } : null;
+        if (shown || want.length) {
+          var handle = shown ? shown.g.handle : want[want.length - 1].handle;
+          var text = shown ? root.dataset.away.replace('[amount]', fmt(shown.left)) : root.dataset.done;
+          row(handle, text.replace('[gift]', title(handle) || 'gift'), shown ? shown.pct : 100);
         }
-        var body = el('div', 'blko-soda-gift__body', null, row);
-        el('p', 'blko-soda-gift__text', text, body);
-        var track = el('div', 'blko-soda-gift__track', null, body);
-        var bar = el('span', null, null, track);
-        bar.style.width = (shown ? shown.pct : 100) + '%';
-        root.hidden = false;
+        /* buy-x-get-y: one compact bar, the campaign closest to done wins */
+        var open = bxRows.filter(function (b) { return !b.done; }).sort(function (a, b) { return a.left - b.left; })[0];
+        var bx = open || bxRows[0];
+        if (bx) {
+          var tpl = (bx.done ? root.dataset.bxgyDone : root.dataset.bxgyAway) || '';
+          row(bx.handle, tpl.replace('[count]', bx.left).replace('[trigger]', bx.trigger || '').replace('[gift]', title(bx.handle) || 'gift'), bx.done ? 100 : bx.pct);
+        }
+        root.hidden = !ui.firstChild;
       };
       run();
     }
