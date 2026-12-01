@@ -1093,7 +1093,10 @@
       var supported = { text: 1, textarea: 1, checkbox: 1, radio: 1, select: 1, dropdown: 1 };
       var opts = set.options.filter(function (o) { return supported[o.type] && (o.name || o.label); });
       if (!opts.length) return;
-      var price = function (v) { return num(v.addOn) > 0 ? ' (+' + money(Math.round(num(v.addOn) * 100), cur) + ')' : ''; };
+      /* a value linked to a product variant is charged as its own cart line (works on selling-plan lines too); others via _po_sel */
+      var linkedId = function (v) { return v && v.variant && v.variant.id ? Number(String(v.variant.id).split('/').pop()) || 0 : 0; };
+      var addOn = function (v) { return linkedId(v) ? num(v.variant.price) : num(v.addOn); };
+      var price = function (v) { return addOn(v) > 0 ? ' (+' + money(Math.round(addOn(v) * 100), cur) + ')' : ''; };
       var holders = [];
       if (root.dataset.heading) el('p', 'blko-soda-options__heading', root.dataset.heading, ui);
       var hidden = function (name) {
@@ -1117,7 +1120,7 @@
           var sel = el('select', null, null, field);
           sel.id = id; sel.required = !!o.required; lab.htmlFor = id;
           el('option', null, o.required ? '' : '-', sel).value = '';
-          (o.values || []).forEach(function (v) { var op = el('option', null, v.label + price(v), sel); op.value = v.label; op.dataset.add = num(v.addOn) > 0 ? '1' : ''; });
+          (o.values || []).forEach(function (v) { var op = el('option', null, v.label + price(v), sel); op.value = v.label; op.dataset.add = num(v.addOn) > 0 ? '1' : ''; op.dataset.link = linkedId(v) || ''; });
           holders.push({ opt: o, name: name, h: hidden(name), nodes: [sel], single: true });
         } else {
           var group = el('div', 'blko-soda-options__choices', null, field);
@@ -1125,7 +1128,7 @@
           (o.values || []).forEach(function (v, j) {
             var row = el('label', 'blko-soda-options__choice', null, group);
             var inp = document.createElement('input');
-            inp.type = o.type; inp.value = v.label; inp.dataset.add = num(v.addOn) > 0 ? '1' : '';
+            inp.type = o.type; inp.value = v.label; inp.dataset.add = num(v.addOn) > 0 ? '1' : ''; inp.dataset.link = linkedId(v) || '';
             if (o.type === 'radio') { inp.name = 'po_radio_' + i; inp.required = !!o.required; }
             row.appendChild(inp);
             el('span', null, v.label + price(v), row);
@@ -1140,11 +1143,16 @@
       setId.value = set.id || ''; setId.disabled = !set.id;
       var sync = function () {
         var pairs = [];
+        var linked = [];
+        var pick = function (name, value, node) {
+          if (node.dataset.link) { var pr = {}; pr[name] = value; pr._po_linked = '1'; linked.push({ id: Number(node.dataset.link), properties: pr }); }
+          else if (node.dataset.add) pairs.push(name + '|' + value);
+        };
         holders.forEach(function (x) {
           var picked = [];
           x.nodes.forEach(function (n) {
-            if (n.tagName === 'SELECT') { if (n.value) { picked.push(n.value); if (n.options[n.selectedIndex].dataset.add) pairs.push(x.name + '|' + n.value); } }
-            else if (n.checked) { picked.push(n.value); if (n.dataset.add) pairs.push(x.name + '|' + n.value); }
+            if (n.tagName === 'SELECT') { if (n.value) { picked.push(n.value); pick(x.name, n.value, n.options[n.selectedIndex]); } }
+            else if (n.checked) { picked.push(n.value); pick(x.name, n.value, n); }
           });
           x.h.value = picked.join(', ');
           x.h.disabled = !picked.length;
@@ -1153,6 +1161,8 @@
         });
         sel.value = pairs.join('\n');
         sel.disabled = !pairs.length;
+        /* read by the product form submit (blko-soda.js): extra add-on lines */
+        form.dataset.poLinked = linked.length ? JSON.stringify(linked) : '';
       };
       ui.addEventListener('change', sync);
       sync();

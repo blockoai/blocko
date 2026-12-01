@@ -820,10 +820,25 @@
         if (next && cur) cur.replaceWith(next);
         bump(next ? Number(next.dataset.count) : 0);
       };
-      var refresh = function () {
+      var paintDrawer = function () {
         /* Canvas themes have no Section Rendering API: templates/cart.drawer.liquid renders just the drawer block. */
         return fetch(base + '/cart?view=drawer', { headers: { Accept: 'text/html' } })
           .then(function (r) { return r.text(); }).then(function (html) { paint({ 'cart-drawer': html }); });
+      };
+      /* Product Options add-on lines (_po_linked) go when their parent variant has left the cart. */
+      var dropOrphans = function () {
+        return fetch(base + '/cart.js', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (c) {
+          var ids = {};
+          (c.items || []).forEach(function (l) { if (!(l.properties && l.properties._po_linked)) ids[String(l.variant_id)] = 1; });
+          var gone = (c.items || []).filter(function (l) { return l.properties && l.properties._po_linked && l.properties._po_parent && !ids[l.properties._po_parent]; });
+          if (!gone.length) return false;
+          var updates = {};
+          gone.forEach(function (l) { updates[l.key] = 0; });
+          return fetch(base + '/cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ updates: updates }) }).then(function () { return true; });
+        });
+      };
+      var refresh = function () {
+        return dropOrphans().then(function () { return paintDrawer(); }, function () { return paintDrawer(); });
       };
       var post = function (url, body) {
         return fetch(base + url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
@@ -949,7 +964,10 @@
           var m = /^properties\[(.+)\]$/.exec(k);
           if (m && typeof v === 'string' && v !== '') { item.properties = item.properties || {}; item.properties[m[1]] = v; }
         });
-        root.add([item]).then(function () { busy(btn, false); }, function (err) { busy(btn, false); fail(btn)(err); });
+        var items = [item];
+        /* AOV.ai Product Options values linked to a product variant: one extra line each, tied to the parent by _po_parent */
+        try { JSON.parse(f.dataset.poLinked || '[]').forEach(function (l) { l.quantity = 1; l.properties._po_parent = String(item.id); items.push(l); }); } catch (err) {}
+        root.add(items).then(function () { busy(btn, false); }, function (err) { busy(btn, false); fail(btn)(err); });
       });
     }
   });
