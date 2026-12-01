@@ -10,7 +10,7 @@
   assign v = p.selected_or_first_available_variant
 -%}
 {%- if p != blank and v != blank -%}
-<li class="blko-fb-fbt__item" data-item data-variant="{{ v.id }}" data-handle="{{ p.handle }}" data-price="{{ v.price }}" {{ block.shopify_attributes }}>
+<li class="blko-fb-fbt__item" data-item data-variant="{{ v.id }}" data-handle="{{ p.handle }}" data-product-id="{{ p.id }}" data-price="{{ v.price }}" {{ block.shopify_attributes }}>
   <label class="blko-fb-fbt__card">
     <input type="checkbox" {% if checked and v.available %}checked{% endif %} {% unless v.available %}disabled{% endunless %} data-check aria-label="{{ p.title | escape }}">
     <span class="blko-fb-fbt__img">{% render 'blko-soda-tile', product: p, size: 'pick' %}</span>

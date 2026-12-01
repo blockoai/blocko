@@ -35,9 +35,10 @@
     var pid = root.dataset.productId || '';
     if (!url) return Promise.resolve([]);
     var handle = root.dataset.productHandle || '';
-    var key = url + '|' + pid + '|' + handle;
+    var cols = root.dataset.collectionIds || '';
+    var key = url + '|' + pid + '|' + handle + '|' + cols;
     if (!cache[key]) {
-      cache[key] = fetch(url + '?product_id=' + encodeURIComponent(pid) + (handle ? '&handle=' + encodeURIComponent(handle) : ''), { headers: { Accept: 'application/json' } })
+      cache[key] = fetch(url + '?product_id=' + encodeURIComponent(pid) + (handle ? '&handle=' + encodeURIComponent(handle) : '') + (cols ? '&collection_ids=' + encodeURIComponent(cols) : ''), { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : {}; })
         .then(function (d) { return d && d.connected && Array.isArray(d.offers) ? d.offers : []; })
         .catch(function () { return []; });
@@ -105,20 +106,40 @@
     var i = document.querySelector('form[action*="/cart/add"] [name="id"]');
     return Number(i && i.value) || Number(fallback);
   };
-  /* Add through the theme cart element; the button shows the error for a moment on failure. */
-  var addToCart = function (items, code, btn) {
+  /* Add through the theme cart element; on failure the button shows the error for a moment, then repaint() restores the live label. */
+  var addToCart = function (items, code, btn, repaint) {
     var cart = document.querySelector('blko-soda-cart');
-    var label = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
-    var p = cart && cart.add ? cart.add(items, code) : Promise.reject(new Error('Cart is not ready'));
+    var p;
+    try { p = cart && cart.add ? cart.add(items, code) : Promise.reject(new Error('Cart is not ready')); }
+    catch (e) { p = Promise.reject(e); }
     var restore = function () { if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); } };
-    return p.then(restore, function (err) {
+    return p.then(function () { restore(); if (repaint) repaint(); return true; }, function (err) {
       restore();
-      if (!btn) return;
-      btn.textContent = (err && err.message) || label;
-      setTimeout(function () { btn.textContent = label; }, 2500);
+      if (!btn) return false;
+      btn.textContent = (err && err.message) || 'Could not add to cart';
+      setTimeout(function () { if (repaint) repaint(); }, 3500);
+      return false;
     });
   };
+  /* First offer passing test(offer), looking through the given products [{id, handle}] in order (the proxy filters offers per product).
+     any is true when the proxy returned at least one offer for any of them. */
+  var findOffer = function (root, refs, test) {
+    var any = false;
+    var go = function (i) {
+      if (i >= refs.length) return Promise.resolve({ offer: null, any: any });
+      var probe = { dataset: { endpoint: root.dataset.endpoint, productId: refs[i].id || '', productHandle: refs[i].handle || '' } };
+      return loadOffers(probe).then(function (offers) {
+        if (offers.length) any = true;
+        var hit = offers.filter(test)[0];
+        return hit ? { offer: hit, any: true } : go(i + 1);
+      });
+    };
+    return go(0);
+  };
+  var pageRef = function (root) { return { id: root.dataset.productId, handle: root.dataset.productHandle }; };
+  var itemRef = function (li) { return { id: li.dataset.productId, handle: li.dataset.handle }; };
+  var asList = function (nodes) { return Array.prototype.slice.call(nodes); };
 
   /* 1. Quantity breaks */
   define('blko-fizz-quantity-breaks', class extends HTMLElement {
@@ -155,9 +176,10 @@
         if (!c) { btn.disabled = true; return; }
         btn.disabled = false;
         var q = num(c.value) || 1;
+        var t = total(c);
         var was = unit * q;
-        sum.textContent = q + ' × ' + money(total(c), cur) + (was > total(c) ? ' (' + money(was - total(c), cur) + ' off)' : '');
-        btn.textContent = addWord + ' · ' + money(total(c), cur);
+        sum.textContent = q + ' × ' + money(Math.round(t / q), cur) + ' = ' + money(t, cur) + (was > t ? ' (' + money(was - t, cur) + ' off)' : '');
+        btn.textContent = addWord + ' · ' + money(t, cur);
       };
       var wire = function () {
         var inputs = box.querySelectorAll('input');
@@ -189,7 +211,7 @@
           var badge = el('span', 'blko-fb-qb__badge', t.badge || '', card);
           badge.hidden = !t.badge;
           el('span', 'blko-fb-qb__name', t.label || nameWord + ' ' + input.value, card);
-          el('span', 'blko-fb-qb__save', off.pct > 0 ? saveWord + ' ' + off.pct + '%' : off.fixed > 0 ? saveWord + ' ' + money(off.fixed, cur) : ' ', card);
+          el('span', 'blko-fb-qb__save', off.pct > 0 ? saveWord + ' ' + off.pct + '%' : off.fixed > 0 ? saveWord + ' ' + money(off.fixed, cur) : ' ', card);
           var per = el('span', 'blko-fb-qb__per', '', card); per.dataset.per = '';
           var tot = el('span', 'blko-fb-qb__total', '', card); tot.dataset.total = '';
           box.appendChild(card);
@@ -206,12 +228,12 @@
           item.properties = { _aov_bundles: JSON.stringify({ offerId: offer.id }) };
           if (num(c.dataset.off) > 0 || num(c.dataset.fixed) > 0) code = offer.code || null;
         }
-        addToCart([item], code, btn).then(paint);
+        addToCart([item], code, btn, paint);
       });
     }
   });
 
-  /* 2. Frequently bought together */
+  /* 2. Frequently bought together. On an AOV bundle parent product the block renders without the current item (data-parent). */
   define('blko-fizz-fbt', class extends HTMLElement {
     connectedCallback() {
       if (this.dataset.bound) return;
@@ -227,20 +249,31 @@
       var was = root.querySelector('[data-was]');
       var tot = root.querySelector('[data-total]');
       var save = root.querySelector('[data-save]');
+      var items = asList(root.querySelectorAll('[data-item]'));
+      if (root.hasAttribute('data-parent') && items.length < 2) {
+        var sec = root.closest('section') || root;
+        sec.hidden = true; sec.style.display = 'none';
+        return;
+      }
       var selected = function () {
-        return Array.prototype.filter.call(root.querySelectorAll('[data-item]'), function (li) {
+        return items.filter(function (li) {
           var c = li.querySelector('[data-check]');
           return c && c.checked;
         });
       };
-      var saving = function (n, subtotal) {
-        if (n < 2) return 0;
+      var lineList = function (list) {
+        return list.map(function (li) { return { id: num(li.dataset.variant), quantity: num(li.dataset.qty) || 1, handle: li.dataset.handle }; });
+      };
+      /* a connected offer only backs the saving when the ticked products map onto its options */
+      var backed = function (list) { return !offer || !!mixAssign(offer, lineList(list)); };
+      var saving = function (list, subtotal) {
+        if (list.length < 2 || !backed(list)) return 0;
         return Math.min(subtotal, Math.floor(subtotal * pct / 100) + fixed);
       };
       var paint = function () {
         var list = selected();
         var subtotal = list.reduce(function (s, li) { return s + num(li.dataset.price); }, 0);
-        var off = saving(list.length, subtotal);
+        var off = saving(list, subtotal);
         tot.textContent = money(subtotal - off, cur);
         was.hidden = save.hidden = off <= 0;
         was.textContent = off > 0 ? money(subtotal, cur) : '';
@@ -251,33 +284,228 @@
       root.addEventListener('change', paint);
       paint();
 
-      var lineList = function () {
-        return items.map(function (li) { return { id: num(li.dataset.variant), quantity: num(li.dataset.qty) || 1, handle: li.dataset.handle }; });
-      };
-      /* A mix & match offer whose options map 1:1 onto the displayed products; the offer list is filtered per product, so try each. */
-      var findOffer = function (i) {
-        if (i >= items.length) return Promise.resolve(null);
-        root.dataset.productId = items[i].dataset.productId;
-        root.dataset.productHandle = items[i].dataset.handle;
-        return loadOffers(root).then(function (offers) {
-          var hit = offers.filter(function (o) { return /mix/i.test(o.type || '') && mixAssign(o, lineList()); })[0];
-          return hit || findOffer(i + 1);
-        });
-      };
-      findOffer(0).then(function (found) {
-        offer = found;
-        if (!offer) { showNote(root, false); return; }
-        showNote(root, true);
-        var best = offerOff(offer);
-        pct = best.pct; fixed = best.fixed;
+      /* A mix & match offer whose options map 1:1 onto the displayed products. It is usually attached to the page product (the bundle parent), so try that first. */
+      var refs = [pageRef(root)].concat(items.map(itemRef));
+      findOffer(root, refs, function (o) { return /mix/i.test(o.type || '') && mixAssign(o, lineList(items)); }).then(function (found) {
+        offer = found.offer;
+        if (offer) {
+          showNote(root, true);
+          var best = offerOff(offer);
+          pct = best.pct; fixed = best.fixed;
+        } else {
+          showNote(root, false);
+          /* offers exist but none fits these products: do not promise a saving */
+          if (found.any) { pct = 0; fixed = 0; }
+        }
         paint();
       });
 
       btn.addEventListener('click', function () {
-        if (expired || !items.length) return;
+        var list = selected();
+        if (!list.length) return;
+        var lines = lineList(list);
+        var code = list.length >= 2 ? decorate(offer, lines, 'bundle-deal') : decorate(null, lines, 'bundle-deal');
+        addToCart(lines, code, btn, paint);
+      });
+    }
+    disconnectedCallback() { this.dataset.bound = ''; }
+  });
+
+  /* 3. Build a box: +/- per product, goals from the AOV.ai mix & match offer (one pick per option), plain prices otherwise. */
+  define('blko-fizz-build-box', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var cur = root.dataset.currency;
+      var unitWord = root.dataset.unit || 'cans';
+      var MAX = 48;
+      var items = asList(root.querySelectorAll('[data-item]'));
+      var goalsBox = root.querySelector('[data-goals]');
+      var msg = root.querySelector('[data-msg]');
+      var track = root.querySelector('[role=progressbar]');
+      var fill = root.querySelector('[data-fill]');
+      var nEl = root.querySelector('[data-n]');
+      var was = root.querySelector('[data-was]');
+      var totEl = root.querySelector('[data-total]');
+      var btn = root.querySelector('[data-add]');
+      var offer = null;
+      var goal = null; /* { qty, pct, fixed } only when an AOV offer backs it */
+      var counts = items.map(function () { return 0; });
+      var fmt = function (tpl, vals) {
+        return String(tpl || '').replace(/\{(\w+)\}/g, function (m, k) { return vals[k] != null ? vals[k] : m; });
+      };
+      var offText = function () { return goal.pct > 0 ? goal.pct + '%' : money(goal.fixed, cur); };
+      var units = function () {
+        var out = [];
+        items.forEach(function (li, i) { for (var k = 0; k < counts[i]; k++) out.push({ id: num(li.dataset.variant), quantity: 1, handle: li.dataset.handle }); });
+        return out;
+      };
+      var count = function () { return counts.reduce(function (s, c) { return s + c; }, 0); };
+      var isBacked = function (n) { return !!(goal && offer && n === goal.qty && mixAssign(offer, units())); };
+      var paint = function () {
+        var n = count();
+        var subtotal = items.reduce(function (s, li, i) { return s + num(li.dataset.price) * counts[i]; }, 0);
+        var backed = isBacked(n);
+        var off = backed ? Math.min(subtotal, Math.floor(subtotal * goal.pct / 100) + goal.fixed) : 0;
+        items.forEach(function (li, i) {
+          var out = li.querySelector('[data-count]');
+          if (out) out.textContent = String(counts[i]);
+          var minus = li.querySelector('[data-minus]');
+          var plus = li.querySelector('[data-plus]');
+          if (minus) minus.disabled = counts[i] <= 0;
+          if (plus) plus.disabled = n >= MAX;
+          li.classList.toggle('is-picked', counts[i] > 0);
+        });
+        if (goalsBox) goalsBox.querySelectorAll('[data-goal]').forEach(function (g) { g.classList.toggle('is-reached', n === num(g.dataset.qty)); });
+        if (nEl) nEl.textContent = String(n);
+        totEl.textContent = money(subtotal - off, cur);
+        was.hidden = off <= 0;
+        was.textContent = off > 0 ? money(subtotal, cur) : '';
+        btn.disabled = n === 0;
+        btn.textContent = root.dataset.addLabel || 'Add box to cart';
+        if (!goal) {
+          msg.textContent = fmt(root.dataset.plainText || 'Pick your {unit}', { unit: unitWord, n: n });
+          track.hidden = true;
+          return;
+        }
+        track.hidden = false;
+        var tpl;
+        if (n === 0) tpl = root.dataset.startText;
+        else if (n < goal.qty) tpl = root.dataset.progressText;
+        else if (n === goal.qty) tpl = root.dataset.unlockedText;
+        else tpl = root.dataset.exactText || 'Pick exactly {n} {unit} to save {off}';
+        msg.textContent = fmt(tpl, { n: n < goal.qty ? goal.qty - n : goal.qty, unit: unitWord, off: offText() });
+        var w = Math.min(100, Math.round(n * 100 / goal.qty));
+        fill.style.width = w + '%';
+        track.setAttribute('aria-valuenow', String(w));
+      };
+
+      items.forEach(function (li, i) {
+        var minus = li.querySelector('[data-minus]');
+        var plus = li.querySelector('[data-plus]');
+        if (plus) plus.addEventListener('click', function () { if (count() < MAX) { counts[i]++; paint(); } });
+        if (minus) minus.addEventListener('click', function () { if (counts[i] > 0) { counts[i]--; paint(); } });
+      });
+
+      btn.addEventListener('click', function () {
+        var n = count();
+        if (!n) return;
+        var lines;
+        var code = null;
+        if (isBacked(n)) {
+          lines = units();
+          code = decorate(offer, lines, 'build-box');
+        } else {
+          lines = [];
+          items.forEach(function (li, i) { if (counts[i] > 0) lines.push({ id: num(li.dataset.variant), quantity: counts[i], properties: { _bundle: 'build-box' } }); });
+        }
+        addToCart(lines, code, btn, paint).then(function (ok) {
+          if (ok) { counts = counts.map(function () { return 0; }); paint(); }
+        });
+      });
+
+      /* The static goal blocks are display only: drop them until an AOV.ai mix & match offer backs a goal. */
+      if (goalsBox) goalsBox.hidden = true;
+      paint();
+      findOffer(root, [pageRef(root)], function (o) { return /mix/i.test(o.type || '') && (o.options || []).length; }).then(function (found) {
+        offer = found.offer;
+        if (!offer) { showNote(root, false); return; }
+        showNote(root, true);
+        var best = offerOff(offer);
+        if (best.pct > 0 || best.fixed > 0) {
+          goal = { qty: offer.options.length, pct: best.pct, fixed: best.fixed };
+          if (goalsBox) {
+            goalsBox.textContent = '';
+            var g = el('li', 'blko-fb-bb__goal', null, goalsBox);
+            g.dataset.goal = ''; g.dataset.qty = String(goal.qty);
+            el('b', null, String(goal.qty), g);
+            el('span', null, ' ' + (root.dataset.saveLabel || 'Save') + ' ' + offText(), g);
+            goalsBox.hidden = false;
+          }
+        }
+        paint();
+      });
+    }
+  });
+
+  /* 4. Limited time bundle deal: the displayed products, one price, one Add bundle. */
+  define('blko-fizz-bundle-deal', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var cur = root.dataset.currency;
+      var pct = num(root.dataset.discount);
+      var fixed = 0;
+      var saveWord = root.dataset.saveLabel || 'Save';
+      var addWord = root.dataset.addLabel || 'Add bundle';
+      var items = asList(root.querySelectorAll('[data-item]'));
+      var btn = root.querySelector('[data-add]');
+      var was = root.querySelector('[data-was]');
+      var tot = root.querySelector('[data-total]');
+      var save = root.querySelector('[data-save]');
+      var offer = null;
+
+      /* countdown: only while the end date is set and still ahead */
+      var timer = root.querySelector('[data-timer]');
+      var badge = root.querySelector('.blko-fb-deal__badge');
+      var end = Date.parse(root.dataset.end || '');
+      var two = function (n) { return (n < 10 ? '0' : '') + n; };
+      var hideTimer = function () { if (timer) timer.hidden = true; if (badge) badge.hidden = true; };
+      if (timer) {
+        var tick = function () {
+          var left = Math.floor((end - Date.now()) / 1000);
+          if (!end || left <= 0) { hideTimer(); return false; }
+          timer.querySelector('[data-d]').textContent = two(Math.floor(left / 86400));
+          timer.querySelector('[data-h]').textContent = two(Math.floor(left % 86400 / 3600));
+          timer.querySelector('[data-m]').textContent = two(Math.floor(left % 3600 / 60));
+          timer.querySelector('[data-s]').textContent = two(left % 60);
+          return true;
+        };
+        timer.hidden = true;
+        if (end && end > Date.now()) {
+          tick();
+          timer.hidden = false;
+          var iv = setInterval(function () { if (!tick()) clearInterval(iv); }, 1000);
+        } else hideTimer();
+      }
+
+      var lineList = function () {
+        return items.map(function (li) { return { id: num(li.dataset.variant), quantity: num(li.dataset.qty) || 1, handle: li.dataset.handle }; });
+      };
+      var paint = function () {
+        var subtotal = items.reduce(function (s, li) { return s + num(li.dataset.price) * (num(li.dataset.qty) || 1); }, 0);
+        var off = Math.min(subtotal, Math.floor(subtotal * pct / 100) + fixed);
+        tot.textContent = money(subtotal - off, cur);
+        was.hidden = save.hidden = off <= 0;
+        was.textContent = off > 0 ? money(subtotal, cur) : '';
+        save.textContent = off > 0 ? saveWord + ' ' + (pct > 0 ? pct + '%' : money(fixed, cur)) : '';
+        btn.textContent = addWord;
+        btn.disabled = !items.length || items.some(function (li) { return li.dataset.available === 'false'; });
+      };
+      paint();
+
+      /* The AOV.ai mix & match offer is attached to the page product (bundle parent) or to one of the displayed products. */
+      var refs = [pageRef(root)].concat(items.map(itemRef));
+      findOffer(root, refs, function (o) { return /mix/i.test(o.type || '') && mixAssign(o, lineList()); }).then(function (found) {
+        offer = found.offer;
+        if (offer) {
+          showNote(root, true);
+          var best = offerOff(offer);
+          pct = best.pct; fixed = best.fixed;
+        } else {
+          showNote(root, false);
+          if (found.any) { pct = 0; fixed = 0; }
+        }
+        paint();
+      });
+
+      btn.addEventListener('click', function () {
+        if (!items.length) return;
         var lines = lineList();
         var code = decorate(offer, lines, 'bundle-deal');
-        addToCart(lines, code, btn).then(paint);
+        addToCart(lines, code, btn, paint);
       });
     }
     disconnectedCallback() { this.dataset.bound = ''; }

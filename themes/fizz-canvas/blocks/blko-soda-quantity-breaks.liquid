@@ -15,10 +15,17 @@
   assign note_aov = note_aov | default: 'Using the active AOV.ai volume offer. Its code is applied to the cart after add.'
   assign p = anchor_product | default: product
   assign current = p.selected_or_first_available_variant
+  assign parents_raw = shop.metafields.avada_bundle['bundle-parents'] | json
+  assign p_id = p.id | append: ''
+  assign is_parent = false
+  if parents_raw contains p_id or parents_raw contains p.handle
+    assign is_parent = true
+  endif
 -%}
-{%- if p != blank and current != blank -%}
+{%- comment -%} AOV bundle parent products cannot be bought directly (checkout error), so quantity breaks render nothing there {%- endcomment -%}
+{%- if p != blank and current != blank and is_parent == false -%}
 <section id="blko-quantity-breaks" class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
-  <blko-fizz-quantity-breaks class="blko-fb__inner blko-fb-qb" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ p.id }}" data-product-handle="{{ p.handle }}" data-variant-id="{{ current.id }}" data-price="{{ current.price }}" data-cans="{{ cans_per_unit }}" data-can-label="{{ can_label | escape }}" data-add-label="{{ add_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-note-aov="{{ note_aov | escape }}">
+  <blko-fizz-quantity-breaks class="blko-fb__inner blko-fb-qb" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ p.id }}" data-collection-ids="{{ product.collections | map: 'id' | join: ',' }}" data-product-handle="{{ p.handle }}" data-variant-id="{{ current.id }}" data-price="{{ current.price }}" data-cans="{{ cans_per_unit }}" data-can-label="{{ can_label | escape }}" data-add-label="{{ add_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}" data-note-aov="{{ note_aov | escape }}">
     <h2 class="blko-fb__title">{{ heading | escape }}</h2>
     <p class="blko-fb__sub">{{ subtext | escape }}</p>
     {%- if request.design_mode -%}<p class="blko-fb__note" data-note hidden>{{ note_fallback | escape }}</p>{%- endif -%}
@@ -29,7 +36,7 @@
     <button type="button" class="blko-fb-btn" data-add>{{ add_label | escape }}</button>
   </blko-fizz-quantity-breaks>
 </section>
-{%- elsif request.design_mode -%}
+{%- elsif request.design_mode and is_parent == false -%}
 <section class="blko-fb" style="--fb-bg:{{ bg }};--fb-fg:{{ text_color }}"><p class="blko-fb__note">Pick a product (or place this block on a product template).</p></section>
 {%- endif -%}
 

@@ -17,14 +17,21 @@
   assign note_aov = note_aov | default: 'Using the active AOV.ai offer. Its code is applied to the cart after add.'
   assign p = anchor_product | default: product
   assign current = p.selected_or_first_available_variant
+  assign parents_raw = shop.metafields.avada_bundle['bundle-parents'] | json
+  assign p_id = p.id | append: ''
+  assign is_parent = false
+  if parents_raw contains p_id or parents_raw contains p.handle
+    assign is_parent = true
+  endif
 -%}
 {%- if p != blank and current != blank -%}
 <section id="blko-fbt" class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
-  <blko-fizz-fbt class="blko-fb__inner blko-fb-fbt" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ p.id }}" data-product-handle="{{ p.handle }}" data-variant-id="{{ current.id }}" data-discount="{{ discount }}" data-add-label="{{ add_label | escape }}" data-save-label="{{ save_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
+  <blko-fizz-fbt class="blko-fb__inner blko-fb-fbt" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ p.id }}" data-collection-ids="{{ product.collections | map: 'id' | join: ',' }}" data-product-handle="{{ p.handle }}" data-variant-id="{{ current.id }}"{% if is_parent %} data-parent{% endif %} data-discount="{{ discount }}" data-add-label="{{ add_label | escape }}" data-save-label="{{ save_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
     <h2 class="blko-fb__title">{{ heading | escape }}</h2>
     <p class="blko-fb__sub">{{ subtext | escape }}</p>
     {%- if request.design_mode -%}<p class="blko-fb__note" data-note data-text-aov="{{ note_aov | escape }}" hidden>{{ note_fallback | escape }}</p>{%- endif -%}
     <ul class="blko-fb-fbt__list">
+      {%- unless is_parent -%}
       <li class="blko-fb-fbt__item" data-item data-variant="{{ current.id }}" data-handle="{{ p.handle }}" data-price="{{ current.price }}" data-main>
         <label class="blko-fb-fbt__card">
           <input type="checkbox" checked disabled data-check aria-label="{{ p.title | escape }}">
@@ -34,6 +41,7 @@
           <span class="blko-fb-fbt__price">{{ current.price | money }}</span>
         </label>
       </li>
+      {%- endunless -%}
       {{ content }}
     </ul>
     <div class="blko-fb-fbt__foot">

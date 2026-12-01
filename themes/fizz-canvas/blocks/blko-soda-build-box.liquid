@@ -14,6 +14,8 @@
   assign unlocked_text = unlocked_text | default: 'You are saving {off}'
   assign start_text = start_text | default: 'Pick your first {unit} to start saving'
   assign add_label = add_label | default: 'Add box to cart'
+  assign exact_text = exact_text | default: 'Pick exactly {n} {unit} to save {off}'
+  assign plain_text = plain_text | default: 'Pick your {unit} to build your box'
   assign total_label = total_label | default: 'Total'
   assign add_one_label = add_one_label | default: 'Add one'
   assign remove_one_label = remove_one_label | default: 'Remove one'
@@ -28,7 +30,7 @@
   assign offer_p = offer_product | default: product | default: col.products.first
 -%}
 <section id="blko-build-box" class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
-  <blko-fizz-build-box class="blko-fb__inner blko-fb-bb" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ offer_p.id }}" data-product-handle="{{ offer_p.handle }}" data-unit="{{ unit_label | escape }}" data-progress-text="{{ progress_text | escape }}" data-unlocked-text="{{ unlocked_text | escape }}" data-start-text="{{ start_text | escape }}" data-add-label="{{ add_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
+  <blko-fizz-build-box class="blko-fb__inner blko-fb-bb" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ offer_p.id }}" data-collection-ids="{{ product.collections | map: 'id' | join: ',' }}" data-product-handle="{{ offer_p.handle }}" data-unit="{{ unit_label | escape }}" data-save-label="Save" data-progress-text="{{ progress_text | escape }}" data-unlocked-text="{{ unlocked_text | escape }}" data-start-text="{{ start_text | escape }}" data-exact-text="{{ exact_text | escape }}" data-plain-text="{{ plain_text | escape }}" data-add-label="{{ add_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
     <h2 class="blko-fb__title">{{ heading | escape }}</h2>
     <p class="blko-fb__sub">{{ subtext | escape }}</p>
     {%- if request.design_mode -%}<p class="blko-fb__note" data-note data-text-aov="{{ note_aov | escape }}" hidden>{{ note_fallback | escape }}</p>{%- endif -%}
@@ -61,7 +63,7 @@
       <p class="blko-fb__note">{{ empty_text | escape }}</p>
     {%- endif -%}
     <div class="blko-fb-bb__bar" data-bar>
-      <p class="blko-fb-bb__msg" role="status" aria-live="polite" data-msg>{%- assign bb_start = start_text | replace: '{unit}', unit_label -%}{{ bb_start | escape }}</p>
+      <p class="blko-fb-bb__msg" role="status" aria-live="polite" data-msg>{%- assign bb_start = plain_text | replace: '{unit}', unit_label -%}{{ bb_start | escape }}</p>
       <div class="blko-fb-bb__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="{{ heading | escape }}"><i data-fill></i></div>
       <div class="blko-fb-bb__cta">
         <p class="blko-fb-bb__sum"><span data-n>0</span> {{ unit_label | escape }} &middot; {{ total_label | escape }} <s data-was hidden></s> <strong data-total></strong></p>
@@ -84,6 +86,8 @@
     {"type": "text", "id": "progress_text", "label": "Progress message", "default": "Pick {n} more {unit} to save {off}", "info": "{n}, {unit} and {off} are filled in."},
     {"type": "text", "id": "unlocked_text", "label": "Unlocked message", "default": "You are saving {off}"},
     {"type": "text", "id": "start_text", "label": "Empty message", "default": "Pick your first {unit} to start saving"},
+    {"type": "text", "id": "exact_text", "label": "Wrong size message", "default": "Pick exactly {n} {unit} to save {off}", "info": "Shown when the box is larger than the offer's pack."},
+    {"type": "text", "id": "plain_text", "label": "No saving message", "default": "Pick your {unit} to build your box", "info": "Shown while no AOV.ai offer backs a saving."},
     {"type": "text", "id": "add_label", "label": "Button label", "default": "Add box to cart"},
     {"type": "color", "id": "bg", "label": "Background", "default": "#fbf3e2"},
     {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},

@@ -248,7 +248,12 @@
     return (list || []).map(function (o) { return o && (o.setting || o); }).filter(function (o) { return o && o.status === 'active' && (o.bundleOptions || []).length; });
   };
   var gidOf = function (id) { return String(id == null ? '' : id).split('/').pop(); };
-  var triggers = function (o, pid) { return (o.triggerProducts || []).some(function (p) { return gidOf(p.id) === pid; }); };
+  /* an AOV offer triggers on the product itself or on one of its collections (cols: comma list from data-collection-ids) */
+  var triggers = function (o, pid, cols) {
+    var c = ',' + (cols || '') + ',';
+    return (o.triggerProducts || []).some(function (p) { return gidOf(p.id) === pid; }) ||
+      (o.triggerCollections || []).some(function (x) { return c.indexOf(',' + gidOf(x && x.id != null ? x.id : x) + ',') >= 0; });
+  };
   /* Best discount of an offer as { pct, fixed } where fixed is in cents. */
   var offerDiscount = function (o) {
     var rows = (o.discountInformation && o.discountInformation.length) ? o.discountInformation : [o];
@@ -288,8 +293,8 @@
         return n;
       };
       var offers = aovOffers(root);
-      var volume = offers.filter(function (o) { return /volume/i.test(o.type || '') && triggers(o, pid); })[0] || null;
-      var mix = offers.filter(function (o) { return /mix/i.test(o.type || '') && triggers(o, pid); })[0] ||
+      var volume = offers.filter(function (o) { return /volume/i.test(o.type || '') && triggers(o, pid, root.dataset.collectionIds); })[0] || null;
+      var mix = offers.filter(function (o) { return /mix/i.test(o.type || '') && triggers(o, pid, root.dataset.collectionIds); })[0] ||
         offers.filter(function (o) { return /mix/i.test(o.type || '') && !(o.triggerProducts || []).length; })[0] || null;
       /* AOV mix & match: the offer for this bundle product, or one whose options can hold the picks. Needs one pick per option. */
       var mixAov = aovMix(root).filter(function (o) { return o.mixMatchProductHandle === root.dataset.handle; })[0] || aovMix(root)[0] || null;

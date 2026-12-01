@@ -8,9 +8,9 @@
 {% endblock %}
 
 {% block 'blko-soda-fbt', discount: 10, child_count: 3 %}
-  {% block 'blko-soda-fbt--item', pick_product: all_products['fan-favorites'], item_index: 1, item_count: 3 %}{% endblock %}
-  {% block 'blko-soda-fbt--item', pick_product: collections['drinks'].products[0], item_index: 2, item_count: 3 %}{% endblock %}
-  {% block 'blko-soda-fbt--item', pick_product: collections['drinks'].products[1], item_index: 3, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-fbt--item', pick_product: collections['drinks'].products[2], item_index: 1, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-fbt--item', pick_product: collections['drinks'].products[3], item_index: 2, item_count: 3 %}{% endblock %}
+  {% block 'blko-soda-fbt--item', pick_product: collections['drinks'].products[4], item_index: 3, item_count: 3 %}{% endblock %}
 {% endblock %}
 
 {% block 'blko-soda-build-box', pick_collection: collections['drinks'], limit: 12, unit_label: 'cans', child_count: 2 %}
