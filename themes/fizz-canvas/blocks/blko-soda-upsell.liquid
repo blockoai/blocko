@@ -1,0 +1,40 @@
+{% doc %}
+  Fizz product recommendation: the AOV.ai upsell offer for the current product, with the discounted price and a + Add button per card. Hidden when the product has no upsell offer. Owns its own <section>.
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Exclusive upgrade for you'
+  assign add_label = add_label | default: '+ Add'
+  assign save_label = save_label | default: 'Save'
+  assign p = anchor_product | default: product
+-%}
+{%- if p != blank -%}
+<section id="blko-upsell" class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}"{% unless request.design_mode %} hidden{% endunless %}>
+  <blko-fizz-upsell class="blko-fb__inner" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ p.id }}" data-product-handle="{{ p.handle }}" data-collection-ids="{{ p.collections | map: 'id' | join: ',' }}" data-add-label="{{ add_label | escape }}" data-save-label="{{ save_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}"{% if request.design_mode %} data-design{% endif %}>
+    <div class="blko-fb-up__head">
+      <h2 class="blko-fb__title">{{ heading | escape }}</h2>
+      <span class="blko-fb-up__pill" data-pill hidden></span>
+    </div>
+    <ul class="blko-fb-up__list" data-list></ul>
+  </blko-fizz-upsell>
+</section>
+{%- elsif request.design_mode -%}
+<section class="blko-fb"><p class="blko-fb__note">Place this block on a product template.</p></section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Soda upsell",
+  "settings": [
+    {"type": "product", "id": "anchor_product", "label": "Product", "info": "Leave empty on product pages to use the current product."},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Exclusive upgrade for you"},
+    {"type": "text", "id": "add_label", "label": "Add button", "default": "+ Add"},
+    {"type": "text", "id": "save_label", "label": "Saving label", "default": "Save"},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#fbf3e2"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},
+    {"type": "color", "id": "wave_color", "label": "Wavy edge color (next section background)"}
+  ]
+}
+{% endschema %}

@@ -13,6 +13,12 @@
   {% block 'blko-soda-fbt--item', pick_product: collections['drinks'].products[4], item_index: 3, item_count: 3 %}{% endblock %}
 {% endblock %}
 
+{% block 'blko-soda-upsell' %}
+{% endblock %}
+
+{% block 'blko-soda-bundle-builder' %}
+{% endblock %}
+
 {% block 'blko-soda-build-box', pick_collection: collections['drinks'], limit: 12, unit_label: 'cans', child_count: 2 %}
   {% block 'blko-soda-build-box--goal', quantity: 6, discount: 5, item_index: 1, item_count: 2 %}{% endblock %}
   {% block 'blko-soda-build-box--goal', quantity: 12, discount: 10, item_index: 2, item_count: 2 %}{% endblock %}

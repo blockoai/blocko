@@ -141,6 +141,64 @@
   var itemRef = function (li) { return { id: li.dataset.productId, handle: li.dataset.handle }; };
   var asList = function (nodes) { return Array.prototype.slice.call(nodes); };
 
+  /* AOV.ai offer types v3 (fbt, upsell, bundle-builder, product-fixed-bundle). Offered products may miss title/price/image: filled from /products/<handle>.js. */
+  var tail = function (v) { return String(v == null ? '' : v).split('/').pop(); };
+  var prodCache = {};
+  var getProd = function (handle) {
+    if (!handle) return Promise.resolve(null);
+    if (!prodCache[handle]) {
+      prodCache[handle] = fetch('/products/' + encodeURIComponent(handle) + '.js', { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return prodCache[handle];
+  };
+  /* Offer products -> [{id (variant), handle, title, price (cents), image, quantity}] */
+  var fillProducts = function (list) {
+    return Promise.all((list || []).map(function (p) {
+      return getProd(p.handle).then(function (d) {
+        var vid = tail(p.variantId);
+        var v = d && (d.variants || []).filter(function (x) { return String(x.id) === vid; })[0];
+        if (d && !v) v = (d.variants || []).filter(function (x) { return x.available; })[0] || (d.variants || [])[0];
+        var price = v ? num(v.price) : Math.round(num(p.price) * 100);
+        var img = (v && v.featured_image && v.featured_image.src) || (d && d.featured_image) || p.image || '';
+        return { id: v ? num(v.id) : num(vid), handle: p.handle, title: (d && d.title) || p.title || p.handle, price: price, image: img, quantity: num(p.quantity) || 1 };
+      });
+    })).then(function (rows) { return rows.filter(function (r) { return r.id; }); });
+  };
+  var amountOff = function (row, cents) {
+    var t = tierOff(row);
+    return Math.max(0, Math.min(cents, t.pct ? Math.round(cents * t.pct / 100) : t.fixed));
+  };
+  var offLabel = function (row, cur) {
+    var t = tierOff(row);
+    return t.pct ? t.pct + '%' : money(t.fixed, cur);
+  };
+  var nonce = function () {
+    var z = Math.random().toString(36).replace(/[^a-z]/g, '').slice(0, 3).toUpperCase();
+    while (z.length < 3) z += 'X';
+    return z;
+  };
+  /* The cart.js is the source of truth for applied codes (the update response can say applicable:false while the discount is applied). Resolves true when the code had to be added. */
+  var confirmCode = function (code) {
+    if (!code) return Promise.resolve(false);
+    return fetch('/cart.js', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (c) {
+      var codes = (c.discount_codes || []).map(function (x) { return x.code; });
+      if (codes.indexOf(code) >= 0) return false;
+      codes.push(code);
+      return fetch('/cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ discount: codes.join(',') }) }).then(function () { return true; });
+    }).catch(function () { return false; });
+  };
+  var reopenCart = function () {
+    var o = document.querySelector('[data-cart-open]');
+    if (o) o.click();
+  };
+  var thumb = function (src, cls, parent) {
+    var wrap = el('span', cls, null, parent);
+    if (src) { var i = el('img', null, null, wrap); i.src = src; i.alt = ''; i.loading = 'lazy'; }
+    return wrap;
+  };
+
   /* 1. Quantity breaks */
   define('blko-fizz-quantity-breaks', class extends HTMLElement {
     connectedCallback() {
@@ -245,6 +303,7 @@
       var addWord = root.dataset.addLabel || 'Add all {n} to cart';
       var saveWord = root.dataset.saveLabel || 'You save';
       var offer = null;
+      var fbt = null; /* AOV.ai fbt offer whose trigger is this product */
       var btn = root.querySelector('[data-add]');
       var was = root.querySelector('[data-was]');
       var tot = root.querySelector('[data-total]');
@@ -267,6 +326,7 @@
       /* a connected offer only backs the saving when the ticked products map onto its options */
       var backed = function (list) { return !offer || !!mixAssign(offer, lineList(list)); };
       var saving = function (list, subtotal) {
+        if (fbt) return list.length === items.length ? amountOff(fbt, subtotal) : 0; /* the AOV discount needs the trigger and every offered product */
         if (list.length < 2 || !backed(list)) return 0;
         return Math.min(subtotal, Math.floor(subtotal * pct / 100) + fixed);
       };
@@ -285,6 +345,7 @@
       paint();
 
       /* A mix & match offer whose options map 1:1 onto the displayed products. It is usually attached to the page product (the bundle parent), so try that first. */
+      var startMix = function () {
       var refs = [pageRef(root)].concat(items.map(itemRef));
       findOffer(root, refs, function (o) { return /mix/i.test(o.type || '') && mixAssign(o, lineList(items)); }).then(function (found) {
         offer = found.offer;
@@ -299,11 +360,57 @@
         }
         paint();
       });
+      };
+
+      /* An AOV fbt offer triggered by this product replaces the child items with the offer's products. */
+      if (!root.hasAttribute('data-parent')) {
+        loadOffers(root).then(function (offers) {
+          var pid = String(root.dataset.productId || '');
+          var hit = offers.filter(function (o) {
+            return o.type === 'fbt' && (o.products || []).length && (!(o.triggerProductIds || []).length || o.triggerProductIds.map(tail).indexOf(pid) >= 0);
+          })[0];
+          if (!hit) return null;
+          return fillProducts(hit.products).then(function (rows) {
+            if (!rows.length) return null;
+            var ul = root.querySelector('.blko-fb-fbt__list');
+            items.forEach(function (li) { if (!li.hasAttribute('data-main') && li.parentNode) li.parentNode.removeChild(li); });
+            rows.forEach(function (r) {
+              var li = el('li', 'blko-fb-fbt__item', null, ul);
+              li.setAttribute('data-item', '');
+              li.dataset.variant = r.id; li.dataset.handle = r.handle; li.dataset.price = r.price;
+              var lab = el('label', 'blko-fb-fbt__card', null, li);
+              var c = el('input', null, null, lab);
+              c.type = 'checkbox'; c.checked = true; c.setAttribute('data-check', ''); c.setAttribute('aria-label', r.title);
+              thumb(r.image, 'blko-fb-fbt__img', lab);
+              el('span', 'blko-fb-fbt__name', r.title, lab);
+              el('span', 'blko-fb-fbt__price', money(r.price, cur), lab);
+            });
+            items = asList(root.querySelectorAll('[data-item]'));
+            fbt = hit;
+            showNote(root, true);
+            paint();
+            return hit;
+          });
+        }).then(function (done) {
+          if (!done) startMix();
+        });
+      } else { startMix(); }
 
       btn.addEventListener('click', function () {
         var list = selected();
         if (!list.length) return;
         var lines = lineList(list);
+        if (fbt && list.length === items.length) {
+          var gk = nonce() + Date.now().toString(36);
+          lines.forEach(function (l) {
+            var meta = { offerId: fbt.id, groupKey: gk, minQty: items.length };
+            if (l.handle === root.dataset.productHandle) meta.isTrigger = true;
+            delete l.handle;
+            l.properties = { _aov_bundles: JSON.stringify(meta) };
+          });
+          addToCart(lines, fbt.code || null, btn, paint).then(function (ok) { if (ok) confirmCode(fbt.code).then(function (u) { if (u) reopenCart(); }); });
+          return;
+        }
         var code = list.length >= 2 ? decorate(offer, lines, 'bundle-deal') : decorate(null, lines, 'bundle-deal');
         addToCart(lines, code, btn, paint);
       });
@@ -1397,5 +1504,203 @@
       ui.addEventListener('change', sync);
       sync();
     }
+  });
+
+  /* 9. Upsell: "Exclusive upgrade for you". Shows the AOV.ai upsell offer's recommended products with the discounted price. */
+  define('blko-fizz-upsell', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var sec = root.closest('section') || root;
+      var cur = root.dataset.currency;
+      var pid = String(root.dataset.productId || '');
+      var addWord = root.dataset.addLabel || '+ Add';
+      var savePrefix = root.dataset.saveLabel || 'Save';
+      var list = root.querySelector('[data-list]');
+      var pill = root.querySelector('[data-pill]');
+      var hide = function () { if (!root.hasAttribute('data-design')) sec.hidden = true; };
+      if (!pid) { hide(); return; }
+      loadOffers(root).then(function (offers) {
+        var offer = offers.filter(function (o) {
+          return o.type === 'upsell' && (o.products || []).length && (!(o.triggerProductIds || []).length || o.triggerProductIds.map(tail).indexOf(pid) >= 0 || (o.triggerCollectionIds || []).length);
+        })[0];
+        if (!offer) { hide(); return null; }
+        return fillProducts(offer.products).then(function (rows) {
+          if (!rows.length) { hide(); return; }
+          sec.hidden = false;
+          pill.textContent = savePrefix + ' ' + offLabel(offer, cur);
+          pill.hidden = false;
+          rows.forEach(function (r, i) {
+            var off = amountOff(offer, r.price);
+            var card = el('li', 'blko-fb-up__card' + (i === 0 ? ' is-first' : ''), null, list);
+            thumb(r.image, 'blko-fb-up__img', card);
+            var body = el('div', 'blko-fb-up__body', null, card);
+            el('p', 'blko-fb-up__name', r.title, body);
+            var pr = el('p', 'blko-fb-up__price', null, body);
+            el('strong', null, money(r.price - off, cur), pr);
+            if (off > 0) el('s', null, money(r.price, cur), pr);
+            var btn = el('button', 'blko-fb-btn' + (i === 0 ? '' : ' blko-fb-btn--lime'), addWord, card);
+            btn.type = 'button';
+            var repaint = function () { btn.textContent = addWord; };
+            btn.addEventListener('click', function () {
+              addToCart([{ id: r.id, quantity: 1, properties: { _aov_bundles: JSON.stringify({ offerId: offer.id, isUpsell: true }) } }], offer.code || null, btn, repaint)
+                .then(function (ok) { if (ok) confirmCode(offer.code).then(function (u) { if (u) reopenCart(); }); });
+            });
+          });
+        });
+      });
+    }
+    disconnectedCallback() { this.dataset.bound = ''; }
+  });
+
+  /* 10. Bundle builder: pick products with +/-, tiers by total item count, summary panel, add every pick with the AOV.ai bundle-builder properties. */
+  define('blko-fizz-bundle-builder', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var sec = root.closest('section') || root;
+      var cur = root.dataset.currency;
+      var pid = String(root.dataset.productId || '');
+      var wantId = root.dataset.offerId || '';
+      var maxPer = num(root.dataset.maxPer) || 10;
+      var fmt = function (tpl, vals) { return String(tpl || '').replace(/\{(\w+)\}/g, function (m, k) { return vals[k] != null ? vals[k] : m; }); };
+      var q = function (s) { return root.querySelector(s); };
+      var stepsBox = q('[data-steps]'), msg = q('[data-msg]'), grid = q('[data-grid]'), picksBox = q('[data-picks]'), empty = q('[data-empty]');
+      var subEl = q('[data-sub]'), offEl = q('[data-off]'), offRow = q('[data-off-row]'), totEl = q('[data-total]'), btn = q('[data-add]');
+      var hide = function () { if (!root.hasAttribute('data-design')) sec.hidden = true; };
+      loadOffers(root).then(function (offers) {
+        var bbs = offers.filter(function (o) { return o.type === 'bundle-builder' && (o.products || []).length; });
+        var offer = wantId ? bbs.filter(function (o) { return String(o.id) === wantId; })[0] :
+          (pid && bbs.filter(function (o) { return tail(o.parentProductId) === pid; })[0]) || bbs[0];
+        if (!offer) { hide(); return null; }
+        return fillProducts(offer.products).then(function (rows) {
+          if (!rows.length) { hide(); return; }
+          sec.hidden = false;
+          var tiers = (offer.tiers && offer.tiers.length ? offer.tiers.slice() : [{ quantity: 2, discountType: offer.discountType, discountValue: offer.discountValue }])
+            .sort(function (a, b) { return num(a.quantity) - num(b.quantity); });
+          var minQty = num(tiers[0].quantity) || 1;
+          var counts = rows.map(function () { return 0; });
+          var total = function () { return counts.reduce(function (s, c) { return s + c; }, 0); };
+          var tierFor = function (n) { var t = null; tiers.forEach(function (x) { if (n >= num(x.quantity)) t = x; }); return t; };
+          var steps = tiers.map(function (t) {
+            var li = el('li', 'blko-fb-bbd__step', null, stepsBox);
+            el('span', 'blko-fb-bbd__dot', String(num(t.quantity)), li);
+            el('b', null, fmt(root.dataset.stepItems, { n: num(t.quantity) }), li);
+            el('em', null, fmt(root.dataset.stepOff, { off: offLabel(t, cur) }), li);
+            return li;
+          });
+          var cards = rows.map(function (r, i) {
+            var li = el('li', 'blko-fb-bbd__item', null, grid);
+            thumb(r.image, 'blko-fb-bbd__img', li);
+            el('p', 'blko-fb-bbd__name', r.title, li);
+            el('p', 'blko-fb-bbd__price', money(r.price, cur), li);
+            var st = el('div', 'blko-fb-bb__step', null, li);
+            var minus = el('button', null, '−', st); minus.type = 'button'; minus.setAttribute('aria-label', 'Remove one ' + r.title);
+            var out = el('output', null, '0', st);
+            var plus = el('button', null, '+', st); plus.type = 'button'; plus.setAttribute('aria-label', 'Add one ' + r.title);
+            var set = function (n) { counts[i] = Math.max(0, Math.min(maxPer, n)); paint(); };
+            minus.addEventListener('click', function () { set(counts[i] - 1); });
+            plus.addEventListener('click', function () { set(counts[i] + 1); });
+            return { li: li, out: out, minus: minus, plus: plus };
+          });
+          var paint = function () {
+            var n = total();
+            var t = tierFor(n);
+            var sub = 0;
+            picksBox.textContent = '';
+            rows.forEach(function (r, i) {
+              cards[i].out.textContent = String(counts[i]);
+              cards[i].minus.disabled = counts[i] === 0;
+              cards[i].plus.disabled = counts[i] >= maxPer;
+              cards[i].li.classList.toggle('is-picked', counts[i] > 0);
+              if (counts[i] > 0) {
+                sub += r.price * counts[i];
+                var pl = el('li', null, null, picksBox);
+                el('span', null, counts[i] + ' x ' + r.title, pl);
+                el('b', null, money(r.price * counts[i], cur), pl);
+              }
+            });
+            var off = t ? amountOff(t, sub) : 0;
+            empty.hidden = n > 0;
+            subEl.textContent = money(sub, cur);
+            offRow.hidden = off <= 0;
+            offEl.textContent = '-' + money(off, cur);
+            totEl.textContent = money(sub - off, cur);
+            steps.forEach(function (li, k) { li.classList.toggle('is-done', n >= num(tiers[k].quantity)); });
+            var next = null;
+            tiers.forEach(function (x) { if (!next && num(x.quantity) > n) next = x; });
+            msg.textContent = next ? fmt(root.dataset.msgMore, { n: num(next.quantity) - n, off: offLabel(next, cur) }) : fmt(root.dataset.msgDone, { off: t ? offLabel(t, cur) : '' });
+            btn.textContent = n >= minQty ? root.dataset.addLabel : fmt(root.dataset.minLabel, { n: minQty });
+            btn.disabled = n < minQty;
+          };
+          paint();
+          btn.addEventListener('click', function () {
+            if (total() < minQty) return;
+            var group = offer.id + '|' + nonce() + '|';
+            var lines = [];
+            rows.forEach(function (r, i) {
+              if (counts[i] > 0) lines.push({ id: r.id, quantity: counts[i], properties: { _aov_offerId: offer.id, _aov_offerType: 'bundle-builder', _aov_bundleGroup: group } });
+            });
+            addToCart(lines, offer.code || null, btn, paint).then(function (ok) {
+              if (!ok) return;
+              counts = counts.map(function () { return 0; });
+              confirmCode(offer.code).then(function (u) { if (u) reopenCart(); });
+            });
+          });
+        });
+      });
+    }
+    disconnectedCallback() { this.dataset.bound = ''; }
+  });
+
+  /* 11. Fixed bundle: child product list on the bundle's parent product page. */
+  define('blko-fizz-fixed-bundle', class extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = '';
+      var root = this;
+      var sec = root.closest('section') || root;
+      var cur = root.dataset.currency;
+      var pid = String(root.dataset.productId || '');
+      var handle = root.dataset.productHandle || '';
+      var list = root.querySelector('[data-list]');
+      var priceBox = root.querySelector('[data-price-box]');
+      var btn = root.querySelector('[data-add]');
+      var hide = function () { if (!root.hasAttribute('data-design')) sec.hidden = true; };
+      if (!pid) { hide(); return; }
+      loadOffers(root).then(function (offers) {
+        var offer = offers.filter(function (o) {
+          return o.type === 'product-fixed-bundle' && (o.products || []).length && ((o.parentProductId && tail(o.parentProductId) === pid) || (o.parentHandle && o.parentHandle === handle));
+        })[0];
+        if (!offer) { hide(); return null; }
+        return Promise.all([fillProducts(offer.products), getProd(offer.parentHandle || handle)]).then(function (res) {
+          var rows = res[0], parent = res[1];
+          if (!rows.length) { hide(); return; }
+          var pv = parent && ((parent.variants || []).filter(function (x) { return x.available; })[0] || (parent.variants || [])[0]);
+          var bundlePrice = pv ? num(pv.price) : num(root.dataset.price);
+          var variantId = pv ? num(pv.id) : num(root.dataset.variantId);
+          sec.hidden = false;
+          var sum = 0;
+          rows.forEach(function (r) {
+            sum += r.price * r.quantity;
+            var li = el('li', 'blko-fb-fx__row', null, list);
+            thumb(r.image, 'blko-fb-fx__img', li);
+            el('span', 'blko-fb-fx__name', r.title, li);
+            el('b', 'blko-fb-fx__qty', 'x' + r.quantity, li);
+          });
+          el('strong', null, money(bundlePrice, cur), priceBox);
+          if (sum > bundlePrice) {
+            el('s', null, money(sum, cur), priceBox);
+            el('span', 'blko-fb-fbt__save', (root.dataset.saveLabel || 'You save') + ' ' + money(sum - bundlePrice, cur), priceBox);
+          }
+          var label = btn.textContent;
+          var repaint = function () { btn.textContent = label; };
+          btn.addEventListener('click', function () { addToCart([{ id: variantId, quantity: 1 }], null, btn, repaint); });
+        });
+      });
+    }
+    disconnectedCallback() { this.dataset.bound = ''; }
   });
 })();

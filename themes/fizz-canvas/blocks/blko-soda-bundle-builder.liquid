@@ -1,0 +1,71 @@
+{% doc %}
+  Fizz bundle builder: products of an AOV.ai bundle builder offer with +/- pickers, tier steps by item count and a summary panel. Use on a page template or the bundle parent product page. Owns its own <section>.
+{% enddoc %}
+{%- comment -%} schema defaults: Canvas does not apply them to blocks called from templates {%- endcomment -%}
+{%- liquid
+  assign bg = bg | default: '#fbf3e2'
+  assign text_color = text_color | default: '#0f3b2e'
+  assign heading = heading | default: 'Build your perfect bundle'
+  assign subtext = subtext | default: 'Pick your favorites and unlock an exclusive discount.'
+  assign offer_id = offer_id | default: ''
+  assign max_per = max_per | default: 10
+  assign step_items = step_items | default: '{n} items'
+  assign step_off = step_off | default: '{off} off'
+  assign msg_more = msg_more | default: 'Add {n} more to get {off} off'
+  assign msg_done = msg_done | default: 'You unlocked {off} off'
+  assign summary_title = summary_title | default: 'Your bundle'
+  assign empty_text = empty_text | default: 'Nothing picked yet.'
+  assign subtotal_label = subtotal_label | default: 'Subtotal'
+  assign discount_label = discount_label | default: 'Discount'
+  assign total_label = total_label | default: 'Total'
+  assign add_label = add_label | default: 'Add bundle to cart'
+  assign min_label = min_label | default: 'Pick {n} items'
+-%}
+<section id="blko-bundle-builder" class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}"{% unless request.design_mode %} hidden{% endunless %}>
+  <blko-fizz-bundle-builder class="blko-fb__inner" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}" data-collection-ids="{{ product.collections | map: 'id' | join: ',' }}" data-offer-id="{{ offer_id | strip | escape }}" data-max-per="{{ max_per }}" data-step-items="{{ step_items | escape }}" data-step-off="{{ step_off | escape }}" data-msg-more="{{ msg_more | escape }}" data-msg-done="{{ msg_done | escape }}" data-add-label="{{ add_label | escape }}" data-min-label="{{ min_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}"{% if request.design_mode %} data-design{% endif %}>
+    <h2 class="blko-fb__title">{{ heading | escape }}</h2>
+    <p class="blko-fb__sub">{{ subtext | escape }}</p>
+    <ol class="blko-fb-bbd__steps" data-steps></ol>
+    <p class="blko-fb-bbd__msg" role="status" aria-live="polite" data-msg></p>
+    <div class="blko-fb-bbd__layout">
+      <ul class="blko-fb-bbd__grid" data-grid></ul>
+      <aside class="blko-fb-bbd__panel" aria-label="{{ summary_title | escape }}">
+        <h3 class="blko-fb-bbd__ptitle">{{ summary_title | escape }}</h3>
+        <ul class="blko-fb-bbd__picks" data-picks></ul>
+        <p class="blko-fb-bbd__empty" data-empty>{{ empty_text | escape }}</p>
+        <dl>
+          <div class="blko-fb-bbd__row"><dt>{{ subtotal_label | escape }}</dt><dd data-sub></dd></div>
+          <div class="blko-fb-bbd__row" data-off-row hidden><dt>{{ discount_label | escape }}</dt><dd data-off></dd></div>
+          <div class="blko-fb-bbd__row blko-fb-bbd__row--total"><dt>{{ total_label | escape }}</dt><dd data-total></dd></div>
+        </dl>
+        <button type="button" class="blko-fb-btn" data-add disabled>{{ add_label | escape }}</button>
+      </aside>
+    </div>
+  </blko-fizz-bundle-builder>
+</section>
+
+{% schema %}
+{
+  "name": "Soda bundle builder",
+  "settings": [
+    {"type": "text", "id": "offer_id", "label": "AOV.ai offer id", "info": "Leave empty to use the offer for this product, or the first bundle builder offer."},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Build your perfect bundle"},
+    {"type": "text", "id": "subtext", "label": "Subtext", "default": "Pick your favorites and unlock an exclusive discount."},
+    {"type": "range", "id": "max_per", "label": "Max per product", "min": 1, "max": 20, "step": 1, "default": 10},
+    {"type": "text", "id": "step_items", "label": "Step label", "default": "{n} items", "info": "{n} is the item count."},
+    {"type": "text", "id": "step_off", "label": "Step discount", "default": "{off} off", "info": "{off} is the discount."},
+    {"type": "text", "id": "msg_more", "label": "Progress message", "default": "Add {n} more to get {off} off"},
+    {"type": "text", "id": "msg_done", "label": "Unlocked message", "default": "You unlocked {off} off"},
+    {"type": "text", "id": "summary_title", "label": "Summary title", "default": "Your bundle"},
+    {"type": "text", "id": "empty_text", "label": "Empty text", "default": "Nothing picked yet."},
+    {"type": "text", "id": "subtotal_label", "label": "Subtotal label", "default": "Subtotal"},
+    {"type": "text", "id": "discount_label", "label": "Discount label", "default": "Discount"},
+    {"type": "text", "id": "total_label", "label": "Total label", "default": "Total"},
+    {"type": "text", "id": "add_label", "label": "Add button", "default": "Add bundle to cart"},
+    {"type": "text", "id": "min_label", "label": "Button before minimum", "default": "Pick {n} items"},
+    {"type": "color", "id": "bg", "label": "Background", "default": "#fbf3e2"},
+    {"type": "color", "id": "text_color", "label": "Text", "default": "#0f3b2e"},
+    {"type": "color", "id": "wave_color", "label": "Wavy edge color (next section background)"}
+  ]
+}
+{% endschema %}

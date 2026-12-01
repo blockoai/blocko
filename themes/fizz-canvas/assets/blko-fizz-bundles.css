@@ -247,3 +247,50 @@
 .blko-soda-options__choices{display:grid;gap:.4rem}
 .blko-soda-options__choice{display:flex;align-items:center;gap:.5rem;cursor:pointer}
 .blko-soda-options__help{opacity:.7}
+
+/* Upsell, bundle builder, fixed bundle (AOV.ai) */
+.blko-fb-up__head{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin:0 0 1rem}
+.blko-fb-up__head .blko-fb__title{margin:0;flex:1 1 auto}
+.blko-fb-up__pill{padding:.2rem .8rem;border-radius:999px;background:var(--fb-pink);color:#fff;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.blko-fb-up__list{display:grid;gap:.8rem;margin:0;padding:0;list-style:none}
+.blko-fb-up__card{display:flex;align-items:center;gap:.9rem;padding:.8rem;border:2px solid var(--fb-green);border-radius:var(--fb-radius);background:#fff;color:var(--fb-green)}
+.blko-fb-up__card.is-first{background:var(--fb-lime)}
+.blko-fb-up__img,.blko-fb-fx__img{flex:none;width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--fb-cream)}
+.blko-fb-up__img img,.blko-fb-fx__img img,.blko-fb-bbd__img img,.blko-fb-fbt__img img{display:block;width:100%;height:100%;object-fit:cover}
+.blko-fb-up__body{flex:1;min-width:0}
+.blko-fb-up__name{margin:0;font-weight:600;line-height:1.2}
+.blko-fb-up__price{margin:.3rem 0 0;font-size:1.1rem}
+.blko-fb-up__price strong{font-weight:700}
+.blko-fb-up__price s{margin-left:.4rem;opacity:.6;font-size:.9rem}
+.blko-fb-bbd__steps{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;margin:0 0 1.25rem;padding:0;list-style:none}
+.blko-fb-bbd__step{display:flex;align-items:center;gap:.5rem;opacity:.6}
+.blko-fb-bbd__step.is-done{opacity:1}
+.blko-fb-bbd__step em{font-style:normal;font-weight:700;color:var(--fb-pink)}
+.blko-fb-bbd__dot{display:grid;place-items:center;width:1.9rem;height:1.9rem;border:2px solid var(--fb-green);border-radius:50%;background:#fff;font-weight:700}
+.blko-fb-bbd__step.is-done .blko-fb-bbd__dot{background:var(--fb-lime)}
+.blko-fb-bbd__msg{margin:0 0 1rem;font-weight:700}
+.blko-fb-bbd__layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);gap:1.5rem;align-items:start}
+.blko-fb-bbd__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:1rem;margin:0;padding:0;list-style:none}
+.blko-fb-bbd__item{display:flex;flex-direction:column;gap:.35rem;padding:.75rem;border:2px solid var(--fb-green);border-radius:var(--fb-radius);background:#fff;color:var(--fb-green)}
+.blko-fb-bbd__item.is-picked{background:var(--fb-cream);box-shadow:4px 4px 0 0 var(--fb-lime)}
+.blko-fb-bbd__img{display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--fb-cream)}
+.blko-fb-bbd__name{margin:0;font-weight:600;line-height:1.2}
+.blko-fb-bbd__price{margin:0;font-weight:700}
+.blko-fb-bbd__panel{position:sticky;top:1rem;padding:1.1rem 1.25rem;border-radius:var(--fb-radius);background:var(--fb-green);color:var(--fb-cream)}
+.blko-fb-bbd__ptitle{margin:0 0 .6rem;font:900 1.25rem/1.1 var(--font-heading,"Fraunces",Georgia,serif)}
+.blko-fb-bbd__picks{margin:0 0 .75rem;padding:0;list-style:none}
+.blko-fb-bbd__picks li,.blko-fb-bbd__row{display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0}
+.blko-fb-bbd__empty{margin:0 0 .75rem;opacity:.8}
+.blko-fb-bbd__row{margin:0;border-top:1px dashed rgb(251 243 226 / .35)}
+.blko-fb-bbd__row dd{margin:0;font-weight:700}
+.blko-fb-bbd__row--total dd{color:var(--fb-lime);font-size:1.25rem}
+.blko-fb-bbd__panel .blko-fb-btn{width:100%;margin-top:.9rem;background:var(--fb-lime);border-color:var(--fb-lime);color:var(--fb-green)}
+.blko-fb-fx__list{display:grid;gap:.6rem;margin:0 0 1.25rem;padding:0;list-style:none}
+.blko-fb-fx__row{display:flex;align-items:center;gap:.9rem;padding:.6rem;border:2px solid var(--fb-green);border-radius:var(--fb-radius);background:#fff;color:var(--fb-green)}
+.blko-fb-fx__name{flex:1;font-weight:600;line-height:1.2}
+.blko-fb-fx__qty{font-weight:700}
+.blko-fb-fx__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+.blko-fb-fx__price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem;margin:0}
+.blko-fb-fx__price strong{font:900 1.8rem/1 var(--font-heading,"Fraunces",Georgia,serif)}
+.blko-fb-fx__price s{opacity:.6}
+@media (max-width:760px){.blko-fb-bbd__layout{grid-template-columns:1fr}.blko-fb-bbd__panel{position:static}.blko-fb-up__card{flex-wrap:wrap}.blko-fb-up__card .blko-fb-btn{width:100%}}
