@@ -955,7 +955,7 @@
   });
 
   /* Recommendations ("You may also like"): the server renders the fallback cards. When data-url is set, swap in product
-     recommendations for the first cart line via the Section Rendering API. Cart changes re-render the drawer or cart page,
+     recommendations for the first cart line via the JSON API (/recommendations/products.json). Cart changes re-render the drawer or cart page,
      which reconnects this element; results are cached per product id and the fetch is debounced. */
   var recsCache = {};
   var recsTimer = null;
@@ -971,27 +971,46 @@
       var skip = (root.dataset.cartIds || '').split(',').filter(Boolean);
       var intent = root.dataset.intent === 'complementary' ? 'complementary' : 'related';
       var key = pid + '|' + intent + '|' + limit;
-      var apply = function (html) {
+      var money = function (c) {
+        try { return new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'currency', currency: root.dataset.currency || 'USD' }).format(c / 100); }
+        catch (e) { return (c / 100).toFixed(2); }
+      };
+      var cents = function (v) { return typeof v === 'string' && v.indexOf('.') > -1 ? Math.round(parseFloat(v) * 100) : Number(v) || 0; };
+      var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.6 5 4.8 7.3 4.8c1.8 0 3.5 1 4.7 2.9 1.2-1.9 2.9-2.9 4.7-2.9C19 4.8 21 6.6 21 9.2c0 3.4-2.5 6.8-9 11.3z"/></svg>';
+      var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+      var card = function (p, i) {
+        var v = (p.variants || []).filter(function (x) { return x.available; })[0];
+        if (!v) return null;
+        var price = cents(v.price), was = cents(v.compare_at_price);
+        var img = p.featured_image ? (p.featured_image.src || p.featured_image) : '';
+        var tile = root.hasAttribute('data-tiles') ? ' style="--tile-bg:var(--color-pastel-' + (i % 5 + 1) + ', #ffc9d6)"' : '';
+        var li = document.createElement('li');
+        li.className = 'blko-soda-rec';
+        li.setAttribute('data-rec-id', p.id);
+        li.innerHTML = '<a class="blko-soda-rec__img" href="' + esc(p.url) + '"' + tile + '>' + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.title) + '" width="100" height="100" loading="lazy">' : '') + '</a>' +
+          '<button type="button" class="blko-soda-heart blko-soda-heart--sm" data-wishlist-toggle data-handle="' + esc(p.handle) + '" data-name="' + esc(p.title) + '" aria-pressed="false" aria-label="Save ' + esc(p.title) + ' to wishlist">' + HEART + '</button>' +
+          '<a class="blko-soda-rec__name" href="' + esc(p.url) + '">' + esc(p.title) + '</a>' +
+          '<p class="blko-soda-rec__price">' + (was > price ? '<s>' + money(was) + '</s>' : '') + '<span>' + money(price) + '</span></p>' +
+          '<button type="button" class="blko-soda-rec__add" data-add-to-cart data-id="' + v.id + '">+ Add</button>';
+        return li;
+      };
+      var apply = function (products) {
         if (!root.isConnected) return;
-        var doc = new DOMParser().parseFromString(html || '', 'text/html');
-        var cards = Array.prototype.filter.call(doc.querySelectorAll('[data-rec-id]'), function (c) { return skip.indexOf(c.dataset.recId) < 0; }).slice(0, limit);
         var list = root.querySelector('[data-recs-list]');
+        var cards = (products || []).filter(function (p) { return skip.indexOf(String(p.id)) < 0 && !p.requires_selling_plan; }).map(card).filter(Boolean).slice(0, limit);
         if (!cards.length || !list) return;
         list.textContent = '';
-        cards.forEach(function (c, i) {
-          if (root.hasAttribute('data-tiles')) { var t = c.querySelector('.blko-soda-rec__img'); if (t) t.style.setProperty('--tile-bg', 'var(--color-pastel-' + (i % 5 + 1) + ', #ffc9d6)'); }
-          list.appendChild(document.importNode(c, true));
-        });
+        cards.forEach(function (c) { list.appendChild(c); });
         root.hidden = false;
       };
       var load = function () {
         if (!recsCache[key]) {
-          var q = '?product_id=' + encodeURIComponent(pid) + '&limit=' + Math.min(10, limit + skip.length) + '&intent=' + intent + '&section_id=blko-soda-cart-recs';
-          recsCache[key] = fetch(url + q, { headers: { Accept: 'text/html' } }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
-          recsCache[key].then(function (h) { if (!h) delete recsCache[key]; });
+          var q = '.json?product_id=' + encodeURIComponent(pid) + '&limit=' + Math.min(10, limit + skip.length) + '&intent=' + intent;
+          recsCache[key] = fetch(url + q, { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return (j && j.products) || []; }).catch(function () { return []; });
+          recsCache[key].then(function (h) { if (!h.length) delete recsCache[key]; });
         }
-        /* No sections in Canvas themes, so the recommendations endpoint may not return cards: keep the server fallback visible. */
-        recsCache[key].then(function (h) { if (h && h.indexOf('data-rec-id') > -1) apply(h); else root.hidden = false; });
+        /* Server-rendered fallback cards stay if the JSON call returns nothing. */
+        recsCache[key].then(function (h) { if (h.length) apply(h); else root.hidden = false; });
       };
       if (recsCache[key]) { load(); return; }
       clearTimeout(recsTimer);

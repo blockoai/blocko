@@ -59,8 +59,21 @@
         {%- if cart.item_count > 0 and promo_text != blank -%}
           {%- if cart.cart_level_discount_applications.size > 0 or cart.total_discount > 0 -%}<p class="blko-soda-dpromo">{{ promo_text }}</p>{%- endif -%}
         {%- endif -%}
+        {%- assign cart_save = cart.original_total_price | minus: cart.total_price -%}
+        {%- assign line_save = 0 -%}
+        {%- assign aov_base = 0 -%}
+        {%- for item in cart.items -%}
+          {%- assign line_save = line_save | plus: item.original_line_price | minus: item.final_line_price -%}
+          {%- if item.properties._aovCampId != blank -%}{%- assign aov_base = aov_base | plus: item.final_line_price -%}{%- endif -%}
+        {%- endfor -%}
+        {%- assign cart_only_save = cart_save | minus: line_save -%}
         <div class="blko-soda-drawer__items">
           {%- for item in cart.items -%}
+            {%- assign line_final = item.final_line_price -%}
+            {%- if cart_only_save > 0 and aov_base > 0 and item.properties._aovCampId != blank -%}
+              {%- assign share = cart_only_save | times: item.final_line_price | divided_by: aov_base -%}
+              {%- assign line_final = item.final_line_price | minus: share -%}
+            {%- endif -%}
             <div class="blko-soda-line">
               <a class="blko-soda-line__img" href="{{ item.url }}">{% if item.image %}<img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="72" height="120" loading="lazy">{% else %}{% render 'blko-fizz-fallback', kind: 'can', n: item.product.id, alt: item.title, class: 'blko-fizz-fb' %}{% endif %}</a>
               <div class="blko-soda-line__body">
@@ -77,7 +90,7 @@
               <div class="blko-soda-line__side">
                 <button type="button" class="blko-soda-line__remove" data-qty="{{ item.key }}" data-to="0" aria-label="{{ remove_label | escape }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
                 {%- for allocation in item.line_level_discount_allocations -%}<p class="blko-soda-line__disc">{{ allocation.discount_application.title | escape }}</p>{%- endfor -%}
-                <p class="blko-soda-line__price">{% if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money }}</s>{% endif %}{{ item.final_line_price | money }}</p>
+                <p class="blko-soda-line__price">{% if item.original_line_price > line_final %}<s>{{ item.original_line_price | money }}</s>{% endif %}{{ line_final | money }}</p>
               </div>
             </div>
           {%- else -%}

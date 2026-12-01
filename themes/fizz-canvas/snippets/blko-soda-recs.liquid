@@ -25,7 +25,7 @@
   {%- endfor -%}
 {%- endcapture -%}
 {%- if source == 'collection' or cart.item_count == 0 -%}{%- assign dynamic = false -%}{%- else -%}{%- assign dynamic = true -%}{%- endif -%}
-<blko-soda-recs class="blko-soda-recs blko-soda-recs--{{ mode }}" data-recs{% if dynamic %} data-url="{{ routes.product_recommendations_url }}" data-product-id="{{ cart.items.first.product_id }}" data-intent="{{ source | default: 'related' }}" data-limit="{{ max }}" data-cart-ids="{{ cart_ids | join: ',' }}"{% if mode == 'grid' %} data-tiles{% endif %}{% endif %}{% if shown == 0 %} hidden{% endif %}>
+<blko-soda-recs class="blko-soda-recs blko-soda-recs--{{ mode }}" data-recs{% if dynamic %} data-url="{{ routes.product_recommendations_url }}" data-product-id="{{ cart.items.first.product_id }}" data-intent="{{ source | default: 'related' }}" data-limit="{{ max }}" data-currency="{{ cart.currency.iso_code }}" data-cart-ids="{{ cart_ids | join: ',' }}"{% if mode == 'grid' %} data-tiles{% endif %}{% endif %}{% if shown == 0 %} hidden{% endif %}>
   <h3 class="blko-soda-recs__title">{{ heading }}</h3>
   {%- if mode == 'grid' -%}
     <ul class="blko-soda-recs__row" data-recs-list>{{ cards }}</ul>
