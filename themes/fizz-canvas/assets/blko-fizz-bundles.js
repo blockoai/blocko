@@ -168,7 +168,8 @@
   };
   var amountOff = function (row, cents) {
     var t = tierOff(row);
-    return Math.max(0, Math.min(cents, t.pct ? Math.round(cents * t.pct / 100) : t.fixed));
+    /* Shopify discount functions round the percentage amount down (3599 x 20% = 719.8 -> 719), so the shown price matches the cart */
+    return Math.max(0, Math.min(cents, t.pct ? Math.floor(cents * t.pct / 100) : t.fixed));
   };
   var offLabel = function (row, cur) {
     var t = tierOff(row);
