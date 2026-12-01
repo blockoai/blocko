@@ -96,10 +96,28 @@
         <div class="blko-soda-drawer__foot">
           <svg class="blko-soda-drawer__wave" viewBox="0 0 480 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q30 0 60 12T120 12T180 12T240 12T300 12T360 12T420 12T480 12V24H0Z" fill="currentColor"/></svg>
           <div class="blko-soda-drawer__foot-in">
-            {%- if cart.cart_level_discount_applications.size > 0 -%}
-              {%- for application in cart.cart_level_discount_applications -%}<p class="blko-soda-drawer__disc"><span>{{ application.title | escape }}</span><span>-{{ application.total_allocated_amount | money }}</span></p>{%- endfor -%}
-            {%- endif -%}
-            <p class="blko-soda-drawer__sub"><span>{{ subtotal_label }}</span><span>{{ cart.total_price | money }}</span></p>
+            {%- assign disc_n = cart.discount_applications.size -%}
+            {%- assign disc_save = cart.original_total_price | minus: cart.total_price -%}
+            <details class="blko-soda-disc"{% if disc_n > 0 %} open{% endif %}>
+              <summary class="blko-soda-disc__sum"><span>Discount ({{ disc_n }})</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <div class="blko-soda-disc__body">
+                <form class="blko-soda-disc__form" data-disc-form novalidate>
+                  <input type="text" name="code" placeholder="Discount code" aria-label="Discount code" autocomplete="off" autocapitalize="off" spellcheck="false">
+                  <button type="submit" class="blko-soda-disc__apply" data-disc-apply>Apply</button>
+                </form>
+                <p class="blko-soda-disc__err" data-disc-err role="alert" hidden></p>
+                {%- if disc_n > 0 -%}
+                  <ul class="blko-soda-disc__chips">
+                    {%- for application in cart.discount_applications -%}
+                      <li class="blko-soda-disc__chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg><span>{{ application.title | escape }}</span>
+                        {%- if application.type == 'discount_code' -%}<button type="button" data-disc-remove="{{ application.title | escape }}" aria-label="Remove {{ application.title | escape }}">&times;</button>{%- endif -%}
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </div>
+            </details>
+            <p class="blko-soda-drawer__sub"><span>{{ subtotal_label }}{% if disc_save > 0 %} <em class="blko-soda-drawer__save">(Save {{ disc_save | money }})</em>{% endif %}</span><span>{% if disc_save > 0 %}<s>{{ cart.original_total_price | money }}</s> {% endif %}{{ cart.total_price | money }}</span></p>
             <a class="blko-soda-drawer__btn blko-soda-drawer__btn--block" href="{{ routes.root_url | append: 'checkout' }}" data-checkout>{{ checkout_label }}</a>
             {%- if guarantee != blank -%}<p class="blko-soda-drawer__guarantee">{{ guarantee }}</p>{%- endif -%}
           </div>

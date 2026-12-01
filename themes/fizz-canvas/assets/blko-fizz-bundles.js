@@ -251,212 +251,31 @@
       root.addEventListener('change', paint);
       paint();
 
-      loadOffers(root).then(function (offers) {
-        offer = notVolume(offers);
+      var lineList = function () {
+        return items.map(function (li) { return { id: num(li.dataset.variant), quantity: num(li.dataset.qty) || 1, handle: li.dataset.handle }; });
+      };
+      /* A mix & match offer whose options map 1:1 onto the displayed products; the offer list is filtered per product, so try each. */
+      var findOffer = function (i) {
+        if (i >= items.length) return Promise.resolve(null);
+        root.dataset.productId = items[i].dataset.productId;
+        root.dataset.productHandle = items[i].dataset.handle;
+        return loadOffers(root).then(function (offers) {
+          var hit = offers.filter(function (o) { return /mix/i.test(o.type || '') && mixAssign(o, lineList()); })[0];
+          return hit || findOffer(i + 1);
+        });
+      };
+      findOffer(0).then(function (found) {
+        offer = found;
         if (!offer) { showNote(root, false); return; }
         showNote(root, true);
         var best = offerOff(offer);
-        if (best.pct || best.fixed) { pct = best.pct; fixed = best.fixed; }
-        paint();
-      });
-
-      btn.addEventListener('click', function () {
-        var list = selected();
-        if (!list.length) return;
-        var items = list.map(function (li) {
-          var id = li.hasAttribute('data-main') ? variantFromPage(li.dataset.variant) : num(li.dataset.variant);
-          return { id: id, quantity: 1, handle: li.dataset.handle };
-        });
-        var code = null;
-        if (items.length > 1) code = decorate(offer, items, 'fbt');
-        else delete items[0].handle;
-        addToCart(items, code, btn).then(paint);
-      });
-    }
-  });
-
-  /* 3. Build a box */
-  define('blko-fizz-build-box', class extends HTMLElement {
-    connectedCallback() {
-      if (this.dataset.bound) return;
-      this.dataset.bound = '';
-      var root = this;
-      var cur = root.dataset.currency;
-      var unitWord = root.dataset.unit || 'items';
-      var offer = null;
-      var goalsBox = root.querySelector('[data-goals]');
-      var msg = root.querySelector('[data-msg]');
-      var fill = root.querySelector('[data-fill]');
-      var track = root.querySelector('[role=progressbar]');
-      var nEl = root.querySelector('[data-n]');
-      var totEl = root.querySelector('[data-total]');
-      var wasEl = root.querySelector('[data-was]');
-      var btn = root.querySelector('[data-add]');
-      var items = root.querySelectorAll('[data-item]');
-      var counts = new Map();
-      var goals = function () {
-        return Array.prototype.map.call(goalsBox.querySelectorAll('[data-goal]'), function (g) {
-          return { el: g, qty: num(g.dataset.qty), pct: num(g.dataset.off), fixed: num(g.dataset.fixed) };
-        }).sort(function (a, b) { return a.qty - b.qty; });
-      };
-      var offText = function (g) { return g.pct > 0 ? g.pct + '%' : money(g.fixed, cur); };
-      var fmt = function (s, vars) { return s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }); };
-      var paint = function () {
-        var n = 0, subtotal = 0;
-        items.forEach(function (li) {
-          var c = counts.get(li) || 0;
-          n += c;
-          subtotal += c * num(li.dataset.price);
-          var out = li.querySelector('[data-count]');
-          if (out) out.textContent = String(c);
-          var minus = li.querySelector('[data-minus]');
-          if (minus) minus.disabled = c === 0;
-          li.classList.toggle('is-picked', c > 0);
-        });
-        var gs = goals();
-        var reached = null, next = null;
-        gs.forEach(function (g) {
-          var hit = n >= g.qty;
-          g.el.classList.toggle('is-reached', hit);
-          if (hit) reached = g; else if (!next) next = g;
-        });
-        var off = reached ? Math.min(subtotal, Math.floor(subtotal * reached.pct / 100) + reached.fixed) : 0;
-        var top = gs.length ? gs[gs.length - 1].qty : 0;
-        var pctDone = top ? Math.min(100, Math.round(n * 100 / top)) : 0;
-        fill.style.width = pctDone + '%';
-        track.setAttribute('aria-valuenow', String(pctDone));
-        if (next) msg.textContent = n === 0 && !reached ? fmt(root.dataset.startText, { unit: unitWord }) : fmt(root.dataset.progressText, { n: next.qty - n, unit: unitWord, off: offText(next) });
-        else if (reached) msg.textContent = fmt(root.dataset.unlockedText, { off: offText(reached) });
-        else msg.textContent = fmt(root.dataset.startText, { unit: unitWord });
-        nEl.textContent = String(n);
-        totEl.textContent = money(subtotal - off, cur);
-        wasEl.hidden = off <= 0;
-        wasEl.textContent = off > 0 ? money(subtotal, cur) : '';
-        btn.disabled = n === 0;
-      };
-      root.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-plus],[data-minus]');
-        if (!b) return;
-        var li = b.closest('[data-item]');
-        var c = counts.get(li) || 0;
-        counts.set(li, Math.max(0, Math.min(99, c + (b.hasAttribute('data-plus') ? 1 : -1))));
-        paint();
-      });
-      paint();
-
-      /* AOV.ai mix & match: one goal (all options picked) with the offer's discount replaces the goal blocks. */
-      loadOffers(root).then(function (offers) {
-        offer = ofType(offers, /mix/i);
-        if (!offer || !(offer.options || []).length) { offer = null; showNote(root, false); return; }
-        showNote(root, true);
-        var off = offerOff(offer);
-        var qty = offer.options.reduce(function (s2, o) { return s2 + num(((o.products || [])[0] || {}).quantity || 1); }, 0);
-        goalsBox.textContent = '';
-        var li = el('li', 'blko-fb-bb__goal', '', goalsBox);
-        li.dataset.goal = '';
-        li.dataset.qty = String(qty);
-        li.dataset.off = String(off.pct);
-        li.dataset.fixed = String(off.fixed);
-        el('b', '', String(qty), li);
-        li.appendChild(document.createTextNode(' '));
-        el('span', '', offText({ pct: off.pct, fixed: off.fixed }), li);
-        paint();
-      });
-
-      btn.addEventListener('click', function () {
-        var lines = [];
-        items.forEach(function (li) {
-          var c = counts.get(li) || 0;
-          if (c > 0) lines.push({ id: num(li.dataset.variant), quantity: c, handle: li.dataset.handle });
-        });
-        if (!lines.length) return;
-        var code = decorate(offer, lines, 'build-a-box');
-        addToCart(lines, code, btn).then(function () {
-          counts.clear();
-          paint();
-        });
-      });
-    }
-  });
-
-  /* 4. Bundle deal */
-  define('blko-fizz-bundle-deal', class extends HTMLElement {
-    connectedCallback() {
-      if (this.dataset.bound) return;
-      this.dataset.bound = '';
-      var root = this;
-      var cur = root.dataset.currency;
-      var pct = num(root.dataset.discount);
-      var fixed = 0;
-      var offer = null;
-      var expired = false;
-      var saveWord = root.dataset.saveLabel || 'Save';
-      var items = Array.prototype.slice.call(root.querySelectorAll('[data-item][data-variant]'));
-      var btn = root.querySelector('[data-add]');
-      var wasEl = root.querySelector('[data-was]');
-      var totEl = root.querySelector('[data-total]');
-      var saveEl = root.querySelector('[data-save]');
-      var timer = root.querySelector('[data-timer]');
-      var end = root.dataset.end ? new Date(root.dataset.end).getTime() : NaN;
-      var addWord = root.dataset.addLabel || 'Add bundle';
-      var ticker = null;
-      var unavailable = items.some(function (li) { return li.dataset.available === 'false'; });
-
-      var paint = function () {
-        var was = 0, base = 0;
-        items.forEach(function (li) {
-          var q = num(li.dataset.qty) || 1;
-          base += num(li.dataset.price) * q;
-          was += Math.max(num(li.dataset.compare), num(li.dataset.price)) * q;
-        });
-        var now = Math.max(0, Math.round(base * (100 - pct) / 100) - fixed);
-        wasEl.textContent = money(was, cur);
-        wasEl.hidden = was <= now;
-        totEl.textContent = money(now, cur);
-        var off = was - now;
-        saveEl.textContent = off > 0 ? saveWord + ' ' + money(off, cur) : '';
-        saveEl.hidden = off <= 0;
-        btn.disabled = expired || unavailable || items.length === 0;
-      };
-      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-      var tick = function () {
-        var left = Math.max(0, end - Date.now());
-        var s = Math.floor(left / 1000);
-        var set = function (k, v) { var n = timer.querySelector('[data-' + k + ']'); if (n) n.textContent = pad(v); };
-        set('d', Math.floor(s / 86400));
-        set('h', Math.floor(s % 86400 / 3600));
-        set('m', Math.floor(s % 3600 / 60));
-        set('s', s % 60);
-        if (left === 0 && !expired) {
-          expired = true;
-          clearInterval(ticker);
-          btn.textContent = root.dataset.expiredText || 'This deal has ended';
-          paint();
-        }
-      };
-      paint();
-      if (timer && !isNaN(end)) {
-        tick();
-        if (!expired) ticker = setInterval(tick, 1000);
-      } else if (timer) {
-        timer.hidden = true;
-      }
-
-      if (items[0]) { root.dataset.productId = items[0].dataset.productId; root.dataset.productHandle = items[0].dataset.handle; }
-      loadOffers(root).then(function (offers) {
-        offer = notVolume(offers);
-        if (!offer) { showNote(root, false); return; }
-        showNote(root, true);
-        var best = offerOff(offer);
-        if (best.pct || best.fixed) { pct = best.pct; fixed = best.fixed; }
+        pct = best.pct; fixed = best.fixed;
         paint();
       });
 
       btn.addEventListener('click', function () {
         if (expired || !items.length) return;
-        var lines = items.map(function (li) {
-          return { id: num(li.dataset.variant), quantity: num(li.dataset.qty) || 1, handle: li.dataset.handle };
-        });
+        var lines = lineList();
         var code = decorate(offer, lines, 'bundle-deal');
         addToCart(lines, code, btn).then(paint);
       });

@@ -890,6 +890,50 @@
           root.add([item]).then(function () { busy(b, false); }, function (err) { busy(b, false); fail(b)(err); });
         }
       });
+      /* Cart drawer discounts: apply a code (checked for applicability) or remove one. */
+      var getCart = function () { return fetch(base + '/cart.js', { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }); };
+      var codesOf = function (c) { return (c.discount_codes || []).map(function (x) { return x.code; }); };
+      var discErr = function (form, msg) {
+        var p = form.parentNode.querySelector('[data-disc-err]');
+        if (!p) return;
+        p.textContent = msg || '';
+        p.hidden = !msg;
+      };
+      root.addEventListener('submit', function (e) {
+        var f = e.target;
+        if (!f.matches || !f.matches('[data-disc-form]')) return;
+        e.preventDefault();
+        if (demo) return;
+        var input = f.querySelector('input[name=code]');
+        var code = (input.value || '').trim();
+        var btn = f.querySelector('[data-disc-apply]');
+        if (!code) return;
+        discErr(f, '');
+        busy(btn, true);
+        var bad = function () { discErr(f, "This code can't be used with your cart"); };
+        getCart().then(function (c) {
+          var codes = codesOf(c);
+          var had = codes.some(function (x) { return x.toLowerCase() === code.toLowerCase(); });
+          if (!had) codes.push(code);
+          return post('/cart/update.js', { discount: codes.join(',') }).then(getCart).then(function (c2) {
+            var ok = (c2.discount_codes || []).some(function (x) { return x.code.toLowerCase() === code.toLowerCase() && x.applicable !== false; });
+            if (ok) return refresh();
+            if (had) { bad(); return null; }
+            var rest = codesOf(c2).filter(function (x) { return x.toLowerCase() !== code.toLowerCase(); });
+            return post('/cart/update.js', { discount: rest.join(',') }).then(bad);
+          });
+        }).then(function () { busy(btn, false); }, function () { busy(btn, false); bad(); });
+      });
+      root.addEventListener('click', function (e) {
+        var x = e.target.closest ? e.target.closest('[data-disc-remove]') : null;
+        if (!x || demo) return;
+        var code = x.dataset.discRemove;
+        x.disabled = true;
+        getCart().then(function (c) {
+          var rest = codesOf(c).filter(function (k) { return k.toLowerCase() !== code.toLowerCase(); });
+          return post('/cart/update.js', { discount: rest.join(',') });
+        }).then(refresh).then(null, function () { x.disabled = false; });
+      });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
       root.addEventListener('submit', function (e) {
         var f = e.target;
