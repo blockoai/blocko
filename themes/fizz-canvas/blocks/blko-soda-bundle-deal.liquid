@@ -21,7 +21,7 @@
   assign note_fallback = note_fallback | default: 'No active AOV.ai bundle offer found, so the discount is display only. Create a matching Shopify automatic discount.'
   assign note_aov = note_aov | default: 'Using the active AOV.ai offer. Its code is applied to the cart after add.'
 -%}
-<section class="blko-fb blko-fb--deal{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
+<section id="blko-bundle-deal" class="blko-fb blko-fb--deal{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
   <blko-fizz-bundle-deal class="blko-fb__inner blko-fb-deal" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-end="{{ end_date | escape }}" data-discount="{{ discount }}" data-add-label="{{ add_label | escape }}" data-expired-text="{{ expired_text | escape }}" data-save-label="{{ save_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
     <p class="blko-fb-deal__badge">{{ badge | escape }}</p>
     <h2 class="blko-fb__title">{{ heading | escape }}</h2>

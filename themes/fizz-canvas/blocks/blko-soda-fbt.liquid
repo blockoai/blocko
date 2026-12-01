@@ -19,7 +19,7 @@
   assign current = p.selected_or_first_available_variant
 -%}
 {%- if p != blank and current != blank -%}
-<section class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
+<section id="blko-fbt" class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
   <blko-fizz-fbt class="blko-fb__inner blko-fb-fbt" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ p.id }}" data-product-handle="{{ p.handle }}" data-variant-id="{{ current.id }}" data-discount="{{ discount }}" data-add-label="{{ add_label | escape }}" data-save-label="{{ save_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
     <h2 class="blko-fb__title">{{ heading | escape }}</h2>
     <p class="blko-fb__sub">{{ subtext | escape }}</p>

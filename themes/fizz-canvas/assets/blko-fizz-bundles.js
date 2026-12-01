@@ -791,6 +791,8 @@
       });
       paintAccount();
       setTab('home');
+      /* a link ending in #rewards opens the panel (used by docs and emails) */
+      if (location.hash === '#rewards') setTimeout(function () { if (!isOpen()) btn.click(); }, 300);
       if (signedIn) {
         var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
         idle(function () { load(); });

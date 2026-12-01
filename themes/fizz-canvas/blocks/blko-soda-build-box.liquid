@@ -27,7 +27,7 @@
   endif
   assign offer_p = offer_product | default: product | default: col.products.first
 -%}
-<section class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
+<section id="blko-build-box" class="blko-fb{% if wave_color != blank %} blko-soda-wave{% endif %}" style="{% if wave_color != blank %}--wave-color:{{ wave_color }};{% endif %}--fb-bg:{{ bg }};--fb-fg:{{ text_color }}">
   <blko-fizz-build-box class="blko-fb__inner blko-fb-bb" data-endpoint="{{ routes.root_url }}apps/blocko/bundles" data-product-id="{{ offer_p.id }}" data-product-handle="{{ offer_p.handle }}" data-unit="{{ unit_label | escape }}" data-progress-text="{{ progress_text | escape }}" data-unlocked-text="{{ unlocked_text | escape }}" data-start-text="{{ start_text | escape }}" data-add-label="{{ add_label | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
     <h2 class="blko-fb__title">{{ heading | escape }}</h2>
     <p class="blko-fb__sub">{{ subtext | escape }}</p>

@@ -12,7 +12,7 @@
   {%- endfor -%}
 ]{%- endcapture -%}
 {%- if opt_sep != blank -%}
-  <blko-soda-options class="blko-soda-options" data-heading="{{ heading | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
+  <blko-soda-options id="blko-product-options" class="blko-soda-options" data-heading="{{ heading | escape }}" data-currency="{{ cart.currency.iso_code | default: 'USD' }}">
     <script type="application/json" data-options-config>{{ opt_json }}</script>
     <div data-options-ui></div>
   </blko-soda-options>
