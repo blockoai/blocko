@@ -772,8 +772,27 @@
           }
           cards.push(c); grid.appendChild(c);
         };
+        /* Loading state: skeleton cards before the first page, a dimmed grid when the sort changes, a busy "Load more" button. */
+        var skel = null, moreLabel = more ? more.textContent : '';
+        var busy = function (on, reset) {
+          root.setAttribute('aria-busy', on ? 'true' : 'false');
+          if (on && reset && !cards.length && !skel) {
+            skel = mk('div', 'blko-soda-reviews__skel');
+            skel.setAttribute('aria-hidden', 'true');
+            for (var k = 0; k < 3; k++) {
+              var sc = mk('div', 'blko-soda-reviews__skel-card');
+              ['s', 'l', 'l', 'm'].forEach(function (w) { sc.appendChild(mk('i', 'blko-soda-reviews__skel-line is-' + w)); });
+              skel.appendChild(sc);
+            }
+            list.parentNode.insertBefore(skel, list);
+          }
+          if (!on && skel) { skel.remove(); skel = null; }
+          grid.classList.toggle('is-loading', !!(on && reset && cards.length));
+          if (more && !reset) { more.disabled = on; more.textContent = on ? (root.dataset.loadingLabel || 'Loading…') : moreLabel; }
+        };
         var load = function (reset) {
           var mine = ++gen, p = reset ? 1 : page + 1;
+          busy(true, reset);
           fetch(reqUrl(p), { headers: { Accept: 'application/json' } })
             .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
             .then(function (j) {
@@ -785,8 +804,9 @@
               showSummary(j.summary);
               list.hidden = !cards.length;
               apply();
+              busy(false, reset);
             })
-            .catch(function () { /* keep the server-rendered state; never show a broken section */ });
+            .catch(function () { if (mine === gen) busy(false, reset); /* keep the server-rendered state; never show a broken section */ });
         };
         root.loadMore = function () { load(false); };
         if (sort) sort.addEventListener('change', function () { load(true); });
