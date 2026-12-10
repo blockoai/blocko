@@ -1,0 +1,153 @@
+.blko-vm-p7 {
+  padding-block: clamp(40px, 6vw, 88px);
+  overflow-wrap: anywhere;
+}
+.blko-vm-p7 :is(h1, h2, h3, p) { margin: 0 0 16px; }
+.blko-vm-p7 :is(img, canvas) { display: block; max-inline-size: 100%; }
+.blko-vm-p7 form { display: grid; gap: 16px; justify-items: start; margin-block: 20px; }
+.blko-vm-p7 form > .blko-vm-p7-field { width: 100%; }
+.blko-vm-p7 :is(details, fieldset) { min-inline-size: 0; }
+.blko-vm-p7 summary { cursor: pointer; padding-block: 14px; }
+.blko-vm-p7 summary:hover { color: var(--color-accent); }
+.blko-vm-p7-narrow { max-width: 720px; }
+.blko-vm-p7-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; }
+.blko-vm-p7-field { display: grid; gap: 5px; min-width: 0; }
+.blko-vm-p7-field .blko-vm-input { width: 100%; min-width: 0; box-sizing: border-box; }
+.blko-vm-p7-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.blko-vm-p7-check input { inline-size: 20px; block-size: 20px; }
+.blko-vm-p7-error { color: var(--color-error); }
+.blko-vm-p7 [data-cart-status]:not(:empty) { color: var(--color-error); }
+.blko-vm-p7 [data-cart-status][data-state="success"] { color: var(--color-success); }
+
+.blko-vm-p7-app { margin-block: 36px; }
+.shopify-section:has(> .blko-vm-p7--refer-main:not(:has(.blko-vm-p7-narrow))) { display: none; }
+.blko-vm-p7--refer-main:not(:has(.blko-vm-p7-narrow)) { display: none; }
+
+.blko-vm-p7-login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 430px) minmax(0, 550px);
+  justify-content: center;
+  align-items: start;
+  gap: clamp(32px, 8vw, 128px);
+}
+.blko-vm-p7-login-layout:not(:has(.blko-vm-p7-login-photo)) { grid-template-columns: minmax(0, 440px); }
+.blko-vm-p7-login-copy { padding-block: 18px; }
+.blko-vm-p7-login-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.blko-vm-p7-recover { border-top: 1px solid var(--color-border); margin-top: 30px; padding-top: 20px; }
+
+.blko-vm-p7-profile, .blko-vm-p7-tracking {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 24px 56px;
+  padding: clamp(18px, 4vw, 42px);
+  margin-block: 24px 38px;
+  background: var(--color-bg-alt);
+}
+.blko-vm-p7-tracking {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  max-width: 900px;
+  margin-block: 30px 0;
+  gap: 24px;
+  padding: 0;
+  background: transparent;
+}
+.blko-vm-p7-tracking > div { padding: clamp(24px, 4vw, 56px); background: var(--color-bg-alt); }
+.blko-vm-p7-tracking > div + div { background: transparent; }
+.blko-vm-p7-tracking .blko-vm-h3 { font-size: clamp(21px, 3vw, 30px); }
+.blko-vm-p7-profile dd { margin-inline-start: 0; }
+.blko-vm-p7-order { border-top: 1px solid var(--color-border); padding-block: 24px; }
+.blko-vm-p7-order-top { display: flex; gap: 8px 20px; align-items: baseline; flex-wrap: wrap; }
+.blko-vm-p7-lines { padding: 0; margin: 24px 0; list-style: none; }
+.blko-vm-p7-lines > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  padding-block: 16px;
+  border-top: 1px solid var(--color-border);
+}
+.blko-vm-p7-lines > li:not(:has(img)) { grid-template-columns: minmax(0, 1fr) auto; }
+.blko-vm-p7-lines img { object-fit: cover; }
+.blko-vm-p7-lines form { margin: 0; gap: 4px; }
+.blko-vm-p7-lines .blko-vm-small { display: block; }
+.blko-vm-p7-shade {
+  display: table;
+  padding: 2px 10px;
+  margin-block: 5px;
+  border: 1px solid var(--color-control);
+  border-radius: 2px;
+  font-size: .9em;
+}
+.blko-vm-p7-address-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.blko-vm-p7-address-fields > :is(.blko-vm-p7-error, .blko-vm-p7-check) { grid-column: 1 / -1; }
+
+.blko-vm-p7-gift-layout, .blko-vm-p7-issued-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(32px, 7vw, 112px);
+  align-items: start;
+}
+.blko-vm-p7-gift-face { background: var(--color-bg-alt); }
+.blko-vm-p7-gift-face img { width: 100%; height: auto; }
+.blko-vm-p7-gift-copy { max-width: 520px; padding-block: 20px; }
+.blko-vm-p7-gift-copy :is(blko-vm-gift-recipient, [data-gift-recipient]) { display: block; width: 100%; }
+.blko-vm-p7-gift-copy fieldset { border: 1px solid var(--color-control); display: grid; gap: 12px; }
+.blko-vm-p7-qr { margin-block: 20px; width: fit-content; padding: 10px; background: white; }
+
+@media (max-width: 720px) {
+  .blko-vm-p7-tracking,
+  .blko-vm-p7-login-layout, .blko-vm-p7-gift-layout,
+  .blko-vm-p7-issued-layout { grid-template-columns: minmax(0, 1fr); }
+  .blko-vm-p7-login-photo img { aspect-ratio: 4 / 3; }
+  .blko-vm-p7-lines > li { grid-template-columns: auto minmax(0, 1fr); }
+  .blko-vm-p7-lines > li:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+  .blko-vm-p7-lines > li > :is(form, .blko-vm-p7-actions) { grid-column: 1 / -1; }
+}
+
+.blko-vm-p7-gift-copy .blko-vm-p7-gift-amount {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.blko-vm-p7-gift-amount legend { padding: 0; margin-bottom: 7px; font-weight: 600; }
+.blko-vm-p7-gift-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.blko-vm-p7-gift-chips label { position: relative; }
+.blko-vm-p7-gift-chips input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.blko-vm-p7-gift-chips span {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding-inline: 16px;
+  border: 1px solid var(--color-control);
+  border-radius: var(--blko-vm-radius-button, 3px);
+  cursor: pointer;
+}
+.blko-vm-p7-gift-chips input:checked + span {
+  color: var(--color-button-text);
+  background: var(--color-button);
+  border-color: var(--color-button);
+}
+.blko-vm-p7-gift-chips input:focus-visible + span {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.blko-vm-p7-gift-chips input:disabled + span {
+  color: var(--color-text-muted);
+  background: var(--color-bg-alt);
+  cursor: default;
+}
+.blko-vm-p7-gift-chips label:hover input:not(:disabled, :checked) + span { background: var(--color-bg-alt); }
+/* PHOTO 04/12: no card image and no product photo: Shopify placeholder in brand tones. */
+.blko-vm-p7-gift-placeholder { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; fill: var(--color-text-muted); opacity: .45; }
+/* Issued gift card with no product image: a plain text card face (P0 PHOTO 04/12) */
+.blko-vm-p7-gift-face-text { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 8 / 5; padding: clamp(20px, 3vw, 32px); border-radius: 16px; background: var(--color-card); color: var(--color-text); font-family: var(--blko-vm-font-heading, Georgia, serif); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.1; }
+.blko-vm-p7-gift-face-text span:last-child { font-family: var(--blko-vm-font-body); font-size: 15px; color: var(--color-text-muted); }

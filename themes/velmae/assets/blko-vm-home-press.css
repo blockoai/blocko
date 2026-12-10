@@ -1,0 +1,20 @@
+/* Press band (only when the merchant adds quotes) and a calm centred brand statement above the footer. */
+.blko-vm-home-press { display: block; }
+.blko-vm-home-press-wrap { padding: var(--blko-vm-home-pad) clamp(12px, 1.25vw, 24px); }
+.blko-vm-home-press-band { display: grid; justify-items: center; gap: clamp(28px, 3vw, 48px); padding: clamp(48px, 5.6vw, 88px) clamp(20px, 4vw, 64px); border-radius: var(--blko-vm-radius-image, 8px); background: var(--color-background); color: var(--color-text); text-align: center; }
+.blko-vm-home-press-quotes { display: grid; max-width: 920px; }
+.blko-vm-home-press-quote { grid-area: 1 / 1; margin: 0; transition: opacity 700ms ease-out; }
+.blko-vm-home-press-band[data-ready] .blko-vm-home-press-quote:not([data-active]) { opacity: 0; visibility: hidden; }
+.blko-vm-home-press-quote blockquote { margin: 0; }
+.blko-vm-home-press-quote p { margin: 0; font: 400 clamp(26px, 2.7vw, 40px)/1.15 var(--blko-vm-font-heading); text-wrap: balance; }
+.blko-vm-home-press-quote figcaption { margin-top: 14px; font-size: 15px; opacity: .8; }
+.blko-vm-home-press-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px clamp(32px, 5vw, 80px); margin: 0; padding: 0; list-style: none; }
+.blko-vm-home-press-logos img { display: block; width: auto; max-width: 160px; height: clamp(22px, 2.2vw, 32px); object-fit: contain; opacity: .85; }
+.blko-vm-home-press-statement { padding-block: clamp(56px, 5.6vw, 88px); background: var(--color-background); color: var(--color-text); text-align: center; }
+.blko-vm-home-press-statement .blko-vm-container { display: grid; justify-items: center; gap: 16px; }
+.blko-vm-home-press-statement h2 { margin: 0; max-width: 22ch; text-wrap: balance; font: 400 clamp(32px, 2.8vw, 44px)/1.08 var(--blko-vm-font-heading); }
+.blko-vm-home-press-statement p { margin: 0; max-width: 54ch; color: var(--color-text-muted, var(--color-text)); font-size: calc(17px * var(--blko-vm-type-scale, 1)); line-height: 1.5; }
+.blko-vm-home-press-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; padding: 0 28px; border: 1px solid currentColor; border-radius: 0; color: inherit; font: 500 15px/1 var(--blko-vm-font-body); text-decoration: none; transition: background-color var(--blko-vm-micro, 160ms) ease-out, color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-home-press-button:hover { background: var(--color-text); color: var(--color-background); }
+@media (prefers-reduced-motion: reduce) { .blko-vm-home-press-quote { transition: none; } }
+.blko-vm-home-press { --blko-vm-home-pad: clamp(24px, 2.5vw, 40px); }

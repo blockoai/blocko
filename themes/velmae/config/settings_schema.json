@@ -1,0 +1,557 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Velmae",
+    "theme_version": "0.1.0",
+    "theme_author": "Blocko",
+    "theme_documentation_url": "https://shopify.dev/docs/storefronts/themes",
+    "theme_support_url": "https://shopify.dev/docs/storefronts/themes"
+  },
+  {
+    "name": "Logo",
+    "settings": [
+      {
+        "type": "text",
+        "id": "logo_text",
+        "label": "Brand name",
+        "info": "Shown as the wordmark when no logo image is set, and used in the copyright line and page titles. Empty uses the store name."
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo image",
+        "info": "Leave empty to show the wordmark in the heading font."
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "label": "Logo width",
+        "min": 60,
+        "max": 320,
+        "step": 4,
+        "unit": "px",
+        "default": 140
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "Background",
+            "default": "#FDFBF8"
+          },
+          {
+            "type": "color",
+            "id": "background_alt",
+            "label": "Alternate background",
+            "default": "#F1EAE0"
+          },
+          {
+            "type": "color_background",
+            "id": "background_gradient",
+            "label": "Background gradient",
+            "info": "Replaces the solid background when set."
+          },
+          {
+            "type": "color",
+            "id": "text",
+            "label": "Text",
+            "default": "#241C17"
+          },
+          {
+            "type": "color",
+            "id": "text_muted",
+            "label": "Muted text",
+            "default": "#6B5F56"
+          },
+          {
+            "type": "color",
+            "id": "border",
+            "label": "Borders",
+            "default": "#EAE3D9"
+          },
+          {
+            "type": "color",
+            "id": "accent",
+            "label": "Accent",
+            "default": "#A0532F"
+          },
+          {
+            "type": "color",
+            "id": "button",
+            "label": "Button",
+            "default": "#241C17"
+          },
+          {
+            "type": "color",
+            "id": "button_label",
+            "label": "Button label",
+            "default": "#FBF8F3"
+          },
+          {
+            "type": "color",
+            "id": "button_hover",
+            "label": "Button hover",
+            "default": "#3B2F27"
+          },
+          {
+            "type": "color",
+            "id": "card",
+            "label": "Card surface",
+            "default": "#F6F1EA"
+          },
+          {
+            "type": "color",
+            "id": "control",
+            "label": "Control edge",
+            "default": "#8A7B6E"
+          },
+          {
+            "type": "color",
+            "id": "sale",
+            "label": "Sale price",
+            "default": "#9C3B22"
+          },
+          {
+            "type": "color",
+            "id": "success",
+            "label": "Success",
+            "default": "#3E6A47"
+          },
+          {
+            "type": "color",
+            "id": "error",
+            "label": "Error",
+            "default": "#9C3B22"
+          }
+        ],
+        "role": {
+          "text": "text",
+          "background": {
+            "solid": "background",
+            "gradient": "background_gradient"
+          },
+          "links": "accent",
+          "icons": "text",
+          "primary_button": "button",
+          "on_primary_button": "button_label",
+          "primary_button_border": "button",
+          "secondary_button": "background",
+          "on_secondary_button": "text",
+          "secondary_button_border": "text"
+        }
+      },
+      {
+        "type": "paragraph",
+        "content": "Porcelain (warm cream) is the default page scheme. Sand is a quiet tonal band. Espresso is the dark band for the footer and campaign moments."
+      },
+      {
+        "type": "color_scheme",
+        "id": "page_color_scheme",
+        "label": "Page color scheme",
+        "default": "porcelain"
+      },
+      {
+        "type": "header",
+        "content": "Shared"
+      },
+      {
+        "type": "color",
+        "id": "color_input_bg",
+        "label": "Input background",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "color_input_text",
+        "label": "Input text",
+        "default": "#241C17"
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Page width",
+        "min": 1000,
+        "max": 1600,
+        "step": 20,
+        "unit": "px",
+        "default": 1400
+      },
+      {
+        "type": "range",
+        "id": "section_spacing",
+        "label": "Space between sections",
+        "min": 0,
+        "max": 100,
+        "step": 4,
+        "unit": "px",
+        "default": 0,
+        "info": "Added on top of each section's own padding."
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "select",
+        "id": "font_source",
+        "label": "Font source",
+        "options": [
+          {
+            "value": "theme",
+            "label": "Theme fonts"
+          },
+          {
+            "value": "shopify",
+            "label": "Shopify library"
+          }
+        ],
+        "default": "theme",
+        "info": "Presets use Shopify library fonts to match their heading and body pair. Theme fonts uses the bundled font files."
+      },
+      {
+        "type": "select",
+        "id": "theme_font_pair",
+        "label": "Bundled font pair",
+        "options": [
+          {
+            "value": "default",
+            "label": "Default (Libre Caslon Display + Rethink Sans)"
+          },
+          {
+            "value": "sans",
+            "label": "Rethink Sans for all text"
+          }
+        ],
+        "default": "default",
+        "info": "Applies when Theme fonts is selected."
+      },
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Headings",
+        "default": "bodoni_moda_n4"
+      },
+      {
+        "type": "checkbox",
+        "id": "heading_italic",
+        "label": "Italic accent words in headings",
+        "default": false
+      },
+      {
+        "type": "select",
+        "id": "heading_case",
+        "label": "Heading text",
+        "options": [
+          {
+            "value": "none",
+            "label": "As typed"
+          },
+          {
+            "value": "uppercase",
+            "label": "Capitals"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "heading_tracking",
+        "label": "Heading letter spacing",
+        "min": -6,
+        "max": 10,
+        "step": 0.5,
+        "unit": "%",
+        "default": -3,
+        "info": "Hundredths of an em."
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body",
+        "default": "karla_n4"
+      },
+      {
+        "type": "range",
+        "id": "type_scale",
+        "label": "Type scale",
+        "min": 90,
+        "max": 115,
+        "step": 5,
+        "unit": "%",
+        "default": 100
+      }
+    ]
+  },
+  {
+    "name": "Buttons and shapes",
+    "settings": [
+      {
+        "type": "select",
+        "id": "button_case",
+        "label": "Button text",
+        "options": [
+          {
+            "value": "none",
+            "label": "Sentence case"
+          },
+          {
+            "value": "uppercase",
+            "label": "Capitals"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "button_tracking",
+        "label": "Button letter spacing",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "%",
+        "default": 0,
+        "info": "Hundredths of an em."
+      },
+      {
+        "type": "select",
+        "id": "button_weight",
+        "label": "Button weight",
+        "options": [
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semibold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          },
+          {
+            "value": "800",
+            "label": "Extra bold"
+          }
+        ],
+        "default": "500"
+      },
+      {
+        "type": "range",
+        "id": "radius_button",
+        "label": "Button corner radius",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "unit": "px",
+        "default": 0,
+        "info": "40 makes pill buttons."
+      },
+      {
+        "type": "range",
+        "id": "radius_card",
+        "label": "Card corner radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 8
+      },
+      {
+        "type": "range",
+        "id": "radius_image",
+        "label": "Image corner radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 8
+      },
+      {
+        "type": "range",
+        "id": "radius_input",
+        "label": "Input corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Accounts"
+      },
+      {
+        "type": "text",
+        "id": "social_instagram_link",
+        "label": "Instagram",
+        "info": "https://instagram.com/your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook_link",
+        "label": "Facebook",
+        "info": "https://facebook.com/your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok_link",
+        "label": "TikTok",
+        "info": "https://tiktok.com/@your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest_link",
+        "label": "Pinterest",
+        "info": "https://pinterest.com/your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube_link",
+        "label": "YouTube",
+        "info": "https://youtube.com/@your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_x_link",
+        "label": "X",
+        "info": "https://x.com/your-shop"
+      }
+    ]
+  },
+  {
+    "name": "Products",
+    "settings": [
+      {
+        "type": "select",
+        "id": "card_ratio",
+        "label": "Product image ratio",
+        "options": [
+          {
+            "value": "2/3",
+            "label": "Tall 2:3"
+          },
+          {
+            "value": "4/5",
+            "label": "Portrait 4:5"
+          },
+          {
+            "value": "1/1",
+            "label": "Square"
+          },
+          {
+            "value": "3/4",
+            "label": "Tall 3:4"
+          }
+        ],
+        "default": "3/4"
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_rating",
+        "label": "Show rating on cards",
+        "default": true,
+        "info": "Reads the reviews.rating metafield."
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_vendor",
+        "label": "Show vendor on cards",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "product_jsonld",
+        "label": "Add product structured data",
+        "default": true,
+        "info": "Lets search engines show price, stock and star ratings. Turn off if an SEO or review app already adds it."
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "text",
+        "id": "free_shipping_note",
+        "label": "Shipping note under buy buttons"
+      }
+    ]
+  },
+  {
+    "name": "Design tokens",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_pop_1",
+        "label": "Espresso band",
+        "default": "#2B221C"
+      },
+      {
+        "type": "color",
+        "id": "color_pop_2",
+        "label": "Terracotta",
+        "default": "#A0532F"
+      },
+      {
+        "type": "color",
+        "id": "color_pop_3",
+        "label": "Sand",
+        "default": "#E7DCCD"
+      },
+      {
+        "type": "color",
+        "id": "color_pop_1_text",
+        "label": "Espresso band text",
+        "default": "#F4EEE6"
+      },
+      {
+        "type": "color",
+        "id": "color_pop_2_text",
+        "label": "Terracotta text",
+        "default": "#FBF8F3"
+      },
+      {
+        "type": "color",
+        "id": "color_pop_3_text",
+        "label": "Sand text",
+        "default": "#241C17"
+      },
+      {
+        "type": "textarea",
+        "id": "shade_colors",
+        "label": "Shade colors",
+        "info": "One shade name = #hex per line. Native option swatches take precedence.",
+        "default": "01 Fair Cool = #F1D9C9\n02 Fair Neutral = #E9CBB3\n03 Light Warm = #DDB898\n04 Light Neutral = #D2A784\n05 Medium Cool = #C29170\n06 Medium Warm = #AE7A5A\n07 Tan Neutral = #96634A\n08 Tan Warm = #7C4F3A\n09 Deep Warm = #613C2D\n10 Deep Neutral = #472B21\nC1 Fair = #F1D9C9\nC2 Light = #E9CBB3\nC3 Light Medium = #DDB898\nC4 Medium = #C9A07F\nC5 Tan = #AE7A5A\nC6 Tan Deep = #8E5F45\nC7 Deep = #6B442F\nC8 Very Deep = #4A2E22\nClay = #C88E7B\nRosewood = #A8615C\nBerry = #7E3442\nSienna = #B5653F\nTaupe = #8A7565\nEspresso = #3E2A22\nSheer Rose = #D9928F"
+      }
+    ]
+  }
+]

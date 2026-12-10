@@ -1,0 +1,71 @@
+{{ 'blko-vm-partners.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign items = section.blocks | where: 'type', 'item'
+  assign products = section.settings.products
+  assign anchor = section.settings.anchor | default: section.id | handleize
+-%}
+{%- if items.size > 0 or products.size > 0 -%}
+<section class="blko-vm-partners-kit blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="KitHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-partners-kit__grid">
+    {%- if products.size > 0 -%}
+      <ul class="blko-vm-partners-kit__shots blko-vm-partners-kit__shots--{{ products.size | at_most: 3 }}" role="list">
+        {%- for item in products limit: 3 -%}
+          {%- capture src -%}{% render 'blko-vm-variant-image', product: item, variant: item.selected_or_first_available_variant, width: 900, demo: section.settings.demo %}{%- endcapture -%}
+          <li data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 }}">
+            <a class="blko-vm-partners-kit__shot" href="{{ item.url }}">
+              <span class="blko-vm-partners-kit__frame">
+                {%- if src != blank -%}
+                  <img src="{{ src | strip | escape }}" alt="" width="900" height="1125" loading="lazy">
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag }}
+                {%- endif -%}
+              </span>
+              <span class="blko-vm-partners-kit__name">{{ item.title | escape }}</span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    <div class="blko-vm-partners-kit__copy">
+      <h2 class="blko-vm-h2" id="KitHeading-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<div class="blko-vm-partners-rte" data-vm-reveal="up">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if items.size > 0 -%}
+        <ul class="blko-vm-partners-kit__list" role="list" data-vm-reveal="stagger">
+          {%- for block in items -%}
+            {%- if block.settings.title != blank -%}
+              <li {{ block.shopify_attributes }}>
+                <span class="blko-vm-partners-kit__item">{{ block.settings.title | escape }}</span>
+                {%- if block.settings.text != blank -%}<span class="blko-vm-partners-kit__note">{{ block.settings.text | escape }}</span>{%- endif -%}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if section.settings.note != blank -%}<p class="blko-vm-small blko-vm-partners-kit__small">{{ section.settings.note | escape }}</p>{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Partners creator kit",
+  "tag": "div",
+  "class": "blko-vm-partners-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "kit" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your first kit" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "product_list", "id": "products", "label": "Products shown", "limit": 3 },
+    { "type": "text", "id": "note", "label": "Small print" },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo images", "default": false }
+  ],
+  "blocks": [
+    { "type": "item", "name": "Kit item", "settings": [
+      { "type": "text", "id": "title", "label": "Item" },
+      { "type": "text", "id": "text", "label": "Note" }
+    ] }
+  ],
+  "presets": [{ "name": "Partners creator kit" }]
+}
+{% endschema %}

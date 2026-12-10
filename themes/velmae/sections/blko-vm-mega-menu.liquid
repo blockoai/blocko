@@ -1,0 +1,170 @@
+{% comment %} Behavior: mega-menu-03 hover intent, disclosure, dismissal and focus. One panel per collection in the header row. {% endcomment %}
+{{ "blko-vm-mega-menu.css" | asset_url | stylesheet_tag }}
+<script type="module" src="{{ "blko-vm-mega-menu.js" | asset_url }}"></script>
+
+{% liquid
+  assign handles = 'all,bestsellers,new,complexion,cheek-and-lip,brow,skin-prep,sets' | split: ','
+  assign extra = '' | split: ','
+  if linklists['main-menu'].links.size > 0
+    assign extra = extra | concat: linklists['main-menu'].links
+  endif
+  if section.settings.menu.links.size > 0
+    assign extra = extra | concat: section.settings.menu.links
+  endif
+  if section.settings.header_menu.links.size > 0
+    assign extra = extra | concat: section.settings.header_menu.links
+  endif
+  for link in extra
+    assign link_path = link.url | split: '?' | first
+    if link_path contains '/collections/'
+      assign link_handle = link_path | split: '/' | last | split: ','
+      assign handles = handles | concat: link_handle
+    endif
+  endfor
+  assign handles = handles | uniq
+  # Store's own collections with products, so panels and the Collections column work on any store (not only the demo handles).
+  capture own
+    render 'blko-vm-store-collections', limit: 6
+  endcapture
+  assign own_list = own | strip | split: ','
+  assign handles = handles | concat: own_list | uniq
+  assign picks = 'bestsellers,new,sets' | split: ','
+  assign picks = picks | concat: own_list | uniq
+  assign all_list = 'all' | split: ','
+  assign picks = picks | concat: all_list
+  assign finder = section.settings.tile_url | default: pages['shade-finder'].url
+%}
+<blko-vm-mega class="blko-vm-mega blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}">
+  {% for handle in handles %}
+    {% liquid
+      if handle == 'all'
+        assign shelf = collections.all
+        assign title = 'Shop all'
+        assign favourites = section.settings.products
+        if favourites == blank
+          assign favourites = collections.bestsellers.products | default: collections.all.products
+        endif
+      else
+        assign shelf = collections[handle]
+        assign title = shelf.title
+        assign favourites = shelf.products
+      endif
+    %}
+    {% if shelf == blank or favourites == blank %}{% continue %}{% endif %}
+    {% liquid
+      assign picture = shelf.image | default: shelf.featured_image
+      if handle == 'all' and section.settings.image != blank
+        assign picture = section.settings.image
+      endif
+      if picture == blank
+        assign picture = favourites.first.featured_image
+      endif
+    %}
+    <div class="blko-vm-mega-panel" id="blko-vm-mega-{{ handle }}" data-vm-mega-panel="{{ handle }}" role="region" aria-label="{{ title | escape }}" hidden>
+      <div class="blko-vm-container blko-vm-mega-grid">
+        <a class="blko-vm-mega-image" href="{{ shelf.url | default: routes.all_products_collection_url }}" tabindex="-1" aria-hidden="true">
+          {% if picture != blank %}
+            {{ picture | image_url: width: 440 | image_tag: widths: '220, 440', sizes: '220px', loading: 'lazy', alt: '' }}
+          {% endif %}
+        </a>
+        <div class="blko-vm-mega-col">
+          <h2 class="blko-vm-mega-heading">Favourites</h2>
+          <ul role="list">
+            {% for item in favourites limit: 5 %}
+              <li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <nav class="blko-vm-mega-col" aria-label="{{ title | escape }} collections">
+          <h2 class="blko-vm-mega-heading">Collections</h2>
+          <ul role="list">
+            {% if handle != 'all' %}<li><a href="{{ shelf.url }}">All {{ title | downcase | escape }}</a></li>{% endif %}
+            {% for link in section.settings.collections_menu.links limit: 5 %}
+              <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+            {% else %}
+              {% assign pick_count = 0 %}
+              {% for pick in picks %}
+                {% if pick == handle or pick_count >= 5 %}{% continue %}{% endif %}
+                {% if pick != 'all' and collections[pick].products_count == 0 %}{% continue %}{% endif %}
+                {% assign pick_count = pick_count | plus: 1 %}
+                {% if pick == 'all' %}
+                  <li><a href="{{ routes.all_products_collection_url }}">Shop all</a></li>
+                {% elsif collections[pick] != blank %}
+                  <li><a href="{{ collections[pick].url }}">{{ collections[pick].title | escape }}</a></li>
+                {% endif %}
+              {% endfor %}
+              {% if finder != blank %}<li><a href="{{ finder }}">{{ section.settings.tile_title | default: 'Find your shade' | escape }}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  {% endfor %}
+</blko-vm-mega>
+
+{% schema %}
+{
+  "name": "Mega menu",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "paragraph",
+      "content": "Each collection in the header row opens a panel: collection image, its first five products under Favourites, and a Collections column."
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Shop all favourites",
+      "limit": 5
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Shop all image"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Extra collections with a panel"
+    },
+    {
+      "type": "link_list",
+      "id": "header_menu",
+      "label": "Header category row menu",
+      "info": "Use the same menu as the header's Category row, so every collection in it gets a panel. The main menu is always included."
+    },
+    {
+      "type": "link_list",
+      "id": "collections_menu",
+      "label": "Collections column"
+    },
+    {
+      "type": "text",
+      "id": "tile_title",
+      "label": "Shade finder link label",
+      "default": "Find your shade"
+    },
+    {
+      "type": "url",
+      "id": "tile_url",
+      "label": "Shade finder link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mega menu"
+    }
+  ]
+}
+{% endschema %}

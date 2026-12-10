@@ -1,0 +1,43 @@
+{% comment %}Product section request and dialog flow from quick-view-02. Shade and cart flow from featured-products-15.{% endcomment %}
+{{ 'blko-vm-quick-view.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-vm-quick-view.js' | asset_url }}"></script>
+{%- assign shell_scheme = section.settings.color_scheme.id | default: 'porcelain' -%}
+<blko-vm-quick-view class="blko-vm-scheme-{{ shell_scheme }}" data-section="{{ section.id }}">
+  <dialog class="blko-vm-quick blko-vm-scheme-porcelain" aria-labelledby="QuickView-{{ section.id }}">
+    <header class="blko-vm-quick-header">
+      <h2 id="QuickView-{{ section.id }}">Quick view</h2>
+      <button type="button" class="blko-vm-quick-close" data-quick-close aria-label="Close quick view" autofocus><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </header>
+    <div class="blko-vm-quick-content">
+      <p role="status"></p>
+      <div data-quick-content></div>
+      <a class="blko-vm-link blko-vm-quick-pdp" data-quick-pdp>View product details</a>
+    </div>
+  </dialog>
+  {% if product != blank %}
+    {%- liquid
+      assign card_id = section.id | append: '-quick-' | append: product.id
+      assign app_blocks = section.blocks | where: 'type', '@app'
+    -%}
+    <template data-quick-fragment>
+      {% render 'blko-vm-product-card', product: product, id: card_id, demo: section.settings.demo, reviews_app: section.settings.reviews_app %}
+      {% if app_blocks.size > 0 %}
+        <div class="blko-vm-quick-notify" data-quick-notify data-app-on{% if product.selected_or_first_available_variant.available %} hidden{% endif %}>
+          {% for block in app_blocks %}{% render block %}{% endfor %}
+        </div>
+      {% endif %}
+    </template>
+  {% endif %}
+</blko-vm-quick-view>
+{% schema %}
+{
+  "name":"Quick view 01 - daylight",
+  "settings":[
+    {"type":"color_scheme","id":"color_scheme","label":"Storefront color scheme","default":"porcelain","info":"Quick view uses the light Porcelain palette."},
+    {"type":"checkbox","id":"demo","label":"Use approved demo imagery","default":false},
+    {"type":"checkbox","id":"reviews_app","label":"Show ratings from the connected reviews app","default":false}
+  ],
+  "blocks":[{"type":"@app"}],
+  "presets":[{"name":"Quick view 01 - daylight"}]
+}
+{% endschema %}

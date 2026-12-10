@@ -1,0 +1,53 @@
+{{ 'blko-vm-promotions.css' | asset_url | stylesheet_tag }}
+{%- assign anchor = section.settings.anchor | default: section.id | handleize -%}
+<section class="blko-vm-promotions-terms blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="TermsHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-promotions-terms__grid">
+    <div class="blko-vm-promotions-terms__intro" data-vm-reveal="up">
+      <h2 class="blko-vm-h2" id="TermsHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<div class="blko-vm-promotions-rte">{{ section.settings.text }}</div>{%- endif -%}
+      <p class="blko-vm-promotions-terms__links">
+        {%- if shop.refund_policy != blank -%}<a class="blko-vm-link" href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | default: 'Refund policy' | escape }}</a>{%- endif -%}
+        {%- if section.settings.contact_url != blank -%}<a class="blko-vm-link" href="{{ section.settings.contact_url }}">{{ section.settings.contact_label | escape }}</a>{%- endif -%}
+      </p>
+    </div>
+    {%- if section.blocks.size > 0 -%}
+      <div class="blko-vm-promotions-terms__list" data-vm-reveal="stagger">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.title != blank -%}
+            <details class="blko-vm-promotions-details" {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
+              <summary><span>{{ block.settings.title | escape }}</span>{% render 'blko-vm-icon', name: 'chevron' %}</summary>
+              <div class="blko-vm-promotions-rte">{{ block.settings.text }}</div>
+            </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Promotions terms",
+  "tag": "div",
+  "class": "blko-vm-promotions-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "terms" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Offer terms" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "checkbox", "id": "open_first", "label": "Open the first item", "default": false },
+    { "type": "text", "id": "contact_label", "label": "Contact link label", "default": "Ask about an offer" },
+    { "type": "url", "id": "contact_url", "label": "Contact link" }
+  ],
+  "blocks": [
+    {
+      "type": "term",
+      "name": "Term",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "richtext", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Promotions terms" }]
+}
+{% endschema %}

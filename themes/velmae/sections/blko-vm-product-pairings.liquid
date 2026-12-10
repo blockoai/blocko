@@ -1,0 +1,59 @@
+{% comment %}Function source: frequently-bought-together-15. Shared cards own variant selection and Ajax cart. P7 PDPLIVE 07/12: with no picked products a live store gets Shopify's complementary products (Search & Discovery), fetched through Section Rendering; the shelf stays hidden when there are none. It never falls back to the whole store on a live store, because "You may also like" already does, and the two shelves must not repeat products. The demo switch keeps the old store-wide fallback for the preview.{% endcomment %}
+{%- liquid
+  assign count = 0
+  assign demo = section.settings.demo
+  assign candidates = section.settings.products
+  assign remote = false
+  if recommendations.performed
+    assign candidates = recommendations.products
+  elsif candidates == blank and demo
+    assign candidates = collections.all.products
+  elsif candidates == blank
+    assign remote = true
+  endif
+  assign current_id = product.id
+-%}
+{%- capture cards -%}
+  {%- for item in candidates -%}
+    {%- if item.id != current_id and item.available -%}
+      {%- assign card_id = section.id | append: '-' | append: item.id -%}
+      {%- render 'blko-vm-product-card', product: item, id: card_id, demo: demo, compact: true -%}
+      {%- assign count = count | plus: 1 -%}
+      {%- if count == section.settings.limit -%}{%- break -%}{%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if count > 0 or remote and product != blank -%}
+  {{ 'blko-vm-product-pairings.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'blko-vm-product-pairings.js' | asset_url }}"></script>
+  {%- if remote -%}<script type="module" src="{{ 'blko-vm-product-recs.js' | asset_url }}"></script>{%- endif -%}
+  {%- if remote -%}
+    <blko-vm-product-pairs class="blko-vm-product-shelf blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" data-vm-pairings data-url="{{ routes.product_recommendations_url }}" data-section="{{ section.id }}" data-product="{{ current_id }}" data-limit="{{ section.settings.limit }}" data-intent="complementary" hidden>
+  {%- else -%}
+    <section class="blko-vm-product-shelf blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" data-vm-pairings>
+  {%- endif -%}
+      <div class="blko-vm-product-shelf-inner">
+        <h2 data-vm-reveal="lines">{{ section.settings.heading | escape }}</h2>
+        <div class="blko-vm-product-rail" data-vm-rail-root>
+          <div class="blko-vm-product-shelf-grid" data-vm-rail data-vm-recs-grid{% unless remote %} data-vm-reveal="stagger"{% endunless %}>{{ cards }}</div>
+          <button type="button" class="blko-vm-product-rail-arrow" data-vm-rail-prev aria-label="Previous products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+          <button type="button" class="blko-vm-product-rail-arrow" data-vm-rail-next aria-label="Next products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+        </div>
+      </div>
+  {%- if remote -%}</blko-vm-product-pairs>{%- else -%}</section>{%- endif -%}
+{%- endif -%}
+{% schema %}
+{
+  "name": "Product pairings",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Complete the look" },
+    { "type": "product_list", "id": "products", "label": "Pairings", "limit": 8, "info": "Leave empty to show Shopify's complementary products (set them in the Search & Discovery app). Hidden when there are none." },
+    { "type": "range", "id": "limit", "label": "Products shown", "min": 2, "max": 8, "step": 1, "default": 6 },
+    { "type": "checkbox", "id": "demo", "label": "Use approved demo photos", "default": false }
+  ],
+  "presets": [{ "name": "Product pairings" }]
+}
+{% endschema %}

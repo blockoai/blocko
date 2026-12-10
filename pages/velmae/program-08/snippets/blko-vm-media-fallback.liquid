@@ -1,0 +1,40 @@
+{%- doc -%}
+  One photo slot with a safe fallback order (P0 PHOTO 04/12):
+  merchant image > a store product image > Shopify placeholder (library block: no bundled demo art).
+  @param {image} [image] - Merchant image_picker value
+  @param {number} [product_index] - Which store product to borrow a photo from (0-based)
+  @param {string} [placeholder] - placeholder_svg_tag name, default lifestyle-1
+  @param {number} [width] - Largest rendered width
+  @param {string} [widths] - Responsive widths
+  @param {string} [sizes] - sizes attribute
+  @param {boolean} [eager] - Load eagerly with high priority (first screen)
+  @param {string} [parallax] - Value for data-vm-parallax on the image
+{%- enddoc -%}
+{%- liquid
+  assign w = width | default: 1200
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if eager
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+  assign pick = image
+  if pick == blank
+    assign idx = product_index | default: 0
+    for p in collections.all.products offset: idx limit: 1
+      assign pick = p.featured_image
+    endfor
+    if pick == blank
+      assign pick = collections.all.products.first.featured_image
+    endif
+  endif
+-%}
+{%- if pick != blank -%}
+  {%- if parallax -%}
+    {{ pick | image_url: width: w | image_tag: loading: loading, fetchpriority: priority, widths: widths, sizes: sizes, alt: pick.alt, data-vm-parallax: parallax }}
+  {%- else -%}
+    {{ pick | image_url: width: w | image_tag: loading: loading, fetchpriority: priority, widths: widths, sizes: sizes, alt: pick.alt }}
+  {%- endif -%}
+{%- else -%}
+  {{ placeholder | default: 'lifestyle-1' | placeholder_svg_tag: 'blko-vm-media-placeholder' }}
+{%- endif -%}

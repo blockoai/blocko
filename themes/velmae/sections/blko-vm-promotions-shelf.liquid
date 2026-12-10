@@ -1,0 +1,85 @@
+{{ 'blko-vm-promotions.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-vm-promotions.js' | asset_url }}"></script>
+{%- liquid
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections.all
+  endif
+  assign limit = section.settings.limit
+  assign max_cents = section.settings.max_price | default: 0 | times: 100
+  assign shown = 0
+  capture cards
+    for item in source.products
+      if shown >= limit
+        break
+      endif
+      if max_cents > 0 and item.price > max_cents
+        continue
+      endif
+      if section.settings.reduced_only
+        assign reduced = false
+        for v in item.variants
+          if v.compare_at_price > v.price
+            assign reduced = true
+            break
+          endif
+        endfor
+        unless reduced
+          continue
+        endunless
+      endif
+      assign shown = shown | plus: 1
+      assign card_id = section.id | append: '-' | append: item.id
+      echo '<li class="blko-vm-promotions-rail__item">'
+      render 'blko-vm-product-card', product: item, id: card_id, demo: section.settings.demo
+      echo '</li>'
+    endfor
+  endcapture
+  assign anchor = section.settings.anchor | default: section.id | handleize
+-%}
+{%- if shown > 0 -%}
+<section class="blko-vm-promotions-shelf blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="ShelfHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-promotions-shelf__inner" data-vm-rail-root>
+    <div class="blko-vm-promotions-shelf__head" data-vm-reveal="up">
+      <div>
+        <h2 class="blko-vm-h2" id="ShelfHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+      </div>
+      <div class="blko-vm-promotions-shelf__tools">
+        {%- if section.settings.link_label != blank -%}
+          <a class="blko-vm-link" href="{{ section.settings.collection.url | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>
+        {%- endif -%}
+        <button class="blko-vm-promotions-arrow" type="button" data-vm-rail-prev aria-label="Previous products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+        <button class="blko-vm-promotions-arrow blko-vm-promotions-arrow--next" type="button" data-vm-rail-next aria-label="Next products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+      </div>
+    </div>
+    <ul class="blko-vm-promotions-rail" role="list" tabindex="0" aria-label="{{ section.settings.heading | escape }}" data-vm-rail data-vm-reveal="stagger">
+      {{ cards }}
+    </ul>
+  </div>
+</section>
+{%- elsif request.design_mode -%}
+<section class="blko-vm-promotions-shelf blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-container"><p class="blko-vm-promotions-empty">No products in this collection match the filters yet. This section stays hidden on the live store until there are some.</p></div>
+</section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Promotions product rail",
+  "tag": "div",
+  "class": "blko-vm-promotions-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "reduced" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Already reduced" },
+    { "type": "text", "id": "text", "label": "Text" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "checkbox", "id": "reduced_only", "label": "Only show products with a compare-at price", "default": true },
+    { "type": "number", "id": "max_price", "label": "Only show products up to this price", "info": "In store currency. Useful for small adds that reach a spend threshold. Leave empty for no limit." },
+    { "type": "range", "id": "limit", "label": "Products", "min": 3, "max": 12, "step": 1, "default": 8 },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Shop the collection" },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo images", "default": false }
+  ],
+  "presets": [{ "name": "Promotions product rail" }]
+}
+{% endschema %}

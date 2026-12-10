@@ -1,0 +1,26 @@
+{%- comment -%}
+  Prints a comma-separated list of the store's own collection handles that have products (never 'all' or 'frontpage').
+  Used when a store has no matching menu, so the header row and mega menu fall back to real collections on any store.
+  Params: limit (default 6), skip (comma-separated handles to leave out).
+{%- endcomment -%}
+{%- liquid
+  assign max = limit | default: 6
+  assign skip_list = skip | default: '' | split: ','
+  assign found = 0
+  for c in collections
+    if found >= max
+      break
+    endif
+    if c.handle == 'all' or c.handle == 'frontpage' or c.products_count == 0
+      continue
+    endif
+    if skip_list contains c.handle
+      continue
+    endif
+    if found > 0
+      echo ','
+    endif
+    echo c.handle
+    assign found = found | plus: 1
+  endfor
+-%}

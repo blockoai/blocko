@@ -1,0 +1,41 @@
+{
+  "sections": {
+    "refill-main": {
+      "type": "blko-vm-refill-main",
+      "blocks": {
+        "serum": {
+          "type": "product",
+          "settings": {
+            "product": "barrier-serum",
+            "description": "30 ml. A fluid layer before moisturiser."
+          }
+        },
+        "moisturiser": {
+          "type": "product",
+          "settings": {
+            "product": "daily-moisturiser",
+            "description": "50 ml. Smooth on after serum and before tint."
+          }
+        },
+        "frequency": {
+          "type": "question",
+          "settings": {
+            "question": "When should I order another bottle?",
+            "answer": "<p>Check the bottle before it runs low. If you use a different amount day to day, order when you can see how much is left.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "serum",
+        "moisturiser",
+        "frequency"
+      ],
+      "settings": {
+        "demo_imagery": false
+      }
+    }
+  },
+  "order": [
+    "refill-main"
+  ]
+}

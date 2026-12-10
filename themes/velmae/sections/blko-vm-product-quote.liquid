@@ -1,0 +1,38 @@
+{% comment %}Redesign 04/12: "Why we love it" band. Merchant text only.{% endcomment %}
+{% if product != blank %}
+  {% assign quote_found = false %}
+  {% for block in section.blocks %}
+    {% capture in_scope %}{% render 'blko-vm-in-scope', block: block, product: product %}{% endcapture %}
+    {% if block.settings.text != blank %}{% if in_scope == '1' %}{% assign quote = block %}{% assign quote_found = true %}{% break %}{% endif %}{% endif %}
+  {% endfor %}
+  {% if quote_found %}
+    {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+    <section class="blko-vm-pdp-quote blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'espresso' }}" aria-labelledby="VmQuote-{{ section.id }}" {{ quote.shopify_attributes }}>
+      <div class="blko-vm-pdp-wrap">
+        <h2 id="VmQuote-{{ section.id }}">{{ quote.settings.heading | default: 'Why we love it' | escape }}</h2>
+        <blockquote data-vm-reveal="lines"><p>{{ quote.settings.text | escape }}</p></blockquote>
+        {% if quote.settings.attribution != blank %}<p class="blko-vm-pdp-quote-by">{{ quote.settings.attribution | escape }}</p>{% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endif %}
+{% schema %}
+{
+  "name": "Product quote band",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "espresso" }
+  ],
+  "blocks": [{
+    "type": "quote", "name": "Quote",
+    "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Why we love it" },
+      { "type": "textarea", "id": "text", "label": "Quote" },
+      { "type": "text", "id": "attribution", "label": "Who said it" },
+      { "type": "checkbox", "id": "every_product", "label": "Show on every product", "default": false, "info": "Only for text true of every product you sell." },
+      { "type": "product", "id": "only_product", "label": "Or only on this product", "info": "A block with neither option set is not shown." }
+    ]
+  }],
+  "presets": [{ "name": "Product quote band" }]
+}
+{% endschema %}

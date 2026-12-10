@@ -1,0 +1,72 @@
+{{ 'blko-vm-home-signup.css' | asset_url | stylesheet_tag }}
+{% comment %} newsletter-10 native customer form and merchant email app slot. {% endcomment %}
+{% liquid
+  assign form_id = section.id | prepend: 'HomeNewsletter-'
+  assign apps = section.blocks | where: 'type', '@app'
+%}
+<section class="blko-vm-home-signup blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if apps.size > 0 %} data-app-on{% endif %} aria-labelledby="Signup-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-home-signup-layout" data-vm-reveal="up">
+    <header>
+      <h2 class="blko-vm-h2" id="Signup-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <p>{{ section.settings.description | escape }}</p>
+    </header>
+    <div data-blko-own>
+      {% form 'customer', id: form_id, class: 'blko-vm-home-signup-form' %}
+        {% if form.posted_successfully? %}
+          <p role="status" tabindex="-1" autofocus>You’re on the list.</p>
+        {% else %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <label for="Email-{{ section.id }}">Email address</label>
+          <div class="blko-vm-home-signup-field">
+            <input class="blko-vm-input" id="Email-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" value="{{ form.email | escape }}" required{% if form.errors %} aria-invalid="true" aria-describedby="Error-{{ section.id }}" autofocus{% endif %}>
+            {% render 'blko-vm-button', type: 'submit', label: 'Sign up' %}
+          </div>
+          {% if form.errors %}<div id="Error-{{ section.id }}" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+          {% if shop.privacy_policy.url != blank %}<a class="blko-vm-link" href="{{ shop.privacy_policy.url }}">Privacy policy</a>{% endif %}
+        {% endif %}
+      {% endform %}
+    </div>
+    {% for block in apps %}{% render block %}{% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Home sign-up",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Chosen on skin"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description",
+      "default": "Get shade notes, prep tips and news from the counter."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home sign-up"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-10 (d05974ad92)
+
+- velmae: new complete Liquid theme, 94 sections/blocks, 33 page templates
+- seed/: sample products (bath-body, beauty) for a store with 0 products
+
 ## 2026-10-09 (191cb4d6e)
 
 - balm: 210 Liquid sections/blocks, 10 gaps

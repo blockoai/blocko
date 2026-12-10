@@ -1,0 +1,75 @@
+{% comment %} Shade promise: what is covered, as a plain table on desktop and stacked rows on mobile. {% endcomment %}
+{{ 'blko-vm-program-pages.css' | asset_url | stylesheet_tag }}
+{% if section.blocks.size > 0 %}
+  <section class="blko-vm-pp blko-vm-guarantee-cover blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="CoverTitle-{{ section.id }}">
+    <div class="blko-vm-container">
+      <header class="blko-vm-guarantee-cover__head">
+        <h2 class="blko-vm-h2" id="CoverTitle-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+        {% if section.settings.text != blank %}<p class="blko-vm-pp-muted" data-vm-reveal="up">{{ section.settings.text | escape }}</p>{% endif %}
+      </header>
+      <table class="blko-vm-guarantee-cover__table">
+        <caption class="blko-vm-visually-hidden">{{ section.settings.heading | escape }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ section.settings.col_case | escape }}</th>
+            <th scope="col">{{ section.settings.col_outcome | escape }}</th>
+            <th scope="col">{{ section.settings.col_limit | escape }}</th>
+          </tr>
+        </thead>
+        <tbody data-vm-reveal="stagger">
+          {% for block in section.blocks %}
+            <tr class="blko-vm-guarantee-cover__row blko-vm-guarantee-cover__row--{{ block.settings.status }}" {{ block.shopify_attributes }}>
+              <th scope="row">
+                <span class="blko-vm-guarantee-cover__mark" aria-hidden="true"></span>
+                <span>
+                  <span class="blko-vm-guarantee-cover__case">{{ block.settings.case | escape }}</span>
+                  <span class="blko-vm-small blko-vm-guarantee-cover__status">
+                    {%- case block.settings.status -%}
+                      {%- when 'partial' -%}Covered with conditions
+                      {%- when 'not' -%}Not covered
+                      {%- else -%}Covered
+                    {%- endcase -%}
+                  </span>
+                </span>
+              </th>
+              <td data-label="{{ section.settings.col_outcome | escape }}">{{ block.settings.outcome | escape }}</td>
+              <td data-label="{{ section.settings.col_limit | escape }}">{{ block.settings.limit | escape }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if section.settings.footnote != blank %}<p class="blko-vm-small blko-vm-guarantee-cover__foot">{{ section.settings.footnote | escape }}</p>{% endif %}
+    </div>
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Promise coverage",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What's covered" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "col_case", "label": "First column", "default": "If" },
+    { "type": "text", "id": "col_outcome", "label": "Second column", "default": "What we do" },
+    { "type": "text", "id": "col_limit", "label": "Third column", "default": "Time limit" },
+    { "type": "text", "id": "footnote", "label": "Footnote" }
+  ],
+  "blocks": [
+    {
+      "type": "case",
+      "name": "Case",
+      "settings": [
+        { "type": "text", "id": "case", "label": "Case", "default": "Case" },
+        { "type": "select", "id": "status", "label": "Status", "default": "covered", "options": [
+          { "value": "covered", "label": "Covered" },
+          { "value": "partial", "label": "Covered with conditions" },
+          { "value": "not", "label": "Not covered" }
+        ] },
+        { "type": "text", "id": "outcome", "label": "What happens" },
+        { "type": "text", "id": "limit", "label": "Time limit" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Promise coverage" }]
+}
+{% endschema %}

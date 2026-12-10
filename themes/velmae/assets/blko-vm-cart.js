@@ -1,0 +1,346 @@
+const cartHeaders = { Accept: 'application/json' };
+let mutation = Promise.resolve();
+
+if (!customElements.get('blko-vm-bag')) {
+  customElements.define('blko-vm-bag', class extends HTMLElement {
+    #listeners;
+    #refresh;
+    #busy = false;
+    #stale = false;
+
+    connectedCallback() {
+      if (this.#listeners) return;
+      this.#listeners = new AbortController();
+      const options = { signal: this.#listeners.signal };
+      this.#enhance();
+      this.addEventListener('click', this.#click, options);
+      this.addEventListener('change', this.#change, options);
+      this.querySelector('dialog')?.addEventListener('close', () => {
+        this.#status('');
+        this.removeAttribute('data-vm-settled');
+      }, options);
+      this.addEventListener('submit', this.#submit, options);
+      document.addEventListener('blko:cart:updated', this.#updated, options);
+      if (this.dataset.bagMode === 'page') this.#initialCart(options.signal);
+    }
+
+    disconnectedCallback() {
+      this.#listeners?.abort();
+      this.#listeners = undefined;
+      this.#refresh?.abort();
+    }
+
+    get #active() {
+      return this.dataset.bagMode === 'page' || this.querySelector('dialog')?.open;
+    }
+
+    async #initialCart(signal) {
+      try {
+        const response = await fetch(this.dataset.root + 'cart.js', { headers: cartHeaders, signal });
+        if (response.ok && !signal.aborted && !this.#busy) {
+          const cart = await response.json();
+          if (!signal.aborted && !this.#busy) this.#updated({ detail: cart });
+        }
+      } catch {
+        // The native bag remains available.
+      }
+    }
+
+    #enhance() {
+      this.dataset.bagReady = '';
+      this.querySelectorAll('[data-bag-action][hidden], [data-bag-js][hidden]').forEach(node => { node.hidden = false; });
+    }
+
+    #status(message, error = false) {
+      const status = this.querySelector('[data-bag-status]');
+      status.textContent = message;
+      status.dataset.error = String(error);
+    }
+
+    async #post(endpoint, body) {
+      const response = await fetch(this.dataset.root + 'cart/' + endpoint + '.js', {
+        method: 'POST',
+        headers: { ...cartHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.description || result.message || 'Your bag could not be updated.');
+      return result;
+    }
+
+    async #cart() {
+      const response = await fetch(this.dataset.root + 'cart.js', { headers: cartHeaders, cache: 'no-store' });
+      if (!response.ok) throw new Error('Your bag could not be refreshed.');
+      return response.json();
+    }
+
+    #publish(cart) {
+      document.dispatchEvent(new CustomEvent('blko:cart:updated', { detail: { ...cart, source: this } }));
+    }
+
+    #updated = ({ detail }) => {
+      if (!this.#active || this.#busy || detail?.source === this) return;
+      this.#stale = true;
+      this.#render(detail).then(rendered => {
+        if (rendered && this.#invalidGift()) this.#run(async () => '', { focus: '[data-bag-status]' });
+      }).catch(error => { if (error.name !== 'AbortError') this.#status(error.message, true); });
+    };
+
+    #invalidGift() {
+      return this.querySelector('[data-bag-gift][data-gift-remove="true"]')?.dataset.giftKey;
+    }
+
+    async #render(cart, focus, owned = false) {
+      this.#refresh?.abort();
+      const controller = new AbortController();
+      this.#refresh = controller;
+      const url = new URL(location.href);
+      url.searchParams.set('sections', this.dataset.section);
+      // DIGENT 07/12: no Accept: application/json here. On /cart or a product URL Shopify then answers with the cart or product JSON instead of the rendered sections.
+      const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+      if (!response.ok) throw new Error('Your bag could not be refreshed. Reload this page to try again.');
+      const sections = await response.json();
+      const fragment = new DOMParser().parseFromString(sections[this.dataset.section] || '', 'text/html');
+      const content = fragment.querySelector('[data-bag-content]');
+      if (!content) throw new Error('Your bag could not be refreshed. Reload this page to try again.');
+      if (controller.signal.aborted || !this.isConnected || (this.#busy && !owned)) return false;
+      const old = this.querySelector('[data-bag-content]');
+      const active = old.contains(document.activeElement) ? document.activeElement : null;
+      const focusedId = active?.id;
+      if (!owned) {
+        old.querySelectorAll('input:not([type="hidden"]):not([type="radio"]), select, textarea').forEach(control => {
+          const replacement = control.id && content.querySelector('#' + CSS.escape(control.id));
+          if (!replacement || control.closest('[data-key]')?.dataset.key !== replacement.closest('[data-key]')?.dataset.key) return;
+          if (control instanceof HTMLSelectElement) {
+            const defaultOption = [...control.options].find(option => option.defaultSelected) || control.options[0];
+            if (control.value !== defaultOption?.value && [...replacement.options].some(option => option.value === control.value && !option.disabled)) {
+              replacement.value = control.value;
+            }
+          } else if (control.value !== control.defaultValue) {
+            replacement.value = control.value;
+          }
+          if (control.closest('details')?.open && replacement.closest('details')) replacement.closest('details').open = true;
+        });
+      }
+      const app = old.querySelector('[data-app-on]');
+      if (app && content.querySelector('[data-app-on]')) content.querySelector('[data-app-on]').replaceWith(app);
+      if (this.querySelector('dialog')?.open) this.setAttribute('data-vm-settled', '');
+      content.querySelectorAll('[data-vm-reveal]').forEach(node => node.classList.add('vm-in'));
+      old.replaceWith(content);
+      window.blkoVmMotion?.scan(content);
+      this.#enhance();
+      this.#stale = false;
+      this.dataset.bagSynced = '';
+      if (!owned && cart?.item_count === 0) this.#status('');
+      if (focus || active) {
+        const target = (focus && this.querySelector(focus))
+          || (focusedId && this.querySelector('#' + CSS.escape(focusedId)))
+          || this.querySelector('[data-bag-status]');
+        if (target.matches('[data-bag-status]')) target.tabIndex = -1;
+        const disclosure = target.closest('details');
+        if (disclosure) disclosure.open = true;
+        target.focus({ preventScroll: true });
+      }
+      return true;
+    }
+
+    #run(operation, { focus = '[data-bag-status]', addingGift = false } = {}) {
+      if (this.#busy) return;
+      this.#refresh?.abort();
+      this.#busy = true;
+      this.setAttribute('aria-busy', 'true');
+      this.#status('Updating your bag…');
+      const task = mutation.then(async () => {
+        let message;
+        let failure;
+        try {
+          message = await operation();
+        } catch (error) {
+          failure = error;
+        }
+        this.#stale = true;
+        let cart = await this.#cart();
+        await this.#render(cart, focus, true);
+        const invalidGift = this.#invalidGift();
+        if (invalidGift) {
+          const line = cart.items.find(item => item.key === invalidGift);
+          if (addingGift && line?.final_line_price > 0 && !failure) {
+            failure = new Error('This sample could not be added for free.');
+          }
+          this.#stale = true;
+          cart = await this.#post('change', { id: invalidGift, quantity: 0 });
+          await this.#render(cart, focus, true);
+        }
+        this.#publish(cart);
+        if (failure) throw failure;
+        this.#status(message || 'Bag updated.');
+      });
+      mutation = task.catch(() => {});
+      task.catch(error => this.#status(error.message, true)).finally(() => {
+        this.#busy = false;
+        this.removeAttribute('aria-busy');
+      });
+    }
+
+    async #swap(line) {
+      const id = line.querySelector('[data-bag-shade]').value;
+      if (line.dataset.variant === id) return 'This shade is already in your bag.';
+      const cart = await this.#cart();
+      const original = cart.items.find(item => item.key === line.dataset.key);
+      if (!original) throw new Error('This item has changed. Choose your shade again.');
+      const properties = original.properties || {};
+      const item = { id, quantity: original.quantity, properties };
+      if (line.dataset.sellingPlan) item.selling_plan = line.dataset.sellingPlan;
+      const added = (await this.#post('add', { items: [item] })).items[0];
+      try {
+        const afterAdd = await this.#cart();
+        const source = afterAdd.items.find(current => current.key === original.key)
+          || afterAdd.items.find(current => current.variant_id === original.variant_id
+            && (current.selling_plan_allocation?.selling_plan.id || null) === (original.selling_plan_allocation?.selling_plan.id || null)
+            && JSON.stringify(current.properties || {}) === JSON.stringify(properties));
+        if (!source || source.quantity !== original.quantity) throw new Error('Your bag changed while the shade was being updated.');
+        await this.#post('change', { id: source.key, quantity: 0 });
+      } catch (error) {
+        try {
+          const afterError = await this.#cart();
+          const replacement = afterError.items.find(current => current.key === added.key);
+          if (replacement) await this.#post('change', { id: added.key, quantity: Math.max(0, replacement.quantity - original.quantity) });
+        } catch {
+          throw new Error('The shade change could not be completed. Check both lines in your bag.');
+        }
+        throw error;
+      }
+      return 'Shade updated.';
+    }
+
+    #click = event => {
+      const button = event.target.closest('[data-bag-step], [data-bag-remove], [data-bag-swap], [data-bag-code-remove]');
+      if (!button || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (this.#busy) return;
+      const line = button.closest('[data-bag-line]');
+      if (button.hasAttribute('data-bag-remove')) {
+        this.#run(async () => {
+          await this.#post('change', { id: line.dataset.key, quantity: 0 });
+          return 'Item removed.';
+        });
+      } else if (button.hasAttribute('data-bag-step')) {
+        const input = line.querySelector('input[type="number"]');
+        const quantity = Math.max(0, Number(input.value) + Number(button.dataset.bagStep));
+        this.#run(async () => {
+          await this.#post('change', { id: line.dataset.key, quantity });
+          return 'Quantity updated.';
+        }, { focus: '[data-index="' + line.dataset.index + '"] input[type="number"]' });
+      } else if (button.hasAttribute('data-bag-swap')) {
+        this.#run(() => this.#swap(line), { focus: '[data-index="' + line.dataset.index + '"] summary' });
+      } else {
+        this.#run(async () => {
+          const codes = await this.#codes();
+          await this.#post('update', { discount: codes.filter(code => code.toLowerCase() !== button.dataset.bagCodeRemove.toLowerCase()).join(',') });
+          return 'Discount code removed.';
+        }, { focus: '[name="code"]' });
+      }
+    };
+
+    #change = event => {
+      const input = event.target;
+      if (input.matches('[data-bag-plan]') && !this.#busy) {
+        const line = input.closest('[data-bag-line]');
+        const quantity = Number(line.querySelector('[name="updates[]"]').value);
+        this.#run(async () => {
+          await this.#post('change', { id: line.dataset.key, quantity, selling_plan: input.value || null });
+          return input.value ? 'Delivery plan updated.' : 'Changed to a one-time purchase.';
+        }, { focus: '[data-index="' + line.dataset.index + '"] [data-bag-plan]' });
+        return;
+      }
+      if (!input.matches('input[name="updates[]"][type="number"]') || this.#busy || !input.reportValidity()) return;
+      const line = input.closest('[data-bag-line]');
+      if (input.value === input.defaultValue) return;
+      this.#run(async () => {
+        await this.#post('change', { id: line.dataset.key, quantity: Number(input.value) });
+        return 'Quantity updated.';
+      }, { focus: '#' + CSS.escape(input.id) });
+    };
+
+    async #codes() {
+      return ((await this.#cart()).discount_codes || []).filter(code => code.applicable).map(code => code.code);
+    }
+
+    #submit = event => {
+      const form = event.target;
+      const action = form.dataset.bagAction;
+      if (!action || event.defaultPrevented) return;
+      const checkout = event.submitter?.name === 'checkout';
+      if (checkout && !this.#busy && !this.#stale && !this.#invalidGift()) return;
+      event.preventDefault();
+      if (this.#busy) return;
+      if (checkout) {
+        this.#run(async () => 'Please review your updated bag before checking out.');
+        return;
+      }
+      const data = new FormData(form);
+      if (action === 'quantities') {
+        if (event.submitter?.name === 'save-note') {
+          this.#run(async () => {
+            await this.#post('update', { note: data.get('note') });
+            return 'Order note saved.';
+          }, { focus: '[name="note"]' });
+          return;
+        }
+        const updates = Object.fromEntries([...form.querySelectorAll('[data-bag-line]')].map(line => [
+          line.dataset.key, Number(line.querySelector('[name="updates[]"]').value)
+        ]));
+        this.#run(async () => {
+          const note = data.get('note');
+          await this.#post('update', note === null ? { updates } : { updates, note });
+          return 'Quantities updated.';
+        });
+      } else if (action === 'gift') {
+        this.#run(async () => {
+          const cart = await this.#cart();
+          if (cart.items.some(item => item.properties?._blko_vm_sample === '1')) return 'A sample is already in your bag.';
+          if (cart.items_subtotal_price < Number(form.dataset.giftMinimum)) throw new Error('Your bag no longer qualifies for a sample.');
+          await this.#post('add', { items: [{ id: data.get('variant'), quantity: 1, properties: { _blko_vm_sample: '1' } }] });
+          return 'Sample shade added.';
+        }, { addingGift: true });
+      } else if (action === 'pairing') {
+        this.#run(async () => {
+          await this.#post('add', { items: [{ id: data.get('id'), quantity: 1 }] });
+          return 'Added to your bag.';
+        });
+      } else if (action === 'code') {
+        const code = data.get('code').trim();
+        if (!code || code.includes(',')) return this.#status('Enter one discount code.', true);
+        this.#run(async () => {
+          const codes = (await this.#codes()).filter(existing => existing.toLowerCase() !== code.toLowerCase());
+          const cart = await this.#post('update', { discount: [...codes, code].join(',') });
+          if (!cart.discount_codes?.some(result => result.applicable && result.code.toLowerCase() === code.toLowerCase())) {
+            throw new Error('This code does not apply to your bag.');
+          }
+          return 'Discount code applied.';
+        }, { focus: '[name="code"]' });
+      }
+    };
+  });
+}
+
+// Count tick: when a bag count changes, the digit rises softly into place (CSS in blko-vm-cart.css).
+if (!window.blkoVmCountTick) {
+  window.blkoVmCountTick = true;
+  const seen = new WeakMap();
+  const remember = () => document.querySelectorAll('[data-cart-count]').forEach(node => seen.set(node, node.textContent.trim()));
+  const tick = () => requestAnimationFrame(() => {
+    document.querySelectorAll('[data-cart-count]').forEach(node => {
+      const value = node.textContent.trim();
+      if (seen.has(node) && seen.get(node) !== value) {
+        node.classList.remove('blko-vm-count-tick');
+        void node.offsetWidth;
+        node.classList.add('blko-vm-count-tick');
+      }
+      seen.set(node, value);
+    });
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', remember, { once: true });
+  else remember();
+  document.addEventListener('blko:cart:updated', tick);
+}

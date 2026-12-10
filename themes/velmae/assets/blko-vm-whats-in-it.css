@@ -1,0 +1,35 @@
+.blko-vm-whats-in-it { padding-block: clamp(28px, 6vw, 88px); }
+.blko-vm-ingredients-header { display: grid; grid-template-columns: minmax(0,1fr); align-items: end; overflow: hidden; background: var(--color-bg-alt); }
+.blko-vm-ingredients-title {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  width: min(100%, 475px);
+  box-sizing: border-box;
+  padding: clamp(24px, 4vw, 58px);
+  background: var(--color-bg-alt);
+}
+.blko-vm-ingredients-header h1 { margin: 0; }
+.blko-vm-ingredients-header:not(:has(img)) { grid-template-columns: 1fr; }
+.blko-vm-ingredients-header p { max-width: 27ch; }
+.blko-vm-ingredients-header img { grid-area: 1 / 1; display: block; width: 100%; height: auto; aspect-ratio: 2.45; object-fit: cover; object-position: 64% 52%; }
+.blko-vm-ingredients-commitments { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); background: var(--color-bg-alt); margin-block: clamp(24px, 6vw, 88px); }
+.blko-vm-ingredients-commitments > div { padding: clamp(14px, 2.6vw, 34px); }
+.blko-vm-ingredients-commitments h2 { margin: 0 0 8px; }
+.blko-vm-ingredients-commitments p { margin: 0; }
+.blko-vm-ingredients-commitments > div:first-child { border-inline-start: 0; }
+.blko-vm-ingredients-directory { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.blko-vm-ingredients-directory article { display: flex; align-items: flex-start; background: var(--color-card); }
+.blko-vm-ingredients-directory img { width: 34%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.blko-vm-ingredients-directory article > div { flex: 1; min-width: 0; padding: clamp(14px, 2vw, 28px); }
+.blko-vm-ingredients-directory h3 { margin: 0; }
+.blko-vm-ingredients-directory dt { font-weight: 600; }
+.blko-vm-ingredients-directory dd { margin: 0 0 8px; }
+.blko-vm-ingredients-directory dl:empty { display: none; }
+.blko-vm-ingredients-directory summary { padding-block: 10px; cursor: pointer; }
+@media (max-width: 779px) {
+  .blko-vm-ingredients-title, .blko-vm-ingredients-header img { grid-area: auto; }
+  .blko-vm-ingredients-header img { aspect-ratio: 1.45; }
+  .blko-vm-ingredients-header, .blko-vm-ingredients-directory { grid-template-columns: 1fr; }
+  .blko-vm-ingredients-commitments { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}

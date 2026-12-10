@@ -1,0 +1,132 @@
+{{ 'blko-vm-pro.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign requirements = section.blocks | where: 'type', 'requirement'
+  assign questions = section.blocks | where: 'type', 'question'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+  assign anchor = section.settings.anchor | default: section.id | handleize
+  assign form_id = 'ProApply-' | append: section.id
+  assign roles = section.settings.roles | split: ','
+-%}
+<section class="blko-vm-pro-apply blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="ApplyHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-pro-apply__grid">
+    <div class="blko-vm-pro-apply__info">
+      <h2 class="blko-vm-h2" id="ApplyHeading-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<div class="blko-vm-pro-rte" data-vm-reveal="up">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if requirements.size > 0 -%}
+        <h3 class="blko-vm-label blko-vm-pro-apply__sub">{{ section.settings.requirements_heading | escape }}</h3>
+        <ul class="blko-vm-pro-apply__needs" role="list" data-vm-reveal="stagger">
+          {%- for block in requirements -%}
+            {%- if block.settings.text != blank -%}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if questions.size > 0 -%}
+        <h3 class="blko-vm-label blko-vm-pro-apply__sub">{{ section.settings.questions_heading | escape }}</h3>
+        <div class="blko-vm-pro-apply__faq">
+          {%- for block in questions -%}
+            {%- if block.settings.question != blank -%}
+              <details {{ block.shopify_attributes }}>
+                <summary><span>{{ block.settings.question | escape }}</span>{% render 'blko-vm-icon', name: 'chevron' %}</summary>
+                <div class="blko-vm-pro-rte">{{ block.settings.answer }}</div>
+              </details>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="blko-vm-pro-apply__panel" data-vm-reveal="up">
+      {%- if app_blocks.size > 0 -%}
+        <div data-app-on>{%- for block in app_blocks -%}{% render block %}{%- endfor -%}</div>
+      {%- else -%}
+        {% form 'contact', id: form_id, class: 'blko-vm-pro-form' %}
+          <h3 class="blko-vm-h3">{{ section.settings.form_heading | escape }}</h3>
+          {%- if form.posted_successfully? -%}
+            <p class="blko-vm-pro-form__state" role="status" data-state="success" tabindex="-1">{{ section.settings.success | escape }}</p>
+          {%- else -%}
+            {%- if form.errors -%}
+              <div class="blko-vm-pro-form__state" role="alert" data-state="error">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <input type="hidden" name="contact[Form]" value="{{ section.settings.form_name | escape }}">
+            <div class="blko-vm-pro-form__row">
+              <label>
+                <span>Full name</span>
+                <input class="blko-vm-input" type="text" name="contact[name]" autocomplete="name" required value="{{ form.name | default: customer.name | escape }}">
+              </label>
+              <label>
+                <span>Email</span>
+                <input class="blko-vm-input" type="email" name="contact[email]" autocomplete="email" required spellcheck="false" value="{{ form.email | default: customer.email | escape }}">
+              </label>
+            </div>
+            <div class="blko-vm-pro-form__row">
+              {%- if roles.size > 0 -%}
+                <label>
+                  <span>{{ section.settings.role_label | escape }}</span>
+                  <select class="blko-vm-input" name="contact[{{ section.settings.role_label | escape }}]" required>
+                    <option value="">Choose one</option>
+                    {%- for role in roles -%}{%- assign role_name = role | strip -%}{%- if role_name != blank -%}<option>{{ role_name | escape }}</option>{%- endif -%}{%- endfor -%}
+                  </select>
+                </label>
+              {%- endif -%}
+              <label>
+                <span>City</span>
+                <input class="blko-vm-input" type="text" name="contact[City]" autocomplete="address-level2">
+              </label>
+            </div>
+            <label>
+              <span>Portfolio or social link</span>
+              <input class="blko-vm-input" type="url" name="contact[Portfolio]" inputmode="url" placeholder="https://">
+            </label>
+            <label>
+              <span>{{ section.settings.message_label | escape }}</span>
+              <textarea class="blko-vm-input" name="contact[body]" rows="4">{{ form.body | escape }}</textarea>
+            </label>
+            {%- if section.settings.consent != blank -%}
+              <label class="blko-vm-pro-form__check">
+                <input type="checkbox" name="contact[Consent]" value="Yes" required>
+                <span>{{ section.settings.consent | escape }}</span>
+              </label>
+            {%- endif -%}
+            <button class="blko-vm-button" type="submit">{{ section.settings.submit_label | escape }}</button>
+            {%- if section.settings.note != blank -%}<p class="blko-vm-small">{{ section.settings.note | escape }}</p>{%- endif -%}
+          {%- endif -%}
+        {% endform %}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Pro application",
+  "tag": "div",
+  "class": "blko-vm-pro-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "apply" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Apply" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "requirements_heading", "label": "Requirements heading", "default": "What we ask for" },
+    { "type": "text", "id": "questions_heading", "label": "Questions heading", "default": "Questions" },
+    { "type": "header", "content": "Form" },
+    { "type": "paragraph", "content": "Applications arrive as contact form messages. Add an app block to use an app form instead." },
+    { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Your details" },
+    { "type": "text", "id": "form_name", "label": "Form name in the message", "default": "Pro application" },
+    { "type": "text", "id": "role_label", "label": "Role field label", "default": "Your work" },
+    { "type": "text", "id": "roles", "label": "Role choices", "info": "Separate with commas.", "default": "Makeup artist, Esthetician, Salon or spa, Other" },
+    { "type": "text", "id": "message_label", "label": "Message label", "default": "Tell us about your work" },
+    { "type": "text", "id": "consent", "label": "Consent line", "info": "Leave empty to hide the checkbox." },
+    { "type": "text", "id": "submit_label", "label": "Button label", "default": "Send application" },
+    { "type": "text", "id": "success", "label": "Success message", "default": "Thanks. Your application has been sent." },
+    { "type": "text", "id": "note", "label": "Note under the button" }
+  ],
+  "blocks": [
+    { "type": "requirement", "name": "Requirement", "settings": [ { "type": "text", "id": "text", "label": "Text" } ] },
+    { "type": "question", "name": "Question", "settings": [
+      { "type": "text", "id": "question", "label": "Question" },
+      { "type": "richtext", "id": "answer", "label": "Answer" }
+    ] },
+    { "type": "@app" }
+  ],
+  "presets": [{ "name": "Pro application" }]
+}
+{% endschema %}

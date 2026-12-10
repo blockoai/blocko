@@ -1,0 +1,27 @@
+{% comment %} Functional contract: account-36 and login-32. {% endcomment %}
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-customer-care.css' | asset_url | stylesheet_tag }}
+
+<section class="blko-vm-p7 blko-vm-care blko-vm-p7--login-reset blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+<div class="blko-vm-container blko-vm-p7-login-layout">
+<div class="blko-vm-p7-login-copy"><h1 class="blko-vm-h1" data-vm-reveal="lines">Choose a new password</h1><p>Enter and confirm the password you want to use next.</p>{% form 'reset_customer_password' %}
+{% if form.errors != blank %}<div class="blko-vm-p7-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+<label class="blko-vm-p7-field" for="{{ section.id }}-customer-password">New password<input class="blko-vm-input" id="{{ section.id }}-customer-password" name="customer[password]" type="password" autocomplete="new-password" required></label><label class="blko-vm-p7-field" for="{{ section.id }}-customer-password-confirmation">Confirm password<input class="blko-vm-input" id="{{ section.id }}-customer-password-confirmation" name="customer[password_confirmation]" type="password" autocomplete="new-password" required></label>
+<button class="blko-vm-button" type="submit">Reset password</button>
+{% endform %}</div>
+<aside class="blko-vm-care-aside" data-vm-reveal="up"><h2 class="blko-vm-h2">Back to your account</h2><p>Once your password is updated, you can check orders and find the shades you bought.</p><p>Need a fresh reset email? <a class="blko-vm-link" href="{{ routes.account_login_url }}">Back to sign in</a></p></aside>
+</div>
+</section>
+{% schema %}
+{
+  "name": "Choose a new password",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    }
+  ]
+}
+{% endschema %}

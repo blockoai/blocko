@@ -1,0 +1,15 @@
+.blko-vm-home-signup { background: var(--color-bg-alt); }
+.blko-vm-home-signup-layout { display: grid; grid-template-columns: 1fr minmax(0, 1fr); gap: clamp(20px, 6vw, 88px); align-items: center; }
+.blko-vm-home-signup-layout h2 { margin: 0; }
+.blko-vm-home-signup-layout p { margin: 12px 0 0; }
+.blko-vm-home-signup-form label { display: block; margin-bottom: 6px; }
+.blko-vm-home-signup-field { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+.blko-vm-home-signup-field .blko-vm-input { flex: 1; min-width: 0; }
+.blko-vm-home-signup-form .blko-vm-link { color: inherit; font-size: 14px; }
+.blko-vm-home-signup-form [role="alert"] { color: var(--color-error); }
+@media (max-width: 749px) {
+  .blko-vm-home-signup-layout { grid-template-columns: 1fr; }
+}
+.blko-vm-home-signup-layout h2 { font: 400 clamp(38px, 3.4vw, 52px)/1 var(--blko-vm-font-heading); }
+.blko-vm-home-signup-layout header p { color: var(--color-text-muted); max-width: 40ch; }
+.blko-vm-home-signup-form [role="status"] { font: 400 28px/1.2 var(--blko-vm-font-heading); }

@@ -1,0 +1,14 @@
+{%- doc -%}
+  Returns an image URL: variant media, else product media (library block: no bundled demo photos).
+  @param {product} product - Product whose media is requested
+  @param {variant} [variant] - Selected variant
+  @param {number} [width] - Requested Shopify CDN image width
+{%- enddoc -%}
+{%- liquid
+  assign image_width = width | default: 720
+  if variant.featured_image != blank
+    echo variant.featured_image | image_url: width: image_width
+  elsif product.featured_image != blank
+    echo product.featured_image | image_url: width: image_width
+  endif
+-%}

@@ -1,0 +1,283 @@
+{% comment %}Function source: reviews-56 app-owned reviews shell, redesign layout 04/12. The average and count come only from the standard review metafields. Written reviews come from the reviews app block; without one, the section can list reviews from the product metafield custom.review_list (JSON). FIX3 04/12: the empty state shows only when the count is zero, so it never contradicts the header. R2 04/12: "Write a review" goes only to the merchant's review link or the app block; the contact page fallback is labelled "Tell us how it wore". REVIEWS2 07/12: for the metafield list only (an app block renders its own UI): a thumb of the reviewed shade (variant image, else product image), customer photos from review.photos (list of image URLs) as a strip above the list and thumbs in each review, opening a lightbox; shade and skin type chips, sort, Helpful. With the demo switch on and no review photos, review N (1-8) shows blko-vm-ugc-N.webp once that theme file exists; nothing shows until then.{% endcomment %}
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value
+  assign count = product.metafields.reviews.rating_count.value | plus: 0
+  assign list = product.metafields.custom.review_list.value
+  assign list_size = 0
+  if section.blocks.size == 0 and list != blank
+    assign list_size = list.size
+  endif
+  assign show = false
+  if product != blank
+    if section.blocks.size > 0 or list_size > 0 or count > 0 or section.settings.show_empty
+      assign show = true
+    endif
+  endif
+  assign page_size = section.settings.page_size | default: 4
+-%}
+{% if show %}
+  {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+  {% if list_size > 0 %}
+    {{ 'blko-vm-product-reviews.css' | asset_url | stylesheet_tag }}
+    <script type="module" src="{{ 'blko-vm-product-reviews.js' | asset_url }}"></script>
+    {% if section.settings.demo %}<script type="module" src="{{ 'blko-vm-demo-slot.js' | asset_url }}"></script>{% endif %}
+  {% endif %}
+  {%- liquid
+    assign review_link = ''
+    assign review_label = section.settings.empty_label
+    if section.settings.empty_link != blank
+      assign review_link = section.settings.empty_link
+    elsif section.blocks.size > 0
+      assign review_link = '#VmReviewsApp-' | append: section.id
+    elsif pages.contact != blank
+      assign review_link = pages.contact.url
+      assign review_label = section.settings.contact_label | default: 'Share your feedback'
+    endif
+    assign scale = rating.scale_max | default: 5 | plus: 0
+    if scale <= 0
+      assign scale = 5
+    endif
+    assign has_shades = false
+    if product.has_only_default_variant == false and product.variants.size > 1
+      assign has_shades = true
+    endif
+  -%}
+  <section id="VmProductReviews" class="blko-vm-pdp-section blko-vm-pdp-reviews blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" aria-labelledby="VmReviewsTitle-{{ section.id }}">
+    <div class="blko-vm-pdp-wrap">
+      <div class="blko-vm-pdp-reviews-head">
+        <div>
+          <h2 id="VmReviewsTitle-{{ section.id }}" class="blko-vm-pdp-heading" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h2>
+          {% if section.settings.intro != blank %}<p class="blko-vm-pdp-lead">{{ section.settings.intro | escape }}</p>{% endif %}
+        </div>
+        {% if rating.rating != blank and count > 0 %}
+          <div class="blko-vm-pdp-reviews-score">
+            <strong aria-hidden="true">{{ rating.rating | plus: 0 | round: 1 }}</strong>
+            <span>{% render 'blko-vm-rating', product: product, hide_count: true %}<span aria-hidden="true">{{ count }} {% if count == 1 %}review{% else %}reviews{% endif %}</span></span>
+            {% if review_link != blank %}<a class="blko-vm-button blko-vm-button--outline" href="{{ review_link }}">{{ review_label | escape }}</a>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      {% if section.blocks.size > 0 %}
+        {% for block in section.blocks %}<div class="blko-vm-pdp-reviews-app"{% if forloop.first %} id="VmReviewsApp-{{ section.id }}"{% endif %} data-app-on {{ block.shopify_attributes }}>{% render block %}</div>{% endfor %}
+      {% elsif list_size > 0 %}
+        {%- liquid
+          assign shade_values = ''
+          assign skin_values = ''
+          assign has_photos = false
+          for review in list
+            if has_shades and review.shade != blank
+              assign shade_values = shade_values | append: review.shade | append: '|'
+            endif
+            if review.skin != blank
+              assign skin_values = skin_values | append: review.skin | append: '|'
+            endif
+            if review.photos != blank
+              assign has_photos = true
+            endif
+          endfor
+          assign shade_values = shade_values | split: '|' | uniq | sort_natural
+          assign skin_values = skin_values | split: '|' | uniq | sort_natural
+          assign demo_photos = false
+          assign demo_shipped = ''
+          if has_photos == false and section.settings.demo
+            for n in (1..8)
+              assign file = 'blko-vm-ugc-' | append: n | append: '.webp'
+              capture shipped
+                render 'blko-vm-demo-file', file: file
+              endcapture
+              if shipped == '1'
+                assign demo_shipped = demo_shipped | append: ',' | append: n
+              endif
+            endfor
+            assign demo_shipped = demo_shipped | remove_first: ',' | split: ','
+            if demo_shipped.size >= 3
+              assign demo_photos = true
+            endif
+          endif
+        -%}
+        <blko-vm-reviews data-page-size="{{ page_size }}">
+          {%- if has_photos -%}
+            <ul class="blko-vm-reviews-strip" role="list" aria-label="Customer photos">
+              {%- for review in list -%}
+                {%- assign r = forloop.index -%}
+                {%- for photo in review.photos limit: 3 -%}
+                  <li><button type="button" class="blko-vm-reviews-photo" data-review-open="{{ r }}-{{ forloop.index }}" aria-label="Photo from {{ review.name | escape }}"><img src="{{ photo | escape }}" alt="" width="160" height="200" loading="lazy"></button></li>
+                {%- endfor -%}
+              {%- endfor -%}
+            </ul>
+          {%- elsif demo_photos -%}
+            <blko-vm-demo-slot data-min="3"><template>
+              <ul class="blko-vm-reviews-strip" role="list" aria-label="Customer photos">
+                {%- for review in list limit: 8 -%}
+                  {%- assign n = forloop.index | append: '' -%}
+                  {%- unless demo_shipped contains n -%}{%- continue -%}{%- endunless -%}
+                  {%- assign file = 'blko-vm-ugc-' | append: forloop.index | append: '.webp' | asset_url -%}
+                  <li data-slot-item><button type="button" class="blko-vm-reviews-photo" data-review-open="{{ forloop.index }}-1" aria-label="Photo from {{ review.name | escape }}"><img data-slot-file="{{ file }}" alt="" width="160" height="200"></button></li>
+                {%- endfor -%}
+              </ul>
+            </template></blko-vm-demo-slot>
+          {%- endif -%}
+          <div class="blko-vm-reviews-tools">
+            {%- if shade_values.size > 1 or skin_values.size > 1 -%}
+              <div class="blko-vm-reviews-filters">
+                {%- if shade_values.size > 1 -%}
+                  <div class="blko-vm-reviews-chips" role="group" aria-label="Filter by shade">
+                    <span class="blko-vm-reviews-chips-label" aria-hidden="true">Shade</span>
+                    {%- for value in shade_values -%}<button type="button" class="blko-vm-reviews-chip" data-review-filter="shade" data-value="{{ value | escape }}" aria-pressed="false">{{ value | escape }}</button>{%- endfor -%}
+                  </div>
+                {%- endif -%}
+                {%- if skin_values.size > 1 -%}
+                  <div class="blko-vm-reviews-chips" role="group" aria-label="Filter by skin type">
+                    <span class="blko-vm-reviews-chips-label" aria-hidden="true">Skin type</span>
+                    {%- for value in skin_values -%}<button type="button" class="blko-vm-reviews-chip" data-review-filter="skin" data-value="{{ value | escape }}" aria-pressed="false">{{ value | escape }}</button>{%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+            <label class="blko-vm-reviews-sort">
+              <span>Sort</span>
+              <select data-review-sort>
+                <option value="recent">Most recent</option>
+                <option value="highest">Highest rated</option>
+                <option value="lowest">Lowest rated</option>
+                <option value="photos">With photos</option>
+              </select>
+            </label>
+          </div>
+          <ol class="blko-vm-pdp-review-list" role="list" data-vm-reveal="settle">
+            {% for review in list %}
+              {%- liquid
+                assign r = forloop.index
+                assign r_text = r | append: ''
+                assign stars = review.rating | plus: 0
+                assign review_scale = review.scale_max | default: scale | plus: 0
+                if review_scale <= 0
+                  assign review_scale = scale
+                endif
+                assign fill = stars | times: 100.0 | divided_by: review_scale | round: 1
+                assign has_worn = false
+                assign thumb = product.featured_image
+                if thumb == blank
+                  assign thumb = product.media.first.preview_image
+                endif
+                if has_shades and review.shade != blank
+                  assign worn = product.variants | where: 'title', review.shade | first
+                  if worn
+                    assign has_worn = true
+                    if worn.featured_image != blank
+                      assign thumb = worn.featured_image
+                    endif
+                  endif
+                endif
+                assign helpful = review.helpful | plus: 0
+              -%}
+              <li class="blko-vm-pdp-review" data-review="{{ r }}" data-rating="{{ stars }}" data-date="{{ review.date | escape }}" data-shade="{% if has_shades %}{{ review.shade | escape }}{% endif %}" data-skin="{{ review.skin | escape }}"{% if forloop.index > page_size %} data-later{% endif %}>
+                <div class="blko-vm-pdp-review-who">
+                  <p class="blko-vm-pdp-review-name">{{ review.name | escape }}</p>
+                  <div class="blko-vm-reviews-worn">
+                    {%- if thumb != blank -%}
+                      {{ thumb | image_url: width: 120 | image_tag: width: 48, height: 60, loading: 'lazy', alt: '', class: 'blko-vm-reviews-thumb' }}
+                    {%- elsif section.settings.demo -%}
+                      {%- liquid
+                        assign worn_variant = product.selected_or_first_available_variant
+                        if has_worn
+                          for v in product.variants
+                            if v.title == review.shade
+                              assign worn_variant = v
+                              break
+                            endif
+                          endfor
+                        endif
+                        capture demo_thumb
+                          render 'blko-vm-variant-image', product: product, variant: worn_variant, demo: true, width: 120
+                        endcapture
+                        assign demo_thumb = demo_thumb | strip
+                      -%}
+                      {%- if demo_thumb != blank -%}<img class="blko-vm-reviews-thumb" src="{{ demo_thumb }}" alt="" width="48" height="60" loading="lazy">{%- endif -%}
+                    {%- endif -%}
+                    <dl>
+                      {% if has_worn %}<div><dt>Shade worn</dt><dd>{{ review.shade | escape }}</dd></div>{% elsif has_shades == false %}<div><dt>Reviewing</dt><dd>{{ product.title | escape }}</dd></div>{% endif %}
+                      {% if review.skin != blank %}<div><dt>Skin type</dt><dd>{{ review.skin | escape }}</dd></div>{% endif %}
+                    </dl>
+                  </div>
+                </div>
+                <div class="blko-vm-pdp-review-body">
+                  <p class="blko-vm-pdp-review-meta">
+                    <span class="blko-vm-stars" style="--vm-stars: {{ fill }}%" aria-hidden="true"></span>
+                    <span class="blko-vm-visually-hidden">Rated {{ stars }} out of {{ review_scale }}</span>
+                    {% if review.date != blank %}<time datetime="{{ review.date | escape }}">{{ review.date | date: '%-d %b %Y' }}</time>{% endif %}
+                  </p>
+                  {% if review.title != blank %}<h3>{{ review.title | escape }}</h3>{% endif %}
+                  <p class="blko-vm-reviews-text">{{ review.body | escape }}</p>
+                  {%- if review.photos != blank -%}
+                    <ul class="blko-vm-reviews-photos" role="list">
+                      {%- for photo in review.photos limit: 3 -%}
+                        <li><button type="button" class="blko-vm-reviews-photo" data-review-open="{{ r }}-{{ forloop.index }}" aria-label="Open photo {{ forloop.index }} from {{ review.name | escape }}"><img src="{{ photo | escape }}" alt="" width="72" height="90" loading="lazy" data-review-photo="{{ r }}-{{ forloop.index }}"></button></li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- elsif demo_photos and demo_shipped contains r_text -%}
+                    {%- assign file = 'blko-vm-ugc-' | append: r | append: '.webp' | asset_url -%}
+                    <blko-vm-demo-slot><template>
+                      <ul class="blko-vm-reviews-photos" role="list" data-slot-item>
+                        <li><button type="button" class="blko-vm-reviews-photo" data-review-open="{{ r }}-1" aria-label="Open photo from {{ review.name | escape }}"><img data-slot-file="{{ file }}" alt="" width="72" height="90" data-review-photo="{{ r }}-1"></button></li>
+                      </ul>
+                    </template></blko-vm-demo-slot>
+                  {%- endif -%}
+                  <p class="blko-vm-reviews-helpful"><button type="button" data-review-helpful data-count="{{ helpful }}" aria-pressed="false"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M6.5 9 9.6 3.4a1.6 1.6 0 0 1 2.9 1.1L12 8h3.6a1.7 1.7 0 0 1 1.7 2l-1 5.2a2 2 0 0 1-2 1.6H6.5zM6.5 9H3.5v7.8h3"/></svg>Helpful<span data-helpful-count>{% if helpful > 0 %}{{ helpful }}{% endif %}</span></button></p>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+          <div class="blko-vm-reviews-none" data-review-none hidden>
+            <p>No reviews match these filters.</p>
+            <button type="button" class="blko-vm-button blko-vm-button--outline" data-review-clear>Clear filters</button>
+          </div>
+          <p class="blko-vm-pdp-review-more" data-review-more-row{% if list_size <= page_size %} hidden{% endif %}>
+            <span role="status" data-review-status>Showing {{ page_size }} of {{ list_size }}</span>
+            <button class="blko-vm-button blko-vm-button--outline" type="button" data-review-more>Load more reviews</button>
+          </p>
+          <dialog class="blko-vm-reviews-lightbox" aria-label="Customer photo" data-review-lightbox>
+            <figure>
+              <img alt="" width="800" height="1000" data-lightbox-img>
+              <figcaption><strong data-lightbox-name></strong><span class="blko-vm-stars" aria-hidden="true" data-lightbox-stars></span><span data-lightbox-title></span></figcaption>
+            </figure>
+            <div class="blko-vm-reviews-lightbox-nav">
+              <button type="button" data-lightbox-prev aria-label="Previous photo"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+              <span data-lightbox-pos></span>
+              <button type="button" data-lightbox-next aria-label="Next photo"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
+            </div>
+            <button type="button" class="blko-vm-reviews-lightbox-close" data-lightbox-close aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+          </dialog>
+        </blko-vm-reviews>
+      {% elsif count == 0 %}
+        <div class="blko-vm-pdp-reviews-empty" data-vm-reveal="settle">
+          <div>
+            <h3>No reviews yet</h3>
+            <p>{{ section.settings.empty_text | escape }}</p>
+          </div>
+          {% if review_link != blank %}<a class="blko-vm-button blko-vm-button--outline" href="{{ review_link }}">{{ review_label | escape }}</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Product reviews app",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Reviews" },
+    { "type": "text", "id": "intro", "label": "Intro" },
+    { "type": "range", "id": "page_size", "label": "Reviews before Load more", "min": 2, "max": 10, "step": 1, "default": 4, "info": "For reviews listed from the product metafield custom.review_list. A reviews app block uses its own list." },
+    { "type": "checkbox", "id": "show_empty", "label": "Show an empty state without a reviews app", "default": true, "info": "Only shown when the product has no reviews." },
+    { "type": "text", "id": "empty_text", "label": "Empty state text", "default": "Tried it? Tell us what you think." },
+    { "type": "text", "id": "empty_label", "label": "Write a review button", "default": "Write a review" },
+    { "type": "url", "id": "empty_link", "label": "Write a review link", "info": "Your reviews app's form. Without it, the button goes to the app block, or to the contact page with the label below." },
+    { "type": "text", "id": "contact_label", "label": "Contact page button", "default": "Share your feedback" },
+    { "type": "checkbox", "id": "demo", "label": "Show demo customer photos", "default": false, "info": "Demo stores only. Shows blko-vm-ugc-1 to 8 from the theme files once they exist." }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Product reviews app" }]
+}
+{% endschema %}

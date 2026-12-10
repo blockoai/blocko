@@ -1,0 +1,26 @@
+{%- doc -%}
+  Outputs money for a concrete variant or amount. Use plain output inside button labels.
+  @param {variant} [variant] - Selected variant
+  @param {number} [amount] - Amount in Shopify currency subunits
+  @param {number} [compare_at] - Optional previous price in subunits
+  @param {boolean} [plain] - Output just the current formatted money
+  @param {boolean} [large] - Product page price size
+{%- enddoc -%}
+{%- liquid
+  assign current_price = amount | default: variant.price
+  assign previous_price = compare_at | default: variant.compare_at_price
+-%}
+{%- if current_price != nil -%}
+  {%- capture formatted -%}{{ current_price | money_without_trailing_zeros }}{%- endcapture -%}
+  {%- if plain -%}
+    {{- formatted -}}
+  {%- else -%}
+    <span class="blko-vm-price{% if large %} blko-vm-price--product{% endif %}{% if previous_price > current_price %} blko-vm-price--sale{% endif %}">
+      {% if previous_price > current_price %}<span class="blko-vm-visually-hidden">{{ 'blko_vm.sale_price' | t }}</span>{% endif %}
+      {{ formatted }}
+      {% if previous_price > current_price %}
+        <span class="blko-vm-visually-hidden">{{ 'blko_vm.regular_price' | t }}</span><s class="blko-vm-price-compare">{{ previous_price | money_without_trailing_zeros }}</s>
+      {% endif %}
+    </span>
+  {%- endif -%}
+{%- endif -%}

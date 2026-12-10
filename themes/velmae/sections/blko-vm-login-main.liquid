@@ -1,0 +1,36 @@
+{% comment %} Functional contract: account-36 and login-32. {% endcomment %}
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-customer-care.css' | asset_url | stylesheet_tag }}
+
+<section class="blko-vm-p7 blko-vm-care blko-vm-p7--login-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+<div class="blko-vm-container blko-vm-p7-login-layout">
+<div class="blko-vm-p7-login-copy"><h1 class="blko-vm-h1" data-vm-reveal="lines">Sign in</h1><p class="blko-vm-small">See the shades you ordered and find your order status.</p>{% form 'customer_login', id: 'customer-login' %}
+{% if form.errors != blank %}<div class="blko-vm-p7-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+<label class="blko-vm-p7-field" for="{{ section.id }}-customer-email">Email<input class="blko-vm-input" id="{{ section.id }}-customer-email" name="customer[email]" type="email" autocomplete="email" required></label>{% if form.password_needed %}<label class="blko-vm-p7-field" for="{{ section.id }}-customer-password">Password<input class="blko-vm-input" id="{{ section.id }}-customer-password" name="customer[password]" type="password" autocomplete="current-password" required></label>{% endif %}
+<button class="blko-vm-button" type="submit">Sign in</button>
+{% endform %}
+{% form 'recover_customer_password', id: 'recover' %}
+<details class="blko-vm-p7-recover"{% if form.errors != blank or form.posted_successfully? %} open{% endif %}>
+<summary>Forgot your password?</summary>
+{% if form.errors != blank %}<div class="blko-vm-p7-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+<label class="blko-vm-p7-field" for="{{ section.id }}-email">Email<input class="blko-vm-input" id="{{ section.id }}-email" name="email" type="email" autocomplete="email" required></label>
+<button class="blko-vm-button" type="submit">Send reset link</button>
+{% if form.posted_successfully? %}<p role="status">Check your inbox for a password reset link.</p>{% endif %}
+</details>{% endform %}<a class="blko-vm-link" href="{{ routes.account_register_url }}">Create an account</a></div>{%- comment -%} P0 PHOTO 04/12: merchant image, else demo art only with the demo switch; otherwise the form goes single column. {%- endcomment -%}{%- if section.settings.image != blank -%}<figure class="blko-vm-p7-login-photo" data-vm-reveal="image">{{ section.settings.image | image_url: width: 1200 | image_tag: widths: '480, 800, 1200', sizes: '(min-width: 990px) 45vw, 100vw', alt: section.settings.image.alt, loading: 'eager', fetchpriority: 'high' }}</figure>{%- elsif section.settings.demo -%}<figure class="blko-vm-p7-login-photo" data-vm-reveal="image">{{ 'blko-vm-_lifestyle--people--morning-mirror.webp' | asset_url | image_tag: alt: '', loading: 'eager', fetchpriority: 'high', data-vm-demo-art: '' }}</figure>{%- endif -%}
+</div>
+</section>
+{% schema %}
+{
+  "name": "Sign in",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Leave empty for a single-column sign-in form." },
+    { "type": "checkbox", "id": "demo", "label": "Show demo photo", "default": false, "info": "Theme demo only. Leave off on a real store." }
+  ]
+}
+{% endschema %}

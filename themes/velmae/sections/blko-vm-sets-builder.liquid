@@ -1,0 +1,63 @@
+{% comment %}Single-set checkout and shade selection from featured-products-15 and bundle-17.{% endcomment %}
+{{ 'blko-vm-sets-builder.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign set_product = section.settings.set_product
+  if set_product == blank
+    assign set_product = collection.products | where: 'available' | first | default: collection.products.first
+  endif
+  assign card_id = section.id | append: '-set'
+  assign set_links = section.settings.set_types.links
+-%}
+<section class="blko-vm-sets blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Sets-{{ section.id }}">
+  <div class="blko-vm-container">
+    <div class="blko-vm-sets-heading">
+      <h1 class="blko-vm-h1" id="Sets-{{ section.id }}" data-vm-reveal="lines">{{ collection.title | default: 'Sets and gifts' | escape }}</h1>
+      {% if set_links.size > 0 %}
+        <nav aria-label="Set types" data-vm-reveal="stagger">
+          {% for link in set_links %}
+            <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </div>
+    {% if set_product != blank %}
+      <div class="blko-vm-sets-stage">
+        <div class="blko-vm-sets-frame" data-vm-reveal="image" data-vm-pan>
+        {% if section.settings.image %}
+          {{ section.settings.image | image_url: width: 1440 | image_tag: class: 'blko-vm-sets-image', widths: '480,720,960,1440', sizes: '(min-width: 761px) 56vw, 100vw' }}
+        {% elsif section.settings.demo %}
+          <img class="blko-vm-sets-image" src="{{ 'blko-vm-_lifestyle--vanity--limestone-by-the-window.webp' | asset_url }}" alt="" width="1440" height="960">
+        {% elsif set_product.featured_image %}
+          {{ set_product.featured_image | image_url: width: 1440 | image_tag: class: 'blko-vm-sets-image', widths: '480,720,960,1440', sizes: '(min-width: 761px) 56vw, 100vw' }}
+        {% endif %}
+        </div>
+        <div class="blko-vm-sets-buy" data-vm-reveal="up">
+          <h2 class="blko-vm-h2">{{ section.settings.heading | escape }}</h2>
+          {% if section.settings.contents != blank %}
+            <div class="blko-vm-sets-contents">{{ section.settings.contents }}</div>
+          {% endif %}
+          {% render 'blko-vm-product-card', product: set_product, id: card_id, demo: section.settings.demo %}
+          {% if section.settings.finder_url %}
+            <a class="blko-vm-link" href="{{ section.settings.finder_url }}">Find a shade for your gift</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% schema %}
+{
+  "name":"Sets 01 - prep and tint",
+  "settings":[
+    {"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"porcelain"},
+    {"type":"product","id":"set_product","label":"Featured set"},
+    {"type":"link_list","id":"set_types","label":"Set types menu"},
+    {"type":"text","id":"heading","label":"Builder heading","default":"Build your prep and tint"},
+    {"type":"richtext","id":"contents","label":"What is included"},
+    {"type":"image_picker","id":"image","label":"Set lifestyle image"},
+    {"type":"url","id":"finder_url","label":"Shade finder"},
+    {"type":"checkbox","id":"demo","label":"Use approved demo imagery","default":false}
+  ],
+  "presets":[{"name":"Sets 01 - prep and tint"}]
+}
+{% endschema %}

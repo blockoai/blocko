@@ -1,0 +1,99 @@
+{{ 'blko-vm-home-categories.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Velmae category row (CAT3 07/12, user: "đơn giản thôi"). Static, no JS: five equal 4:5 close-ups (a texture or the product,
+  no faces), name under each (product count optional), the whole tile one link. Below 750px a swipe row, two tiles plus a peek.
+  Picture: merchant image > collection image > first product image > placeholder; bundled close-ups only with the demo switch on.
+  Collections without products are skipped; with none configured, the store's own collections that have products are used.
+{%- endcomment -%}
+{%- capture tiles -%}
+  {%- assign shown = 0 -%}
+  {%- for block in section.blocks -%}
+    {%- assign collection = block.settings.collection -%}
+    {%- if collection == blank %}{% assign collection = collections[block.settings.handle] %}{% endif -%}
+    {%- assign live_count = collection.products_count | plus: 0 -%}
+    {%- if collection == blank or live_count < 1 %}{% continue %}{% endif -%}
+    {%- assign photo = block.settings.image | default: collection.image | default: collection.products.first.featured_image -%}
+    {%- assign bundled = '' -%}{%- assign pos = '50% 50%' -%}
+    {%- if section.settings.demo and block.settings.image == blank -%}
+      {%- comment -%} Demo close-ups: the product's texture or the product itself, one per category. {%- endcomment -%}
+      {%- case collection.handle -%}
+        {%- when 'complexion' %}{% assign bundled = 'blko-vm-_lifestyle--textures--tint-drop-on-glass.webp' %}{% assign pos = '46% 50%' %}
+        {%- when 'cheek-and-lip' %}{% assign bundled = 'blko-vm-_lifestyle--textures--balm-finger-swipe.webp' %}{% assign pos = '50% 40%' %}
+        {%- when 'brow' %}{% assign bundled = 'blko-vm-brow-set-gel--packshot.webp' %}{% assign pos = '50% 46%' %}
+        {%- when 'skin-prep' %}{% assign bundled = 'blko-vm-_lifestyle--textures--serum-dropper.webp' %}{% assign pos = '50% 40%' %}
+        {%- when 'sets' %}{% assign bundled = 'blko-vm-second-skin-tint--arm-swatches.webp' %}
+        {%- when 'new' %}{% assign bundled = 'blko-vm-_lifestyle--textures--cleansing-balm-melting.webp' %}
+      {%- endcase -%}
+    {%- endif -%}
+    {%- render 'blko-vm-home-category-tile', show_count: section.settings.show_count, collection: collection, label: block.settings.label, photo: photo, bundled: bundled, pos: pos, attrs: block.shopify_attributes -%}
+    {%- assign shown = shown | plus: 1 -%}
+    {%- if shown == 5 %}{% break %}{% endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign tiles = tiles | strip -%}
+{%- if tiles == blank -%}
+  {%- capture tiles -%}
+    {%- assign shown = 0 -%}
+    {%- for collection in collections -%}
+      {%- assign live_count = collection.products_count | plus: 0 -%}
+      {%- if collection.handle == 'frontpage' or collection.handle == 'all' or live_count < 1 %}{% continue %}{% endif -%}
+      {%- assign photo = collection.image | default: collection.products.first.featured_image -%}
+      {%- comment -%} Store fallback: only collections with a picture, so no blank tile appears. {%- endcomment -%}
+      {%- if photo == blank %}{% continue %}{% endif -%}
+      {%- render 'blko-vm-home-category-tile', show_count: section.settings.show_count, collection: collection, label: collection.title, photo: photo -%}
+      {%- assign shown = shown | plus: 1 -%}
+      {%- if shown == 5 %}{% break %}{% endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- assign tiles = tiles | strip -%}
+{%- endif -%}
+{%- if tiles != blank -%}
+{%- assign tile_count = tiles | split: ' data-cat ' | size | minus: 1 -%}
+<section class="blko-vm-home-categories blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if section.settings.heading != blank %} aria-labelledby="Categories-{{ section.id }}"{% else %} aria-label="Shop by category"{% endif %}>
+  <div class="blko-vm-container">
+    <div class="blko-vm-home-categories-head" data-vm-reveal="up">
+      {%- if section.settings.heading != blank %}<h2 class="blko-vm-home-categories-title" id="Categories-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% endif -%}
+      <a class="blko-vm-home-categories-all" href="{{ routes.all_products_collection_url }}">Shop all<span aria-hidden="true"> →</span></a>
+    </div>
+    <ul class="blko-vm-cats-list" role="list" style="--n: {{ tile_count | at_least: 4 }};">{{ tiles }}</ul>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Home shop categories",
+  "enabled_on": { "templates": ["index"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by category" },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": false },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled on-skin photography", "default": false }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "Home shop categories",
+      "blocks": [
+        { "type": "category", "settings": { "label": "Complexion", "handle": "complexion" } },
+        { "type": "category", "settings": { "label": "Cheek and lip", "handle": "cheek-and-lip" } },
+        { "type": "category", "settings": { "label": "Brow", "handle": "brow" } },
+        { "type": "category", "settings": { "label": "Skin prep", "handle": "skin-prep" } },
+        { "type": "category", "settings": { "label": "Sets", "handle": "sets" } }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Link label" },
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "handle", "label": "Fallback collection handle" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "A close-up of the texture or the product. Empty: the collection image, then the first product photo." }
+      ]
+    }
+  ]
+}
+{% endschema %}

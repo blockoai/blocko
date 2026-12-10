@@ -1,0 +1,132 @@
+{% comment %} Behavior: header-19, cart-drawer-13 open hook. {% endcomment %}
+{{ "blko-vm-header.css" | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+  assign saved = pages['wishlist'].url
+  assign logo_light = false
+  if section.settings.color_scheme.id == 'espresso' or section.settings.color_scheme.id == 'plum'
+    assign logo_light = true
+  endif
+  assign fallback = 'all,bestsellers,new,complexion,cheek-and-lip,brow,skin-prep,sets' | split: ','
+%}
+<header data-vm-header class="blko-vm-header blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}">
+  <div class="blko-vm-container blko-vm-header-top">
+    {%- comment -%} Left column kept empty so the logo stays centred (user 07/12: no Offers link in the header; the offers panel opens from the announcement bar). {%- endcomment -%}
+    <div class="blko-vm-header-start"></div>
+    <a class="blko-vm-header-brand" href="{{ routes.root_url }}" aria-label="{{ settings.logo_text | default: shop.name | escape }} home">
+      {% render 'blko-vm-logo', class: 'blko-vm-header-logo', light: logo_light %}
+    </a>
+    <div class="blko-vm-header-tools">
+      <a href="{{ routes.search_url }}" aria-label="Search" data-blko-predictive-open data-vm-search-trigger>{% render 'blko-vm-icon', name: 'search' %}</a>
+      {% if shop.customer_accounts_enabled %}
+        <a class="blko-vm-header-desktop" href="{{ routes.account_url }}" aria-label="Account">{% render 'blko-vm-icon', name: 'account' %}</a>
+      {% endif %}
+      {% if saved != blank %}<a class="blko-vm-header-desktop" href="{{ saved }}" aria-label="Saved shades" data-wish-count-label="Saved shades, # items">{% render 'blko-vm-icon', name: 'heart' %}<span class="blko-vm-header-count" data-wish-count aria-hidden="true" hidden></span></a>{% endif %}
+      <a href="{{ routes.cart_url }}" data-cart-open data-cart-count-label="Bag, # items" aria-label="Bag, {{ cart.item_count }} items"{% if request.page_type == 'cart' %} aria-current="page"{% endif %}>
+        {% render 'blko-vm-icon', name: 'bag' %}<span class="blko-vm-header-count" data-cart-count aria-hidden="true">{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+  <nav class="blko-vm-header-nav" aria-label="Main navigation">
+    <ul class="blko-vm-container" role="list">
+      {%- liquid
+        # Row source: the Category row menu, else the store's main menu (every store has one), else the store's collections.
+        assign row = section.settings.menu.links
+        if row.size == 0
+          assign row = linklists['main-menu'].links
+        endif
+      -%}
+      {% if row.size > 0 %}
+        {% assign first_path = row.first.url | split: '?' | first %}
+        {% unless first_path == routes.all_products_collection_url %}
+          <li><a href="{{ routes.all_products_collection_url }}" data-vm-menu-trigger="all"{% if request.path == routes.all_products_collection_url %} aria-current="page"{% endif %}>Shop all</a></li>
+        {% endunless %}
+        {% for link in row %}
+          {% assign link_path = link.url | split: '?' | first %}
+          {% assign link_handle = link_path | split: '/' | last %}
+          {% if link_handle == 'rewards' and section.settings.rewards_app_link == false %}{% continue %}{% endif %}
+          {% if link_path == finder %}{% continue %}{% endif %}
+          <li><a href="{{ link.url }}"{% if link_path contains '/collections/' %} data-vm-menu-trigger="{{ link_handle }}"{% endif %}{% if link.current or request.path == link_path %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+        {% endfor %}
+      {% else %}
+        {%- liquid
+          # No menu with links: use the theme's collection handles that exist with products; if fewer than 3, the store's own collections.
+          assign kept = 'all'
+          assign kept_count = 0
+          for handle in fallback
+            if handle == 'all'
+              continue
+            endif
+            if collections[handle].products_count > 0
+              assign kept = kept | append: ',' | append: handle
+              assign kept_count = kept_count | plus: 1
+            endif
+          endfor
+          if kept_count < 3
+            capture own
+              render 'blko-vm-store-collections', limit: 6, skip: kept
+            endcapture
+            if own != blank
+              assign kept = kept | append: ',' | append: own | strip
+            endif
+          endif
+          assign fallback = kept | split: ','
+        -%}
+        {% for handle in fallback %}
+          {% assign item = collections[handle] %}
+          {% if item == blank and handle != 'all' %}{% continue %}{% endif %}
+          {% assign label = item.title %}
+          {% assign url = item.url %}
+          {% if handle == 'all' %}{% assign label = 'Shop all' %}{% assign url = routes.all_products_collection_url %}{% endif %}
+          <li><a href="{{ url }}" data-vm-menu-trigger="{{ handle }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label | escape }}</a></li>
+        {% endfor %}
+      {% endif %}
+      {% if finder != blank %}
+        <li><a href="{{ finder }}"{% if request.path == finder %} aria-current="page"{% endif %}>Find your shade</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Category row",
+      "info": "Leave empty to use the main menu. Shop all and Find your shade are added automatically."
+    },
+    {
+      "type": "url",
+      "id": "finder_url",
+      "label": "Shade finder link"
+    },
+    {
+      "type": "checkbox",
+      "id": "rewards_app_link",
+      "label": "Show rewards link when the rewards app is active",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header"
+    }
+  ]
+}
+{% endschema %}

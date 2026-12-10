@@ -1,0 +1,48 @@
+{%- doc -%}
+  One photo slot with a safe fallback order (P0 PHOTO 04/12):
+  merchant image > bundled demo art (only when demo is on) > a store product image > Shopify placeholder.
+  The bundled art shows the demo brand on its packaging, so it never renders on a merchant store unless demo is on.
+  @param {image} [image] - Merchant image_picker value
+  @param {boolean} [demo] - Section demo switch
+  @param {string} demo_asset - Bundled asset file name
+  @param {string} demo_alt - Alt text for the bundled art
+  @param {number} demo_width - Bundled art width
+  @param {number} demo_height - Bundled art height
+  @param {number} [product_index] - Which store product to borrow a photo from (0-based)
+  @param {string} [placeholder] - placeholder_svg_tag name, default lifestyle-1
+  @param {number} [width] - Largest rendered width
+  @param {string} [widths] - Responsive widths
+  @param {string} [sizes] - sizes attribute
+  @param {boolean} [eager] - Load eagerly with high priority (first screen)
+  @param {string} [parallax] - Value for data-vm-parallax on the image
+{%- enddoc -%}
+{%- liquid
+  assign w = width | default: 1200
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if eager
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+  assign pick = image
+  if pick == blank and demo != true
+    assign idx = product_index | default: 0
+    for p in collections.all.products offset: idx limit: 1
+      assign pick = p.featured_image
+    endfor
+    if pick == blank
+      assign pick = collections.all.products.first.featured_image
+    endif
+  endif
+-%}
+{%- if image == blank and demo == true -%}
+  <img src="{{ demo_asset | asset_url }}" alt="{{ demo_alt | escape }}" width="{{ demo_width }}" height="{{ demo_height }}" loading="{{ loading }}" fetchpriority="{{ priority }}"{% if parallax %} data-vm-parallax="{{ parallax }}"{% endif %} data-vm-demo-art>
+{%- elsif pick != blank -%}
+  {%- if parallax -%}
+    {{ pick | image_url: width: w | image_tag: loading: loading, fetchpriority: priority, widths: widths, sizes: sizes, alt: pick.alt, data-vm-parallax: parallax }}
+  {%- else -%}
+    {{ pick | image_url: width: w | image_tag: loading: loading, fetchpriority: priority, widths: widths, sizes: sizes, alt: pick.alt }}
+  {%- endif -%}
+{%- else -%}
+  {{ placeholder | default: 'lifestyle-1' | placeholder_svg_tag: 'blko-vm-media-placeholder' }}
+{%- endif -%}

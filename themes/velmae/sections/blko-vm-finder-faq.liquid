@@ -1,0 +1,108 @@
+{{ 'blko-vm-finder-quiz.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign hub_url = pages.shades.url
+  assign sample = section.settings.sample | default: all_products['shade-sample-kit']
+-%}
+<section class="blko-vm-finder-faq blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-container">
+    {% if hub_url != blank or sample != blank %}
+      <div class="blko-vm-finder-routes" data-vm-reveal="stagger">
+        <h2 class="blko-vm-h2">Other ways to choose</h2>
+        {% if hub_url != blank %}
+          <a class="blko-vm-finder-route" href="{{ hub_url }}#shade-wall">
+            <strong>See every shade side by side</strong>
+            <span>All tint and concealer shades, sorted by depth.</span>
+            <span class="blko-vm-link" aria-hidden="true">Open the shade guide</span>
+          </a>
+        {% endif %}
+        {% if sample != blank %}
+          <a class="blko-vm-finder-route" href="{{ sample.url }}">
+            <strong>{{ sample.title | escape }}</strong>
+            <span>Try shades at home before a full size. {% render 'blko-vm-price', variant: sample.selected_or_first_available_variant %}</span>
+            <span class="blko-vm-link" aria-hidden="true">Shop the kit</span>
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="blko-vm-finder-test" data-vm-reveal="up">
+      <h2 class="blko-vm-h2">Try it in daylight</h2>
+      <ol data-vm-reveal="stagger">
+        <li><strong>Start at your jaw.</strong> Place a small stripe of each shade where your face meets your neck.</li>
+        <li><strong>Blend the edges.</strong> Leave a little colour in the middle so you can compare undertones.</li>
+        <li><strong>Check near a window.</strong> Start with the shade whose edge is hardest to see.</li>
+      </ol>
+    </div>
+    {% if section.blocks.size > 0 %}
+    <div class="blko-vm-p6-faq">
+      <h2 class="blko-vm-h2" data-vm-reveal="up">Before you pick</h2>
+      <div data-vm-reveal="stagger">
+        {% for block in section.blocks %}
+          {% if block.type == 'faq' and block.settings.question != blank and block.settings.answer != blank %}
+            <details data-vm-accordion {{ block.shopify_attributes }}>
+              <summary>{{ block.settings.question | escape }}</summary>
+              <div>{{ block.settings.answer }}</div>
+            </details>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Shade finder questions",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "product",
+      "id": "sample",
+      "label": "Sample kit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shade finder questions",
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "question": "What if I’m between shades?",
+            "answer": "<p>Compare both along your jaw in daylight and check which one blends into your neck.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Where should I test my shade?",
+            "answer": "<p>Blend a small amount along your jaw. Look at it near a window to see how it reads in daylight.</p>"
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

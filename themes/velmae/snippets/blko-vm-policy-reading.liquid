@@ -1,0 +1,49 @@
+{%- doc -%}
+  Reading shell for Shopify's native /policies/* pages. The layout renders it in place of
+  content_for_layout when request.page_type is 'policy'. It adds a breadcrumb, an in-page index
+  built from the policy's H2 headings, links to the other policies and a help band.
+  Needs blko-vm-about-editorial.css and blko-vm-faq-search.js, which the layout loads for policies.
+  @param {string} content - content_for_layout
+  @param {string} title - The policy title, from page_title
+{%- enddoc -%}
+{%- liquid
+  assign contact_url = pages.contact.url
+  assign faq_url = pages.faq.url
+  assign legal_url = pages.legal.url
+-%}
+<div class="blko-vm-content blko-vm-content--policy">
+  <div class="blko-vm-content__wrap blko-vm-content__wrap--doc">
+    <header class="blko-vm-content__mast blko-vm-content__policy-mast">
+      <nav class="blko-vm-content__crumbs" aria-label="Breadcrumb" data-vm-reveal="up">
+        <a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span>
+        {%- if legal_url != blank -%}<a href="{{ legal_url }}">Legal</a><span aria-hidden="true">/</span>{%- endif -%}
+        <span aria-current="page">{{ title | escape }}</span>
+      </nav>
+      <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ title | escape }}</h1>
+    </header>
+    <blko-vm-contents class="blko-vm-content__doc" data-prefix="Policy">
+      <nav class="blko-vm-content__toc" data-reading-nav hidden aria-label="On this page">
+        <details open><summary>On this page</summary><ol></ol></details>
+      </nav>
+      <div class="blko-vm-content__prose blko-vm-content__policy" data-reading-body data-vm-reveal="blur" data-vm-delay="1">{{ content }}</div>
+    </blko-vm-contents>
+    {%- assign others = 0 -%}
+    {%- for policy in shop.policies -%}{%- if policy.body != blank and policy.title != title -%}{%- assign others = others | plus: 1 -%}{%- endif -%}{%- endfor -%}
+    {%- if others > 0 -%}
+      <div class="blko-vm-content__shelf">
+        <h2 class="blko-vm-content__section-title">Other policies</h2>
+        <ul class="blko-vm-content__cards" data-vm-reveal="stagger">
+          {%- for policy in shop.policies -%}
+            {%- if policy.body != blank and policy.title != title -%}
+              <li><a class="blko-vm-content__card" href="{{ policy.url }}">
+                <span class="blko-vm-content__card-title">{{ policy.title | escape }}</span>
+                <span class="blko-vm-content__card-go">Read {% render 'blko-vm-content-icon', name: 'arrow' %}</span>
+              </a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+    {% render 'blko-vm-content-help', heading: 'Questions about this policy?', text: 'Write to us and a person on the team will reply by email.', contact_link: contact_url, faq_link: faq_url %}
+  </div>
+</div>

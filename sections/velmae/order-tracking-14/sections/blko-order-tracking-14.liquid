@@ -1,0 +1,570 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .bordertracking14[data-tokens="theme"]:not(.blko-theme .bordertracking14){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-order-tracking-14.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-order-tracking-14.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Order tracking 14 - Track your order: the Velmae theme section blko-vm-track-main as a library block (vm-port.py, then fixed by hand).
+{%- endcomment -%}
+<div class="bordertracking14{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+>{% comment %} Functional contract: order-tracking-12. {% endcomment -%}
+{% assign app_blocks = section.blocks | where: 'type', '@app' -%}
+<section class="blko-vm-p7 blko-vm-care blko-vm-p7--track-main blko-vm-scheme-{{ section.settings.scheme }}"{% if app_blocks.size > 0 %} data-app-on{% endif %}><div
+ class="blko-vm-container"
+><h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>{% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif -%}
+    {%- comment -%}
+      Three views. Live: a signed-in customer sees their latest order (number, steps with dates, items with shade, Track
+      parcel, help if it runs late) and the earlier ones below. Preview (Theme Editor, and the library demo): the same view
+      with a demo order; Log out and Sign in switch it to the guest view and back. Guest: sign-in and shipping-email cards.
+      Steps come from Shopify: Ordered always, Shipped once any item is fulfilled. Liquid has no carrier delivery status,
+      so Out for delivery and Delivered light up only when the order metafield custom.delivery_status is
+      "out_for_delivery" or "delivered" (set by a tracking app or Flow).
+    {%- endcomment -%}
+    {%- liquid
+      assign mode = 'guest'
+      if customer
+        assign mode = 'live'
+      elsif request.design_mode or template == blank
+        assign mode = 'preview'
+      endif
+      assign contact_url = section.settings.contact_link | default: pages.contact.url
+      assign t_shipped = 'blko.order_tracking_14.step_shipped' | t
+      assign t_part = 'blko.order_tracking_14.step_part_shipped' | t
+      assign step = 0
+      if mode == 'live' and customer.orders.size > 0
+        assign latest = customer.orders.first
+        assign latest_name = latest.name
+        assign latest_url = latest.customer_url
+        assign latest_cancelled = latest.cancelled
+        assign placed = latest.created_at | date: '%B %-d, %Y'
+        assign placed_short = latest.created_at | date: '%b %-d'
+        assign step = 1
+        if latest.fulfillment_status == 'fulfilled' or latest.fulfillment_status == 'partial'
+          assign step = 2
+        endif
+        assign delivery = latest.metafields.custom.delivery_status.value | default: latest.metafields.custom.delivery_status | append: '' | downcase
+        if step == 2 and delivery == 'out_for_delivery'
+          assign step = 3
+        elsif step == 2 and delivery == 'delivered'
+          assign step = 4
+        endif
+        assign track_url = ''
+        assign track_company = ''
+        assign track_number = ''
+        assign shipped_short = ''
+        for item in latest.line_items
+          if shipped_short == blank and item.fulfillment.created_at != blank
+            assign shipped_short = item.fulfillment.created_at | date: '%b %-d'
+          endif
+          if track_url == blank and item.fulfillment.tracking_url != blank
+            assign track_url = item.fulfillment.tracking_url
+            assign track_company = item.fulfillment.tracking_company
+            assign track_number = item.fulfillment.tracking_number
+          endif
+        endfor
+        assign shipped_label = t_shipped
+        if latest.fulfillment_status == 'partial'
+          assign shipped_label = t_part
+        endif
+      elsif mode == 'preview'
+        assign latest_name = '#1064'
+        assign latest_url = routes.account_url
+        assign latest_cancelled = false
+        assign placed = 'December 3, 2026'
+        assign placed_short = 'Dec 3'
+        assign shipped_short = 'Dec 4'
+        assign step = 3
+        assign shipped_label = t_shipped
+        assign track_url = '#'
+        assign track_company = 'UPS'
+        assign track_number = '1Z84A0E20391'
+      endif
+      assign status_label = 'blko.order_tracking_14.step_ordered' | t
+      if step == 2
+        assign status_label = shipped_label
+      elsif step == 3
+        assign status_label = 'blko.order_tracking_14.step_out' | t
+      elsif step == 4
+        assign status_label = 'blko.order_tracking_14.step_delivered' | t
+      endif
+      if latest_cancelled
+        assign status_label = 'blko.order_tracking_14.cancelled' | t
+      endif
+    -%}
+    {% if mode != 'guest' -%}
+    <div data-track-view="account"
+      ><div class="blko-vm-track-me" data-vm-reveal="up"
+        >{%- liquid
+          if mode == 'live'
+            assign first_name = customer.first_name
+          else
+            assign first_name = 'Maya'
+          endif
+        -%}
+        <h2 class="blko-vm-h3">{% if first_name != blank %}{{ 'blko.order_tracking_14.hi' | t: name: first_name }}{% else %}{{ 'blko.order_tracking_14.your_orders' | t }}{% endif %}</h2
+        ><p class="blko-vm-track-me__links"><a class="blko-vm-link" href="{{ routes.account_url }}">{{ 'blko.order_tracking_14.all_orders' | t }}</a><a class="blko-vm-link" href="{% if mode == 'live' %}{{ routes.account_logout_url }}{% else %}{{ routes.account_login_url }}{% endif %}"{% if mode == 'preview' %} data-track-switch="guest"{% endif %}>{{ 'blko.order_tracking_14.log_out' | t }}</a></p
+      ></div
+      >{% if step > 0 -%}
+        <article class="blko-vm-track-latest" data-vm-reveal="up" aria-labelledby="{{ section.id }}-latest"
+          ><div class="blko-vm-track-latest__main"
+            ><p class="blko-vm-track-latest__status">{{ status_label }}</p
+            ><h3 class="blko-vm-h2" id="{{ section.id }}-latest">{{ 'blko.order_tracking_14.order' | t: name: latest_name }}</h3
+            ><p class="blko-vm-small">{{ 'blko.order_tracking_14.placed' | t: date: placed }}</p
+            >{% unless latest_cancelled -%}
+              <ol class="blko-vm-track-timeline" aria-label="{{ 'blko.order_tracking_14.progress' | t | escape }}"
+                ><li class="is-done"{% if step == 1 %} aria-current="step"{% endif %}><span>{{ 'blko.order_tracking_14.step_ordered' | t }}</span><span class="blko-vm-small">{{ placed_short }}</span></li
+                ><li{% if step >= 2 %} class="is-done"{% endif %}{% if step == 2 %} aria-current="step"{% endif %}><span>{{ shipped_label }}</span>{% if step >= 2 and shipped_short != blank %}<span class="blko-vm-small">{{ shipped_short }}</span>{% endif %}</li
+                ><li{% if step >= 3 %} class="is-done"{% endif %}{% if step == 3 %} aria-current="step"{% endif %}><span>{{ 'blko.order_tracking_14.step_out' | t }}</span>{% if step == 3 %}<span class="blko-vm-small">{{ 'blko.order_tracking_14.today' | t }}</span>{% endif %}</li
+                ><li{% if step >= 4 %} class="is-done"{% endif %}{% if step == 4 %} aria-current="step"{% endif %}><span>{{ 'blko.order_tracking_14.step_delivered' | t }}</span></li
+              ></ol
+            >{% endunless -%}
+            <div class="blko-vm-track-latest__actions"
+              >{% if track_url != blank and latest_cancelled != true -%}
+                <a class="blko-vm-button" href="{{ track_url }}"{% if mode == 'live' %} target="_blank" rel="noopener"{% endif %}>{{ 'blko.order_tracking_14.track_parcel' | t }}</a
+                ><a class="blko-vm-link" href="{{ latest_url }}">{{ 'blko.order_tracking_14.view_order' | t }}</a
+                >{% if track_company != blank or track_number != blank %}<span class="blko-vm-small">{{ track_company | escape }} {{ track_number | escape }}</span>{% endif -%}
+              {% else -%}
+                {%- assign view_label = 'blko.order_tracking_14.view_order' | t -%}
+                {% render 'blko-vm-button', label: view_label, url: latest_url, outline: true -%}
+              {% endif -%}
+            </div
+          ></div
+          ><div class="blko-vm-track-latest__side"
+            ><h4 class="blko-vm-track-latest__label">{{ 'blko.order_tracking_14.in_parcel' | t }}</h4
+            ><ul class="blko-vm-track-lines" role="list"
+              >{% if mode == 'live' -%}
+                {% for item in latest.line_items limit: 6 -%}
+                  {%- assign shade = item.variant_title | default: item.variant.title -%}
+                  <li
+                    ><span class="blko-vm-track-lines__photo">{% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 64, height: 76 }}{% else %}{{ 'product-1' | placeholder_svg_tag }}{% endif %}</span
+                    ><span><a class="blko-vm-track-lines__title" href="{{ item.url }}">{{ item.product.title | default: item.title | escape }}</a>{% if shade != blank and shade != 'Default Title' %}<span class="blko-vm-p7-shade">{{ shade | escape }}</span>{% endif %}</span
+                    ><span class="blko-vm-small">{{ 'blko.order_tracking_14.qty' | t: n: item.quantity }}</span
+                  ></li
+                >{% endfor -%}
+                {% if latest.line_items.size > 6 %}{% assign more_n = latest.line_items.size | minus: 6 %}<li class="blko-vm-small">{{ 'blko.order_tracking_14.more' | t: n: more_n }}</li>{% endif -%}
+              {% else -%}
+                {%- assign demo_lines = 'Second skin tint|04 Light neutral,Soft cover concealer|C3 Light medium,Brow set gel|Taupe' | split: ',' -%}
+                {% for row in demo_lines -%}
+                  {%- assign cell = row | split: '|' -%}
+                  <li
+                    ><span class="blko-vm-track-lines__photo">{{ 'product-1' | placeholder_svg_tag }}</span
+                    ><span><a class="blko-vm-track-lines__title" href="{{ routes.all_products_collection_url }}">{{ cell[0] }}</a><span class="blko-vm-p7-shade">{{ cell[1] }}</span></span
+                    ><span class="blko-vm-small">{{ 'blko.order_tracking_14.qty' | t: n: 1 }}</span
+                  ></li
+                >{% endfor -%}
+              {% endif -%}
+            </ul
+            >{% if step < 4 and latest_cancelled != true -%}
+              <div class="blko-vm-track-late"
+                ><h4 class="blko-vm-track-latest__label">{{ 'blko.order_tracking_14.late_heading' | t }}</h4
+                ><p>{{ 'blko.order_tracking_14.late_text' | t: name: latest_name }}</p
+                >{% if contact_url != blank %}<a class="blko-vm-link" href="{{ contact_url }}">{{ 'blko.order_tracking_14.contact' | t }}</a>{% endif -%}
+              </div
+            >{% endif -%}
+          </div
+        ></article
+        >{%- liquid
+          assign earlier = 0
+          if mode == 'live'
+            assign earlier = customer.orders.size | minus: 1
+          elsif mode == 'preview'
+            assign earlier = 2
+          endif
+        -%}
+        {% if earlier > 0 -%}
+          <h3 class="blko-vm-track-earlier">{{ 'blko.order_tracking_14.earlier' | t }}</h3
+          ><ol class="blko-vm-track-orders" data-vm-reveal="stagger"
+            >{% if mode == 'live' -%}
+              {% for order in customer.orders offset: 1 limit: 3 -%}
+                {%- liquid
+                  assign o_step = 1
+                  if order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'partial'
+                    assign o_step = 2
+                  endif
+                  assign o_delivery = order.metafields.custom.delivery_status.value | default: order.metafields.custom.delivery_status | append: '' | downcase
+                  if o_step == 2 and o_delivery == 'out_for_delivery'
+                    assign o_step = 3
+                  elsif o_step == 2 and o_delivery == 'delivered'
+                    assign o_step = 4
+                  endif
+                  assign o_shipped = t_shipped
+                  if order.fulfillment_status == 'partial'
+                    assign o_shipped = t_part
+                  endif
+                -%}
+                <li class="blko-vm-track-order"
+                  ><div class="blko-vm-track-order__head"
+                    ><h3>{{ 'blko.order_tracking_14.order' | t: name: order.name }}</h3
+                    ><span class="blko-vm-small">{{ order.created_at | date: '%B %-d, %Y' }}</span
+                  ></div
+                  ><ul class="blko-vm-track-order__items" aria-label="{{ 'blko.order_tracking_14.items' | t | escape }}"
+                    >{% for item in order.line_items limit: 4 -%}
+                      <li>{% if item.image %}{{ item.image | image_url: width: 144 | image_tag: alt: item.title, loading: 'lazy', width: 56, height: 64 }}{% else %}{{ 'product-1' | placeholder_svg_tag }}<span class="blko-vm-visually-hidden">{{ item.title | escape }}</span>{% endif %}</li
+                    >{% endfor -%}
+                    {% if order.line_items.size > 4 %}<li class="blko-vm-track-order__more">+{{ order.line_items.size | minus: 4 }}</li>{% endif -%}
+                  </ul
+                  >{% if order.cancelled -%}
+                    <p class="blko-vm-track-order__state">{{ 'blko.order_tracking_14.cancelled' | t }}</p
+                  >{% else -%}
+                    <ol class="blko-vm-track-steps" aria-label="{{ 'blko.order_tracking_14.progress' | t | escape }}"
+                      ><li class="is-done"{% if o_step == 1 %} aria-current="step"{% endif %}>{{ 'blko.order_tracking_14.step_ordered' | t }}</li
+                      ><li{% if o_step >= 2 %} class="is-done"{% endif %}{% if o_step == 2 %} aria-current="step"{% endif %}>{{ o_shipped }}</li
+                      ><li{% if o_step >= 3 %} class="is-done"{% endif %}{% if o_step == 3 %} aria-current="step"{% endif %}>{{ 'blko.order_tracking_14.step_out' | t }}</li
+                      ><li{% if o_step >= 4 %} class="is-done"{% endif %}{% if o_step == 4 %} aria-current="step"{% endif %}>{{ 'blko.order_tracking_14.step_delivered' | t }}</li
+                    ></ol
+                  >{% endif -%}
+                  <div class="blko-vm-track-order__actions"
+                    >{%- assign view_label = 'blko.order_tracking_14.view_order' | t -%}
+                    {% render 'blko-vm-button', label: view_label, url: order.customer_url, outline: true -%}
+                  </div
+                ></li
+              >{% endfor -%}
+            {% else -%}
+              {%- assign demo_orders = '#1057|November 28, 2026|2|' | append: t_part | append: ';#992|October 17, 2026|4|' | append: t_shipped | split: ';' -%}
+              {% for row in demo_orders -%}
+                {%- assign cell = row | split: '|' -%}
+                {%- assign o_step = cell[2] | plus: 0 -%}
+                <li class="blko-vm-track-order"
+                  ><div class="blko-vm-track-order__head"
+                    ><h3>{{ 'blko.order_tracking_14.order' | t: name: cell[0] }}</h3
+                    ><span class="blko-vm-small">{{ cell[1] }}</span
+                  ></div
+                  ><ul class="blko-vm-track-order__items" aria-label="{{ 'blko.order_tracking_14.items' | t | escape }}"
+                    ><li>{{ 'product-1' | placeholder_svg_tag }}</li
+                  ></ul
+                  ><ol class="blko-vm-track-steps" aria-label="{{ 'blko.order_tracking_14.progress' | t | escape }}"
+                    ><li class="is-done">{{ 'blko.order_tracking_14.step_ordered' | t }}</li
+                    ><li class="is-done"{% if o_step == 2 %} aria-current="step"{% endif %}>{{ cell[3] }}</li
+                    ><li{% if o_step >= 3 %} class="is-done"{% endif %}>{{ 'blko.order_tracking_14.step_out' | t }}</li
+                    ><li{% if o_step >= 4 %} class="is-done"{% endif %}{% if o_step == 4 %} aria-current="step"{% endif %}>{{ 'blko.order_tracking_14.step_delivered' | t }}</li
+                  ></ol
+                  ><div class="blko-vm-track-order__actions"
+                    >{%- assign view_label = 'blko.order_tracking_14.view_order' | t -%}
+                    {% render 'blko-vm-button', label: view_label, url: routes.account_url, outline: true -%}
+                  </div
+                ></li
+              >{% endfor -%}
+            {% endif -%}
+          </ol
+        >{% endif -%}
+      {% else -%}
+        <div class="blko-vm-track-empty" data-vm-reveal="up"
+          ><p>{{ 'blko.order_tracking_14.no_orders' | t }}</p
+          >{%- assign shop_label = 'blko.order_tracking_14.shop_all' | t -%}
+          {% render 'blko-vm-button', label: shop_label, url: routes.all_products_collection_url -%}
+        </div
+      >{% endif -%}
+    </div
+    >{% endif -%}
+    {% if mode != 'live' -%}
+    <div data-track-view="guest"{% if mode == 'preview' %} hidden{% endif %}
+      ><div class="blko-vm-p7-tracking" data-vm-reveal="stagger"
+        >{%- assign sign_in_label = 'blko.order_tracking_14.sign_in' | t -%}
+        <div><h2 class="blko-vm-h3">{{ section.settings.account_heading | escape }}</h2>{% if section.settings.account_text != blank %}<p>{{ section.settings.account_text | escape }}</p>{% endif -%}
+        <div class="blko-vm-p7-tracking__action"><a class="blko-vm-button" href="{{ routes.account_login_url }}"{% if mode == 'preview' %} data-track-switch="account"{% endif %}>{{ sign_in_label | escape }}</a></div></div
+        ><div data-blko-own><h2 class="blko-vm-h3">{{ section.settings.email_heading | escape }}</h2>{% if section.settings.email_text != blank %}<p>{{ section.settings.email_text | escape }}</p>{% endif %}</div
+      ></div
+      >{% if app_blocks.size > 0 %}<div class="blko-vm-p7-app" data-app-on>{% for block in app_blocks %}{% render block %}{% endfor %}</div>{% endif -%}
+    </div
+    >{% endif -%}
+    {%- assign questions = section.blocks | where: 'type', 'question' -%}
+    {% if questions.size > 0 or contact_url != blank -%}
+    <div class="blko-vm-care-band" data-vm-reveal="up"
+      >{% if section.settings.faq_heading != blank %}<h2 class="blko-vm-h2">{{ section.settings.faq_heading | escape }}</h2>{% endif -%}
+      {%- for block in questions -%}
+        {%- if block.settings.question != blank -%}
+          <details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}</summary>{{ block.settings.answer }}</details
+        >{%- endif -%}
+      {%- endfor -%}
+      {% if contact_url != blank %}<p><a class="blko-vm-link" href="{{ contact_url }}">{{ 'blko.order_tracking_14.contact' | t }}</a></p>{% endif -%}
+    </div
+    >{% endif -%}
+</div
+></section
+></blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Track your order",
+  "settings": [
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Colour scheme",
+      "options": [
+        {
+          "value": "porcelain",
+          "label": "Porcelain"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "espresso",
+          "label": "Espresso"
+        }
+      ],
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Track your order"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Text",
+      "default": "Find your parcel, from the shipping email to the carrier’s latest update."
+    },
+    {
+      "type": "header",
+      "content": "Signed out"
+    },
+    {
+      "type": "paragraph",
+      "content": "Signed-in customers see their latest order (steps, items with shade, tracking link, help if it runs late) and the earlier ones. In the Theme Editor a demo order shows; Log out switches to the signed-out cards. A tracking app block shows below these cards and replaces the email card."
+    },
+    {
+      "type": "text",
+      "id": "account_heading",
+      "label": "Account heading",
+      "default": "Track from your account"
+    },
+    {
+      "type": "textarea",
+      "id": "account_text",
+      "label": "Account text",
+      "default": "See your order status and find the exact shade you bought."
+    },
+    {
+      "type": "text",
+      "id": "email_heading",
+      "label": "Email heading",
+      "default": "Track from your email"
+    },
+    {
+      "type": "textarea",
+      "id": "email_text",
+      "label": "Email text",
+      "default": "If you checked out as a guest, open the tracking link in your shipping confirmation email."
+    },
+    {
+      "type": "header",
+      "content": "Questions"
+    },
+    {
+      "type": "text",
+      "id": "faq_heading",
+      "label": "Heading",
+      "default": "Delivery questions"
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Contact link",
+      "info": "Blank uses the page with the handle contact."
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Track your order",
+      "blocks": [
+        {
+          "type": "question",
+          "settings": {
+            "question": "Where is my tracking number?",
+            "answer": "<p>Look in your shipping confirmation. If you have an account, open the order to find its status link.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What if the carrier hasn’t scanned my parcel?",
+            "answer": "<p>Check the tracking link again after the carrier has received and scanned the parcel.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What if my parcel is marked delivered?",
+            "answer": "<p>Check the delivery location shown by the carrier. If you still need help, have your order number ready when you contact the store.</p>"
+          }
+        }
+      ]
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

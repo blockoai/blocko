@@ -1,0 +1,50 @@
+{% comment %} Functional contract: account-36 and order-tracking-12. {% endcomment %}
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-customer-care.css' | asset_url | stylesheet_tag }}
+
+<section class="blko-vm-p7 blko-vm-care blko-vm-p7--account-order blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+<div class="blko-vm-container">
+<a class="blko-vm-link blko-vm-care-back" href="{{ routes.account_url }}">Back to account</a><h1 class="blko-vm-h1" data-vm-reveal="lines">Order {{ order.name | escape }}</h1>
+    <p>{{ order.created_at | date: '%B %d, %Y' }} / {{ order.fulfillment_status_label | escape }}</p>
+    {% if order.order_status_url != blank %}<a class="blko-vm-link" href="{{ order.order_status_url }}">View shipping status</a>{% endif %}<h2 class="blko-vm-h2 blko-vm-care-band" data-vm-reveal="up">In this order</h2><ul class="blko-vm-p7-lines" data-vm-reveal="stagger">
+{% for item in order.line_items %}
+  {% capture shade %}{% render 'blko-vm-order-shade', item: item %}{% endcapture %}
+  <li>
+    {% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 72, height: 80, data-store-media: '' }}{% endif %}
+    <div>
+      {% if item.url != blank %}<a class="blko-vm-link" href="{{ item.url }}">{{ item.title | escape }}</a>{% else %}{{ item.title | escape }}{% endif %}
+      {% if shade != blank %}<span class="blko-vm-p7-shade">{{ shade | escape }}</span>{% endif %}
+      <span class="blko-vm-small">Quantity {{ item.quantity }}</span>
+    </div>
+    {% if item.variant.available and item.product.requires_selling_plan == false %}
+      <form action="{{ routes.cart_add_url }}" method="post" data-vm-cart-add>
+        <input type="hidden" name="id" value="{{ item.variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" data-added="Added" class="blko-vm-button blko-vm-button--outline">{% if shade != blank %}Reorder shade {{ shade | escape }}{% else %}Reorder{% endif %}</button>
+        <span role="status" data-cart-status data-error="Could not add this item. Try again."></span>
+      </form>
+    {% elsif item.variant and item.variant.available == false %}
+      <span class="blko-vm-small">Currently unavailable</span>
+    {% endif %}
+  </li>
+{% endfor %}
+</ul>
+    <dl class="blko-vm-p7-profile" data-vm-reveal="stagger">
+      <div><dt>Order total</dt><dd>{{ order.total_net_amount | money }}</dd></div>
+      {% if order.shipping_address %}<div><dt>Shipping address</dt><dd>{{ order.shipping_address | format_address }}</dd></div>{% endif %}
+    </dl>
+</div>
+</section>
+{% schema %}
+{
+  "name": "Order details",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    }
+  ]
+}
+{% endschema %}

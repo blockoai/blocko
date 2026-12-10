@@ -1,0 +1,105 @@
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-customer-care.css' | asset_url | stylesheet_tag }}
+{% assign app_blocks = section.blocks | where: 'type', '@app' %}
+{% assign products = section.blocks | where: 'type', 'product' %}
+{% assign products_count = 0 %}
+{% for block in products %}
+  {% if block.settings.product != blank %}{% assign products_count = products_count | plus: 1 %}{% endif %}
+{% endfor %}
+<section class="blko-vm-p7 blko-vm-care blko-vm-refill-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-container">
+    <header class="blko-vm-care-refill-hero{% if section.settings.hero_image != blank or section.settings.demo_imagery %} blko-vm-care-split{% endif %}">
+      <div>
+      <h1 class="blko-vm-h1" data-vm-reveal="lines">Restock your skin prep</h1>
+      <p>Replace the serum or moisturiser you reach for before tint.</p>
+      {% if products_count > 0 %}<a class="blko-vm-button blko-vm-button--outline" href="#vm-refill-products-{{ section.id }}">Browse skin prep</a>{% endif %}
+      </div>
+      {% if section.settings.hero_image != blank or section.settings.demo_imagery %}
+        <figure class="blko-vm-care-photo blko-vm-care-refill-photo" data-vm-reveal="image">
+          {% if section.settings.hero_image != blank %}
+            {{ section.settings.hero_image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(min-width: 721px) 48vw, 100vw', fetchpriority: 'high' }}
+          {% else %}
+            <img src="{{ 'blko-vm-prep-and-tint-set--packshot.webp' | asset_url }}" alt="Barrier serum and Daily moisturiser alongside Second skin tint" width="1024" height="1536" fetchpriority="high">
+          {% endif %}
+        </figure>
+      {% endif %}
+    </header>
+    {% if app_blocks.size > 0 %}
+      <div class="blko-vm-care-band" data-app-on data-vm-reveal="up">
+        {% for block in app_blocks %}{% render block %}{% endfor %}
+      </div>
+    {% endif %}
+    {% if products_count > 0 %}
+      <div class="blko-vm-care-band" id="vm-refill-products-{{ section.id }}">
+        <h2 class="blko-vm-h2" data-vm-reveal="up">Choose what to replenish</h2>
+        <ul class="blko-vm-care-grid" data-vm-reveal="stagger">
+          {% for block in products %}
+            {% assign product = block.settings.product %}
+            {% if product != blank %}
+              <li class="blko-vm-care-product" {{ block.shopify_attributes }}>
+                {% if section.settings.demo_imagery and product.handle == 'barrier-serum' %}
+                  <a href="{{ product.url }}" aria-label="{{ product.title | escape }}" data-vm-reveal="image">
+                    <img src="{{ 'blko-vm-refill-serum-crop.webp' | asset_url }}" alt="" width="608" height="912" loading="lazy">
+                  </a>
+                {% elsif product.featured_image != blank %}
+                  <a href="{{ product.url }}" aria-label="{{ product.title | escape }}" data-vm-reveal="image">
+                    {{ product.featured_image | image_url: width: 960 | image_tag: widths: '360, 540, 720, 960', sizes: '(min-width: 721px) 45vw, 100vw', loading: 'lazy' }}
+                  </a>
+                {% endif %}
+                <div>
+                  <h3 class="blko-vm-h3">{{ product.title | escape }}</h3>
+                  {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
+                  <p>{{ product.price | money }}{% unless product.available %} <span class="blko-vm-small">Sold out</span>{% endunless %}</p>
+                  <a class="blko-vm-link" href="{{ product.url }}">View {{ product.title | escape }}</a>
+                </div>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+        <p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Browse all products</a></p>
+      </div>
+    {% else %}
+      <p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Browse all products</a></p>
+    {% endif %}
+    <div class="blko-vm-care-band" data-vm-reveal="up">
+      <h2 class="blko-vm-h2">Plan your next restock</h2>
+      <details><summary>How do I find the product I bought?</summary><p>Open your order history to see the product and size you bought.</p></details>
+      <details><summary>Can I buy just one?</summary><p>Check the product page for current stock and purchase options.</p></details>
+      {% for block in section.blocks %}
+        {% if block.type == 'question' and block.settings.question != blank %}
+          <details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}</summary>{{ block.settings.answer }}</details>
+        {% endif %}
+      {% endfor %}
+      {% if shop.customer_accounts_enabled %}<p><a class="blko-vm-link" href="{{ routes.account_url }}">Open order history</a></p>{% endif %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Refill guide",
+  "settings": [
+    {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain"},
+    {"type": "image_picker", "id": "hero_image", "label": "Hero image"},
+    {"type": "checkbox", "id": "demo_imagery", "label": "Use demo imagery", "default": false}
+  ],
+  "blocks": [
+    {"type": "@app"},
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {"type": "product", "id": "product", "label": "Product"},
+        {"type": "text", "id": "description", "label": "Short description"}
+      ]
+    },
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {"type": "text", "id": "question", "label": "Question"},
+        {"type": "richtext", "id": "answer", "label": "Answer"}
+      ]
+    }
+  ]
+}
+{% endschema %}

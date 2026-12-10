@@ -1,0 +1,77 @@
+{% comment %} Functional contract: gift-card-02 and coupon-07. {% endcomment %}
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-vm-gift-recipient.js' | asset_url }}"></script>
+
+<section class="blko-vm-p7 blko-vm-p7--gift-product blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+<div class="blko-vm-container blko-vm-p7-gift-layout">
+{% if product.gift_card? %}
+    {%- comment -%}PHOTO 04/12: merchant image, then the product photo, then the bundled art only in the demo, else a placeholder.{%- endcomment -%}
+    <div class="blko-vm-p7-gift-face">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1229 | image_tag: alt: '', loading: 'eager', widths: '600,900,1229', sizes: '(min-width: 990px) 45vw, 100vw' }}
+      {%- elsif product.featured_image != blank -%}
+        {{ product.featured_image | image_url: width: 1229 | image_tag: alt: '', loading: 'eager', widths: '600,900,1229', sizes: '(min-width: 990px) 45vw, 100vw' }}
+      {%- elsif section.settings.demo -%}
+        {{ 'blko-vm-_lifestyle--programs--gift-card.webp' | asset_url | image_tag: alt: '', loading: 'eager', width: 1229, height: 1536 }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'blko-vm-p7-gift-placeholder' }}
+      {%- endif -%}
+    </div>
+    <div class="blko-vm-p7-gift-copy"><h1 class="blko-vm-h1">{{ product.title | escape }}</h1>
+    <p>Choose an amount, then email the digital card to yourself or schedule it for someone else. They can use the code at checkout.</p>
+    {% if product.description != blank %}<div>{{ product.description }}</div>{% endif %}
+    <blko-vm-gift-recipient>
+{% form 'product', product, data-vm-cart-add: '' %}
+  <fieldset class="blko-vm-p7-gift-amount">
+    <legend>Amount</legend>
+    <div class="blko-vm-p7-gift-chips">
+      {% for variant in product.variants %}
+        <label>
+          <input type="radio" name="id" value="{{ variant.id }}"{% if variant == product.selected_or_first_available_variant %} checked{% endif %}{% unless variant.available %} disabled{% endunless %} required>
+          <span>{{ variant.price | money }}{% unless variant.available %} (sold out){% endunless %}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% if product.available %}
+    <div hidden data-gift-recipient>
+      <label class="blko-vm-p7-check"><input type="checkbox" name="properties[__shopify_send_gift_card_to_recipient]" value="true"> Email this gift card to someone</label>
+      <fieldset data-gift-fields disabled hidden>
+        <legend>Recipient details</legend>
+        <label class="blko-vm-p7-field">Recipient name (optional)<input class="blko-vm-input" name="properties[Recipient name]"></label>
+        <label class="blko-vm-p7-field">Recipient email<input class="blko-vm-input" type="email" name="properties[Recipient email]" required></label>
+        <label class="blko-vm-p7-field">Message (optional)<textarea class="blko-vm-input" name="properties[Message]" maxlength="200" rows="3"></textarea></label>
+        <label class="blko-vm-p7-field">Send on (optional)<input class="blko-vm-input" type="date" name="properties[Send on]"></label>
+        <input type="hidden" name="properties[__shopify_offset]">
+      </fieldset>
+    </div>
+  {% endif %}
+  <button class="blko-vm-button" type="submit" data-added="Added"{% unless product.available %} disabled{% endunless %}>
+    {% if product.available %}Add gift card to bag{% else %}Sold out{% endif %}
+  </button>
+  <span role="status" data-cart-status data-error="Could not add this item. Try again."></span>
+{% endform %}
+</blko-vm-gift-recipient></div>
+    {% else %}<h1 class="blko-vm-h1">Gift card</h1><p>Gift cards are currently unavailable.</p>{% endif %}
+</div>
+</section>
+{% schema %}
+{
+  "name": "Gift card product",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Card image", "info": "Falls back to the gift card product photo." },
+    { "type": "checkbox", "id": "demo", "label": "Use approved demo image", "default": false },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Gift card product"
+    }
+  ]
+}
+{% endschema %}

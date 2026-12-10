@@ -1,0 +1,63 @@
+{{ 'blko-vm-home-hero.css' | asset_url | stylesheet_tag }}
+{% liquid
+  assign desktop = section.settings.image
+  assign mobile = section.settings.image_mobile | default: desktop
+  assign use_demo = false
+  if section.settings.demo and desktop == blank
+    assign use_demo = true
+  endif
+  assign link = section.settings.link | default: routes.all_products_collection_url
+  # No photo (and no demo art): a compact text panel, in the editor too, so the editor shows what the store will show
+  # (P2B HERO 07/12: the editor-only placeholder kept the full photo height and read as an empty beige block).
+  assign text_only = false
+  if desktop == blank and use_demo == false
+    assign text_only = true
+  endif
+%}
+<section class="blko-vm-home-hero blko-vm-scheme-{{ section.settings.color_scheme.id }} blko-vm-home-hero--{{ section.settings.text_colour }}{% if text_only %} blko-vm-home-hero--text{% endif %}" aria-labelledby="Hero-{{ section.id }}">
+  <div class="blko-vm-home-hero-frame">
+    {%- unless text_only -%}
+    <div class="blko-vm-home-hero-media">
+      <picture class="blko-vm-home-hero-drift" data-vm-parallax>
+        {% if use_demo %}
+          <source media="(max-width: 749px)" srcset="{{ 'blko-vm-_lifestyle--home--campaign-sets-mobile.webp' | asset_url }}">
+          <img class="blko-vm-home-hero-photo" src="{{ 'blko-vm-_lifestyle--home--campaign-sets.webp' | asset_url }}" width="2400" height="1350" alt="{{ section.settings.image_alt | escape }}" fetchpriority="high">
+        {% else %}
+          {% if section.settings.image_mobile != blank %}<source media="(max-width: 749px)" srcset="{{ mobile | image_url: width: 900 }} 900w, {{ mobile | image_url: width: 1300 }} 1300w" sizes="100vw">{% endif %}
+          {{ desktop | image_url: width: 2400 | image_tag: class: 'blko-vm-home-hero-photo', widths: '750, 1100, 1500, 1920, 2400', sizes: '100vw', fetchpriority: 'high', alt: section.settings.image_alt }}
+        {% endif %}
+      </picture>
+    </div>
+    {%- endunless -%}
+    <div class="blko-vm-home-hero-copy">
+      {% if section.settings.heading != blank %}<h1 class="blko-vm-home-hero-title" id="Hero-{{ section.id }}" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>{% endif %}
+      {% if section.settings.description != blank %}<p data-hero-rise>{{ section.settings.description | escape }}</p>{% endif %}
+      {% if section.settings.link_label != blank %}
+        <div class="blko-vm-home-hero-actions" data-hero-rise><a class="blko-vm-home-hero-button" href="{{ link }}">{{ section.settings.link_label | escape }}</a></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Home campaign hero",
+  "enabled_on": { "templates": ["index"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "image_picker", "id": "image", "label": "Campaign image", "info": "Wide photo, about 16:9. Keep the top left calm for the heading." },
+    { "type": "image_picker", "id": "image_mobile", "label": "Mobile image", "info": "Optional, about 4:5." },
+    { "type": "text", "id": "image_alt", "label": "Image description" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Made to wear every day" },
+    { "type": "textarea", "id": "description", "label": "Description" },
+    { "type": "url", "id": "link", "label": "Button link" },
+    { "type": "text", "id": "link_label", "label": "Button label", "default": "Shop now" },
+    { "type": "select", "id": "text_colour", "label": "Text over image", "default": "dark", "options": [
+      { "value": "dark", "label": "Dark text" },
+      { "value": "light", "label": "Light text" }
+    ] },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo photo", "default": false }
+  ],
+  "presets": [{ "name": "Home campaign hero" }]
+}
+{% endschema %}

@@ -1,0 +1,32 @@
+/* Full-screen photo feature: one photo across the full viewport width at 100svh, no gutter or radius.
+   Copy sits top-left (or right) on the photo's calm side over a soft tonal fade (no panel); below 750px it moves under the photo. */
+.blko-vm-home-campaign { padding-block: 0; }
+.blko-vm-home-campaign-frame { position: relative; display: grid; width: 100%; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--color-bg-alt); isolation: isolate; }
+.blko-vm-home-campaign-media { position: absolute; inset: 0; z-index: -1; }
+.blko-vm-home-campaign-photo, .blko-vm-home-campaign-photo :is(img, svg) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--blko-vm-campaign-focal, center); }
+.blko-vm-home-campaign-photo .blko-vm-media-placeholder { background: var(--color-card); }
+/* Soft fade from the text side only: enough contrast for copy, the subject stays untouched. */
+.blko-vm-home-campaign-media::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--blko-vm-campaign-fade-dir, 90deg), var(--blko-vm-campaign-fade) 0%, color-mix(in srgb, var(--blko-vm-campaign-fade) 50%, transparent) 30%, transparent 58%); }
+.blko-vm-home-campaign-frame--dark { --blko-vm-campaign-fade: color-mix(in srgb, var(--color-background) 62%, transparent); --blko-vm-campaign-ink: var(--color-text); }
+.blko-vm-home-campaign-frame--light { --blko-vm-campaign-fade: color-mix(in srgb, var(--color-text) 48%, transparent); --blko-vm-campaign-ink: var(--color-background); }
+.blko-vm-home-campaign-frame--right { --blko-vm-campaign-fade-dir: 270deg; }
+.blko-vm-home-campaign-copy { align-self: start; justify-self: start; display: grid; justify-items: start; gap: 18px; max-width: min(620px, 46%); padding: clamp(32px, 4.4vw, 72px); color: var(--blko-vm-campaign-ink); }
+.blko-vm-home-campaign-frame--right .blko-vm-home-campaign-copy { justify-self: end; }
+.blko-vm-home-campaign-copy h2 { margin: 0; font: 400 clamp(52px, 6.4vw, 104px)/.94 var(--blko-vm-font-heading); letter-spacing: -.02em; text-wrap: balance; }
+.blko-vm-home-campaign-copy p { margin: 0; max-width: 36ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; }
+.blko-vm-home-campaign-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; font: 500 16px/1 var(--blko-vm-font-body); text-decoration: none; text-underline-offset: .3em; text-decoration-thickness: 1px; transition: text-decoration-thickness var(--blko-vm-micro, 160ms) ease-out; }
+/* Lines link rule 07/12: a standalone link underlines only on hover and keyboard focus. */
+.blko-vm-home-campaign-link:is(:hover, :focus-visible) { text-decoration-line: underline; }
+.blko-vm-home-campaign-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+/* Entrance: photo clip-reveals and settles (base preset "image"), headline rises line by line, the link only fades in. */
+.vm-motion .blko-vm-home-campaign-link[data-vm-reveal="fade"] { opacity: 0; transition: opacity var(--vm-dur, 760ms) var(--vm-ease, ease-out) 300ms; }
+.vm-motion .blko-vm-home-campaign-link[data-vm-reveal="fade"].vm-in { opacity: 1; }
+@media (max-width: 749px) {
+  .blko-vm-home-campaign { padding-block-end: var(--blko-vm-home-pad, 22px); }
+  .blko-vm-home-campaign-frame { display: block; height: auto; min-height: 0; overflow: visible; background: none; }
+  .blko-vm-home-campaign-media { position: relative; z-index: auto; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-bg-alt); }
+  .blko-vm-home-campaign-photo :is(img, svg) { object-position: var(--blko-vm-campaign-focal-mobile, var(--blko-vm-campaign-focal, center)); }
+  .blko-vm-home-campaign-media::after { content: none; }
+  .blko-vm-home-campaign-copy { max-width: none; gap: 12px; padding: 20px var(--blko-vm-margin, 20px) 0; color: var(--color-text); }
+  .blko-vm-home-campaign-copy h2 { font-size: clamp(40px, 11vw, 52px); }
+}

@@ -1,0 +1,77 @@
+{{ 'blko-vm-pro.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign facts = section.blocks | where: 'type', 'fact'
+  assign has_image = false
+  if section.settings.image != blank or section.settings.demo
+    assign has_image = true
+  endif
+-%}
+<section class="blko-vm-pro-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}{% unless has_image %} blko-vm-pro-hero--text{% endunless %}" aria-labelledby="ProHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-pro-hero__grid">
+    {%- if has_image -%}
+      <figure class="blko-vm-pro-hero__media" data-vm-reveal="image">
+        {%- if section.settings.image != blank -%}
+          {{ section.settings.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '480, 720, 1000, 1300, 1600', sizes: '(min-width: 990px) 42vw, 100vw', alt: section.settings.image.alt, data-vm-parallax: '' }}
+        {%- else -%}
+          <img src="{{ 'blko-vm-_lifestyle--people--holding-glass-bottle.webp' | asset_url }}" alt="A man holding a bottle of second skin tint up to the light" width="1229" height="1536" loading="eager" fetchpriority="high" data-vm-parallax>
+        {%- endif -%}
+      </figure>
+    {%- endif -%}
+    <div class="blko-vm-pro-hero__copy">
+      <h1 class="blko-vm-h1 blko-vm-pro-lines" id="ProHeading-{{ section.id }}" data-vm-reveal="lines">
+        <span class="blko-vm-pro-line">{{ section.settings.heading | escape }}</span>
+        {%- if section.settings.heading_second != blank -%}
+          <span class="blko-vm-pro-line blko-vm-heading-accent">{{ section.settings.heading_second | escape }}</span>
+        {%- endif -%}
+      </h1>
+      {%- if section.settings.intro != blank -%}<p class="blko-vm-lead" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{%- endif -%}
+      <div class="blko-vm-pro-hero__actions" data-vm-reveal="up">
+        {%- if section.settings.button_label != blank -%}
+          {%- assign button_url = section.settings.button_url | default: '#apply' -%}
+          {% render 'blko-vm-button', label: section.settings.button_label, url: button_url %}
+        {%- endif -%}
+        {%- if section.settings.link_label != blank and section.settings.link_url != blank -%}
+          <a class="blko-vm-link" href="{{ section.settings.link_url }}">{{ section.settings.link_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      {%- if facts.size > 0 -%}
+        <dl class="blko-vm-pro-facts" data-vm-reveal="stagger">
+          {%- for block in facts -%}
+            {%- if block.settings.value != blank -%}
+              <div {{ block.shopify_attributes }}>
+                <dt>{{ block.settings.label | escape }}</dt>
+                <dd>{{ block.settings.value | escape }}</dd>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </dl>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Pro program opening",
+  "tag": "div",
+  "class": "blko-vm-pro-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Pro program" },
+    { "type": "text", "id": "heading_second", "label": "Heading second line", "info": "Set in the body face." },
+    { "type": "text", "id": "intro", "label": "Intro" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Apply" },
+    { "type": "text", "id": "button_url", "label": "Button link", "default": "#apply", "info": "A page link or #section-anchor." },
+    { "type": "text", "id": "link_label", "label": "Second link label" },
+    { "type": "text", "id": "link_url", "label": "Second link", "info": "A #section-anchor on this page, or a page link." },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Portrait, 4:5." },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo image", "default": false }
+  ],
+  "blocks": [
+    { "type": "fact", "name": "Fact", "limit": 4, "settings": [
+      { "type": "text", "id": "value", "label": "Value", "info": "Only state what the program really offers." },
+      { "type": "text", "id": "label", "label": "Label" }
+    ] }
+  ],
+  "presets": [{ "name": "Pro program opening" }]
+}
+{% endschema %}

@@ -1,0 +1,18 @@
+{%- liquid
+  assign swatch = nil
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'shade'
+      for value in option.values
+        if value.name == shade
+          assign swatch = value.swatch.color
+          break
+        endif
+      endfor
+      break
+    endif
+  endfor
+-%}
+{%- if swatch != blank -%}
+  <span class="blko-vm-care-swatch" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>
+{%- endif -%}

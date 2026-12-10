@@ -1,0 +1,70 @@
+{{ 'blko-vm-home-match.css' | asset_url | stylesheet_tag }}
+{% assign link = section.settings.link | default: pages['shade-match'].url | default: pages['shades'].url %}
+{% if link != blank %}
+<section class="blko-vm-home-match blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Match-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-home-match-inner{% if section.settings.image != blank or section.settings.demo %} blko-vm-home-match-inner--photo{% endif %}">
+    {% if section.settings.image != blank %}
+      {{ section.settings.image | image_url: width: 480 | image_tag: widths: '240, 360, 480', sizes: '160px', loading: 'lazy' }}
+    {% elsif section.settings.demo %}
+      <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" width="320" height="240" alt="Tint swatches on skin" loading="lazy">
+    {% endif %}
+    <div>
+      <h2 id="Match-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <p>{{ section.settings.description | escape }}</p>
+    </div>
+    {% render 'blko-vm-button', label: 'Compare shades', url: link, outline: true %}
+  </div>
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home shade match",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Match my current shade"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description",
+      "default": "Start with a shade you already wear."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Swatches on skin"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Shade comparison page"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "default": false,
+      "label": "Use bundled demo photography"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home shade match"
+    }
+  ]
+}
+{% endschema %}

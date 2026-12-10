@@ -1,0 +1,19 @@
+{%- for option_name in item.product.options -%}
+  {%- assign name = option_name | strip | downcase -%}
+  {%- if name == 'shade' -%}
+    {%- assign index = forloop.index0 -%}
+    {%- assign shade = item.variant.options[index] -%}
+    {%- if shade == blank -%}
+      {%- case forloop.index -%}
+        {%- when 1 -%}{%- assign shade = item.variant.option1 -%}
+        {%- when 2 -%}{%- assign shade = item.variant.option2 -%}
+        {%- when 3 -%}{%- assign shade = item.variant.option3 -%}
+      {%- endcase -%}
+    {%- endif -%}
+    {%- if shade == blank and item.product.options.size == 1 -%}
+      {%- assign shade = item.variant_title | default: item.variant.title -%}
+    {%- endif -%}
+    {%- unless shade == blank or shade == 'Default Title' -%}{{- shade | strip -}}{%- endunless -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}

@@ -1,0 +1,79 @@
+{% comment %} Functional contract: account-36 and native Shopify customer addresses. {% endcomment %}
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-customer-care.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-vm-account-addresses.js' | asset_url }}"></script>
+
+<section class="blko-vm-p7 blko-vm-care blko-vm-p7--account-addresses blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+<div class="blko-vm-container blko-vm-p7-narrow">
+<a class="blko-vm-link blko-vm-care-back" href="{{ routes.account_url }}">Back to account</a><h1 class="blko-vm-h1" data-vm-reveal="lines">Saved addresses</h1><p>Keep your regular delivery addresses ready for checkout.</p>
+    {% paginate customer.addresses by 8 %}
+    <div class="blko-vm-p7-orders" data-vm-reveal="stagger">
+      {% for address in customer.addresses %}
+      <article class="blko-vm-p7-order">
+        {% if address == customer.default_address %}<h2 class="blko-vm-h3">Default address</h2>{% endif %}
+        {{ address | format_address }}
+        <details><summary>Edit address</summary><blko-vm-account-address>
+    {% form 'customer_address', address, class: 'blko-vm-p7-address-fields' %}
+      {% if form.errors != blank %}<div class="blko-vm-p7-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+      <label class="blko-vm-p7-field">First name<input class="blko-vm-input" name="address[first_name]" value="{{ form.first_name | escape }}" autocomplete="given-name"></label>
+      <label class="blko-vm-p7-field">Last name<input class="blko-vm-input" name="address[last_name]" value="{{ form.last_name | escape }}" autocomplete="family-name"></label>
+      <label class="blko-vm-p7-field">Company (optional)<input class="blko-vm-input" name="address[company]" value="{{ form.company | escape }}" autocomplete="organization"></label>
+      <label class="blko-vm-p7-field">Address<input class="blko-vm-input" name="address[address1]" value="{{ form.address1 | escape }}" autocomplete="address-line1" required></label>
+      <label class="blko-vm-p7-field">Apartment, suite, etc. (optional)<input class="blko-vm-input" name="address[address2]" value="{{ form.address2 | escape }}" autocomplete="address-line2"></label>
+      <label class="blko-vm-p7-field">City<input class="blko-vm-input" name="address[city]" value="{{ form.city | escape }}" autocomplete="address-level2" required></label>
+      <label class="blko-vm-p7-field">Country/region
+        <select class="blko-vm-input" data-country data-current="{{ form.country | escape }}" name="address[country]" autocomplete="country-name" required>{{ all_country_option_tags }}</select>
+      </label>
+      <label class="blko-vm-p7-field" data-province-field>State/province<input class="blko-vm-input" name="address[province]" value="{{ form.province | escape }}" autocomplete="address-level1"></label>
+      <label class="blko-vm-p7-field">Postal code<input class="blko-vm-input" name="address[zip]" value="{{ form.zip | escape }}" autocomplete="postal-code"></label>
+      <label class="blko-vm-p7-field">Phone (optional)<input class="blko-vm-input" name="address[phone]" type="tel" value="{{ form.phone | escape }}" autocomplete="tel"></label>
+      <label class="blko-vm-p7-check">{{ form.set_as_default_checkbox }} Set as default address</label>
+      <button class="blko-vm-button" type="submit">Save address</button>
+    {% endform %}
+    </blko-vm-account-address></details>
+        <details><summary>Remove address</summary>
+          <form method="post" action="{{ routes.account_addresses_url }}/{{ address.id }}">
+            <input type="hidden" name="_method" value="delete">
+            <button class="blko-vm-button blko-vm-button--outline" type="submit">Confirm removal</button>
+          </form>
+        </details>
+      </article>
+      {% else %}<p>No saved addresses yet.</p>
+      {% endfor %}
+    </div>
+    {% if paginate.pages > 1 %}<nav aria-label="Address pages">{{ paginate | default_pagination }}</nav>{% endif %}
+    {% endpaginate %}
+    <div class="blko-vm-care-panel" data-vm-reveal="up"><h2 class="blko-vm-h2">Add an address</h2><blko-vm-account-address>
+    {% form 'customer_address', customer.new_address, class: 'blko-vm-p7-address-fields' %}
+      {% if form.errors != blank %}<div class="blko-vm-p7-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+      <label class="blko-vm-p7-field">First name<input class="blko-vm-input" name="address[first_name]" value="{{ form.first_name | escape }}" autocomplete="given-name"></label>
+      <label class="blko-vm-p7-field">Last name<input class="blko-vm-input" name="address[last_name]" value="{{ form.last_name | escape }}" autocomplete="family-name"></label>
+      <label class="blko-vm-p7-field">Company (optional)<input class="blko-vm-input" name="address[company]" value="{{ form.company | escape }}" autocomplete="organization"></label>
+      <label class="blko-vm-p7-field">Address<input class="blko-vm-input" name="address[address1]" value="{{ form.address1 | escape }}" autocomplete="address-line1" required></label>
+      <label class="blko-vm-p7-field">Apartment, suite, etc. (optional)<input class="blko-vm-input" name="address[address2]" value="{{ form.address2 | escape }}" autocomplete="address-line2"></label>
+      <label class="blko-vm-p7-field">City<input class="blko-vm-input" name="address[city]" value="{{ form.city | escape }}" autocomplete="address-level2" required></label>
+      <label class="blko-vm-p7-field">Country/region
+        <select class="blko-vm-input" data-country data-current="{{ form.country | escape }}" name="address[country]" autocomplete="country-name" required>{{ all_country_option_tags }}</select>
+      </label>
+      <label class="blko-vm-p7-field" data-province-field>State/province<input class="blko-vm-input" name="address[province]" value="{{ form.province | escape }}" autocomplete="address-level1"></label>
+      <label class="blko-vm-p7-field">Postal code<input class="blko-vm-input" name="address[zip]" value="{{ form.zip | escape }}" autocomplete="postal-code"></label>
+      <label class="blko-vm-p7-field">Phone (optional)<input class="blko-vm-input" name="address[phone]" type="tel" value="{{ form.phone | escape }}" autocomplete="tel"></label>
+      <label class="blko-vm-p7-check">{{ form.set_as_default_checkbox }} Set as default address</label>
+      <button class="blko-vm-button" type="submit">Add address</button>
+    {% endform %}
+    </blko-vm-account-address></div>
+</div>
+</section>
+{% schema %}
+{
+  "name": "Saved addresses",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    }
+  ]
+}
+{% endschema %}

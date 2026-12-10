@@ -1,0 +1,100 @@
+/* Velmae favourites: heading left + text tabs right; a shade-kit panel leads and spans two rows of three cards.
+   Same centred 1400 width as the other home sections. Cards in a row share one height and their buttons sit on one line. */
+.blko-vm-home-bestsellers { display: block; padding-block: var(--blko-vm-home-pad); --blko-vm-home-pad: clamp(24px, 2.5vw, 40px); --blko-vm-own-gutter: clamp(16px, 1.7vw, 24px); --color-accent: var(--color-text); --vm-ease: cubic-bezier(.2,.7,.2,1); }
+.blko-vm-home-bestsellers-inner { width: min(1400px, 100% - 2 * var(--blko-vm-own-gutter)); margin-inline: auto; }
+
+/* Head */
+.blko-vm-home-bestsellers-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: clamp(18px, 2vw, 28px); }
+.blko-vm-home-bestsellers-title { margin: 0; font: 400 clamp(36px, 3.8vw, 56px)/1.02 var(--blko-vm-font-heading); letter-spacing: -.01em; }
+.blko-vm-home-bestsellers-nav { display: flex; align-items: center; gap: 28px; }
+.blko-vm-home-bestsellers-tabs { display: flex; align-items: center; gap: 24px; }
+.blko-vm-home-bestsellers-tabs button { position: relative; min-height: 40px; padding: 0; border: 0; background: none; color: var(--color-text-muted, var(--color-text)); font: 500 16px/1.2 var(--blko-vm-font-body); white-space: nowrap; cursor: pointer; transition: color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-home-bestsellers-tabs button::after { content: ""; position: absolute; inset: auto 0 6px; height: 1px; background: currentColor; scale: 0 1; transform-origin: left; transition: scale 320ms var(--vm-ease); }
+.blko-vm-home-bestsellers-tabs button:hover, .blko-vm-home-bestsellers-tabs [aria-selected="true"] { color: var(--color-text); }
+.blko-vm-home-bestsellers-tabs [aria-selected="true"]::after { scale: 1 1; }
+.blko-vm-home-bestsellers-tabs button:focus-visible { outline: 2px solid var(--color-text); outline-offset: 4px; }
+.blko-vm-home-bestsellers-all { display: inline-flex; align-items: center; min-height: 40px; padding-left: 28px; color: var(--color-text); white-space: nowrap; font: 500 16px/1 var(--blko-vm-font-body); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.blko-vm-home-bestsellers-all:hover { text-decoration-thickness: 2px; }
+
+/* Layout: offer panel spans both product rows */
+.blko-vm-home-bestsellers-layout { --blko-vm-shelf-gap: 16px; --blko-vm-card-foot: 4px; display: grid; gap: var(--blko-vm-shelf-gap); }
+.blko-vm-home-bestsellers-layout--offer { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+.blko-vm-home-bestsellers-panels { min-width: 0; }
+.blko-vm-home-bestsellers-panel[data-entering] { animation: blko-vm-shelf-in 400ms var(--vm-ease) both; }
+@keyframes blko-vm-shelf-in { from { opacity: 0; } }
+.blko-vm-home-bestsellers-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px var(--blko-vm-shelf-gap); }
+@media (min-width: 750px) { .blko-vm-home-bestsellers-layout:not(.blko-vm-home-bestsellers-layout--offer) .blko-vm-home-bestsellers-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Offer panel */
+.blko-vm-home-bestsellers-offer { display: flex; flex-direction: column; gap: 18px; margin-bottom: var(--blko-vm-card-foot); padding: clamp(18px, 1.8vw, 28px); overflow: hidden; border-radius: var(--blko-vm-radius-image, 8px); background: var(--color-background); color: var(--color-text); text-decoration: none; }
+.blko-vm-home-bestsellers-offer-copy { display: grid; gap: 10px; justify-items: start; }
+.blko-vm-home-bestsellers-offer-copy strong { font: 400 clamp(32px, 2.9vw, 46px)/1 var(--blko-vm-font-heading); }
+.blko-vm-home-bestsellers-offer-text { max-width: 30ch; color: var(--color-text-muted, var(--color-text)); font-size: 15px; line-height: 1.5; }
+.blko-vm-home-bestsellers-offer-value { padding: 4px 10px; border-radius: 999px; background: var(--color-pop-2, var(--color-text)); color: var(--color-pop-2-text, var(--color-background)); font-size: 13px; font-weight: 500; }
+.blko-vm-home-bestsellers-offer-photo { position: relative; flex: 1 1 auto; min-height: 200px; overflow: hidden; border-radius: 4px; background: var(--color-bg-alt); }
+.blko-vm-home-bestsellers-offer-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 900ms var(--vm-ease); }
+.blko-vm-home-bestsellers-offer-button { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border: 1px solid currentColor; font: 500 14px/1 var(--blko-vm-font-body); transition: background-color var(--blko-vm-micro, 160ms) ease-out, color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-home-bestsellers-offer:hover .blko-vm-home-bestsellers-offer-button { background: var(--color-text); color: var(--color-background); }
+.blko-vm-home-bestsellers-offer:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .blko-vm-home-bestsellers-offer:hover .blko-vm-home-bestsellers-offer-photo img { scale: 1.04; } }
+
+/* Cards (shared card snippet, styled for this row) */
+.blko-vm-home-bestsellers-item { position: relative; display: grid; min-width: 0; container-type: inline-size; }
+.blko-vm-home-bestsellers-grid .blko-vm-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 100%; padding: 0 0 var(--blko-vm-card-foot); border-radius: 0; background: transparent; }
+.blko-vm-home-bestsellers-grid [data-card-media] { display: block; position: relative; overflow: hidden; border-radius: var(--blko-vm-radius-image, 8px); background: var(--color-card); }
+.blko-vm-home-bestsellers-grid .blko-vm-card-media { order: 0; margin-bottom: 8px; }
+.blko-vm-home-bestsellers-grid .blko-vm-card-image { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.blko-vm-home-bestsellers-grid .blko-vm-card-image--skin { position: absolute; inset: 0; height: 100%; opacity: 0; }
+.blko-vm-home-bestsellers-grid [data-skin-visible] .blko-vm-card-image--skin { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .blko-vm-home-bestsellers-grid .blko-vm-card-media:hover .blko-vm-card-image--skin { opacity: 1; } }
+.blko-vm-home-bestsellers-skin { min-height: 36px; position: absolute; inset: auto 8px 8px auto; padding-inline: 10px; border: 0; border-radius: var(--blko-vm-radius-button, 3px); background: var(--color-card); color: var(--color-text); font: 500 13px/1 var(--blko-vm-font-body); cursor: pointer; transition: background-color var(--blko-vm-micro, 160ms) ease-out, color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-home-bestsellers-skin:hover, .blko-vm-home-bestsellers-skin[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); }
+.blko-vm-home-bestsellers-grid .blko-vm-rating { order: 1; display: flex; align-items: center; gap: 6px; font-size: 13px; text-decoration: none; }
+.blko-vm-home-bestsellers-grid .blko-vm-rating-value { font-weight: 500; }
+.blko-vm-home-bestsellers-grid .blko-vm-card-name { order: 2; margin: 0; font: 400 clamp(19px, 1.65vw, 24px)/1.15 var(--blko-vm-font-body); letter-spacing: -.02em; }
+.blko-vm-home-bestsellers-grid .blko-vm-card-name a { color: inherit; text-decoration: none; }
+.blko-vm-home-bestsellers-grid .blko-vm-card-name a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.blko-vm-home-bestsellers-grid .blko-vm-card > .blko-vm-small { order: 3; margin: 0; color: var(--color-text-muted); font-size: 14px; line-height: 1.35; }
+.blko-vm-home-bestsellers-grid [data-card-price] { order: 4; }
+.blko-vm-home-bestsellers-grid [data-card-price]:not(:has(.blko-vm-price--sale)) { display: none; }
+.blko-vm-home-bestsellers-grid .blko-vm-card-form, .blko-vm-home-bestsellers-grid .blko-vm-card > .blko-vm-button { order: 5; margin: auto 0 0; }
+.blko-vm-home-bestsellers-grid .blko-vm-card > .blko-vm-button, .blko-vm-home-bestsellers-grid :is([data-select-shade], [data-card-add]) { width: 100%; min-width: 0; min-height: 48px; padding-inline: 4px; border-radius: 0; font-size: 14px; }
+.blko-vm-home-bestsellers-grid .blko-vm-button.blko-vm-wish-button, .blko-vm-home-bestsellers-grid .blko-vm-button.blko-vm-wish-button:hover:not(:disabled) { min-width: 40px; min-height: 40px; padding: 0; border: 0; background: color-mix(in srgb, var(--color-card) 86%, transparent); }
+.blko-vm-home-bestsellers-grid .blko-vm-wish-button svg { width: 16px; height: 16px; }
+.blko-vm-home-bestsellers-grid .blko-vm-status:empty { display: none; }
+.blko-vm-home-bestsellers-grid blko-vm-shades { display: flex; align-items: center; min-width: 0; margin-bottom: 6px; }
+.blko-vm-home-bestsellers-grid .blko-vm-chip-list { min-width: 0; flex-wrap: nowrap; gap: 2px; overflow-x: auto; padding: 3px; scrollbar-width: none; }
+.blko-vm-home-bestsellers-grid .blko-vm-chip { flex: 0 0 24px; min-height: 32px; width: 24px; }
+.blko-vm-home-bestsellers-grid .blko-vm-chip-face { width: 20px; }
+/* A shade without a colour (e.g. "Clear") gets the same square chip: card colour with a hairline, the name stays in its aria-label. */
+.blko-vm-home-bestsellers-grid .blko-vm-chip.blko-vm-chip--text { flex: 0 0 23px; width: 23px; min-width: 0; min-height: 30px; padding: 0; }
+.blko-vm-home-bestsellers-grid .blko-vm-chip--text .blko-vm-chip-face { width: 19px; min-width: 0; height: auto; min-height: 0; aspect-ratio: 1; padding: 0; background: linear-gradient(135deg, transparent calc(50% - .5px), color-mix(in srgb, var(--color-text) 45%, transparent) calc(50% - .5px), color-mix(in srgb, var(--color-text) 45%, transparent) calc(50% + .5px), transparent calc(50% + .5px)), var(--color-card); }
+.blko-vm-home-bestsellers-grid .blko-vm-chip--text .blko-vm-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.blko-vm-home-bestsellers-grid .blko-vm-chip-more { flex: none; min-height: 32px; min-width: 28px; padding: 0 3px; font-size: 13px; }
+.blko-vm-home-bestsellers-label { position: absolute; inset: calc(125cqw - 27px) auto auto 0; z-index: 1; max-width: 70%; padding: 4px 9px; border-radius: 0 var(--blko-vm-radius-button, 3px) 0 var(--blko-vm-radius-image, 8px); background: var(--color-pop-2, var(--color-text)); color: var(--color-pop-2-text, var(--color-bg)); font-size: 13px; line-height: 1.3; pointer-events: none; }
+/* Guard: the shared card can print an empty hover image when a product has one photo. */
+.blko-vm-home-bestsellers-grid [data-vm-hover-image]:is([src=""], :not([src])) { display: none !important; }
+.blko-vm-home-bestsellers-grid .blko-vm-card:hover .blko-vm-card-media:has([data-vm-hover-image][src=""]) [data-card-image] { opacity: 1; }
+
+@media (max-width: 1100px) { .blko-vm-home-bestsellers-layout--offer { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .blko-vm-home-bestsellers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 749px) {
+  .blko-vm-home-bestsellers-head { display: grid; gap: 6px; }
+  .blko-vm-home-bestsellers-head { min-width: 0; }
+  .blko-vm-home-bestsellers-nav { justify-content: space-between; gap: 14px; min-width: 0; }
+  .blko-vm-home-bestsellers-tabs { flex: 1 1 auto; min-width: 0; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  .blko-vm-home-bestsellers-tabs::-webkit-scrollbar { display: none; }
+  .blko-vm-home-bestsellers-tabs button, .blko-vm-home-bestsellers-all { font-size: 15px; }
+  .blko-vm-home-bestsellers-all { flex: none; padding-left: 14px; }
+  .blko-vm-home-bestsellers-layout--offer { grid-template-columns: minmax(0, 1fr); }
+  .blko-vm-home-bestsellers-offer { display: grid; grid-template-columns: minmax(0, 1fr) 38%; grid-template-rows: 1fr auto; gap: 12px 14px; margin-bottom: 8px; }
+  .blko-vm-home-bestsellers-offer-photo { grid-column: 2; grid-row: 1 / span 2; min-height: 0; }
+  .blko-vm-home-bestsellers-offer-copy strong { font-size: 30px; }
+  .blko-vm-home-bestsellers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 10px; }
+  .blko-vm-home-bestsellers-grid .blko-vm-card-name { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blko-vm-home-bestsellers-offer-photo img, .blko-vm-home-bestsellers-tabs button::after { transition: none; }
+  .blko-vm-home-bestsellers-panel[data-entering] { animation: none; }
+}
+/* Phones: three rows of two is enough; the rest is one tap away under "Shop all". */
+@media (max-width: 749px) { .blko-vm-home-bestsellers-layout:not(.blko-vm-home-bestsellers-layout--offer) .blko-vm-home-bestsellers-item:nth-child(n + 7) { display: none; } }

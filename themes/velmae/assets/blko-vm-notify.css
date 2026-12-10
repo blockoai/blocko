@@ -1,0 +1,43 @@
+.blko-vm-notify > dialog {
+  position: fixed;
+  box-sizing: border-box;
+  inset: auto 0 0 auto;
+  margin: 0;
+  width: min(100%, 32rem);
+  max-width: 100%;
+  max-height: 90dvh;
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.blko-vm-notify dialog::backdrop { background: color-mix(in srgb, var(--color-text) 50%, transparent); }
+.blko-vm-notify-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.blko-vm-notify h2 { margin: 0; font: 400 clamp(2.5rem, 5vw, 3.5rem)/1 var(--blko-vm-font-heading); }
+.blko-vm-notify [data-notify-close] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--blko-vm-radius-button);
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.blko-vm-notify [data-notify-close]:hover { background: var(--color-bg-alt); }
+.blko-vm-notify [data-notify-shade] { margin: .75rem 0; color: var(--color-text-muted); }
+.blko-vm-notify form[data-notify-form] { display: grid; gap: .65rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+.blko-vm-notify form[data-notify-form] p { margin: 0 0 .4rem; }
+.blko-vm-notify form[data-notify-form] input {
+  min-height: 2.75rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--color-control);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+}
+.blko-vm-notify [data-notify-status]:empty { display: none; }
+.blko-vm-notify [data-notify-status][data-error="true"] { color: var(--color-error); }

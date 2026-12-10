@@ -1,0 +1,24 @@
+{%- doc -%}
+  Closing help band for Velmae reading pages: a heading, a short line and up to three routes.
+  Each route renders only when its link is set.
+  @param {string} heading - Band heading
+  @param {string} [text] - Supporting line
+  @param {string} [contact_link] - Contact page URL
+  @param {string} [faq_link] - Help centre URL
+  @param {string} [finder_link] - Shade finder URL
+  @param {string} [tracking_link] - Order tracking URL
+{%- enddoc -%}
+{%- if contact_link != blank or faq_link != blank or finder_link != blank or tracking_link != blank -%}
+<div class="blko-vm-content__help blko-vm-scheme-sand" data-vm-reveal="settle">
+  <div>
+    <h2 class="blko-vm-h2">{{ heading | escape }}</h2>
+    {%- if text != blank -%}<p>{{ text | escape }}</p>{%- endif -%}
+  </div>
+  <ul class="blko-vm-content__help-links" data-vm-reveal="stagger">
+    {%- if contact_link != blank -%}<li><a href="{{ contact_link }}"><strong>{{ 'blko_vm.lib.help_contact' | t }}</strong><span>{{ 'blko_vm.lib.help_contact_text' | t }}</span>{% render 'blko-vm-content-icon', name: 'arrow' %}</a></li>{%- endif -%}
+    {%- if faq_link != blank -%}<li><a href="{{ faq_link }}"><strong>{{ 'blko_vm.lib.help_faq' | t }}</strong><span>{{ 'blko_vm.lib.help_faq_text' | t }}</span>{% render 'blko-vm-content-icon', name: 'arrow' %}</a></li>{%- endif -%}
+    {%- if finder_link != blank -%}<li><a href="{{ finder_link }}"><strong>{{ 'blko_vm.lib.help_finder' | t }}</strong><span>{{ 'blko_vm.lib.help_finder_text' | t }}</span>{% render 'blko-vm-content-icon', name: 'arrow' %}</a></li>{%- endif -%}
+    {%- if tracking_link != blank -%}<li><a href="{{ tracking_link }}"><strong>{{ 'blko_vm.lib.help_track' | t }}</strong><span>{{ 'blko_vm.lib.help_track_text' | t }}</span>{% render 'blko-vm-content-icon', name: 'arrow' %}</a></li>{%- endif -%}
+  </ul>
+</div>
+{%- endif -%}

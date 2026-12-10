@@ -1,0 +1,32 @@
+{% if product != blank %}
+  {{ 'blko-vm-product-pairings.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+    <script type="module" src="{{ 'blko-vm-product-pairings.js' | asset_url }}"></script>
+  <script type="module" src="{{ 'blko-vm-product-recent.js' | asset_url }}"></script>
+  {% assign demo = section.settings.demo %}
+  {% assign recent_id = 'recent-' | append: section.id | append: '-' | append: product.id %}
+  <template data-vm-recent-card>
+    {% render 'blko-vm-product-card', product: product, id: recent_id, demo: demo, compact: true %}
+  </template>
+  <blko-vm-product-recent class="blko-vm-product-shelf blko-vm-scheme-{{ section.settings.color_scheme.id }}" data-current="{{ product.handle | escape }}" hidden>
+    <div class="blko-vm-product-shelf-inner">
+      <h2 data-vm-reveal="lines">Recently viewed</h2>
+      <div class="blko-vm-product-rail" data-vm-rail-root>
+        <div class="blko-vm-product-shelf-grid" data-vm-rail></div>
+        <button type="button" class="blko-vm-product-rail-arrow" data-vm-rail-prev aria-label="Previous viewed products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+          <button type="button" class="blko-vm-product-rail-arrow" data-vm-rail-next aria-label="Next viewed products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+      </div>
+    </div>
+  </blko-vm-product-recent>
+{% endif %}
+{% schema %}
+{
+  "name": "Product recently viewed",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "checkbox", "id": "demo", "label": "Use approved demo photos", "default": false }
+  ],
+  "presets": [{ "name": "Product recently viewed" }]
+}
+{% endschema %}

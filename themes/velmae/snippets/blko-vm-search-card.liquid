@@ -1,0 +1,22 @@
+{%- doc -%}
+  One product row in the search panel: image, name, price and rating (rating only when review metafields exist).
+  @param {product} product - Product to show
+  @param {string} id - Unique id for the option
+{%- enddoc -%}
+{%- assign variant = product.selected_or_first_available_variant -%}
+<li class="blko-vm-search-card" role="option" id="{{ id }}" aria-selected="false" data-search-option>
+  <a href="{{ product.url }}" tabindex="-1">
+    <span class="blko-vm-search-thumb">
+      {%- if product.featured_image -%}
+        {{ product.featured_image | image_url: width: 240 | image_tag: widths: '120,240', sizes: '120px', loading: 'lazy', alt: '' }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'blko-vm-search-placeholder' }}
+      {%- endif -%}
+    </span>
+    <span class="blko-vm-search-card-text">
+      <span class="blko-vm-search-card-title">{{ product.title | escape }}</span>
+      {% render 'blko-vm-price', variant: variant %}
+      {% render 'blko-vm-rating', product: product %}
+    </span>
+  </a>
+</li>

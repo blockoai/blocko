@@ -1,0 +1,50 @@
+{{ 'blko-vm-planet.css' | asset_url | stylesheet_tag }}
+{%- assign scheme = section.settings.color_scheme.id | default: 'porcelain' -%}
+{% if section.blocks.size > 0 %}
+<section class="blko-vm-planet-faq blko-vm-scheme-{{ scheme }}" aria-labelledby="VmPlanetFaq-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-planet-faq__grid">
+    <header class="blko-vm-planet-faq__head" data-vm-reveal="up">
+      <h2 id="VmPlanetFaq-{{ section.id }}" class="blko-vm-h2">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<div>{{ section.settings.text }}</div>{% endif %}
+      {% if section.settings.contact_label != blank and section.settings.contact_url != blank %}
+        {% render 'blko-vm-button', label: section.settings.contact_label, url: section.settings.contact_url, outline: true %}
+      {% endif %}
+    </header>
+    <div class="blko-vm-planet-faq__list" data-vm-reveal="stagger">
+      {% for block in section.blocks %}
+        <details class="blko-vm-planet-faq__item" {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
+          <summary><span>{{ block.settings.question | escape }}</span>{% render 'blko-vm-icon', name: 'chevron' %}</summary>
+          <div class="blko-vm-planet-faq__answer">{{ block.settings.answer }}</div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Planet questions",
+  "class": "blko-vm-planet-section",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Questions about packs" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "contact_label", "label": "Contact button label" },
+    { "type": "url", "id": "contact_url", "label": "Contact link" },
+    { "type": "checkbox", "id": "open_first", "label": "Open the first answer", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Planet questions" }]
+}
+{% endschema %}

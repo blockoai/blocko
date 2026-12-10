@@ -1,0 +1,14 @@
+{%- doc -%}
+  Prints 1 when an optional Velmae demo photo ships in the theme assets, else nothing. Liquid cannot check that a theme
+  asset exists, so sections ask this list before they name one: a file that isn't listed is never requested (no 404).
+  Optional files: blko-vm-ugc-<1-8>.webp (worn on skin, review photos), blko-vm-ba-<handle>-bare.webp and -on.webp
+  (before and after), blko-vm-shade-<handle>-<n>.webp (claims shade photos). To add one, upload it to assets/ and add its
+  name to the list below.
+  @param {string} file - Asset file name, for example blko-vm-ugc-1.webp
+{%- enddoc -%}
+{%- liquid
+  assign shipped = '' | split: ','
+  if shipped contains file
+    echo '1'
+  endif
+-%}

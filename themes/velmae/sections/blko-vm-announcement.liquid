@@ -1,0 +1,50 @@
+{% comment %} Behavior: Velmae native storefront controls. {% endcomment %}
+{% if request.page_type == 'index' and section.settings.message != blank %}
+  {{ "blko-vm-announcement.css" | asset_url | stylesheet_tag }}
+  <aside class="blko-vm-announcement blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}{% if section.settings.band == 'accent' %} blko-vm-announcement--accent{% endif %}" aria-label="Store announcement">
+    <div class="blko-vm-container blko-vm-announcement-inner">
+      <p>{{ section.settings.message | escape }}</p>
+      <button type="button" popovertarget="blko-vm-offers-panel" class="blko-vm-announcement-link">View offers <span aria-hidden="true">→</span></button>
+    </div>
+  </aside>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Announcement",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "select",
+      "id": "band",
+      "label": "Band colour",
+      "options": [
+        { "value": "accent", "label": "Terracotta (accent pop colour)" },
+        { "value": "scheme", "label": "Color scheme background" }
+      ],
+      "default": "accent"
+    },
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Announcement text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,28 @@
+/* Worn in daylight: a list of written reviews with the shade each customer wears, beside one portrait photo. */
+.blko-vm-home-reviews { --blko-vm-home-pad: clamp(24px, 2.5vw, 40px); --blko-vm-own-gutter: clamp(16px, 1.7vw, 24px); padding-block: var(--blko-vm-home-pad); }
+.blko-vm-home-reviews-inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 72px); align-items: center; width: min(1400px, 100% - 2 * var(--blko-vm-own-gutter)); margin-inline: auto; }
+.blko-vm-home-reviews-inner--text { grid-template-columns: minmax(0, 1fr); max-width: 880px; }
+.blko-vm-home-reviews-body { padding-inline: clamp(0px, 2vw, 32px); }
+.blko-vm-home-reviews-title { margin: 0 0 clamp(20px, 2.4vw, 32px); font: 400 clamp(36px, 3.6vw, 56px)/1.04 var(--blko-vm-font-heading); letter-spacing: -.01em; text-wrap: balance; }
+.blko-vm-home-reviews-intro { margin: 0 0 clamp(20px, 2.4vw, 32px); max-width: 46ch; color: var(--color-text-muted, var(--color-text)); font-size: 16px; line-height: 1.5; }
+.blko-vm-home-reviews-list { margin: 0; padding: 0; list-style: none; }
+.blko-vm-home-reviews-list { display: grid; gap: clamp(28px, 3vw, 44px); }
+.blko-vm-home-reviews-item { display: grid; gap: 12px; }
+.blko-vm-home-reviews-quote { margin: 0; }
+.blko-vm-home-reviews-quote p { margin: 0; font: 400 clamp(22px, 1.9vw, 28px)/1.22 var(--blko-vm-font-heading); text-wrap: pretty; }
+.blko-vm-home-reviews-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; }
+.blko-vm-home-reviews-shade { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--color-card); font-weight: 500; }
+.blko-vm-home-reviews-shade .blko-vm-care-swatch { display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--blko-vm-swatch); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 14%, transparent); }
+.blko-vm-home-reviews-skin { color: var(--color-text-muted, var(--color-text)); }
+.blko-vm-home-reviews-stars { display: inline-flex; gap: 1px; font-size: 13px; letter-spacing: 0; }
+.blko-vm-home-reviews-stars [data-off] { opacity: .3; }
+.blko-vm-home-reviews-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin: 0; font-size: 14px; color: var(--color-text-muted, var(--color-text)); }
+.blko-vm-home-reviews-foot a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--color-text); font-weight: 500; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.blko-vm-home-reviews-foot a:is(:hover, :focus-visible) { text-decoration-line: underline; }
+.blko-vm-home-reviews-photo { margin: 0; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--blko-vm-radius-image, 8px); background: var(--color-bg-alt); }
+.blko-vm-home-reviews-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 749px) {
+  .blko-vm-home-reviews-inner { grid-template-columns: minmax(0, 1fr); }
+  .blko-vm-home-reviews-photo { order: -1; aspect-ratio: 4 / 3; }
+  .blko-vm-home-reviews-body { padding-inline: 4px; }
+}

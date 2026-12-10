@@ -1,0 +1,87 @@
+{%- comment -%}
+  Worn in daylight: written reviews on the page (not over photos), each with the shade the customer wears,
+  their skin note, small stars and a link to the product. One portrait photo beside the list.
+{%- endcomment -%}
+{% assign apps = section.blocks | where: 'type', '@app' %}
+{% assign reviews = section.blocks | where: 'type', 'review' %}
+{% capture items %}
+  {% for block in reviews %}
+    {% if block.settings.quote == blank %}{% continue %}{% endif %}
+    {% assign product = block.settings.product | default: all_products[block.settings.product_handle] %}
+    {% assign rating = block.settings.rating | plus: 0 %}
+    {% assign shade = block.settings.shade | strip %}
+    <li class="blko-vm-home-reviews-item" {{ block.shopify_attributes }}>
+      <blockquote class="blko-vm-home-reviews-quote"><p>“{{ block.settings.quote | escape }}”</p></blockquote>
+      <div class="blko-vm-home-reviews-meta">
+        {% if shade != blank %}
+          <span class="blko-vm-home-reviews-shade">
+            {% if product != blank %}{% render 'blko-vm-account-swatch', product: product, shade: shade %}{% endif %}
+            <span><span class="blko-vm-visually-hidden">Wears shade </span>{{ shade | escape }}</span>
+          </span>
+        {% endif %}
+        {% if block.settings.skin_note != blank %}<span class="blko-vm-home-reviews-skin">{{ block.settings.skin_note | escape }}</span>{% endif %}
+        {% if rating > 0 %}
+          <span class="blko-vm-home-reviews-stars" role="img" aria-label="{{ rating }} out of 5 stars">{% for i in (1..5) %}<span{% if i > rating %} data-off{% endif %} aria-hidden="true">★</span>{% endfor %}</span>
+        {% endif %}
+      </div>
+      <p class="blko-vm-home-reviews-foot">
+        {% if block.settings.author != blank %}<span>{{ block.settings.author | escape }}</span>{% endif %}
+        {% if product != blank %}<a href="{{ product.url }}">{{ block.settings.product_label | default: product.title | escape }} <span aria-hidden="true">→</span></a>{% endif %}
+      </p>
+    </li>
+  {% endfor %}
+{% endcapture %}
+{% assign items = items | strip %}
+{% if items != blank or apps.size > 0 %}
+  {{ 'blko-vm-home-reviews.css' | asset_url | stylesheet_tag }}
+  <section class="blko-vm-home-reviews blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if section.settings.heading != blank %} aria-labelledby="Home-reviews-{{ section.id }}"{% else %} aria-label="Customer reviews"{% endif %}>
+    <div class="blko-vm-home-reviews-inner{% if section.settings.image == blank and section.settings.demo == false %} blko-vm-home-reviews-inner--text{% endif %}">
+      <div class="blko-vm-home-reviews-body">
+        {% if section.settings.heading != blank %}<h2 id="Home-reviews-{{ section.id }}" class="blko-vm-home-reviews-title" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>{% endif %}
+        {% if section.settings.intro != blank %}<p class="blko-vm-home-reviews-intro">{{ section.settings.intro | escape }}</p>{% endif %}
+        {% if items != blank %}<ul class="blko-vm-home-reviews-list" role="list" data-vm-reveal="stagger">{{ items }}</ul>{% endif %}
+        {% for app in apps %}{% render app %}{% endfor %}
+      </div>
+      {% if section.settings.image != blank %}
+        <figure class="blko-vm-home-reviews-photo" data-vm-reveal="image">{{ section.settings.image | image_url: width: 1400 | image_tag: widths: '480, 720, 1000, 1400', sizes: '(max-width: 749px) 100vw, 42vw', loading: 'lazy', alt: section.settings.image_alt }}</figure>
+      {% elsif section.settings.demo %}
+        <figure class="blko-vm-home-reviews-photo" data-vm-reveal="image"><img src="{{ 'blko-vm-_lifestyle--about--natural-light-studio.webp' | asset_url }}" alt="{{ section.settings.image_alt | escape }}" width="1229" height="1536" loading="lazy"></figure>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home customer reviews",
+  "enabled_on": { "templates": ["index"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "text", "id": "intro", "label": "Intro" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "text", "id": "image_alt", "label": "Photo description" },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo photo", "default": false }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "paragraph", "content": "Paste a real customer review. The section stays hidden until one is filled in." },
+        { "type": "textarea", "id": "quote", "label": "Quote" },
+        { "type": "text", "id": "author", "label": "Customer name or initials" },
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "product_handle", "label": "Fallback product handle" },
+        { "type": "text", "id": "product_label", "label": "Short product name for the link" },
+        { "type": "text", "id": "shade", "label": "Shade they wear", "info": "Exact shade name, for example 05 Medium cool. Shows the shade's swatch." },
+        { "type": "text", "id": "skin_note", "label": "Skin note", "info": "In the customer's words, for example Medium skin, cool undertone." },
+        { "type": "range", "id": "rating", "label": "Stars", "min": 0, "max": 5, "step": 1, "default": 5, "info": "0 hides the stars." }
+      ]
+    },
+    { "type": "@app" }
+  ],
+  "presets": [{ "name": "Home customer reviews" }]
+}
+{% endschema %}

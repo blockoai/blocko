@@ -1,0 +1,35 @@
+{%- doc -%}
+  P7 PDPLIVE 07/12: rows built only from what Shopify itself holds (product fields and the store's policies), so a store with no metafields still gets real product details. A row hides when its source is blank.
+  @param {product} product - Product shown
+  @param {variant} selected - Selected variant
+{%- enddoc -%}
+{%- liquid
+  assign show_vendor = false
+  if product.vendor != blank and product.vendor != shop.name
+    assign show_vendor = true
+  endif
+  assign any_sku = false
+  for variant in product.variants
+    if variant.sku != blank
+      assign any_sku = true
+      break
+    endif
+  endfor
+-%}
+{% if show_vendor or product.type != blank or any_sku %}
+  <details><summary>Product details</summary>
+    <dl class="blko-vm-product-facts">
+      {% if show_vendor %}<div><dt>Brand</dt><dd>{{ product.vendor | link_to_vendor }}</dd></div>{% endif %}
+      {% if product.type != blank %}<div><dt>Type</dt><dd>{{ product.type | link_to_type }}</dd></div>{% endif %}
+      {% if any_sku %}<div data-vm-sku-row{% if selected.sku == blank %} hidden{% endif %}><dt>SKU</dt><dd data-vm-sku>{{ selected.sku | escape }}</dd></div>{% endif %}
+    </dl>
+  </details>
+{% endif %}
+{% if shop.shipping_policy.body != blank or shop.refund_policy.body != blank %}
+  <details><summary>Shipping and returns</summary>
+    <div class="blko-vm-product-policies">
+      {% if shop.shipping_policy.body != blank %}<p><strong>Shipping.</strong> {{ shop.shipping_policy.body | strip_html | truncatewords: 32 }} <a href="{{ shop.shipping_policy.url }}">Shipping policy</a></p>{% endif %}
+      {% if shop.refund_policy.body != blank %}<p><strong>Returns.</strong> {{ shop.refund_policy.body | strip_html | truncatewords: 32 }} <a href="{{ shop.refund_policy.url }}">Return policy</a></p>{% endif %}
+    </div>
+  </details>
+{% endif %}

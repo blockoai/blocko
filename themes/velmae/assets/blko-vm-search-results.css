@@ -1,0 +1,45 @@
+.blko-vm-results { padding-block: clamp(24px, 4vw, 64px); }
+.blko-vm-results-head { display: grid; grid-template-columns: 1fr minmax(0, 1fr); align-items: end; gap: 18px 32px; margin-bottom: 28px; }
+.blko-vm-results-head h1 { margin: 0; }
+.blko-vm-results-form > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin-top: 6px; }
+.blko-vm-results-form input { min-width: 0; }
+.blko-vm-results-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.blko-vm-results-summary p { margin: 0; }
+.blko-vm-results-summary nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.blko-vm-results-summary a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 13px; color: inherit; border-radius: 24px; border: 1px solid transparent; text-decoration: none; }
+.blko-vm-results-summary a:is(:hover,[aria-current]) { border-color: var(--color-control); background: var(--color-card); }
+.blko-vm-results-filters { margin-bottom: 18px; }
+.blko-vm-results-filters summary { min-height: 44px; cursor: pointer; }
+.blko-vm-results-filters form { display: flex; flex-wrap: wrap; align-items: start; gap: 16px; padding: 16px; background: var(--color-bg-alt); }
+.blko-vm-results-filters fieldset { border: 0; padding: 0; margin: 0; }
+.blko-vm-results-filters label { display: block; min-height: 36px; }
+.blko-vm-results-filters legend { font-weight: 600; }
+/* Product results reuse the collection card (blko-vm-collection-grid.css): no fill, text on the page, one price in the button, quick view on the photo. */
+.blko-vm-results-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(24px, 3vw, 40px) clamp(10px, 2vw, 24px); }
+.blko-vm-results-entry,.blko-vm-results-empty { background: var(--color-card); border-radius: var(--blko-vm-radius-card); padding: clamp(14px, 3vw, 40px); }
+.blko-vm-results-entry h2 { font-size: clamp(18px, 2.5vw, 26px); font-weight: 500; margin-block: 8px; }
+.blko-vm-results-empty { display: grid; justify-items: start; gap: 12px; }
+.blko-vm-results-empty :is(h2,p) { margin: 0; }
+.blko-vm-results-pages { margin-top: 24px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.blko-vm-results-pages a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 920px) { .blko-vm-results-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 680px) {
+  .blko-vm-results-head { grid-template-columns: 1fr; }
+  .blko-vm-results-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.blko-vm-results-head h1 { overflow-wrap: anywhere; }
+.blko-vm-results-empty { padding-block: clamp(28px, 4vw, 56px); }
+.blko-vm-results-empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-block-start: 6px; }
+.blko-vm-results-subhead { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.blko-vm-results-suggest { margin-block: clamp(28px, 4vw, 48px) 0; }
+.blko-vm-results-suggest ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.blko-vm-results-suggest a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 18px; border-radius: 30px; background: var(--color-bg-alt); color: inherit; text-decoration: none; transition: background-color var(--blko-vm-micro) ease-out; }
+.blko-vm-results-suggest a:hover { background: var(--color-control); }
+.blko-vm-results-popular { margin-block-start: clamp(40px, 6vw, 88px); }
+.blko-vm-results-popular h2 { margin: 0 0 clamp(16px, 2vw, 28px); }
+.blko-vm-results-grid :is(.blko-vm-results-item--article, .blko-vm-results-item--page) .blko-vm-results-entry { height: 100%; box-sizing: border-box; display: grid; align-content: start; gap: 4px; transition: background-color var(--blko-vm-micro) ease-out; }
+.blko-vm-results-grid :is(.blko-vm-results-item--article, .blko-vm-results-item--page) .blko-vm-results-entry:hover { background: var(--color-bg-alt); }
+.blko-vm-results-entry h2 a { color: inherit; text-underline-offset: .2em; text-decoration: none; }
+/* Lines link rule 07/12: standalone links (article titles, Reset filters, Browse all products) underline only on hover and keyboard focus. */
+.blko-vm-results-filters form a.blko-vm-link, .blko-vm-results-empty-actions a.blko-vm-link { text-decoration: none; }
+:is(.blko-vm-results-entry h2 a, .blko-vm-results-filters form a.blko-vm-link, .blko-vm-results-empty-actions a.blko-vm-link):is(:hover, :focus-visible) { text-decoration-line: underline; }

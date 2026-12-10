@@ -1,0 +1,98 @@
+/* Velmae search panel (FIX3 04/12): full width, drops from under the header, tokens only. */
+.blko-vm-search-sheet {
+  --vm-search-top: 0px;
+  box-sizing: border-box;
+  position: fixed;
+  inset: var(--vm-search-top) 0 auto 0;
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - var(--vm-search-top));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: var(--blko-vm-overlay-shadow);
+}
+/* The header stays readable above the panel; only the page below dims. */
+.blko-vm-search-sheet::backdrop { background: linear-gradient(to bottom, transparent var(--vm-search-top, 0px), color-mix(in srgb, var(--color-pop-1-text) 32%, transparent) var(--vm-search-top, 0px)); }
+.blko-vm-search-shell { width: min(calc(100% - 48px), 1400px); margin-inline: auto; padding-block: clamp(20px, 2.6vw, 32px) clamp(28px, 3.4vw, 48px); }
+
+.blko-vm-search-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+.blko-vm-search-field { position: relative; display: flex; align-items: center; min-width: 0; min-height: 52px; padding-inline: 16px 6px; border: 1px solid var(--color-control); border-radius: var(--blko-vm-radius-input, 0px); background: var(--color-input-bg); color: var(--color-input-text); }
+.blko-vm-search-field:focus-within { border-color: var(--color-text); box-shadow: 0 0 0 1px var(--color-text); }
+.blko-vm-search-field > .blko-vm-icon { color: var(--color-text-muted); }
+.blko-vm-search-field input { flex: 1; min-width: 0; min-height: 50px; padding: 0 12px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 17px; outline: none; }
+.blko-vm-search-field input::placeholder { color: var(--color-text-muted); }
+.blko-vm-search-field input::-webkit-search-cancel-button, .blko-vm-search-field input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.blko-vm-search-clear { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-muted); cursor: pointer; transition: background-color var(--blko-vm-micro, 160ms) ease-out, color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-search-clear[hidden] { display: none; }
+.blko-vm-search-clear:hover { background: var(--color-card); color: var(--color-text); }
+.blko-vm-search-clear:focus-visible { outline: 2px solid var(--color-text); outline-offset: -2px; }
+.blko-vm-search-clear .blko-vm-icon { width: 16px; height: 16px; }
+.blko-vm-search-form > .blko-vm-button { min-height: 52px; }
+.blko-vm-search-close { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--color-text); font: 500 15px/1 var(--blko-vm-font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.blko-vm-search-close:hover { text-decoration-thickness: 2px; }
+
+.blko-vm-search-status:empty { display: none; }
+[data-search-results]:not(:empty) { margin-top: 24px; }
+.blko-vm-search-idle { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px clamp(32px, 4vw, 72px); }
+.blko-vm-search-idle[hidden] { display: none; }
+.blko-vm-search-idle > :only-child { grid-column: 1 / -1; }
+.blko-vm-search-group h3 { margin: 0 0 12px; font: 500 14px/1.3 var(--blko-vm-font-body); color: var(--color-text-muted); }
+.blko-vm-search-group ul { list-style: none; margin: 0; padding: 0; }
+.blko-vm-search-terms { display: flex; flex-wrap: wrap; gap: 8px; }
+.blko-vm-search-terms a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--color-control); border-radius: 999px; color: inherit; text-decoration: none; font-size: 15px; transition: background-color var(--blko-vm-micro, 160ms) ease-out, border-color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-search-terms [aria-selected="true"] a, .blko-vm-search-terms a:hover { background: var(--color-card); border-color: var(--color-text); }
+.blko-vm-search-finder { margin: 20px 0 0; font-size: 15px; }
+
+.blko-vm-search-results { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px clamp(32px, 4vw, 72px); align-items: start; }
+.blko-vm-search-results--products { grid-template-columns: minmax(0, 1fr); }
+.blko-vm-search-side { display: grid; gap: 24px; }
+.blko-vm-search-links li a { display: block; padding: 8px 10px; margin-inline: -10px; border-radius: var(--blko-vm-radius-image, 4px); color: inherit; text-decoration: none; font-size: 16px; }
+.blko-vm-search-links li a mark { background: none; color: inherit; font-weight: 600; }
+.blko-vm-search-links [aria-selected="true"] a, .blko-vm-search-links a:hover { background: var(--color-card); }
+
+.blko-vm-search-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.blko-vm-search-card a { display: grid; gap: 10px; padding: 8px; margin: -8px; border-radius: var(--blko-vm-radius-card, 8px); color: inherit; text-decoration: none; transition: background-color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-search-card[aria-selected="true"] a, .blko-vm-search-card a:hover { background: var(--color-card); }
+.blko-vm-search-card[aria-selected="true"] a { box-shadow: inset 0 0 0 1px var(--color-text); }
+.blko-vm-search-thumb { display: block; overflow: hidden; border-radius: var(--blko-vm-radius-image, 4px); background: var(--color-card); aspect-ratio: 4 / 5; }
+.blko-vm-search-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.blko-vm-search-card-text { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.blko-vm-search-card-title { font-weight: 500; font-size: 15px; line-height: 1.3; }
+.blko-vm-search-card .blko-vm-price { font-size: 15px; }
+.blko-vm-search-card .blko-vm-rating { font-size: 13px; }
+
+.blko-vm-search-all { grid-column: 1 / -1; list-style: none; margin: 0; padding: 16px 0 0; }
+.blko-vm-search-all a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: inherit; font-weight: 500; text-underline-offset: 4px; }
+.blko-vm-search-all [aria-selected="true"] a { text-decoration-thickness: 2px; background: var(--color-card); }
+.blko-vm-search-none { margin: 0; font-size: 16px; }
+
+@media (max-width: 760px) {
+  .blko-vm-search-shell { width: calc(100% - 32px); padding-block: 16px 24px; }
+  .blko-vm-search-form { grid-template-columns: minmax(0, 1fr) auto; }
+  .blko-vm-search-form > .blko-vm-button { display: none; }
+  .blko-vm-search-field { min-height: 48px; padding-inline: 12px 4px; }
+  .blko-vm-search-field input { min-height: 46px; font-size: 16px; padding-inline: 10px; }
+  .blko-vm-search-idle, .blko-vm-search-results { grid-template-columns: minmax(0, 1fr); }
+  .blko-vm-search-cards { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .blko-vm-search-card a { grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 -8px; }
+  .blko-vm-search-results .blko-vm-search-group--products { order: -1; }
+}
+
+/* Results settle in, one after another, each time a new set arrives. */
+@keyframes blko-vm-predict-in { from { opacity: 0; translate: 0 8px; } }
+.vm-motion .blko-vm-search-cards > li { animation: blko-vm-predict-in 420ms var(--vm-ease) both; }
+.vm-motion .blko-vm-search-cards > li:nth-child(2) { animation-delay: 50ms; }
+.vm-motion .blko-vm-search-cards > li:nth-child(3) { animation-delay: 100ms; }
+.vm-motion .blko-vm-search-cards > li:nth-child(n+4) { animation-delay: 150ms; }
+@keyframes blko-vm-search-drop { from { opacity: 0; translate: 0 -12px; } }
+.vm-motion .blko-vm-search-sheet[open] { animation: blko-vm-search-drop 360ms var(--vm-ease) both; }
+@media (prefers-reduced-motion: reduce) { .blko-vm-search-cards > li, .blko-vm-search-sheet[open] { animation: none !important; } }
+/* The field draws one focus ring; the input inside it does not add a second. */
+.blko-vm-search-sheet .blko-vm-search-field input:focus, .blko-vm-search-sheet .blko-vm-search-field input:focus-visible { outline: none; box-shadow: none; }
+.blko-vm-search-placeholder { display: block; width: 100%; height: 100%; fill: var(--color-text-muted); opacity: .45; }

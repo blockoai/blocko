@@ -1,0 +1,83 @@
+{% comment %} Shade promise opening: the promise, three facts, and the swap shown as two bottles trading places. {% endcomment %}
+{{ 'blko-vm-program-pages.css' | asset_url | stylesheet_tag }}
+<section class="blko-vm-pp blko-vm-guarantee-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="PromiseTitle-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-guarantee-hero__grid">
+    <div class="blko-vm-guarantee-hero__copy">
+      <h1 class="blko-vm-h1 blko-vm-pp-title" id="PromiseTitle-{{ section.id }}" data-vm-reveal="lines">
+        <span class="blko-vm-pp-line">{{ section.settings.heading | escape }}</span>
+        {%- if section.settings.heading_2 != blank -%}
+          {{ ' ' }}<span class="blko-vm-pp-line blko-vm-heading-accent">{{ section.settings.heading_2 | escape }}</span>
+        {%- endif -%}
+      </h1>
+      {% if section.settings.intro != blank %}<p class="blko-vm-lead blko-vm-pp-lead" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{% endif %}
+      <div class="blko-vm-pp-actions" data-vm-reveal="up">
+        {% if section.settings.button_label != blank %}
+          <a class="blko-vm-button" href="{{ section.settings.button_link | default: '#blko-vm-swap-request' }}">{{ section.settings.button_label | escape }}</a>
+        {% endif %}
+        {% if section.settings.link_label != blank and section.settings.link != blank %}
+          <a class="blko-vm-link" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="blko-vm-guarantee-hero__swap" data-vm-reveal="stagger">
+      <figure class="blko-vm-guarantee-hero__bottle blko-vm-guarantee-hero__bottle--from">
+        <div class="blko-vm-guarantee-hero__img">
+          {% render 'blko-vm-media-fallback', image: section.settings.image_from, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--04-light-neutral.webp', demo_alt: 'Second skin tint in shade 04', demo_width: 1024, demo_height: 1536, product_index: 0, placeholder: 'product-1', width: 800, widths: '360, 560, 800', sizes: '(min-width: 990px) 20vw, 42vw', eager: true %}
+        </div>
+        {% if section.settings.label_from != blank %}<figcaption>{{ section.settings.label_from | escape }}</figcaption>{% endif %}
+      </figure>
+      <span class="blko-vm-guarantee-hero__arrow" aria-hidden="true">{% render 'blko-vm-icon', name: 'swap' %}</span>
+      <figure class="blko-vm-guarantee-hero__bottle blko-vm-guarantee-hero__bottle--to">
+        <div class="blko-vm-guarantee-hero__img">
+          {% render 'blko-vm-media-fallback', image: section.settings.image_to, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--06-medium-warm.webp', demo_alt: 'Second skin tint in shade 06', demo_width: 1024, demo_height: 1536, product_index: 1, placeholder: 'product-2', width: 800, widths: '360, 560, 800', sizes: '(min-width: 990px) 20vw, 42vw', eager: true %}
+        </div>
+        {% if section.settings.label_to != blank %}<figcaption>{{ section.settings.label_to | escape }}</figcaption>{% endif %}
+      </figure>
+    </div>
+
+    {% if section.blocks.size > 0 %}
+      <dl class="blko-vm-guarantee-hero__facts" data-vm-reveal="stagger">
+        {% for block in section.blocks %}
+          <div {{ block.shopify_attributes }}>
+            <dt>{{ block.settings.value | escape }}</dt>
+            <dd>{{ block.settings.text | escape }}</dd>
+          </div>
+        {% endfor %}
+      </dl>
+    {% endif %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Promise hero",
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Our promise" },
+    { "type": "text", "id": "heading_2", "label": "Heading, second line", "info": "Set in the body font" },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "What we cover, and how to ask." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Start a request" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to the request form on this page" },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link", "label": "Link" },
+    { "type": "header", "content": "Swap picture" },
+    { "type": "image_picker", "id": "image_from", "label": "First product image" },
+    { "type": "text", "id": "label_from", "label": "First label" },
+    { "type": "image_picker", "id": "image_to", "label": "Second product image" },
+    { "type": "text", "id": "label_to", "label": "Second label" }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Fact",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "value", "label": "Value", "default": "Fact" },
+        { "type": "text", "id": "text", "label": "Detail" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Promise hero" }]
+}
+{% endschema %}

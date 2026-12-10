@@ -1,0 +1,69 @@
+{{ 'blko-vm-student.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign items = section.settings.products
+  assign anchor = section.settings.anchor | default: section.id | handleize
+  assign total = 0
+  assign count = 0
+  for item in items
+    assign total = total | plus: item.selected_or_first_available_variant.price
+    assign count = count | plus: 1
+  endfor
+  assign percent = section.settings.percent | default: 0
+  assign reduced = total
+  if percent > 0
+    assign reduced = 100 | minus: percent | times: total | divided_by: 100
+  endif
+-%}
+{%- if count > 0 -%}
+<section class="blko-vm-student-starter blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="StarterHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-student-starter__grid">
+    <div class="blko-vm-student-starter__summary" data-vm-reveal="up">
+      <h2 class="blko-vm-h2" id="StarterHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<div class="blko-vm-student-rte">{{ section.settings.text }}</div>{%- endif -%}
+      <dl class="blko-vm-student-total">
+        <div>
+          <dt>{{ section.settings.total_label | escape }}</dt>
+          <dd class="blko-vm-price">{{ total | money_without_trailing_zeros }}</dd>
+        </div>
+        {%- if percent > 0 -%}
+          <div class="blko-vm-student-total__reduced">
+            <dt>{{ section.settings.reduced_label | escape }}</dt>
+            <dd class="blko-vm-price">{{ reduced | money_without_trailing_zeros }}</dd>
+          </div>
+        {%- endif -%}
+      </dl>
+      {%- if section.settings.note != blank -%}<p class="blko-vm-small">{{ section.settings.note | escape }}</p>{%- endif -%}
+    </div>
+    <ul class="blko-vm-student-starter__cards blko-vm-student-starter__cards--{{ count }}" role="list" data-vm-reveal="stagger">
+      {%- for item in items -%}
+        {%- assign card_id = section.id | append: '-' | append: item.id -%}
+        <li>{% render 'blko-vm-product-card', product: item, id: card_id, demo: section.settings.demo %}</li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- elsif request.design_mode -%}
+<section class="blko-vm-student-starter blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-container"><p class="blko-vm-student-empty">Pick up to three products for the starter kit. This section stays hidden on the live store until you do.</p></div>
+</section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Student starter kit",
+  "tag": "div",
+  "class": "blko-vm-student-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "starter" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A first kit" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "product_list", "id": "products", "label": "Products", "limit": 3 },
+    { "type": "text", "id": "total_label", "label": "Total label", "default": "Together" },
+    { "type": "number", "id": "percent", "label": "Student discount in percent", "info": "Shows a second total. Leave empty when no discount runs." },
+    { "type": "text", "id": "reduced_label", "label": "Reduced total label", "default": "With student pricing" },
+    { "type": "text", "id": "note", "label": "Note" },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo images", "default": false }
+  ],
+  "presets": [{ "name": "Student starter kit" }]
+}
+{% endschema %}

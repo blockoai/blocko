@@ -1,0 +1,37 @@
+{% comment %}Variant-specific signup states follow back-in-stock-03. The app owns subscription and delivery.{% endcomment %}
+{% assign apps = section.blocks | where: 'type', '@app' %}
+{% if apps.size > 0 %}
+  {{ 'blko-vm-notify.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'blko-vm-notify.js' | asset_url }}"></script>
+  <blko-vm-notify class="blko-vm-notify blko-vm-scheme-{{ section.settings.color_scheme.id }}" data-bridge="{{ section.settings.email_bridge }}">
+    <dialog aria-labelledby="NotifyTitle-{{ section.id }}">
+      <div class="blko-vm-notify-head">
+        <h2 id="NotifyTitle-{{ section.id }}">Back in stock alerts</h2>
+        <button type="button" data-notify-close aria-label="Close stock alerts" autofocus>{% render 'blko-vm-icon', name: 'close' %}</button>
+      </div>
+      <p data-notify-shade></p>
+      {% if section.settings.email_bridge %}
+        <form data-notify-form>
+          <p>Leave your email for an alert when this option is available again.</p>
+          <label for="NotifyEmail-{{ section.id }}">Email address</label>
+          <input id="NotifyEmail-{{ section.id }}" name="email" type="email" autocomplete="email" required>
+          {% render 'blko-vm-button', label: 'Notify me', type: 'submit' %}
+        </form>
+        <p data-notify-status role="status"></p>
+      {% endif %}
+      <div data-app-on>{% for block in apps %}{% render block %}{% endfor %}</div>
+    </dialog>
+  </blko-vm-notify>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Back in stock sheet",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "checkbox", "id": "email_bridge", "label": "Use theme email field", "default": false, "info": "Enable only if your app supports the theme stock-alert event. Otherwise the app supplies the form." }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Back in stock sheet" }]
+}
+{% endschema %}

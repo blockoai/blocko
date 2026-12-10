@@ -1,0 +1,63 @@
+{%- comment -%}
+  One saved item for the Saved shades page (WISH-BUG 07/12). Fetched with the Section Rendering API on the
+  product URL under routes.root_url: /products/<handle>?section_id=blko-vm-wish-item[&variant=<id>].
+  Shopify gives this section the product (and the selected variant) of that URL, so preview themes, markets and
+  locales all work, and prices come out in the shopper's currency. A removed product answers 404; a removed
+  variant answers with data-variant="" so the page can forget it.
+{%- endcomment -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign saved_variant = product.selected_variant
+    assign shown = saved_variant | default: product.selected_or_first_available_variant
+    assign buyable = false
+    if saved_variant != blank or product.has_only_default_variant
+      assign buyable = true
+    endif
+    if product.requires_selling_plan
+      assign buyable = false
+    endif
+  -%}
+  <li class="blko-vm-saved-card" data-wish-item data-handle="{{ product.handle | escape }}" data-variant="{{ saved_variant.id }}">
+    <div class="blko-vm-card-media">
+      <a href="{{ shown.url | default: product.url }}" tabindex="-1" aria-hidden="true">
+        {%- capture image -%}{% render 'blko-vm-variant-image', product: product, variant: shown, width: 720 %}{%- endcapture -%}
+        {%- if image != blank -%}
+          <img class="blko-vm-card-image" src="{{ image | strip | escape }}" alt="" width="720" height="1080" loading="lazy">
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'blko-vm-card-image blko-vm-card-placeholder' }}
+        {%- endif -%}
+      </a>
+      {% render 'blko-vm-wish-heart', product: product, variant: saved_variant %}
+    </div>
+    <div class="blko-vm-saved-card__body">
+      <h2 class="blko-vm-card-name"><a class="blko-vm-saved-card__link" href="{{ shown.url | default: product.url }}">{{ product.title | escape }}</a></h2>
+      {%- comment -%} Always present (empty when no shade) so name, shade and price share lines across a row. {%- endcomment -%}
+      {%- if saved_variant != blank and product.has_only_default_variant == false -%}
+        <p class="blko-vm-saved-card__shade">{{ saved_variant.title | escape }}</p>
+      {%- else -%}
+        <p class="blko-vm-saved-card__shade" aria-hidden="true"></p>
+      {%- endif -%}
+      {% render 'blko-vm-price', variant: shown %}
+    </div>
+    {%- if shown.available and buyable -%}
+      <form class="blko-vm-saved-card__buy" method="post" action="{{ routes.cart_add_url }}" data-vm-cart-add>
+        <input type="hidden" name="id" value="{{ shown.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="blko-vm-button" data-added="Added">Add to bag</button>
+        <span class="blko-vm-small" role="status" data-cart-status data-error="Could not add this item. Try again."></span>
+      </form>
+    {%- elsif product.available and buyable == false -%}
+      <a class="blko-vm-button blko-vm-button--outline blko-vm-saved-card__buy" href="{{ product.url }}">Choose shade</a>
+    {%- else -%}
+      <span class="blko-vm-button blko-vm-button--outline blko-vm-saved-card__buy" aria-disabled="true">Sold out</span>
+    {%- endif -%}
+  </li>
+{%- else -%}
+  <div data-wish-missing></div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Saved item",
+  "settings": []
+}
+{% endschema %}

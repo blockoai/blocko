@@ -1,0 +1,53 @@
+{% comment %} Events page: what happens during a session, minute by minute, beside one photo. {% endcomment %}
+{{ 'blko-vm-program-pages.css' | asset_url | stylesheet_tag }}
+<section class="blko-vm-pp blko-vm-events-session blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="SessionTitle-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-events-session__grid">
+    <figure class="blko-vm-events-session__media" data-vm-reveal="image" data-vm-zoom>
+      {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-lip-treatment-oil--on-skin.webp', demo_alt: 'A close-up of lip oil being applied with the wand', demo_width: 1229, demo_height: 1536, product_index: 1, width: 1200, widths: '480, 720, 960, 1200', sizes: '(min-width: 990px) 40vw, 100vw' %}
+    </figure>
+    <div class="blko-vm-events-session__copy">
+      <h2 class="blko-vm-h2" id="SessionTitle-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<p class="blko-vm-lead blko-vm-pp-muted" data-vm-reveal="up">{{ section.settings.text | escape }}</p>{% endif %}
+      {% if section.blocks.size > 0 %}
+        <ol class="blko-vm-events-session__steps" data-vm-reveal="stagger">
+          {% for block in section.blocks %}
+            <li {{ block.shopify_attributes }}>
+              <span class="blko-vm-events-session__time">{{ block.settings.time | escape }}</span>
+              <div>
+                <h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3>
+                {% if block.settings.text != blank %}<p class="blko-vm-pp-muted">{{ block.settings.text | escape }}</p>{% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+      {% if section.settings.note != blank %}<p class="blko-vm-events-session__note">{{ section.settings.note | escape }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Events session",
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What happens" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "note", "label": "Note" }
+  ],
+  "blocks": [
+    {
+      "type": "moment",
+      "name": "Moment",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "time", "label": "Time marker" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Moment" },
+        { "type": "textarea", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Events session" }]
+}
+{% endschema %}

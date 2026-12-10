@@ -1,0 +1,386 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .bclinicalresults04[data-tokens="theme"]:not(.blko-theme .bclinicalresults04){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-clinical-results-04.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-clinical-results-04.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Clinical results 04 - Plain claims: the Velmae theme section blko-vm-product-claims as a library block (vm-port.py, then fixed by hand).
+{%- endcomment -%}
+<div class="bclinicalresults04{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+>{% comment %}PDPSIMPLE 07/12: the PDP's only claims section. Left: a few big, plain claim lines (no icons, no body copy), and
+optional result lines with one source line. Right: one large real photo (custom.claims_image, custom.arm_swatches, the section photo,
+custom.texture, the product image) and, for shade products, a row of round
+swatches with the picked shade's name; a swatch picks that shade in the buy box (SIMPLE2 07/12).
+Claims: product metafield custom.claims (list of single line text), else claim blocks for this product.
+Results: product metafield custom.results (JSON: {"items":[{"value":"","text":""}],"source":""}), else result blocks
+with the section's source line. Nothing is shown by default; without claims or results the section renders nothing.
+Per shade, the photo swaps to the variant's custom.on_skin image; otherwise it stays.
+Outside product pages: the "Product" setting, else the store's first product.{% endcomment -%}
+{%- liquid
+  if product == blank
+    assign product = section.settings.product
+  endif
+  if product == blank
+    assign product = collections.all.products.first
+  endif
+-%}
+{% if product != blank -%}
+  {%- liquid
+    assign details = product.metafields.custom
+    assign claim_list = details.claims.value
+    assign result_data = details.results.value
+    assign result_source = result_data.source | default: section.settings.results_source
+  -%}
+  {% capture claim_items -%}
+    {%- if claim_list != blank -%}
+      {%- for line in claim_list limit: 4 -%}<li>{{ line | escape }}</li>{%- endfor -%}
+    {%- else -%}
+      {%- assign shown = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'claim' and block.settings.text != blank and shown < 4 -%}
+          {%- capture in_scope %}{% render 'blko-vm-in-scope', block: block, product: product %}{% endcapture -%}
+          {%- if in_scope == '1' -%}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {% endcapture -%}
+  {% capture result_items -%}
+    {%- if result_data.items != blank -%}
+      {%- for item in result_data.items limit: 4 -%}{% if item.text != blank %}<li>{% if item.value != blank %}<strong>{{ item.value | escape }}</strong> {% endif %}{{ item.text | escape }}</li>{% endif %}{%- endfor -%}
+    {%- else -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'result' and block.settings.text != blank -%}
+          {%- capture in_scope %}{% render 'blko-vm-in-scope', block: block, product: product %}{% endcapture -%}
+          {%- if in_scope == '1' -%}<li {{ block.shopify_attributes }}>{% if block.settings.value != blank %}<strong>{{ block.settings.value | escape }}</strong> {% endif %}{{ block.settings.text | escape }}</li>{%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {% endcapture -%}
+  {% assign claim_items = claim_items | strip -%}
+  {% assign result_items = result_items | strip -%}
+  {% if claim_items != blank or result_items != blank -%}
+    {%- liquid
+      assign shade_option = product.options_with_values.first
+      assign option_name = shade_option.name | downcase
+      assign show_shades = false
+      if section.settings.show_shades and option_name == 'shade' and product.options.size == 1 and shade_option.values.size > 1
+        assign show_shades = true
+      endif
+      assign photo_image = details.claims_image.value | default: details.arm_swatches.value | default: section.settings.image | default: details.texture.value
+      assign photo = ''
+      assign photo_alt = product.title
+      if photo_image != blank
+        assign photo = photo_image | image_url: width: 1400
+        assign photo_alt = photo_image.alt | default: product.title
+      elsif product.featured_image != blank
+        assign photo = product.featured_image | image_url: width: 1400
+      endif
+      assign selected = product.selected_or_first_available_variant
+    -%}
+    <section class="blko-vm-pdp-claims" aria-labelledby="VmClaims-{{ section.id }}"
+      ><div class="blko-vm-pdp-wrap blko-vm-pdp-claims-grid{% if photo == blank and show_shades == false %} blko-vm-pdp-claims-grid--text{% endif %}"
+        ><div class="blko-vm-pdp-claims-copy"
+          ><h2 id="VmClaims-{{ section.id }}" class="blko-vm-visually-hidden">{{ section.settings.label | default: product.title | escape }}</h2
+          >{% if claim_items != blank %}<ul class="blko-vm-pdp-claims-lines" role="list" data-vm-reveal="stagger">{{ claim_items }}</ul>{% endif -%}
+          {% if result_items != blank -%}
+            <ul class="blko-vm-pdp-claims-results" role="list">{{ result_items }}</ul
+            >{% if result_source != blank %}<p class="blko-vm-pdp-claims-source">{{ result_source | escape }}</p>{% endif -%}
+          {% endif -%}
+        </div
+        >{% if photo != blank or show_shades -%}
+          <blko-vm-shade-photo class="blko-vm-pdp-claims-side" data-vm-reveal="image"
+            >{% if photo != blank %}<div class="blko-vm-pdp-claims-photo"><img src="{{ photo }}" alt="{{ photo_alt | escape }}" width="1120" height="1120" loading="lazy" data-shade-photo data-default-src="{{ photo }}" data-default-alt="{{ photo_alt | escape }}"></div>{% endif -%}
+            {% if show_shades -%}
+              <div class="blko-vm-pdp-swatch-bar"
+                ><div class="blko-vm-pdp-swatches" role="radiogroup" aria-label="{{ section.settings.shades_label | escape }}"
+                  >{% for value in shade_option.values -%}
+                    {%- liquid
+                      assign shade = value.name | default: value
+                      assign shade_variant = product.variants | where: 'option1', shade | first
+                      capture colour
+                        render 'blko-vm-shade-colour', value: value
+                      endcapture
+                      assign colour = colour | strip
+                      assign shade_photo = ''
+                      assign on_skin = shade_variant.metafields.custom.on_skin.value
+                      if on_skin != blank
+                        assign shade_photo = on_skin | image_url: width: 1400
+                      endif
+                    -%}
+                    {% if shade_variant != blank -%}
+                      <button type="button" class="blko-vm-pdp-swatch{% if colour == blank %} blko-vm-pdp-swatch--text{% endif %}" role="radio" data-shade-pick="{{ shade_variant.id }}" data-name="{{ shade | escape }}"{% if shade_photo != blank %} data-photo="{{ shade_photo }}"{% endif %}
+                        aria-checked="{% if shade_variant.id == selected.id %}true{% else %}false{% endif %}" aria-label="{{ shade | escape }}{% unless shade_variant.available %}, {{ 'blko.clinical_results_04.sold_out' | t }}{% endunless %}" tabindex="{% if shade_variant.id == selected.id %}0{% else %}-1{% endif %}"{% unless shade_variant.available %} data-sold-out{% endunless %}
+                        ><span aria-hidden="true"{% if colour != blank %} style="--blko-vm-swatch: {{ colour | escape }};"{% endif %}>{% if colour == blank %}{{ shade | escape }}{% endif %}</span
+                      ></button
+                    >{% endif -%}
+                  {% endfor -%}
+                </div
+                ><p class="blko-vm-pdp-swatch-name" aria-live="polite" data-shade-name>{{ selected.option1 | escape }}</p
+              ></div
+            >{% endif -%}
+          </blko-vm-shade-photo
+        >{% endif -%}
+      </div
+    ></section
+  >{% elsif request.design_mode -%}
+    <div class="blko-vm-pdp-wrap"><p class="blko-vm-small">{{ 'blko.clinical_results_04.editor_hint' | t }}</p></div
+  >{% endif -%}
+{% endif -%}
+</blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Plain claims",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "Used outside product pages. Leave blank to use the first product of the store."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Heading for screen readers",
+      "info": "Not shown on the page. Defaults to the product title."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shades",
+      "label": "Show shade swatches under the photo",
+      "default": true,
+      "info": "For products whose only option is Shade. A swatch picks that shade in the buy box; the photo changes to the variant metafield custom.on_skin when set."
+    },
+    {
+      "type": "text",
+      "id": "shades_label",
+      "label": "Shade range label for screen readers",
+      "default": "Shades"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Product metafields custom.claims_image, then custom.arm_swatches, take priority."
+    },
+    {
+      "type": "text",
+      "id": "results_source",
+      "label": "Results source line",
+      "info": "Say who was asked and how, for example the size and length of a consumer study. Shown under result lines."
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "claim",
+      "name": "Claim",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Claim",
+          "info": "A few words, only claims you can support. Up to 4 show. The product metafield custom.claims takes priority."
+        },
+        {
+          "type": "checkbox",
+          "id": "every_product",
+          "label": "Show on every product",
+          "default": false,
+          "info": "Only for claims true of every product you sell."
+        },
+        {
+          "type": "product",
+          "id": "only_product",
+          "label": "Or only on this product",
+          "info": "A claim with neither option set is not shown."
+        }
+      ]
+    },
+    {
+      "type": "result",
+      "name": "Result",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Figure",
+          "info": "For example 90%. Only figures from your own study."
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "What it measured"
+        },
+        {
+          "type": "checkbox",
+          "id": "every_product",
+          "label": "Show on every product",
+          "default": false
+        },
+        {
+          "type": "product",
+          "id": "only_product",
+          "label": "Or only on this product",
+          "info": "A result with neither option set is not shown."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Plain claims"
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

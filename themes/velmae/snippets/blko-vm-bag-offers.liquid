@@ -1,0 +1,116 @@
+{%- doc -%}
+  Bag milestones (free shipping, gift) and the gift panel, shared by the cart drawer and the cart page.
+  Owned by the cart sections (P7). Both thresholds are merchant settings; nothing shows when they are off.
+  @param {string} section_id - Section id, for unique ids
+  @param {number} eligible_total - Bag total in cents, without the gift line
+  @param {number} shipping_goal - Free shipping threshold in cents, 0 to hide
+  @param {number} gift_goal - Gift threshold in cents
+  @param {boolean} gift_on - True when the gift is enabled and the gift product is available
+  @param {object} gift_product - The gift product
+  @param {object} [gift_line] - The gift line in the bag, if any
+  @param {boolean} invalid_gift - True when the gift line must be removed
+{%- enddoc -%}
+{%- liquid
+  assign top = shipping_goal
+  if gift_on and gift_goal > top
+    assign top = gift_goal
+  endif
+  assign ship_left = 0
+  if shipping_goal > 0
+    assign ship_left = shipping_goal | minus: eligible_total | at_least: 0
+  endif
+  assign gift_left = 0
+  if gift_on
+    assign gift_left = gift_goal | minus: eligible_total | at_least: 0
+  endif
+  assign percent = 0
+  if top > 0
+    assign percent = eligible_total | times: 100.0 | divided_by: top | at_most: 100
+  endif
+  assign same_goal = false
+  if gift_on and shipping_goal > 0 and shipping_goal == gift_goal
+    assign same_goal = true
+  endif
+-%}
+{%- if shipping_goal > 0 or gift_on -%}
+  <div class="blko-vm-bag-offers">
+    <div class="blko-vm-bag-progress">
+      <p id="BagGoal-{{ section_id }}" class="blko-vm-bag-goal">
+        {%- if ship_left > 0 -%}
+          You are <strong>{{ ship_left | money_without_trailing_zeros }}</strong> away from free shipping
+        {%- elsif gift_left > 0 -%}
+          You are <strong>{{ gift_left | money_without_trailing_zeros }}</strong> away from your gift
+        {%- elsif shipping_goal > 0 and gift_on -%}
+          Free shipping and your gift are unlocked
+        {%- elsif shipping_goal > 0 -%}
+          Your bag ships free
+        {%- else -%}
+          Your gift is unlocked
+        {%- endif -%}
+      </p>
+      <div class="blko-vm-bag-meter" style="--blko-vm-bag-progress: {{ percent }}%;">
+        <progress class="blko-vm-visually-hidden" aria-labelledby="BagGoal-{{ section_id }}" value="{{ eligible_total | at_most: top }}" max="{{ top }}"></progress>
+      </div>
+      <ol class="blko-vm-bag-milestones" aria-label="Bag rewards">
+        {%- if same_goal -%}
+          <li style="--blko-vm-at: 100%;" data-reached="{% if ship_left == 0 %}true{% else %}false{% endif %}"><span>Free shipping and gift</span> <small>{{ shipping_goal | money_without_trailing_zeros }}</small></li>
+        {%- else -%}
+          {%- if shipping_goal > 0 -%}
+            {%- assign at = shipping_goal | times: 100.0 | divided_by: top -%}
+            <li style="--blko-vm-at: {{ at }}%;" data-reached="{% if ship_left == 0 %}true{% else %}false{% endif %}"><span>Free shipping</span> <small>{{ shipping_goal | money_without_trailing_zeros }}</small></li>
+          {%- endif -%}
+          {%- if gift_on -%}
+            {%- assign at = gift_goal | times: 100.0 | divided_by: top -%}
+            <li style="--blko-vm-at: {{ at }}%;" data-reached="{% if gift_left == 0 %}true{% else %}false{% endif %}"><span>Gift</span> <small>{{ gift_goal | money_without_trailing_zeros }}</small></li>
+          {%- endif -%}
+        {%- endif -%}
+      </ol>
+    </div>
+    {%- if gift_on -%}
+      <section class="blko-vm-bag-gift" data-bag-gift data-gift-key="{{ gift_line.key | escape }}" data-gift-remove="{{ invalid_gift }}" data-unlocked="{% if gift_left == 0 %}true{% else %}false{% endif %}" aria-labelledby="BagGiftTitle-{{ section_id }}">
+        <header>
+          <h3 id="BagGiftTitle-{{ section_id }}">{% if gift_line %}Your gift{% elsif gift_left == 0 %}Choose your gift{% else %}Unlock your gift{% endif %}</h3>
+          <span class="blko-vm-bag-gift-count">{% if gift_line %}1{% else %}0{% endif %}/1<span class="blko-vm-visually-hidden"> chosen</span></span>
+        </header>
+        <div class="blko-vm-bag-gift-item">
+          <div class="blko-vm-bag-gift-media">
+            {%- if gift_product.featured_image -%}{{ gift_product.featured_image | image_url: width: 200 | image_tag: widths: '96,144,200', sizes: '64px', loading: 'lazy', alt: '' }}{%- endif -%}
+            {%- if gift_left > 0 -%}<svg class="blko-vm-bag-gift-lock" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>{%- endif -%}
+          </div>
+          <div>
+            <p class="blko-vm-bag-gift-name">{{ gift_product.title | escape }}</p>
+            {%- if gift_line -%}
+              <p>In your bag{% unless gift_line.product.has_only_default_variant %}: {{ gift_line.variant.title | escape }}{% endunless %}</p>
+            {%- elsif gift_left > 0 -%}
+              <p>Spend {{ gift_left | money_without_trailing_zeros }} more to unlock it.</p>
+            {%- else -%}
+              <p>Free with your order.</p>
+            {%- endif -%}
+          </div>
+        </div>
+        {%- if gift_left == 0 and gift_line == nil -%}
+          <form data-bag-action="gift" data-gift-minimum="{{ gift_goal }}" hidden>
+            {%- unless gift_product.has_only_default_variant -%}<label for="BagGift-{{ section_id }}">Sample shade</label>{%- endunless -%}
+            <div class="blko-vm-bag-control-row">
+              {%- if gift_product.has_only_default_variant -%}
+                <input type="hidden" id="BagGift-{{ section_id }}" name="variant" value="{{ gift_product.selected_or_first_available_variant.id }}">
+              {%- else -%}
+                <select required id="BagGift-{{ section_id }}" name="variant">
+                  <option value="">Choose a shade</option>
+                  {%- for variant in gift_product.variants -%}
+                    {%- if variant.available -%}<option value="{{ variant.id }}">{{ variant.title | escape }}</option>{%- endif -%}
+                  {%- endfor -%}
+                </select>
+              {%- endif -%}
+              {% render 'blko-vm-button', label: 'Add gift', type: 'submit', outline: true %}
+            </div>
+          </form>
+        {%- endif -%}
+      </section>
+    {%- elsif gift_line -%}
+      <div hidden data-bag-gift data-gift-key="{{ gift_line.key | escape }}" data-gift-remove="true"></div>
+    {%- endif -%}
+  </div>
+{%- elsif gift_line -%}
+  <div hidden data-bag-gift data-gift-key="{{ gift_line.key | escape }}" data-gift-remove="true"></div>
+{%- endif -%}

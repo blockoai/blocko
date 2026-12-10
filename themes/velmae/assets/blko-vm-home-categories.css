@@ -1,0 +1,38 @@
+/* Velmae category row (CAT3 07/12, user: "đơn giản thôi"). Five equal 4:5 close-ups (texture or product, no faces),
+   name and real product count under each. The whole tile is one link. Hover only brightens the picture; nothing moves
+   or expands. Below 750px: a swipe row, two tiles plus a peek. */
+.blko-vm-home-categories { padding-block: clamp(40px, 5vw, 80px); }
+.blko-vm-home-categories-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: clamp(20px, 2.4vw, 36px); }
+.blko-vm-home-categories-title { margin: 0; font: 400 clamp(34px, 4.2vw, 60px)/1.02 var(--blko-vm-font-heading); letter-spacing: var(--blko-vm-tracking-tight, -.02em); text-wrap: balance; }
+.blko-vm-home-categories-all { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .24em; text-decoration-thickness: 1px; transition: text-decoration-color 180ms ease-out; }
+/* Lines LINKS 07/12: a standalone link has no resting underline; it shows on hover and keyboard focus (focus outline kept). */
+.blko-vm-home-categories-all:hover, .blko-vm-home-categories-all:focus-visible { text-decoration-color: currentColor; }
+
+.blko-vm-cats-list { --cat-gap: clamp(12px, 1.3vw, 20px); display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: var(--cat-gap); margin: 0; padding: 0; list-style: none; }
+.blko-vm-cat { display: flex; min-width: 0; }
+.blko-vm-cat-link { display: flex; flex-direction: column; width: 100%; color: inherit; text-decoration: none; }
+.blko-vm-cat-media { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 14px; border-radius: var(--blko-vm-radius-image, 8px); background: var(--color-card); }
+.blko-vm-cat-media img, .blko-vm-cat-media svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--blko-vm-pos, 50% 50%); }
+.blko-vm-cat-media img { transition: filter 200ms ease-out; }
+.blko-vm-cat-media svg { fill: color-mix(in srgb, var(--color-text) 22%, transparent); }
+.blko-vm-cat-name { font: 400 clamp(21px, 1.8vw, 26px)/1.1 var(--blko-vm-font-heading); letter-spacing: var(--blko-vm-tracking-tight, -.01em); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .16em; transition: text-decoration-color 180ms ease-out; }
+.blko-vm-cat-meta { margin-top: 4px; color: var(--color-text-muted); font-size: 15px; line-height: 1.35; }
+.blko-vm-cat-link:focus-visible { outline: none; }
+.blko-vm-cat-link:focus-visible .blko-vm-cat-media { outline: 2px solid var(--color-text); outline-offset: 3px; }
+.blko-vm-cat-link:focus-visible .blko-vm-cat-name { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .blko-vm-cat-link:hover .blko-vm-cat-media img { filter: brightness(1.06); }
+}
+@media (max-width: 749px) {
+  .blko-vm-cats-list {
+    --cat-gap: 12px; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(-1 * var(--blko-vm-margin)); padding-inline: var(--blko-vm-margin); scroll-padding-inline: var(--blko-vm-margin);
+  }
+  .blko-vm-cats-list::-webkit-scrollbar { display: none; }
+  /* Two tiles and a peek of the third. */
+  .blko-vm-cat { flex: 0 0 calc((100vw - var(--blko-vm-margin) - 2 * var(--cat-gap)) / 2.3); scroll-snap-align: start; }
+  .blko-vm-cat-name { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blko-vm-cat-media img, .blko-vm-cat-name, .blko-vm-home-categories-all { transition: none; }
+}

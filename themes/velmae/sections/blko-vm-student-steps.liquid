@@ -1,0 +1,76 @@
+{{ 'blko-vm-student.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign steps = section.blocks | where: 'type', 'step'
+  assign included = section.blocks | where: 'type', 'included'
+  assign excluded = section.blocks | where: 'type', 'excluded'
+  assign anchor = section.settings.anchor | default: section.id | handleize
+-%}
+<section class="blko-vm-student-steps blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="StepsHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-student-steps__grid">
+    <div class="blko-vm-student-steps__main">
+      <h2 class="blko-vm-h2" id="StepsHeading-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+      {%- if steps.size > 0 -%}
+        <ol class="blko-vm-student-steps__list" role="list" data-vm-reveal="stagger">
+          {%- for block in steps -%}
+            {%- if block.settings.title != blank -%}
+              <li {{ block.shopify_attributes }}>
+                <span class="blko-vm-student-steps__number" aria-hidden="true">{{ forloop.index }}</span>
+                <div>
+                  <h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3>
+                  {%- if block.settings.text != blank -%}<div class="blko-vm-student-rte">{{ block.settings.text }}</div>{%- endif -%}
+                </div>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+    </div>
+    {%- if included.size > 0 or excluded.size > 0 -%}
+      <aside class="blko-vm-student-steps__panel" aria-label="{{ section.settings.panel_heading | escape }}" data-vm-reveal="up">
+        <h3 class="blko-vm-h3">{{ section.settings.panel_heading | escape }}</h3>
+        {%- if included.size > 0 -%}
+          <p class="blko-vm-label">{{ section.settings.included_label | escape }}</p>
+          <ul class="blko-vm-student-check" role="list">
+            {%- for block in included -%}
+              {%- if block.settings.text != blank -%}<li {{ block.shopify_attributes }}><svg class="blko-vm-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ block.settings.text | escape }}</span></li>{%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if excluded.size > 0 -%}
+          <p class="blko-vm-label">{{ section.settings.excluded_label | escape }}</p>
+          <ul class="blko-vm-student-check blko-vm-student-check--no" role="list">
+            {%- for block in excluded -%}
+              {%- if block.settings.text != blank -%}<li {{ block.shopify_attributes }}><svg class="blko-vm-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8M14 6l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>{{ block.settings.text | escape }}</span></li>{%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if section.settings.panel_note != blank -%}<p class="blko-vm-small">{{ section.settings.panel_note | escape }}</p>{%- endif -%}
+      </aside>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Student steps",
+  "tag": "div",
+  "class": "blko-vm-student-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "how-it-works" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How it works" },
+    { "type": "text", "id": "panel_heading", "label": "Panel heading", "default": "What the pricing covers" },
+    { "type": "text", "id": "included_label", "label": "Included label", "default": "Included" },
+    { "type": "text", "id": "excluded_label", "label": "Not included label", "default": "Not included" },
+    { "type": "text", "id": "panel_note", "label": "Panel note" }
+  ],
+  "blocks": [
+    { "type": "step", "name": "Step", "limit": 5, "settings": [
+      { "type": "text", "id": "title", "label": "Title" },
+      { "type": "richtext", "id": "text", "label": "Text" }
+    ] },
+    { "type": "included", "name": "Included item", "settings": [ { "type": "text", "id": "text", "label": "Text" } ] },
+    { "type": "excluded", "name": "Not included item", "settings": [ { "type": "text", "id": "text", "label": "Text" } ] }
+  ],
+  "presets": [{ "name": "Student steps" }]
+}
+{% endschema %}

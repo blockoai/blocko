@@ -1,0 +1,89 @@
+{{ 'blko-vm-about-editorial.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-c2-editorial.css' | asset_url | stylesheet_tag }}
+<section class="blko-vm-content blko-vm-content--blog-index blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-content__wrap">
+    <div class="blko-vm-content__blog-top">
+      <header class="blko-vm-content__mast">
+        <h1 class="blko-vm-display" data-vm-reveal="lines">{{ blog.title | escape }}</h1>
+        {% if section.settings.intro != blank %}<p class="blko-vm-content__lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{% endif %}
+      </header>
+      {% if blog.all_tags.size > 0 %}
+        <nav class="blko-vm-content__chips" aria-label="Filter articles" data-vm-reveal="up">
+          <a class="blko-vm-content__chip" href="{{ blog.url }}"{% if current_tags == blank %} aria-current="page"{% endif %}>All articles</a>
+          {% for tag in blog.all_tags %}
+            <a class="blko-vm-content__chip" href="{{ blog.url }}/tagged/{{ tag | handleize }}"{% if current_tags contains tag %} aria-current="page"{% endif %}>{{ tag | escape }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </div>
+    {% paginate blog.articles by 9 %}
+      {% assign offset = 0 %}
+      {% if paginate.current_page == 1 and current_tags == blank and blog.articles.size > 0 %}
+        {% assign lead = blog.articles.first %}
+        {% assign cover = section.settings.cover | default: lead.metafields.custom.listing_image.value | default: lead.image %}
+        <a class="blko-vm-content__lead" href="{{ lead.url }}">
+          {% if cover != blank %}
+            <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
+              {{ cover | image_url: width: 1440 | image_tag: widths: '480, 800, 1100, 1440', sizes: '(min-width: 760px) 57vw, 100vw', fetchpriority: 'high', alt: cover.alt }}
+            </span>
+          {% endif %}
+          <div data-vm-reveal="up">
+            <h2 class="blko-vm-h2">{{ lead.title | escape }}</h2>
+            <p>{{ lead.excerpt_or_content | strip_html | truncatewords: 30 | escape }}</p>
+            <span class="blko-vm-content__more">Read the guide <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        {% assign offset = 1 %}
+      {% endif %}
+      {% if blog.articles.size > offset %}
+        <ul class="blko-vm-content__articles" data-vm-reveal="stagger">
+          {% for item in blog.articles offset: offset %}
+            <li>
+              <a class="blko-vm-content__article-card" href="{{ item.url }}">
+                {% assign listing_image = item.metafields.custom.listing_image.value | default: item.image %}
+                {% if listing_image != blank %}
+                  <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
+                    {{ listing_image | image_url: width: 880 | image_tag: widths: '360, 560, 880', sizes: '(min-width: 1050px) 32vw, (min-width: 760px) 48vw, 100vw', loading: 'lazy', alt: listing_image.alt }}
+                  </span>
+                {% endif %}
+                {% if item.tags.first != blank %}<span class="blko-vm-content__label">{{ item.tags.first | escape }}</span>{% endif %}
+                <h2 class="blko-vm-content__h3">{{ item.title | escape }}</h2>
+                <p>{{ item.excerpt_or_content | strip_html | truncatewords: 22 | escape }}</p>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% elsif offset == 0 %}
+        <div class="blko-vm-content__empty" data-vm-reveal="up">
+          <h2 class="blko-vm-h2">No stories here yet</h2>
+          {% if current_tags != blank %}<a class="blko-vm-link" href="{{ blog.url }}">Browse all articles</a>
+          {% else %}<a class="blko-vm-link" href="{{ routes.root_url }}">Back to the store</a>{% endif %}
+        </div>
+      {% endif %}
+      {% if paginate.pages > 1 %}<nav class="blko-vm-content__pages" aria-label="Article pages">{{ paginate | default_pagination }}</nav>{% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Blog index",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Introduction"
+    },
+    {
+      "type": "image_picker",
+      "id": "cover",
+      "label": "Listing cover"
+    }
+  ]
+}
+{% endschema %}

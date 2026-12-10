@@ -1,0 +1,203 @@
+{{ 'blko-vm-about-editorial.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-c2-editorial.css' | asset_url | stylesheet_tag }}
+{%- assign routes_list = section.blocks | where: 'type', 'route' -%}
+<section class="blko-vm-content blko-vm-content--contact-help blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-content__wrap">
+    <header class="blko-vm-content__mast">
+      <nav class="blko-vm-content__crumbs" aria-label="Breadcrumb" data-vm-reveal="up">
+        <a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ section.settings.heading | escape }}</span>
+      </nav>
+      <h1 class="blko-vm-display" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.intro != blank -%}<p class="blko-vm-content__lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{%- endif -%}
+      <p data-vm-reveal="up"><a class="blko-vm-link" href="#ContactForm-{{ section.id }}">Jump to the message form</a></p>
+    </header>
+
+    {%- assign linked_routes = routes_list | map: 'settings' | map: 'url' | compact | join: '' | strip -%}
+    {%- if linked_routes != blank -%}
+      <ul class="blko-vm-content__routes" data-vm-reveal="stagger" aria-label="Quick help">
+        {%- for block in routes_list -%}
+          {%- if block.settings.title != blank and block.settings.url != blank -%}
+            <li {{ block.shopify_attributes }}>
+              {%- if block.settings.url != blank -%}<a class="blko-vm-content__card" href="{{ block.settings.url }}">{%- else -%}<div class="blko-vm-content__card">{%- endif -%}
+                {% render 'blko-vm-content-icon', name: block.settings.icon %}
+                <span class="blko-vm-content__card-title">{{ block.settings.title | escape }}</span>
+                {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+                {%- if block.settings.url != blank and block.settings.link_label != blank -%}<span class="blko-vm-content__card-go">{{ block.settings.link_label | escape }} {% render 'blko-vm-content-icon', name: 'arrow' %}</span>{%- endif -%}
+              {%- if block.settings.url != blank -%}</a>{%- else -%}</div>{%- endif -%}
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    <div class="blko-vm-content__contact">
+      <div class="blko-vm-content__contact-form" id="ContactForm-{{ section.id }}" data-vm-reveal="up">
+        <h2 class="blko-vm-h2">{{ section.settings.form_heading | escape }}</h2>
+        {%- if section.settings.form_text != blank -%}<p>{{ section.settings.form_text | escape }}</p>{%- endif -%}
+        {%- assign form_id = 'Contact-' | append: section.id -%}
+        {%- form 'contact', id: form_id, class: 'blko-vm-content__form' -%}
+          {%- if form.posted_successfully? -%}
+            <div class="blko-vm-content__status" role="status" data-state="success" tabindex="-1">{% render 'blko-vm-content-icon', name: 'mail' %}<p>Thanks for writing. Your message has been sent and we will reply by email.</p></div>
+          {%- endif -%}
+          {%- if form.errors -%}
+            <div class="blko-vm-content__status" role="alert">{{ form.errors | default_errors }}</div>
+          {%- endif -%}
+          <div class="blko-vm-content__form-row">
+            <label>Name <input class="blko-vm-input" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label>
+            <label>Email <input class="blko-vm-input" name="contact[email]" type="email" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+          </div>
+          <div class="blko-vm-content__form-row">
+            <label>Order number <span class="blko-vm-content__note">Optional</span><input class="blko-vm-input" name="contact[order]" autocomplete="off" inputmode="text"></label>
+            <label>Topic
+              <select class="blko-vm-input" name="contact[topic]">
+                <option>An order I placed</option>
+                <option>A product question</option>
+                <option>Returns and exchanges</option>
+                <option>Something else</option>
+              </select>
+            </label>
+          </div>
+          <label>Message <textarea class="blko-vm-input" name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea></label>
+          <div><button class="blko-vm-button" type="submit">Send message</button></div>
+        {%- endform -%}
+      </div>
+
+      <aside class="blko-vm-content__contact-aside" data-vm-reveal="up">
+        {%- if section.settings.show_image -%}
+          <div class="blko-vm-content__media" data-vm-reveal="image">
+            {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--morning-counter.webp', demo_alt: 'Tint, mascara and a balm on a sunlit counter with a mirror', demo_width: 1536, demo_height: 864, product_index: 1, width: 1000, widths: '400, 700, 1000', sizes: '(min-width: 760px) 40vw, 100vw' %}
+          </div>
+        {%- endif -%}
+        <dl class="blko-vm-content__facts">
+          {%- if section.settings.email != blank -%}<div><dt>Email</dt><dd><a class="blko-vm-link" href="mailto:{{ section.settings.email | escape }}">{{ section.settings.email | escape }}</a></dd></div>{%- endif -%}
+          {%- if section.settings.hours != blank -%}<div><dt>Hours</dt><dd>{{ section.settings.hours }}</dd></div>{%- endif -%}
+          {%- if section.settings.response != blank -%}<div><dt>Reply time</dt><dd>{{ section.settings.response | escape }}</dd></div>{%- endif -%}
+          {%- if section.settings.finder_link != blank -%}<div><dt>Shade help</dt><dd>Not sure which shade? <a class="blko-vm-link" href="{{ section.settings.finder_link }}">Try the shade finder</a> first, then tell us what it suggested.</dd></div>{%- endif -%}
+        </dl>
+        {%- for block in section.blocks -%}
+          {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
+        {%- endfor -%}
+      </aside>
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Contact and shade help",
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact us"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Ask about an order, a return or which shade to try."
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Form heading",
+      "default": "Write to us"
+    },
+    {
+      "type": "text",
+      "id": "form_text",
+      "label": "Form text",
+      "default": "Share your order number if you have one."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show image",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email address"
+    },
+    {
+      "type": "richtext",
+      "id": "hours",
+      "label": "Hours"
+    },
+    {
+      "type": "text",
+      "id": "response",
+      "label": "Reply time"
+    },
+    {
+      "type": "url",
+      "id": "finder_link",
+      "label": "Shade finder"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "route",
+      "name": "Help route",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "drop",
+          "options": [
+            { "value": "drop", "label": "Shade" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "swap", "label": "Returns" },
+            { "value": "pin", "label": "Location" },
+            { "value": "chat", "label": "Chat" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link label",
+          "default": "Open"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact and shade help"
+    }
+  ]
+}
+{% endschema %}

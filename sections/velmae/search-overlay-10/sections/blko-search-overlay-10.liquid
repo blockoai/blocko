@@ -1,0 +1,351 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .bsearchoverlay10[data-tokens="theme"]:not(.blko-theme .bsearchoverlay10){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-search-overlay-10.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-search-overlay-10.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Search overlay 10 - Popular searches: the Velmae theme section blko-vm-search-overlay as a library block (vm-port.py, then fixed by hand).
+{%- endcomment -%}
+<div class="bsearchoverlay10{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+>{% comment %}Predictive Search API and section rendering from search-overlay-04. FIX3 04/12: full-width panel that drops from under the header; products (image, name, price, rating), suggested searches, collections and pages; arrow keys and Enter; popular searches before you type.{% endcomment -%}
+{%- liquid
+  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+  assign uid = section.id
+  assign popular_collection = section.settings.popular_collection
+  assign picks_heading = section.settings.picks_heading | default: popular_collection.title
+  if popular_collection == blank or popular_collection.products.size == 0
+    assign popular_collection = collections.all
+    assign picks_heading = section.settings.picks_heading | default: 'blko.search_overlay_10.picks' | t
+  endif
+-%}
+<blko-vm-search-overlay data-section="{{ section.id }}" data-suggest="{{ routes.predictive_search_url }}"
+  ><dialog class="blko-vm-search-sheet blko-vm-scheme-{{ section.settings.scheme }}" aria-labelledby="SearchSheet-{{ uid }}"
+    ><div class="blko-vm-search-shell"
+      ><h2 class="blko-vm-visually-hidden" id="SearchSheet-{{ uid }}">{{ 'blko.search_overlay_10.title' | t }}</h2
+      ><form class="blko-vm-search-form" action="{{ routes.search_url }}" method="get" role="search"
+        ><div class="blko-vm-search-field"
+          >{% render 'blko-vm-icon', name: 'search' -%}
+          <label class="blko-vm-visually-hidden" for="Predictive-{{ uid }}">{{ 'blko.search_overlay_10.title' | t }}</label
+          ><input autofocus type="search" name="q" id="Predictive-{{ uid }}" autocomplete="off" spellcheck="false" placeholder="{{ section.settings.placeholder | escape }}" required
+            role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="SearchPopularList-{{ uid }} SearchPicksList-{{ uid }}" aria-haspopup="listbox"
+          ><button class="blko-vm-search-clear" type="button" data-search-clear aria-label="{{ 'blko.search_overlay_10.clear' | t }}" hidden>{% render 'blko-vm-icon', name: 'close' %}</button
+        ></div
+        ><input type="hidden" name="options[prefix]" value="last"
+        ><button class="blko-vm-button" type="submit">{{ 'blko.search_overlay_10.search' | t }}</button
+        ><button class="blko-vm-search-close" type="button" data-search-close>{{ 'blko.search_overlay_10.close' | t }}<span class="blko-vm-visually-hidden"> {{ 'blko.search_overlay_10.close_hidden' | t }}</span></button
+      ></form
+      ><p class="blko-vm-search-status blko-vm-visually-hidden" role="status"></p
+      ><div data-search-results></div
+      ><div class="blko-vm-search-idle" id="SearchIdle-{{ uid }}"
+        >{% capture terms %}{% for block in section.blocks %}{% if block.type == 'term' and block.settings.term != blank %}<li role="option" id="SearchTerm-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option {{ block.shopify_attributes }}><a tabindex="-1" href="{{ routes.search_url }}?q={{ block.settings.term | url_encode }}&amp;options%5Bprefix%5D=last">{{ block.settings.term | escape }}</a></li>{% endif %}{% endfor %}{% endcapture -%}
+        {% assign terms = terms | strip -%}
+        {% if terms != blank or finder != blank -%}
+          <div class="blko-vm-search-group"
+            >{% if terms != blank -%}
+              <h3 id="SearchPopular-{{ uid }}">{{ section.settings.popular_heading | escape }}</h3
+              ><ul class="blko-vm-search-terms" id="SearchPopularList-{{ uid }}" role="listbox" aria-labelledby="SearchPopular-{{ uid }}">{{ terms }}</ul
+            >{% endif -%}
+            {% if finder != blank %}<p class="blko-vm-search-finder">{{ 'blko.search_overlay_10.finder_lead' | t }} <a class="blko-vm-link" href="{{ finder }}">{{ 'blko.search_overlay_10.finder' | t }}</a></p>{% endif -%}
+          </div
+        >{% endif -%}
+        {% if popular_collection != blank and popular_collection.products.size > 0 -%}
+          <div class="blko-vm-search-group blko-vm-search-group--products"
+            ><h3 id="SearchPicks-{{ uid }}">{{ picks_heading | escape }}</h3
+            ><ul class="blko-vm-search-cards" id="SearchPicksList-{{ uid }}" role="listbox" aria-labelledby="SearchPicks-{{ uid }}"
+              >{% for item in popular_collection.products limit: 4 -%}
+                {% assign option_id = 'SearchPick-' | append: uid | append: '-' | append: forloop.index -%}
+                {% render 'blko-vm-search-card', product: item, id: option_id -%}
+              {% endfor -%}
+            </ul
+          ></div
+        >{% endif -%}
+      </div
+    ></div
+  ></dialog
+  >{% if predictive_search.performed -%}
+    {%- liquid
+      assign found = predictive_search.resources
+      assign terms_url = predictive_search.terms | url_encode
+      assign side = found.queries.size | plus: found.collections.size | plus: found.pages.size
+    -%}
+    <template data-search-fragment
+      ><div class="blko-vm-search-results{% if side == 0 %} blko-vm-search-results--products{% endif %}" id="SearchList-{{ uid }}"
+        >{% if found.products.size > 0 or side > 0 -%}
+          {% if side > 0 -%}
+            <div class="blko-vm-search-side"
+              >{% if found.queries.size > 0 -%}
+                <div class="blko-vm-search-group"
+                  ><h3 id="SearchQ-{{ uid }}">{{ 'blko.search_overlay_10.suggestions' | t }}</h3
+                  ><ul class="blko-vm-search-links" id="SearchQList-{{ uid }}" role="listbox" aria-labelledby="SearchQ-{{ uid }}"
+                    >{% for query in found.queries %}<li role="option" id="SearchQ-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ query.url }}">{{ query.styled_text }}</a></li>{% endfor -%}
+                  </ul
+                ></div
+              >{% endif -%}
+              {% if found.collections.size > 0 -%}
+                <div class="blko-vm-search-group"
+                  ><h3 id="SearchC-{{ uid }}">{{ 'blko.search_overlay_10.collections' | t }}</h3
+                  ><ul class="blko-vm-search-links" id="SearchCList-{{ uid }}" role="listbox" aria-labelledby="SearchC-{{ uid }}"
+                    >{% for item in found.collections %}<li role="option" id="SearchC-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor -%}
+                  </ul
+                ></div
+              >{% endif -%}
+              {% if found.pages.size > 0 -%}
+                <div class="blko-vm-search-group"
+                  ><h3 id="SearchP-{{ uid }}">{{ 'blko.search_overlay_10.pages' | t }}</h3
+                  ><ul class="blko-vm-search-links" id="SearchPList-{{ uid }}" role="listbox" aria-labelledby="SearchP-{{ uid }}"
+                    >{% for item in found.pages %}<li role="option" id="SearchP-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor -%}
+                  </ul
+                ></div
+              >{% endif -%}
+            </div
+          >{% endif -%}
+          {% if found.products.size > 0 -%}
+            <div class="blko-vm-search-group blko-vm-search-group--products"
+              ><h3 id="SearchPr-{{ uid }}">{{ 'blko.search_overlay_10.products' | t }}</h3
+              ><ul class="blko-vm-search-cards" id="SearchPrList-{{ uid }}" role="listbox" aria-labelledby="SearchPr-{{ uid }}"
+                >{% for item in found.products -%}
+                  {% assign option_id = 'SearchPr-' | append: uid | append: '-' | append: forloop.index -%}
+                  {% render 'blko-vm-search-card', product: item, id: option_id -%}
+                {% endfor -%}
+              </ul
+            ></div
+          >{% endif -%}
+          <ul class="blko-vm-search-all" id="SearchAllList-{{ uid }}" role="listbox" aria-label="{{ 'blko.search_overlay_10.all_results' | t }}"
+            ><li role="option" id="SearchAll-{{ uid }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ routes.search_url }}?q={{ terms_url }}&amp;options%5Bprefix%5D=last">{{ 'blko.search_overlay_10.show_all' | t: terms: predictive_search.terms }}</a></li
+          ></ul
+        >{% else -%}
+          <p class="blko-vm-search-none" data-search-none>{{ 'blko.search_overlay_10.none' | t: terms: predictive_search.terms }}{% if finder != blank %} <a class="blko-vm-link" href="{{ finder }}">{{ 'blko.search_overlay_10.finder' | t }}</a>{% endif %}</p
+        >{% endif -%}
+      </div
+    ></template
+  >{% endif -%}
+</blko-vm-search-overlay
+></blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Popular searches",
+  "settings": [
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Colour scheme",
+      "options": [
+        {
+          "value": "porcelain",
+          "label": "Porcelain"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "espresso",
+          "label": "Espresso"
+        }
+      ],
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Placeholder",
+      "default": "Search products and shades"
+    },
+    {
+      "type": "url",
+      "id": "finder_url",
+      "label": "Shade finder"
+    },
+    {
+      "type": "text",
+      "id": "popular_heading",
+      "label": "Popular searches heading",
+      "default": "Popular searches"
+    },
+    {
+      "type": "collection",
+      "id": "popular_collection",
+      "label": "Products before you type",
+      "info": "Leave blank to show products from the whole store."
+    },
+    {
+      "type": "text",
+      "id": "picks_heading",
+      "label": "Products heading",
+      "info": "Defaults to the collection title."
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "term",
+      "name": "Popular search",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "term",
+          "label": "Search term"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Popular searches",
+      "settings": {
+        "scheme": "porcelain"
+      }
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

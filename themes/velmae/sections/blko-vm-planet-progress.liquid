@@ -1,0 +1,74 @@
+{{ 'blko-vm-planet.css' | asset_url | stylesheet_tag }}
+{%- assign scheme = section.settings.color_scheme.id | default: 'porcelain' -%}
+{% if section.blocks.size > 0 %}
+<section class="blko-vm-planet-progress blko-vm-scheme-{{ scheme }}" aria-labelledby="VmPlanetProgress-{{ section.id }}">
+  {%- assign marquee = section.settings.marquee | newline_to_br | split: '<br />' -%}
+  {%- if section.settings.marquee != blank -%}
+    <div class="blko-vm-planet-marquee" data-vm-marquee data-vm-speed="22" aria-hidden="true">
+      <div data-vm-marquee-track>
+        <div class="blko-vm-planet-marquee__set">
+          {%- for phrase in marquee -%}
+            {%- assign words = phrase | strip -%}
+            {%- if words != blank -%}<span>{{ words | escape }}</span>{%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+  <div class="blko-vm-container">
+    <header class="blko-vm-planet-progress__head" data-vm-reveal="up">
+      <h2 id="VmPlanetProgress-{{ section.id }}" class="blko-vm-h2">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<div class="blko-vm-planet-progress__intro">{{ section.settings.text }}</div>{% endif %}
+    </header>
+    <ul class="blko-vm-planet-progress__list" role="list">
+      {% for block in section.blocks %}
+        {%- liquid
+          assign total = block.settings.total | at_least: 1
+          assign value = block.settings.value | at_most: total | at_least: 0
+          assign ratio = value | times: 1.0 | divided_by: total
+        -%}
+        <li class="blko-vm-planet-meter" data-vm-reveal="blur" style="--vm-i: {{ forloop.index0 | times: 2 }}" {{ block.shopify_attributes }}>
+          <p class="blko-vm-planet-meter__figure"><span>{{ value }}</span> of {{ total }}</p>
+          <h3 class="blko-vm-planet-meter__label">{{ block.settings.label | escape }}</h3>
+          <div class="blko-vm-planet-meter__track" role="img" aria-label="{{ value }} of {{ total }}">
+            <span class="blko-vm-planet-meter__fill" data-vm-reveal="draw" style="--fill: {{ ratio }}; --vm-i: {{ forloop.index0 | times: 3 | plus: 4 }}"></span>
+          </div>
+          {% if block.settings.note != blank %}<p class="blko-vm-planet-meter__note">{{ block.settings.note | escape }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if section.settings.link_label != blank and section.settings.link_url != blank %}
+      <p class="blko-vm-planet-progress__more"><a class="blko-vm-link" href="{{ section.settings.link_url }}">{{ section.settings.link_label | escape }}</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Planet progress",
+  "class": "blko-vm-planet-section",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "textarea", "id": "marquee", "label": "Moving line", "info": "One phrase per line. It scrolls slowly above the numbers and is read as decoration, so keep facts in the meters too." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Where we are today" },
+    { "type": "richtext", "id": "text", "label": "How it is counted" },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link_url", "label": "Link" }
+  ],
+  "blocks": [
+    {
+      "type": "meter",
+      "name": "Measure",
+      "settings": [
+        { "type": "text", "id": "label", "label": "What it counts", "default": "Measure" },
+        { "type": "number", "id": "value", "label": "Count", "default": 0 },
+        { "type": "number", "id": "total", "label": "Out of", "default": 1 },
+        { "type": "text", "id": "note", "label": "Note" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Planet progress" }]
+}
+{% endschema %}

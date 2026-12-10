@@ -1,0 +1,74 @@
+{% comment %}P7 PDPLIVE 07/12: "You may also like" from native Shopify data only. On the product page it renders the product's own collection (then the whole store) at once, so it is never empty and needs no JS; the custom element then asks Shopify's product recommendations (Section Rendering on routes.product_recommendations_url) and swaps them in when there are any. Products already shown in "Complete the look" are dropped, so the two shelves never repeat a product.{% endcomment %}
+{%- liquid
+  assign limit = section.settings.limit
+  assign shown = 0
+  assign current_id = product.id
+-%}
+{%- capture cards -%}
+  {%- if recommendations.performed -%}
+    {%- for item in recommendations.products -%}
+      {%- assign card_id = section.id | append: '-r-' | append: item.id -%}
+      {%- render 'blko-vm-product-card', product: item, id: card_id, demo: section.settings.demo, compact: true -%}
+      {%- assign shown = shown | plus: 1 -%}
+      {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+  {%- elsif product != blank -%}
+    {%- assign seen = ',' | append: product.id | append: ',' -%}
+        {%- for collection_item in product.collections -%}
+      {%- unless collection_item.handle == 'all' or collection_item.handle == 'frontpage' -%}
+        {%- for item in collection_item.products -%}
+          {%- assign key = ',' | append: item.id | append: ',' -%}
+          {%- unless seen contains key or item.available == false -%}
+            {%- assign seen = seen | append: item.id | append: ',' -%}
+            {%- assign card_id = section.id | append: '-c-' | append: item.id -%}
+            {%- render 'blko-vm-product-card', product: item, id: card_id, demo: section.settings.demo, compact: true -%}
+            {%- assign shown = shown | plus: 1 -%}
+          {%- endunless -%}
+          {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+      {%- endunless -%}
+      {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+    {%- if shown < limit -%}
+      {%- for item in collections.all.products -%}
+        {%- assign key = ',' | append: item.id | append: ',' -%}
+        {%- unless seen contains key or item.available == false -%}
+          {%- assign seen = seen | append: item.id | append: ',' -%}
+          {%- assign card_id = section.id | append: '-a-' | append: item.id -%}
+          {%- render 'blko-vm-product-card', product: item, id: card_id, demo: section.settings.demo, compact: true -%}
+          {%- assign shown = shown | plus: 1 -%}
+        {%- endunless -%}
+        {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- if shown > 0 -%}
+  {{ 'blko-vm-product-pairings.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'blko-vm-product-pairings.js' | asset_url }}"></script>
+  <script type="module" src="{{ 'blko-vm-product-recs.js' | asset_url }}"></script>
+  <blko-vm-product-recs class="blko-vm-product-shelf blko-vm-product-recs blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" data-url="{{ routes.product_recommendations_url }}" data-section="{{ section.id }}" data-product="{{ current_id }}" data-limit="{{ limit }}" data-intent="related">
+    <div class="blko-vm-product-shelf-inner">
+      <h2 data-vm-reveal="lines">{{ section.settings.heading | escape }}</h2>
+      <div class="blko-vm-product-rail" data-vm-rail-root>
+        <div class="blko-vm-product-shelf-grid" data-vm-rail data-vm-recs-grid>{{ cards }}</div>
+        <button type="button" class="blko-vm-product-rail-arrow" data-vm-rail-prev aria-label="Previous products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+        <button type="button" class="blko-vm-product-rail-arrow" data-vm-rail-next aria-label="Next products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+      </div>
+    </div>
+  </blko-vm-product-recs>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Product recommendations",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "limit", "label": "Products shown", "min": 2, "max": 10, "step": 1, "default": 8, "info": "Shopify picks related products. Until they load, or when there are none, products from the same collection show, then the rest of the store." },
+    { "type": "checkbox", "id": "demo", "label": "Use approved demo photos", "default": false }
+  ],
+  "presets": [{ "name": "Product recommendations" }]
+}
+{% endschema %}

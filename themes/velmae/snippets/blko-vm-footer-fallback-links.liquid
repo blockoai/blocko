@@ -1,0 +1,12 @@
+{%- doc -%}
+  Footer column links used when the column's menu is empty or missing: only the store's own pages and policies, nothing invented.
+  @param {string} key - Column key: shop, help, about or programs (by position)
+{%- enddoc -%}
+{%- case key -%}
+  {%- when 'shop' %}<li><a href="{{ routes.all_products_collection_url }}">Shop all</a></li>
+  {%- when 'help' -%}
+    {%- if pages['contact'] != blank %}<li><a href="{{ pages['contact'].url }}">Contact</a></li>{% endif -%}
+    {%- if shop.refund_policy != blank %}<li><a href="{{ shop.refund_policy.url }}">Returns</a></li>{% endif -%}
+  {%- when 'about' -%}{%- if pages['about'] != blank %}<li><a href="{{ pages['about'].url }}">Our approach</a></li>{% endif -%}
+  {%- when 'programs' -%}{%- if pages['shade-finder'] != blank %}<li><a href="{{ pages['shade-finder'].url }}">Find your shade</a></li>{% endif -%}
+{%- endcase -%}

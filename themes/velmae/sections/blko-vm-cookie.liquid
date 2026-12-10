@@ -1,0 +1,61 @@
+{% comment %} Behavior: cookie-banner-05 and Shopify Customer Privacy API. {% endcomment %}
+{% if section.settings.enabled or request.design_mode %}
+  {{ "blko-vm-cookie.css" | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ "blko-vm-cookie.js" | asset_url }}"></script>
+  <blko-vm-cookie data-privacy-app="{{ section.settings.app_selector | escape }}">
+    <aside class="blko-vm-cookie blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" aria-labelledby="blko-vm-cookie-title" hidden>
+      <h2 id="blko-vm-cookie-title" class="blko-vm-h3" tabindex="-1">Your privacy choices</h2>
+      <p>Essential cookies keep the shop working. You can choose whether to allow optional cookies.</p>
+      {% if shop.privacy_policy != blank %}<a href="{{ shop.privacy_policy.url }}">Privacy policy</a>{% endif %}
+      <details>
+        <summary>Choose optional cookies</summary>
+        <label><input type="checkbox" name="preferences"> Preferences</label>
+        <label><input type="checkbox" name="analytics"> Analytics</label>
+        <label><input type="checkbox" name="marketing"> Marketing</label>
+        <label><input type="checkbox" name="sale_of_data"> Sale or sharing of data</label>
+        <button type="button" class="blko-vm-button blko-vm-button--outline" data-vm-cookie-choice="custom">Save choices</button>
+      </details>
+      <div class="blko-vm-cookie-actions">
+        <button type="button" class="blko-vm-button blko-vm-button--outline" data-vm-cookie-choice="essential">Essential only</button>
+        <button type="button" class="blko-vm-button" data-vm-cookie-choice="all">Accept all</button>
+      </div>
+      <p data-vm-cookie-error role="alert" hidden>We couldn’t save your choices. Please try again.</p>
+    </aside>
+  </blko-vm-cookie>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Cookie preferences",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Use Shopify privacy preferences",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "app_selector",
+      "label": "Consent app selector"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cookie preferences"
+    }
+  ]
+}
+{% endschema %}

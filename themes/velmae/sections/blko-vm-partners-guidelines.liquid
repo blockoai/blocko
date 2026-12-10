@@ -1,0 +1,64 @@
+{{ 'blko-vm-partners.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign dos = section.blocks | where: 'type', 'do'
+  assign donts = section.blocks | where: 'type', 'dont'
+  assign anchor = section.settings.anchor | default: section.id | handleize
+-%}
+{%- if dos.size > 0 or donts.size > 0 -%}
+<section class="blko-vm-partners-rules blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="RulesHeading-{{ section.id }}">
+  <div class="blko-vm-container">
+    <div class="blko-vm-partners-rules__head">
+      <h2 class="blko-vm-h2" id="RulesHeading-{{ section.id }}" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<p data-vm-reveal="blur">{{ section.settings.text | escape }}</p>{%- endif -%}
+    </div>
+    <div class="blko-vm-partners-rules__cols">
+      {%- if dos.size > 0 -%}
+        <div class="blko-vm-partners-rules__col">
+          <h3 class="blko-vm-h3">{{ section.settings.do_label | escape }}</h3>
+          <span class="blko-vm-partners-rule-line" data-vm-reveal="draw" aria-hidden="true"></span>
+          <ul role="list" data-vm-reveal="stagger">
+            {%- for block in dos -%}
+              {%- if block.settings.text != blank -%}
+                <li {{ block.shopify_attributes }}><svg class="blko-vm-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ block.settings.text | escape }}</span></li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+      {%- if donts.size > 0 -%}
+        <div class="blko-vm-partners-rules__col">
+          <h3 class="blko-vm-h3">{{ section.settings.dont_label | escape }}</h3>
+          <span class="blko-vm-partners-rule-line" data-vm-reveal="draw" data-vm-delay="1" aria-hidden="true"></span>
+          <ul role="list" data-vm-reveal="stagger">
+            {%- for block in donts -%}
+              {%- if block.settings.text != blank -%}
+                <li {{ block.shopify_attributes }}><svg class="blko-vm-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8M14 6l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>{{ block.settings.text | escape }}</span></li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Partner guidelines",
+  "tag": "div",
+  "class": "blko-vm-partners-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "guidelines" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Posting guidelines" },
+    { "type": "text", "id": "text", "label": "Text" },
+    { "type": "text", "id": "do_label", "label": "Do heading", "default": "Please do" },
+    { "type": "text", "id": "dont_label", "label": "Don't heading", "default": "Please don't" }
+  ],
+  "blocks": [
+    { "type": "do", "name": "Do", "settings": [ { "type": "text", "id": "text", "label": "Text" } ] },
+    { "type": "dont", "name": "Don't", "settings": [ { "type": "text", "id": "text", "label": "Text" } ] }
+  ],
+  "presets": [{ "name": "Partner guidelines" }]
+}
+{% endschema %}

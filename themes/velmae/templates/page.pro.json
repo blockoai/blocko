@@ -1,0 +1,140 @@
+{
+  "sections": {
+    "hero": {
+      "type": "blko-vm-pro-hero",
+      "settings": {
+        "color_scheme": "porcelain",
+        "heading": "Pro program",
+        "heading_second": "for people who match skin for a living",
+        "intro": "Makeup artists, estheticians and salons get pro pricing on the full shade range, early shades and a person to write to.",
+        "button_label": "Apply",
+        "button_url": "#apply",
+        "link_label": "See the shade wall",
+        "link_url": "#range",
+        "demo": false
+      },
+      "blocks": {
+        "shades": {
+          "type": "fact",
+          "settings": {
+            "value": "22",
+            "label": "shades across tint, concealer and balm"
+          }
+        }
+      },
+      "block_order": [
+        "shades"
+      ]
+    },
+    "range": {
+      "type": "blko-vm-pro-range",
+      "settings": {
+        "color_scheme": "porcelain",
+        "anchor": "range",
+        "heading": "Every shade, side by side",
+        "text": "Each swatch is the same arm, the same daylight. Pick depth first, then undertone.",
+        "single_label": "shade",
+        "plural_label": "shades",
+        "demo": false
+      },
+      "blocks": {
+        "tint": {
+          "type": "formula",
+          "settings": {
+            "product": "second-skin-tint",
+            "text": "Sheer to medium, builds without settling into lines."
+          }
+        },
+        "concealer": {
+          "type": "formula",
+          "settings": {
+            "product": "soft-cover-concealer",
+            "text": "Same depth names as the tint, so the two pair up."
+          }
+        },
+        "balm": {
+          "type": "formula",
+          "settings": {
+            "product": "cheek-lip-balm",
+            "text": "One pot for cheeks and lips, sheer on deeper skin too."
+          }
+        }
+      },
+      "block_order": [
+        "tint",
+        "concealer",
+        "balm"
+      ]
+    },
+    "benefits": {
+      "type": "blko-vm-pro-benefits",
+      "settings": {
+        "color_scheme": "sand",
+        "anchor": "benefits",
+        "heading": "What members get",
+        "text": ""
+      },
+      "blocks": {},
+      "block_order": []
+    },
+    "apply": {
+      "type": "blko-vm-pro-apply",
+      "settings": {
+        "color_scheme": "espresso",
+        "anchor": "apply",
+        "heading": "Apply",
+        "text": "",
+        "requirements_heading": "What we ask for",
+        "questions_heading": "Questions",
+        "form_heading": "Your details",
+        "form_name": "Pro application",
+        "role_label": "Your work",
+        "roles": "Makeup artist, Esthetician, Salon or spa, Beauty school educator, Other",
+        "message_label": "Tell us about your work",
+        "consent": "I buy for my own kit or salon, not for resale.",
+        "submit_label": "Send application",
+        "note": "We only use these details to review your application."
+      },
+      "blocks": {
+        "need-link": {
+          "type": "requirement",
+          "settings": {
+            "text": "A portfolio, salon page or social profile that shows your work"
+          }
+        },
+        "need-id": {
+          "type": "requirement",
+          "settings": {
+            "text": "A trade card, license or school enrolment if you have one"
+          }
+        },
+        "q-resale": {
+          "type": "question",
+          "settings": {
+            "question": "Can I resell products?",
+            "answer": "<p>Pro pricing is for your own kit, salon or classroom. For resale, write to us about wholesale.</p>"
+          }
+        },
+        "q-students": {
+          "type": "question",
+          "settings": {
+            "question": "I'm still training",
+            "answer": "<p>Beauty school students can apply too. Add your school in the message, or use student pricing in the meantime.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "need-link",
+        "need-id",
+        "q-resale",
+        "q-students"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "range",
+    "benefits",
+    "apply"
+  ]
+}

@@ -1,0 +1,13 @@
+.blko-vm-offers { position: fixed; inset: 0 0 0 auto; box-sizing: border-box; width: min(100%, 460px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 32px; overflow: auto; border: 0; border-radius: var(--blko-vm-radius-card) 0 0 var(--blko-vm-radius-card); color: var(--color-text); background: var(--color-bg); box-shadow: var(--blko-vm-overlay-shadow); }
+.blko-vm-offers:popover-open { animation: blko-vm-offers-enter 520ms var(--blko-vm-reveal-ease) both; }
+.blko-vm-offers::backdrop { background: color-mix(in srgb, var(--color-input-text) 22%, transparent); }
+@keyframes blko-vm-offers-enter { from { opacity: 0; transform: translateX(16px); } }
+.blko-vm-offers-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.blko-vm-offers-head h2 { margin: 0; }
+.blko-vm-offers-head button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--color-control); border-radius: var(--blko-vm-radius-button); background: transparent; color: inherit; cursor: pointer; }
+.blko-vm-offers-head button:hover { background: var(--color-bg-alt); }
+.blko-vm-offers-item { padding-block: 20px; }
+.blko-vm-offers-item h3 { margin: 0; font-size: 22px; font-weight: 500; }
+.blko-vm-offers-item p { margin-block: 8px 16px; }
+@media (max-width: 540px) { .blko-vm-offers { padding: 24px 20px; } }
+@media (prefers-reduced-motion: reduce) { .blko-vm-offers:popover-open { animation: none; } }

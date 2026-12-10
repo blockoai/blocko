@@ -1,0 +1,87 @@
+.blko-vm-content--blog-index .blko-vm-content__lead {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--vm-c-radius);
+}
+
+.blko-vm-content--blog-index .blko-vm-content__lead .blko-vm-content__media {
+  border-radius: 0;
+}
+
+.blko-vm-content--blog-index .blko-vm-content__lead img {
+  height: 100%;
+}
+
+.blko-vm-content--blog-index .blko-vm-content__lead:hover h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+}
+
+.blko-vm-content--blog-index .blko-vm-content__articles > li {
+  min-width: 0;
+}
+
+.blko-vm-content--article-reading .blko-vm-content__products > * {
+  display: block;
+}
+
+.blko-vm-content--article-reading .blko-vm-content__doc {
+  justify-content: center;
+}
+
+.blko-vm-content--article-reading .blko-vm-content__article-hero img {
+  object-position: center 40%;
+}
+
+.blko-vm-content--article-reading .blko-vm-content__article-head {
+  margin-block-end: clamp(28px, 4vw, 56px);
+}
+
+.blko-vm-content--about-editorial .blko-vm-content__about-open .blko-vm-content__media {
+  aspect-ratio: 6 / 5;
+}
+
+.blko-vm-content--about-editorial .blko-vm-content__crumbs {
+  gap: 20px;
+}
+
+.blko-vm-content--about-editorial [id],
+.blko-vm-content--contact-help [id^="ContactForm-"] {
+  scroll-margin-top: 112px;
+}
+
+@media (max-width: 759px) {
+  .blko-vm-content--article-reading .blko-vm-content__products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .blko-vm-content--about-editorial .blko-vm-content__about-open .blko-vm-content__media,
+  .blko-vm-content--faq-search .blko-vm-content__faq-mast .blko-vm-content__media {
+    order: 0;
+  }
+}
+
+.blko-vm-content--faq-search .blko-vm-content__faq-mast {
+  align-items: center;
+}
+
+@media (max-width: 1049px) {
+  .blko-vm-content--faq-search .blko-vm-content__faq-topics li {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 759px) {
+  .blko-vm-content--contact-help .blko-vm-content__routes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .blko-vm-content--contact-help .blko-vm-content__routes .blko-vm-content__card {
+    padding: 15px;
+  }
+}
+
+.blko-vm-content--blog-index .blko-vm-content__lead img {
+  object-position: center 54%;
+}

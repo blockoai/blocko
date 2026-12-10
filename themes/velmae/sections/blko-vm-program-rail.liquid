@@ -1,0 +1,74 @@
+{% comment %} Program pages: a product rail. Falls back to the store's own products. {% endcomment %}
+{{ 'blko-vm-program-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'blko-vm-program-pages.js' | asset_url }}" type="module"></script>
+{%- liquid
+  assign items = section.settings.products
+  if items == blank or items.size == 0
+    assign items = collections.all.products | where: 'available'
+    if items.size == 0
+      assign items = collections.all.products
+    endif
+  endif
+-%}
+{% if items.size > 0 %}
+  <section class="blko-vm-pp blko-vm-pp-picks blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="PicksTitle-{{ section.id }}">
+    <div class="blko-vm-container" data-vm-rail-root>
+      <header class="blko-vm-pp-picks__head">
+        <div>
+          <h2 class="blko-vm-h2" id="PicksTitle-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+          {% if section.settings.text != blank %}<p class="blko-vm-pp-muted" data-vm-reveal="up">{{ section.settings.text | escape }}</p>{% endif %}
+        </div>
+        <div class="blko-vm-pp-rail__arrows">
+          <button class="blko-vm-pp-rail__arrow" type="button" data-vm-rail-prev aria-label="Previous products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+          <button class="blko-vm-pp-rail__arrow" type="button" data-vm-rail-next aria-label="Next products">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+        </div>
+      </header>
+      <ul class="blko-vm-pp-rail__track" data-vm-rail data-vm-reveal="stagger" role="list">
+        {% for item in items limit: section.settings.limit %}
+          {%- liquid
+            assign shade_count = 0
+            assign first_option = item.options.first | downcase
+            if first_option == 'shade'
+              assign shade_count = item.variants.size
+            endif
+            assign second = item.images[1] | default: item.media[1].preview_image
+          -%}
+          <li class="blko-vm-pp-tile">
+            <a class="blko-vm-pp-tile__link" href="{{ item.url }}">
+              <span class="blko-vm-pp-tile__media">
+                {%- if item.featured_image != blank -%}
+                  {{ item.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '320, 480, 720', sizes: '(min-width: 990px) 24vw, 70vw', alt: item.featured_image.alt | default: item.title }}
+                {%- endif -%}
+                {%- if second != blank -%}
+                  {{ second | image_url: width: 720 | image_tag: loading: 'lazy', class: 'blko-vm-pp-tile__alt', widths: '320, 480, 720', sizes: '(min-width: 990px) 24vw, 70vw', alt: '' }}
+                {%- endif -%}
+              </span>
+              <span class="blko-vm-pp-tile__name">{{ item.title | escape }}</span>
+              {%- if item.metafields.custom.tagline != blank -%}
+                <span class="blko-vm-pp-muted blko-vm-pp-tile__line">{{ item.metafields.custom.tagline.value | escape }}</span>
+              {%- endif -%}
+              <span class="blko-vm-pp-tile__meta">
+                <span class="blko-vm-price">{% if item.price_varies %}From {% endif %}{{ item.price | money_without_trailing_zeros }}</span>
+                {% if shade_count > 1 %}<span class="blko-vm-pp-muted">{{ shade_count }} shades</span>{% endif %}
+                {% unless item.available %}<span class="blko-vm-pp-muted">Sold out</span>{% endunless %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Program product rail",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Good places to start" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "product_list", "id": "products", "label": "Products", "limit": 12, "info": "Empty shows your store's products" },
+    { "type": "range", "id": "limit", "label": "Products shown", "min": 3, "max": 12, "step": 1, "default": 6 }
+  ],
+  "presets": [{ "name": "Program product rail" }]
+}
+{% endschema %}

@@ -1,0 +1,166 @@
+{{ 'blko-vm-home-proof.css' | asset_url | stylesheet_tag }}
+{% capture comparisons %}
+  {% for block in section.blocks %}
+    {% assign photo = block.settings.image %}
+    {% assign demo_image = '' %}
+    {% if section.settings.demo %}
+      {% case block.settings.depth %}
+        {% when 'Light' %}{% assign demo_image = 'blko-vm-second-skin-tint--jaw-test-light.webp' %}
+        {% when 'Medium' %}{% assign demo_image = 'blko-vm-second-skin-tint--jaw-test-medium.webp' %}
+        {% when 'Deep' %}{% assign demo_image = 'blko-vm-second-skin-tint--jaw-test-deep.webp' %}
+      {% endcase %}
+    {% endif %}
+    {% if photo != blank or demo_image != blank %}
+      <figure class="blko-vm-home-proof-figure" id="Proof-{{ section.id }}-{{ block.id }}" data-depth-figure {{ block.shopify_attributes }}>
+        {% if photo != blank %}
+          {{ photo | image_url: width: 1200 | image_tag: widths: '360, 640, 900, 1200', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy' }}
+        {% else %}
+          <img src="{{ demo_image | asset_url }}" alt="Tint swatch along the jaw on {{ block.settings.depth | downcase | escape }} skin" width="640" height="800" loading="lazy">
+        {% endif %}
+        <figcaption><strong>{{ block.settings.depth | escape }}</strong>{% if block.settings.shade != blank %}<span>{{ block.settings.shade | escape }}</span>{% endif %}</figcaption>
+      </figure>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign comparisons = comparisons | strip %}
+{% assign finder_url = section.settings.link | default: pages['shade-finder'].url %}
+{% if comparisons != blank %}
+<blko-vm-home-proof class="blko-vm-home-proof blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <section class="blko-vm-container blko-vm-home-proof-layout" aria-labelledby="Proof-{{ section.id }}">
+    <div class="blko-vm-home-proof-copy" data-vm-reveal="up">
+      <h2 class="blko-vm-h2" id="Proof-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+      {% if section.settings.step_1 != blank or section.settings.step_2 != blank or section.settings.step_3 != blank %}
+        <ol class="blko-vm-home-proof-steps">
+          {% if section.settings.step_1 != blank %}<li>{{ section.settings.step_1 | escape }}</li>{% endif %}
+          {% if section.settings.step_2 != blank %}<li>{{ section.settings.step_2 | escape }}</li>{% endif %}
+          {% if section.settings.step_3 != blank %}<li>{{ section.settings.step_3 | escape }}</li>{% endif %}
+        </ol>
+      {% endif %}
+      {% if finder_url != blank and section.settings.link_label != blank %}
+        {% render 'blko-vm-button', url: finder_url, label: section.settings.link_label %}
+      {% endif %}
+    </div>
+    <div class="blko-vm-home-proof-stage">
+      <div class="blko-vm-home-proof-tabs" role="group" aria-label="Skin depth" data-depth-tabs hidden></div>
+      <div class="blko-vm-home-proof-frame" data-vm-reveal="image">{{ comparisons }}</div>
+    </div>
+  </section>
+</blko-vm-home-proof>
+<script src="{{ 'blko-vm-home-proof.js' | asset_url }}" type="module" defer></script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home jaw test",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Try it at the jaw"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description",
+      "default": "Blend a stripe along the jaw and check it in daylight."
+    },
+    {
+      "type": "text",
+      "id": "step_1",
+      "label": "Step 1",
+      "default": "Swipe two shades side by side along the jaw."
+    },
+    {
+      "type": "text",
+      "id": "step_2",
+      "label": "Step 2",
+      "default": "Blend the edges out with a fingertip."
+    },
+    {
+      "type": "text",
+      "id": "step_3",
+      "label": "Step 3",
+      "default": "Check by a window. The shade that disappears is yours."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link",
+      "info": "Leave empty to use the page with the handle shade-finder."
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Button label",
+      "default": "Find your shade"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Show bundled jaw-test examples",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home jaw test",
+      "blocks": [
+        {
+          "type": "depth",
+          "settings": {
+            "depth": "Light"
+          }
+        },
+        {
+          "type": "depth",
+          "settings": {
+            "depth": "Medium"
+          }
+        },
+        {
+          "type": "depth",
+          "settings": {
+            "depth": "Deep"
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "depth",
+      "name": "Skin depth",
+      "settings": [
+        {
+          "type": "text",
+          "id": "depth",
+          "label": "Depth"
+        },
+        {
+          "type": "text",
+          "id": "shade",
+          "label": "Shade caption"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Jaw-test photograph"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

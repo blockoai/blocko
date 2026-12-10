@@ -1,0 +1,32 @@
+{% comment %} Functional contract: loyalty-17 and referral-01. {% endcomment %}
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{% assign app_blocks = section.blocks | where: 'type', '@app' %}
+<section class="blko-vm-p7 blko-vm-p7--refer-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+{% if app_blocks.size > 0 %}
+<div class="blko-vm-container blko-vm-p7-narrow">
+{% if template.suffix == 'rewards' %}<h2 class="blko-vm-h2">Refer a friend</h2>{% else %}<h1 class="blko-vm-h1">Refer a friend</h1>{% endif %}<div class="blko-vm-p7-app" data-app-on>{% for block in app_blocks %}{% render block %}{% endfor %}</div>
+</div>{% endif %}
+</section>
+{% schema %}
+{
+  "name": "Refer a friend",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Refer a friend"
+    }
+  ]
+}
+{% endschema %}

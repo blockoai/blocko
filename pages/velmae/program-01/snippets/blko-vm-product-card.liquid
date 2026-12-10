@@ -1,0 +1,136 @@
+{%- doc -%}
+  Product card with optional shade selection and Ajax add.
+  @param {product} [product] - Product to render. Blank falls back to the first in-stock store product
+  @param {string} id - Unique instance ID
+  @param {image} [skin_image] - Optional merchant photo of the product on skin
+  @param {boolean} [compact] - Use the on-skin image as an alternate exposed by the home shelf
+  @param {boolean} [reviews_app] - Indicates a configured reviews integration
+  @param {boolean} [shelf] - Use home shelf image controls and visible shade previews
+  @param {boolean} [price_line] - The card always shows its price line, so action labels leave the price out
+{%- enddoc -%}
+{%- liquid
+  assign item = product
+  if item == blank
+    assign item = collections.all.products | where: 'available' | first | default: collections.all.products.first
+  endif
+-%}
+{%- if item != blank -%}
+  {%- liquid
+    assign variant = item.selected_or_first_available_variant
+    assign option_name = item.options.first | downcase
+    assign shades = false
+    if option_name == 'shade'
+      assign shades = true
+    endif
+    assign title = item.title
+    assign direct_add = false
+    if item.variants.size == 1 and shades == false and item.requires_selling_plan == false
+      assign direct_add = true
+    endif
+    if item.options.size > 1 or item.requires_selling_plan
+      assign shades = false
+    endif
+    assign skin_image_url = ''
+    if skin_image != blank
+      assign skin_width = 240
+      if compact
+        assign skin_width = 720
+      endif
+      assign skin_image_url = skin_image | image_url: width: skin_width
+    endif
+    assign price = variant.price | money_without_trailing_zeros
+    assign label = 'blko_vm.add' | t: price: price
+    if price_line
+      assign label = 'blko_vm.add_plain' | t
+    endif
+    if variant.available == false
+      assign label = 'blko_vm.sold_out' | t
+    endif
+    assign form_id = id | prepend: 'CardForm-'
+    assign shade_id = id | append: '-shades'
+  -%}
+  {%- capture image -%}{% render 'blko-vm-variant-image', product: item, demo: demo %}{%- endcapture -%}
+  {%- liquid
+    assign has_skin_alt = false
+    if compact and skin_image_url != blank
+      if image == blank
+        assign image = skin_image_url
+      else
+        assign has_skin_alt = true
+      endif
+    endif
+  -%}
+  <blko-vm-product-card class="blko-vm-card">
+    <div class="blko-vm-card-media">
+      <a href="{{ item.url }}" aria-label="{{ title | escape }}" data-card-media>
+        {% if image != blank %}
+          <img class="blko-vm-card-image" src="{{ image | escape }}" alt="{{ item.featured_image.alt | default: title | escape }}" width="720" height="1080" loading="lazy" data-card-image>
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'blko-vm-card-image blko-vm-card-placeholder' }}
+
+        {% endif %}
+        {%- liquid
+          # Swap on hover only when a real second photo exists (not the same file, not an empty media slot).
+          assign hover_src = ''
+          if has_skin_alt == false and image != blank and item.media.size > 1
+            assign hover_media = item.media[1].preview_image
+            if hover_media != blank and hover_media.src != item.featured_image.src
+              assign hover_src = hover_media | image_url: width: 720
+            endif
+          endif
+        -%}
+        {% if hover_src != blank %}
+          <img class="blko-vm-card-image" src="{{ hover_src }}" alt="" width="720" height="1080" loading="lazy" data-vm-hover-image>
+        {% endif %}
+        {% if has_skin_alt %}
+          <img class="blko-vm-card-image blko-vm-card-image--skin" src="{{ skin_image_url | escape }}" alt="" width="720" height="1080" loading="lazy">
+        {% elsif shades and skin_image_url != blank and compact != true %}
+          <img class="blko-vm-card-skin" src="{{ skin_image_url | escape }}" alt="{{ skin_image.alt | escape }}" width="120" height="150" loading="lazy">
+        {% endif %}
+      </a>
+      {% if has_skin_alt and shelf %}
+        <button class="blko-vm-home-bestsellers-skin" type="button" data-card-skin-toggle aria-pressed="false" hidden>See on skin</button>
+      {% endif %}
+      {% if option_name == 'shade' %}
+        {% render 'blko-vm-wish-heart', product: item %}
+      {% else %}
+        {% render 'blko-vm-wish-heart', product: item, variant: variant %}
+      {% endif %}
+    </div>
+    <h3 class="blko-vm-card-name"><a href="{{ item.url }}">{{ title | escape }}</a></h3>
+    {% if false %}<p class="blko-vm-small">{{ item.vendor | escape }}</p>{% endif %}
+    {% if item.metafields.custom.tagline.value != blank %}<p class="blko-vm-small">{{ item.metafields.custom.tagline.value | escape }}</p>{% endif %}
+    {%- if true and reviews_app != false -%}
+      {%- capture rating_html %}{% render 'blko-vm-rating', product: item, reviews_app: reviews_app %}{% endcapture -%}
+      {%- comment -%} Alignment contract: a card without reviews keeps the rating row's height, so titles line up across the row. {%- endcomment -%}
+      {%- if rating_html != blank %}{{ rating_html }}{% else %}<span class="blko-vm-rating blko-vm-rating--empty" aria-hidden="true"></span>{% endif -%}
+    {%- endif %}
+    <div data-card-price>{% render 'blko-vm-price', variant: variant %}</div>
+    {%- liquid
+      # Sets and kits are chosen on their own page (shade inside the set), so the card links there.
+      assign item_type = item.type | downcase
+      assign is_set = false
+      if item_type contains 'set' or item_type contains 'kit' or item.tags contains 'customise'
+        assign is_set = true
+      endif
+    -%}
+    {% if is_set and shades == false %}
+      {% if price_line %}{% assign set_label = 'blko_vm.customise_plain' | t %}{% else %}{% assign set_label = 'blko_vm.customise' | t: price: price %}{% endif %}
+      {% render 'blko-vm-button', label: set_label, url: item.url, outline: true %}
+    {% elsif shades == false and direct_add == false %}
+      {% assign options_label = 'blko_vm.choose_options' | t %}
+      {% render 'blko-vm-button', label: options_label, url: item.url, outline: true %}
+    {% endif %}
+    {% if shades or direct_add and is_set == false %}
+    {% form 'product', item, id: form_id, class: 'blko-vm-card-form', data-vm-cart-add: '' %}
+      <input type="hidden" name="id" value="{{ variant.id }}">
+      {% if shades %}
+        {% render 'blko-vm-shade-chips', product: item, id: shade_id, preview_limit: 5, demo: demo, preview_only: true %}
+        <a class="blko-vm-button blko-vm-button--outline" href="{{ item.url }}" data-select-shade>{{ 'blko_vm.select_shade' | t }}{% unless price_line %} {{ price }}{% endunless %}</a>
+      {% endif %}
+      <button class="blko-vm-button blko-vm-button--outline" type="submit" data-card-add data-added="{{ 'blko_vm.added' | t | escape }}"{% if shades %} hidden{% endif %}{% unless variant.available %} disabled{% endunless %}>{{ label | escape }}</button>
+      <p class="blko-vm-status blko-vm-small" role="status" data-cart-status data-error="{{ 'blko_vm.cart_error' | t | escape }}"></p>
+    {% endform %}
+    {% endif %}
+  </blko-vm-product-card>
+{%- endif -%}

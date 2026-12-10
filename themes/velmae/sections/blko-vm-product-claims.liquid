@@ -1,0 +1,166 @@
+{% comment %}PDPSIMPLE 07/12: the PDP's only claims section. Left: a few big, plain claim lines (no icons, no body copy), and
+optional result lines with one source line. Right: one large real photo (custom.claims_image, custom.arm_swatches, the section photo,
+custom.texture, the product image; demo: bundled swatch, on-skin or texture art) and, for shade products, a row of round
+swatches with the picked shade's name; a swatch picks that shade in the buy box (SIMPLE2 07/12).
+Claims: product metafield custom.claims (list of single line text), else claim blocks for this product.
+Results: product metafield custom.results (JSON: {"items":[{"value":"","text":""}],"source":""}), else result blocks
+with the section's source line. Nothing is shown by default; without claims or results the section renders nothing.
+Per shade, the photo swaps to the variant's custom.on_skin image, or in the demo to
+blko-vm-shade-<product>-<n>.webp (n = shade position from 1) when snippets/blko-vm-demo-file lists it (VELMAE-FIX 09/12); otherwise it stays.{% endcomment %}
+{% if product != blank %}
+  {%- liquid
+    assign demo = section.settings.demo
+    assign details = product.metafields.custom
+    assign claim_list = details.claims.value
+    assign result_data = details.results.value
+    assign result_source = result_data.source | default: section.settings.results_source
+  -%}
+  {% capture claim_items %}
+    {%- if claim_list != blank -%}
+      {%- for line in claim_list limit: 4 -%}<li>{{ line | escape }}</li>{%- endfor -%}
+    {%- else -%}
+      {%- assign shown = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'claim' and block.settings.text != blank and shown < 4 -%}
+          {%- capture in_scope %}{% render 'blko-vm-in-scope', block: block, product: product %}{% endcapture -%}
+          {%- if in_scope == '1' -%}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {% endcapture %}
+  {% capture result_items %}
+    {%- if result_data.items != blank -%}
+      {%- for item in result_data.items limit: 4 -%}{% if item.text != blank %}<li>{% if item.value != blank %}<strong>{{ item.value | escape }}</strong> {% endif %}{{ item.text | escape }}</li>{% endif %}{%- endfor -%}
+    {%- else -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'result' and block.settings.text != blank -%}
+          {%- capture in_scope %}{% render 'blko-vm-in-scope', block: block, product: product %}{% endcapture -%}
+          {%- if in_scope == '1' -%}<li {{ block.shopify_attributes }}>{% if block.settings.value != blank %}<strong>{{ block.settings.value | escape }}</strong> {% endif %}{{ block.settings.text | escape }}</li>{%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {% endcapture %}
+  {% assign claim_items = claim_items | strip %}
+  {% assign result_items = result_items | strip %}
+  {% if claim_items != blank or result_items != blank %}
+    {%- liquid
+      assign shade_option = product.options_with_values.first
+      assign option_name = shade_option.name | downcase
+      assign show_shades = false
+      if section.settings.show_shades and option_name == 'shade' and product.options.size == 1 and shade_option.values.size > 1
+        assign show_shades = true
+      endif
+      assign photo_image = details.claims_image.value | default: details.arm_swatches.value | default: section.settings.image | default: details.texture.value
+      assign photo = ''
+      assign photo_alt = product.title
+      if photo_image != blank
+        assign photo = photo_image | image_url: width: 1400
+        assign photo_alt = photo_image.alt | default: product.title
+      elsif demo
+        case product.handle
+          when 'second-skin-tint', 'soft-cover-concealer', 'cheek-lip-balm'
+            assign photo = 'blko-vm-' | append: product.handle | append: '--arm-swatches.webp' | asset_url
+            assign photo_alt = product.title | append: ', shades swatched on the arm'
+          when 'brow-set-gel', 'lip-treatment-oil'
+            assign photo = 'blko-vm-' | append: product.handle | append: '--on-skin.webp' | asset_url
+          when 'barrier-serum'
+            assign photo = 'blko-vm-_lifestyle--textures--serum-dropper.webp' | asset_url
+          when 'prep-and-tint-set'
+            assign photo = 'blko-vm-_lifestyle--vanity--morning-counter.webp' | asset_url
+        endcase
+      elsif product.featured_image != blank
+        assign photo = product.featured_image | image_url: width: 1400
+      endif
+      assign selected = product.selected_or_first_available_variant
+    -%}
+    {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+    {% if show_shades %}<script type="module" src="{{ 'blko-vm-product-story.js' | asset_url }}"></script>{% endif %}
+    <section class="blko-vm-pdp-claims" aria-labelledby="VmClaims-{{ section.id }}">
+      <div class="blko-vm-pdp-wrap blko-vm-pdp-claims-grid{% if photo == blank and show_shades == false %} blko-vm-pdp-claims-grid--text{% endif %}">
+        <div class="blko-vm-pdp-claims-copy">
+          <h2 id="VmClaims-{{ section.id }}" class="blko-vm-visually-hidden">{{ section.settings.label | default: product.title | escape }}</h2>
+          {% if claim_items != blank %}<ul class="blko-vm-pdp-claims-lines" role="list" data-vm-reveal="stagger">{{ claim_items }}</ul>{% endif %}
+          {% if result_items != blank %}
+            <ul class="blko-vm-pdp-claims-results" role="list">{{ result_items }}</ul>
+            {% if result_source != blank %}<p class="blko-vm-pdp-claims-source">{{ result_source | escape }}</p>{% endif %}
+          {% endif %}
+        </div>
+        {% if photo != blank or show_shades %}
+          <blko-vm-shade-photo class="blko-vm-pdp-claims-side" data-vm-reveal="image">
+            {% if photo != blank %}<div class="blko-vm-pdp-claims-photo"><img src="{{ photo }}" alt="{{ photo_alt | escape }}" width="1120" height="1120" loading="lazy" data-shade-photo data-default-src="{{ photo }}" data-default-alt="{{ photo_alt | escape }}"></div>{% endif %}
+            {% if show_shades %}
+              <div class="blko-vm-pdp-swatch-bar">
+                <div class="blko-vm-pdp-swatches" role="radiogroup" aria-label="{{ section.settings.shades_label | escape }}">
+                  {% for value in shade_option.values %}
+                    {%- liquid
+                      assign shade = value.name | default: value
+                      assign shade_variant = product.variants | where: 'option1', shade | first
+                      capture colour
+                        render 'blko-vm-shade-colour', value: value
+                      endcapture
+                      assign colour = colour | strip
+                      assign shade_photo = ''
+                      assign on_skin = shade_variant.metafields.custom.on_skin.value
+                      if on_skin != blank
+                        assign shade_photo = on_skin | image_url: width: 1400
+                      elsif demo
+                        assign shade_file = 'blko-vm-shade-' | append: product.handle | append: '-' | append: forloop.index | append: '.webp'
+                        capture shipped
+                          render 'blko-vm-demo-file', file: shade_file
+                        endcapture
+                        if shipped == '1'
+                          assign shade_photo = shade_file | asset_url
+                        endif
+                      endif
+                    -%}
+                    {% if shade_variant != blank %}
+                      <button type="button" class="blko-vm-pdp-swatch{% if colour == blank %} blko-vm-pdp-swatch--text{% endif %}" role="radio" data-shade-pick="{{ shade_variant.id }}" data-name="{{ shade | escape }}"{% if shade_photo != blank %} data-photo="{{ shade_photo }}"{% endif %}
+                        aria-checked="{% if shade_variant.id == selected.id %}true{% else %}false{% endif %}" aria-label="{{ shade | escape }}{% unless shade_variant.available %}, sold out{% endunless %}" tabindex="{% if shade_variant.id == selected.id %}0{% else %}-1{% endif %}"{% unless shade_variant.available %} data-sold-out{% endunless %}>
+                        <span aria-hidden="true"{% if colour != blank %} style="--blko-vm-swatch: {{ colour | escape }};"{% endif %}>{% if colour == blank %}{{ shade | escape }}{% endif %}</span>
+                      </button>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+                <p class="blko-vm-pdp-swatch-name" aria-live="polite" data-shade-name>{{ selected.option1 | escape }}</p>
+              </div>
+            {% endif %}
+          </blko-vm-shade-photo>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endif %}
+{% schema %}
+{
+  "name": "Product claims",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Use approved demo photos", "default": false },
+    { "type": "text", "id": "label", "label": "Heading for screen readers", "info": "Not shown on the page. Defaults to the product title." },
+    { "type": "checkbox", "id": "show_shades", "label": "Show shade swatches under the photo", "default": true, "info": "For products whose only option is Shade. A swatch picks that shade in the buy box; the photo changes to the variant metafield custom.on_skin when set." },
+    { "type": "text", "id": "shades_label", "label": "Shade range label for screen readers", "default": "Shades" },
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Product metafields custom.claims_image, then custom.arm_swatches, take priority." },
+    { "type": "text", "id": "results_source", "label": "Results source line", "info": "Say who was asked and how, for example the size and length of a consumer study. Shown under result lines." }
+  ],
+  "blocks": [
+    {
+      "type": "claim", "name": "Claim", "limit": 8,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Claim", "info": "A few words, only claims you can support. Up to 4 show. The product metafield custom.claims takes priority." },
+        { "type": "checkbox", "id": "every_product", "label": "Show on every product", "default": false, "info": "Only for claims true of every product you sell." },
+        { "type": "product", "id": "only_product", "label": "Or only on this product", "info": "A claim with neither option set is not shown." }
+      ]
+    },
+    {
+      "type": "result", "name": "Result", "limit": 8,
+      "settings": [
+        { "type": "text", "id": "value", "label": "Figure", "info": "For example 90%. Only figures from your own study." },
+        { "type": "text", "id": "text", "label": "What it measured" },
+        { "type": "checkbox", "id": "every_product", "label": "Show on every product", "default": false },
+        { "type": "product", "id": "only_product", "label": "Or only on this product", "info": "A result with neither option set is not shown." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Product claims" }]
+}
+{% endschema %}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if settings.favicon != blank %}
+      <link rel="icon" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {% endif %}
+    {%- liquid
+      # P2B 07/12: titles carry the Brand name setting, else the store name. A home title that is just the store name becomes the brand.
+      assign brand = settings.logo_text | default: shop.name
+      assign doc_title = page_title
+      if page_title == blank or page_title == shop.name
+        assign doc_title = brand
+      endif
+    -%}
+    <title>{{ doc_title | escape }}{% unless doc_title contains brand %} | {{ brand | escape }}{% endunless %}</title>
+    {% if page_description != blank %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
+    {% if request.page_type == 'product' and settings.product_jsonld %}
+      <script type="application/ld+json">{{ product | structured_data }}</script>
+    {% endif %}
+    {{ content_for_header }}
+    {{ 'blko-vm-base.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'policy' %}
+      {{ 'blko-vm-about-editorial.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'blko-vm-faq-search.js' | asset_url }}" type="module"></script>
+    {% endif %}
+    {%- liquid
+      assign heading_font = '"Libre Caslon Display", Georgia, serif'
+      assign body_font = '"Rethink Sans", system-ui, sans-serif'
+      if settings.font_source == 'shopify'
+        assign heading_font = settings.font_heading.family | append: ', ' | append: settings.font_heading.fallback_families
+        assign body_font = settings.font_body.family | append: ', ' | append: settings.font_body.fallback_families
+      elsif settings.theme_font_pair == 'sans'
+        assign heading_font = body_font
+      endif
+    -%}
+    {% if settings.font_source == 'theme' and settings.theme_font_pair != 'sans' %}
+      {{ 'blko-vm-caslon.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {% endif %}
+    {% style %}
+      {% if settings.font_source == 'shopify' %}
+        {{ settings.font_heading | font_face: font_display: 'swap' }}
+        {{ settings.font_body | font_face: font_display: 'swap' }}
+      {% else %}
+        @font-face {
+          font-family: "Libre Caslon Display";
+          src: url({{ 'blko-vm-caslon.woff2' | asset_url }}) format("woff2");
+          font-weight: 400;
+          font-display: swap;
+        }
+        @font-face {
+          font-family: "Rethink Sans";
+          src: url({{ 'blko-vm-rethink.woff2' | asset_url }}) format("woff2");
+          font-weight: 400 600;
+          font-display: swap;
+        }
+      {% endif %}
+      .blko-vm-theme {
+        --blko-vm-font-heading: {{ heading_font }};
+        --blko-vm-font-body: {{ body_font }};
+        --blko-vm-heading-case: {{ settings.heading_case }};
+        --blko-vm-heading-accent-style: {% if settings.heading_italic %}italic{% else %}normal{% endif %};
+        --blko-vm-heading-tracking: {{ settings.heading_tracking | divided_by: 100.0 }}em;
+        --blko-vm-type-scale: {{ settings.type_scale | divided_by: 100.0 }};
+        --blko-vm-page-width: {{ settings.page_width }}px;
+        --blko-vm-section-spacing: {{ settings.section_spacing }}px;
+        --blko-vm-button-case: {{ settings.button_case }};
+        --blko-vm-button-tracking: {{ settings.button_tracking | divided_by: 100.0 }}em;
+        --blko-vm-button-weight: {{ settings.button_weight }};
+        --blko-vm-radius-button: {{ settings.radius_button }}px;
+        --blko-vm-radius-card: {{ settings.radius_card }}px;
+        --blko-vm-radius-image: {{ settings.radius_image }}px;
+        --blko-vm-radius-input: {{ settings.radius_input }}px;
+        --blko-vm-card-ratio: {{ settings.card_ratio }};
+        --color-input-bg: {{ settings.color_input_bg }};
+        --color-input-text: {{ settings.color_input_text }};
+        --color-pop-1: {{ settings.color_pop_1 }};
+        --color-pop-2: {{ settings.color_pop_2 }};
+        --color-pop-3: {{ settings.color_pop_3 }};
+        --color-pop-1-text: {{ settings.color_pop_1_text }};
+        --color-pop-2-text: {{ settings.color_pop_2_text }};
+        --color-pop-3-text: {{ settings.color_pop_3_text }};
+      }
+      {% for scheme in settings.color_schemes %}
+        .blko-vm-scheme-{{ scheme.id }} {
+          --color-bg: {{ scheme.settings.background }};
+          --color-bg-alt: {{ scheme.settings.background_alt }};
+          --color-background: {{ scheme.settings.background_gradient | default: scheme.settings.background }};
+          --color-text: {{ scheme.settings.text }};
+          --color-text-muted: {{ scheme.settings.text_muted }};
+          --color-border: {{ scheme.settings.border }};
+          --color-accent: {{ scheme.settings.accent }};
+          --color-accent-scheme: {{ scheme.settings.accent }};
+          --color-button: {{ scheme.settings.button }};
+          --color-button-text: {{ scheme.settings.button_label }};
+          --color-button-hover: {{ scheme.settings.button_hover }};
+          --color-card: {{ scheme.settings.card }};
+          --color-control: {{ scheme.settings.control }};
+          --color-sale: {{ scheme.settings.sale }};
+          --color-success: {{ scheme.settings.success }};
+          --color-error: {{ scheme.settings.error }};
+        }
+      {% endfor %}
+      {%- comment -%} Legacy alias: sections saved with the retired plum scheme render as Espresso. {%- endcomment -%}
+      {%- assign legacy = settings.color_schemes | where: 'id', 'espresso' | first -%}
+      {%- if legacy -%}
+        .blko-vm-scheme-plum {
+          --color-bg: {{ legacy.settings.background }};
+          --color-bg-alt: {{ legacy.settings.background_alt }};
+          --color-background: {{ legacy.settings.background_gradient | default: legacy.settings.background }};
+          --color-text: {{ legacy.settings.text }};
+          --color-text-muted: {{ legacy.settings.text_muted }};
+          --color-border: {{ legacy.settings.border }};
+          --color-accent: {{ legacy.settings.accent }};
+          --color-accent-scheme: {{ legacy.settings.accent }};
+          --color-button: {{ legacy.settings.button }};
+          --color-button-text: {{ legacy.settings.button_label }};
+          --color-button-hover: {{ legacy.settings.button_hover }};
+          --color-card: {{ legacy.settings.card }};
+          --color-control: {{ legacy.settings.control }};
+          --color-sale: {{ legacy.settings.sale }};
+          --color-success: {{ legacy.settings.success }};
+          --color-error: {{ legacy.settings.error }};
+        }
+      {%- endif -%}
+    {% endstyle %}
+    <script>
+      (function (root) {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]motion=off\b/.test(location.search) || !('IntersectionObserver' in window)) return;
+        root.classList.add('vm-motion');
+        setTimeout(function () { if (!window.blkoVmMotion) root.classList.remove('vm-motion'); }, 1500);
+      })(document.documentElement);
+    </script>
+    <script type="module" src="{{ 'blko-vm-base.js' | asset_url }}"></script>
+  </head>
+  <body class="blko-vm-theme blko-vm-scheme-{{ settings.page_color_scheme.id | default: 'porcelain' }}">
+    <blko-vm-store data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}">
+      <a class="blko-vm-skip blko-vm-visually-hidden" href="#blko-vm-main">{{ 'velmae.skip' | t }}</a>
+      {% sections 'header-group' %}
+      <main id="blko-vm-main" class="blko-vm-main" tabindex="-1">
+        {% if request.page_type == 'policy' %}
+          {% render 'blko-vm-policy-reading', content: content_for_layout, title: page_title %}
+        {% else %}
+          {{ content_for_layout }}
+        {% endif %}
+      </main>
+      {% sections 'footer-group' %}
+      {% sections 'overlay-group' %}
+    </blko-vm-store>
+  </body>
+</html>

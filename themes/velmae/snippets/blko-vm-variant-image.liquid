@@ -1,0 +1,62 @@
+{%- doc -%}
+  Returns an image URL. Priority is variant media, optional approved demo variant, product media, optional approved demo packshot.
+  @param {product} product - Product whose media is requested
+  @param {variant} [variant] - Selected variant
+  @param {number} [width] - Requested Shopify CDN image width
+  @param {boolean} [demo] - Allow approved bundled images for Velmae demo products
+{%- enddoc -%}
+{%- liquid
+  assign image_width = width | default: 720
+  if variant.featured_image != blank
+    echo variant.featured_image | image_url: width: image_width
+  elsif demo
+    assign slug = variant.option1 | handleize
+    case product.handle
+      when 'barrier-serum'
+        assign approved = '30-ml' | split: ','
+        assign fallback = '30-ml'
+      when 'brow-set-gel'
+        assign approved = 'clear,espresso,packshot,taupe' | split: ','
+        assign fallback = 'packshot'
+      when 'cheek-lip-balm'
+        assign approved = 'berry,clay,packshot,rosewood,sienna' | split: ','
+        assign fallback = 'packshot'
+      when 'complexion-brush'
+        assign approved = 'packshot' | split: ','
+        assign fallback = 'packshot'
+      when 'daily-moisturiser'
+        assign approved = '50-ml' | split: ','
+        assign fallback = '50-ml'
+      when 'lip-treatment-oil'
+        assign approved = 'clear,packshot,sheer-rose' | split: ','
+        assign fallback = 'packshot'
+      when 'melting-cleansing-balm'
+        assign approved = '100-ml' | split: ','
+        assign fallback = '100-ml'
+      when 'prep-and-tint-set'
+        assign approved = 'packshot' | split: ','
+        assign fallback = 'packshot'
+      when 'second-skin-tint'
+        assign approved = '01-fair-cool,02-fair-neutral,03-light-warm,04-light-neutral,05-medium-cool,06-medium-warm,07-tan-neutral,08-tan-warm,09-deep-warm,10-deep-neutral,jaw-test-deep,jaw-test-light,packshot' | split: ','
+        assign fallback = 'packshot'
+      when 'shade-sample-kit'
+        assign approved = 'packshot' | split: ','
+        assign fallback = 'packshot'
+      when 'soft-cover-concealer'
+        assign approved = 'c1-fair,c2-light,c3-light-medium,c4-medium,c5-tan,c6-tan-deep,c7-deep,c8-very-deep,packshot' | split: ','
+        assign fallback = 'packshot'
+      when 'travel-prep-kit'
+        assign approved = 'packshot' | split: ','
+        assign fallback = 'packshot'
+    endcase
+    if slug != blank and approved contains slug
+      echo product.handle | prepend: 'blko-vm-' | append: '--' | append: slug | append: '.webp' | asset_url
+    elsif product.featured_image != blank
+      echo product.featured_image | image_url: width: image_width
+    elsif fallback != blank
+      echo product.handle | prepend: 'blko-vm-' | append: '--' | append: fallback | append: '.webp' | asset_url
+    endif
+  elsif product.featured_image != blank
+    echo product.featured_image | image_url: width: image_width
+  endif
+-%}

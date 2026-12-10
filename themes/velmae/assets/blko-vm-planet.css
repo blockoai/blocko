@@ -1,0 +1,192 @@
+/* Planet page: opening, ledger, progress, refill, questions. Colours come from the section scheme tokens only. */
+.blko-vm-planet-hero,
+.blko-vm-planet-ledger,
+.blko-vm-planet-progress,
+.blko-vm-planet-refill,
+.blko-vm-planet-faq {
+  padding-block: var(--blko-vm-section-padding);
+  background: var(--color-background);
+  color: var(--color-text);
+  interpolate-size: allow-keywords;
+}
+.blko-vm-planet-hero :where(h1, h2, h3, h4, p, dl, dd, ol, ul),
+.blko-vm-planet-ledger :where(h2, h3, h4, p, ol),
+.blko-vm-planet-progress :where(h2, h3, p, ul),
+.blko-vm-planet-refill :where(h2, p, ul),
+.blko-vm-planet-faq :where(h2, p) { margin: 0; }
+
+/* Opening */
+.blko-vm-planet-hero { padding-block: var(--blko-vm-space-7) var(--blko-vm-space-8); }
+.blko-vm-planet-hero__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--blko-vm-gutter);
+  align-items: stretch;
+}
+.blko-vm-planet-hero__copy {
+  grid-column: 1 / 7;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--blko-vm-space-5);
+  padding-block: var(--blko-vm-space-6);
+}
+.blko-vm-planet-hero__copy .blko-vm-display { max-width: 11ch; }
+.blko-vm-planet-hero__lead { max-width: 34rem; color: var(--color-text); }
+.blko-vm-planet-hero__lead p { margin: 0; }
+.blko-vm-planet-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--blko-vm-space-4) var(--blko-vm-space-6); margin-block-start: var(--blko-vm-space-2); }
+.blko-vm-planet-hero__media { grid-column: 8 / 13; grid-row: 1 / span 2; margin: 0; display: grid; gap: var(--blko-vm-space-3); align-content: start; }
+.blko-vm-planet-hero__frame {
+  overflow: hidden;
+  border-radius: var(--blko-vm-radius-image, 10px);
+  background: var(--color-card);
+  aspect-ratio: 4 / 5;
+}
+.blko-vm-planet-hero__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.blko-vm-planet-hero__facts {
+  grid-column: 1 / 7;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--blko-vm-gutter);
+  align-self: end;
+  padding-block-start: var(--blko-vm-space-5);
+}
+.blko-vm-planet-hero__facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--blko-vm-space-1); }
+.blko-vm-planet-hero__facts dd { font: 400 calc(32px * var(--blko-vm-type-scale, 1))/1.1 var(--blko-vm-font-heading); letter-spacing: -.01em; font-variant-numeric: lining-nums; }
+.blko-vm-planet-hero__facts dt { font-size: calc(15px * var(--blko-vm-type-scale, 1)); line-height: 1.4; color: var(--color-text-muted); max-width: 18ch; }
+
+
+/* Ledger */
+.blko-vm-planet-ledger__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--blko-vm-gutter); align-items: start; }
+.blko-vm-planet-ledger__head { grid-column: 1 / 5; position: sticky; top: 112px; display: grid; gap: var(--blko-vm-space-4); }
+.blko-vm-planet-ledger__intro p { margin: 0; color: var(--color-text); }
+.blko-vm-planet-ledger__lists { grid-column: 6 / 13; display: grid; gap: var(--blko-vm-space-8); }
+.blko-vm-planet-ledger__group-title { display: flex; align-items: baseline; gap: var(--blko-vm-space-3); font-size: calc(22px * var(--blko-vm-type-scale, 1)); font-weight: 500; line-height: 1.3; margin-block-end: var(--blko-vm-space-3); }
+.blko-vm-planet-ledger__list { list-style: none; padding: 0; }
+.blko-vm-planet-ledger__item {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) minmax(0, 9rem);
+  gap: var(--blko-vm-space-4);
+  align-items: baseline;
+  padding-block: var(--blko-vm-space-5);
+  border-block-start: 1px solid var(--color-border);
+}
+.blko-vm-planet-ledger__item:last-child { border-block-end: 1px solid var(--color-border); }
+.blko-vm-planet-ledger__mark { width: 10px; height: 10px; border-radius: 50%; background: var(--color-accent); transform: translateY(-1px); }
+.blko-vm-planet-ledger__group--working .blko-vm-planet-ledger__mark { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-text-muted); }
+.blko-vm-planet-ledger__title { font-size: calc(18px * var(--blko-vm-type-scale, 1)); font-weight: 500; line-height: 1.4; }
+.blko-vm-planet-ledger__item p { color: var(--color-text-muted); margin-block-start: var(--blko-vm-space-1); max-width: 46ch; }
+.blko-vm-planet-ledger__item .blko-vm-planet-ledger__when { margin: 0; text-align: end; font-size: calc(14px * var(--blko-vm-type-scale, 1)); color: var(--color-text-muted); }
+
+/* Progress */
+.blko-vm-planet-progress__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--blko-vm-gutter); align-items: end; margin-block-end: var(--blko-vm-space-8); }
+.blko-vm-planet-progress__head h2 { grid-column: 1 / 7; }
+.blko-vm-planet-progress__intro { grid-column: 8 / 13; color: var(--color-text-muted); }
+.blko-vm-planet-progress__intro p { margin: 0; }
+.blko-vm-planet-progress__list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--blko-vm-space-7) var(--blko-vm-gutter); }
+.blko-vm-planet-meter { display: grid; gap: var(--blko-vm-space-3); align-content: start; }
+.blko-vm-planet-meter__figure { font: 400 calc(22px * var(--blko-vm-type-scale, 1))/1 var(--blko-vm-font-body); color: var(--color-text-muted); }
+.blko-vm-planet-meter__figure span { font: 400 calc(64px * var(--blko-vm-type-scale, 1))/1 var(--blko-vm-font-heading); color: var(--color-text); letter-spacing: -.02em; margin-inline-end: .12em; }
+.blko-vm-planet-meter__label { font-size: calc(18px * var(--blko-vm-type-scale, 1)); font-weight: 500; line-height: 1.4; max-width: 24ch; }
+.blko-vm-planet-meter__track { position: relative; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--color-text) 18%, transparent); overflow: hidden; }
+.blko-vm-planet-meter__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--fill, 0) * 100%); background: var(--color-accent); border-radius: inherit; transform-origin: left center; }
+.blko-vm-planet-meter__note { font-size: calc(15px * var(--blko-vm-type-scale, 1)); color: var(--color-text-muted); max-width: 34ch; }
+.blko-vm-planet-progress__more { margin-block-start: var(--blko-vm-space-7) !important; }
+.blko-vm-planet-progress .blko-vm-link { color: var(--color-text); }
+/* Meters draw in from the left through data-vm-reveal="draw"; scale composes with the width set by --fill. */
+
+/* Moving line above the numbers: data-vm-marquee in blko-vm-base.js; page scroll gives it a gentle push. */
+.blko-vm-planet-marquee { padding-block: var(--blko-vm-space-6) var(--blko-vm-space-7); margin-block-start: calc(-1 * var(--blko-vm-space-4)); }
+.blko-vm-planet-marquee__set { display: flex; flex: none; align-items: baseline; gap: 0 clamp(40px, 5vw, 80px); padding-inline-end: clamp(40px, 5vw, 80px); white-space: nowrap; }
+.blko-vm-planet-marquee__set span { font: 400 clamp(36px, 4.6vw, 68px)/1.05 var(--blko-vm-font-heading); letter-spacing: -.015em; color: var(--color-text); }
+.blko-vm-planet-marquee__set span:nth-child(even) { font-style: italic; color: color-mix(in srgb, var(--color-text) 62%, transparent); }
+
+/* Refill */
+.blko-vm-planet-refill { background: var(--color-bg-alt); }
+.blko-vm-planet-refill__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--blko-vm-gutter); align-items: center; }
+.blko-vm-planet-refill__copy { grid-column: 1 / 6; display: grid; gap: var(--blko-vm-space-5); align-content: center; }
+.blko-vm-planet-refill__text p { margin: 0; }
+.blko-vm-planet-refill__points { list-style: none; padding: 0; display: grid; gap: var(--blko-vm-space-3); }
+.blko-vm-planet-refill__points li { display: flex; gap: var(--blko-vm-space-3); align-items: flex-start; }
+.blko-vm-planet-refill__points .blko-vm-icon { color: var(--color-accent); margin-block-start: 3px; }
+.blko-vm-planet-refill__link { justify-self: start; }
+.blko-vm-planet-refill__cards { grid-column: 7 / 13; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--blko-vm-gutter); }
+.blko-vm-planet-refill__cards .blko-vm-card-image { transition: transform 900ms cubic-bezier(.2, .7, .2, 1); }
+.blko-vm-planet-refill__cards .blko-vm-card-media { overflow: hidden; border-radius: var(--blko-vm-radius-image, 10px); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .blko-vm-planet-refill__cards .blko-vm-card:hover .blko-vm-card-image { transform: scale(1.04); }
+}
+
+/* Questions */
+.blko-vm-planet-faq__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--blko-vm-gutter); align-items: start; }
+.blko-vm-planet-faq__head { grid-column: 1 / 5; display: grid; gap: var(--blko-vm-space-5); justify-items: start; }
+.blko-vm-planet-faq__head p { color: var(--color-text-muted); }
+.blko-vm-planet-faq__list { grid-column: 6 / 13; border-block-start: 1px solid var(--color-border); }
+.blko-vm-planet-faq__item { border-block-end: 1px solid var(--color-border); }
+.blko-vm-planet-faq__item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--blko-vm-space-4);
+  min-height: 48px;
+  padding-block: var(--blko-vm-space-5);
+  font-size: calc(19px * var(--blko-vm-type-scale, 1));
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  list-style: none;
+  transition: color var(--blko-vm-micro, 160ms) ease-out;
+}
+.blko-vm-planet-faq__item summary::-webkit-details-marker { display: none; }
+.blko-vm-planet-faq__item summary:hover { color: var(--color-accent); }
+.blko-vm-planet-faq__item summary .blko-vm-icon { flex: none; transition: transform 300ms cubic-bezier(.2, .7, .2, 1); }
+.blko-vm-planet-faq__item[open] summary .blko-vm-icon { transform: rotate(180deg); }
+.blko-vm-planet-faq__answer { padding-block-end: var(--blko-vm-space-5); max-width: 62ch; color: var(--color-text-muted); }
+.blko-vm-planet-faq__answer p { margin: 0 0 var(--blko-vm-space-3); }
+.blko-vm-planet-faq__answer p:last-child { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .blko-vm-planet-faq__item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 300ms cubic-bezier(.2, .7, .2, 1), content-visibility 300ms allow-discrete;
+  }
+  .blko-vm-planet-faq__item[open]::details-content { block-size: auto; }
+}
+
+@media (max-width: 989px) {
+  .blko-vm-planet-hero__grid,
+  .blko-vm-planet-ledger__grid,
+  .blko-vm-planet-refill__grid,
+  .blko-vm-planet-faq__grid,
+  .blko-vm-planet-progress__head { grid-template-columns: minmax(0, 1fr); }
+  .blko-vm-planet-hero__copy,
+  .blko-vm-planet-hero__media,
+  .blko-vm-planet-hero__facts,
+  .blko-vm-planet-ledger__head,
+  .blko-vm-planet-ledger__lists,
+  .blko-vm-planet-refill__copy,
+  .blko-vm-planet-refill__cards,
+  .blko-vm-planet-faq__head,
+  .blko-vm-planet-faq__list,
+  .blko-vm-planet-progress__head h2,
+  .blko-vm-planet-progress__intro { grid-column: 1 / -1; grid-row: auto; }
+  .blko-vm-planet-hero { padding-block: var(--blko-vm-space-5) var(--blko-vm-space-7); }
+  .blko-vm-planet-hero__copy { padding-block: 0 var(--blko-vm-space-6); }
+  .blko-vm-planet-hero__facts { margin-block-start: var(--blko-vm-space-6); }
+  .blko-vm-planet-ledger__head { position: static; margin-block-end: var(--blko-vm-space-5); }
+  .blko-vm-planet-ledger__lists { gap: var(--blko-vm-space-7); }
+  .blko-vm-planet-progress__head { margin-block-end: var(--blko-vm-space-7); }
+  .blko-vm-planet-refill__copy { margin-block-end: var(--blko-vm-space-6); }
+  .blko-vm-planet-faq__head { margin-block-end: var(--blko-vm-space-5); }
+}
+@media (max-width: 749px) {
+  .blko-vm-planet-hero__facts { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  .blko-vm-planet-hero__facts > div { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: var(--blko-vm-space-4); padding-block: var(--blko-vm-space-3); }
+  .blko-vm-planet-hero__facts dd { font-size: calc(26px * var(--blko-vm-type-scale, 1)); }
+  .blko-vm-planet-hero__facts dt { text-align: end; }
+  .blko-vm-planet-ledger__item { grid-template-columns: 12px minmax(0, 1fr); }
+  .blko-vm-planet-ledger__item .blko-vm-planet-ledger__when { grid-column: 2; text-align: start; }
+  .blko-vm-planet-meter__figure span { font-size: calc(52px * var(--blko-vm-type-scale, 1)); }
+  .blko-vm-planet-refill__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--blko-vm-space-3); }
+  .blko-vm-planet-faq__item summary { font-size: calc(17px * var(--blko-vm-type-scale, 1)); }
+}

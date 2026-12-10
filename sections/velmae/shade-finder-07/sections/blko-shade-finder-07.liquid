@@ -1,0 +1,515 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .bshadefinder07[data-tokens="theme"]:not(.blko-theme .bshadefinder07){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-shade-finder-07.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-shade-finder-07.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Shade finder 07 - Quiz: the Velmae theme section blko-vm-finder-quiz as a library block (vm-port.py, then fixed by hand).
+{%- endcomment -%}
+<div class="bshadefinder07{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+>{% comment %}Cart flow from featured-products-15 via the shared store. App-owned photo matching follows shade-finder-06’s optional integration boundary.{% endcomment -%}
+{%- liquid
+  assign tint = section.settings.tint | default: all_products['second-skin-tint']
+  assign concealer = section.settings.concealer.first | default: all_products['soft-cover-concealer']
+  assign sample_block = section.blocks | where: 'type', 'sample' | first
+  assign sample = sample_block.settings.product | default: all_products['shade-sample-kit']
+  if tint == blank
+    for candidate in collections.all.products
+      if candidate.options.first == 'Shade' and candidate.available
+        assign tint = candidate
+        break
+      endif
+    endfor
+  endif
+  if concealer.id == tint.id
+    assign concealer = nil
+  endif
+  assign hub_url = section.settings.guide_link
+  if hub_url == blank and pages.shades.url != blank
+    assign hub_url = pages.shades.url | append: '#shade-wall'
+  endif
+  if hub_url == blank
+    assign hub_url = routes.all_products_collection_url
+  endif
+-%}
+<blko-vm-finder-quiz class="blko-vm-finder-quiz blko-vm-scheme-{{ section.settings.scheme }}" data-step-text="{{ 'blko.shade_finder_07.step' | t | escape }}" data-results-text="{{ 'blko.shade_finder_07.results' | t | escape }}" data-sold-out="{{ 'blko.shade_finder_07.sold_out' | t | escape }}" data-add-text="{{ 'blko.shade_finder_07.add' | t | escape }}" aria-labelledby="VmP6-{{ section.id }}"
+  ><div class="blko-vm-container blko-vm-finder-shell"
+    >{%- liquid
+      assign swatch_lines = section.settings.swatches | newline_to_br | split: '<br />'
+      assign tone_light = ''
+      assign tone_medium = ''
+      assign tone_deep = ''
+      for line in swatch_lines
+        assign pair = line | split: '='
+        if pair.size == 2
+          assign label = pair.first | strip | downcase
+          assign value = pair.last | strip
+          assign first_char = label | slice: 0
+          if first_char == '0' or first_char == '1'
+            if label contains 'deep' or label contains 'tan'
+              assign tone_deep = tone_deep | append: value | append: ','
+            elsif label contains 'fair' or label contains 'light'
+              assign tone_light = tone_light | append: value | append: ','
+            elsif label contains 'medium'
+              assign tone_medium = tone_medium | append: value | append: ','
+            endif
+          endif
+        endif
+      endfor
+    -%}
+    <header class="blko-vm-finder-header"
+      ><h1 id="VmP6-{{ section.id }}" class="blko-vm-visually-hidden">{{ 'blko.shade_finder_07.title' | t }}</h1
+    ></header
+    ><div data-finder-fallback class="blko-vm-finder-fallback"
+      ><p>{{ 'blko.shade_finder_07.fallback' | t }}</p
+      ><a class="blko-vm-button" href="{{ hub_url }}">{{ 'blko.shade_finder_07.fallback_link' | t }}</a
+      >{% if sample != blank %}<a class="blko-vm-link" href="{{ sample.url }}">{%- assign sample_lower = sample.title | downcase -%}{{ 'blko.shade_finder_07.or_try' | t: title: sample_lower }}</a>{% endif -%}
+    </div
+    ><div class="blko-vm-finder-workbench" data-finder-quiz hidden
+      ><div class="blko-vm-finder-progress"
+        ><button type="button" class="blko-vm-finder-back blko-vm-link" data-finder-back hidden>{{ 'blko.shade_finder_07.back' | t }}</button
+        ><span data-finder-step aria-live="polite"></span
+      ></div
+      ><div class="blko-vm-finder-meter" aria-hidden="true"><span></span></div
+      ><fieldset data-finder-panel="depth"
+        ><legend tabindex="-1" class="blko-vm-h2">{{ 'blko.shade_finder_07.q_depth' | t }}</legend
+        ><p class="blko-vm-finder-instruction">{{ 'blko.shade_finder_07.q_depth_hint' | t }}</p
+        ><div class="blko-vm-finder-portraits" data-vm-reveal="stagger"
+          >{% assign depths = 'light,medium,deep' | split: ',' -%}
+          {% assign labels = 'blko.shade_finder_07.depth_labels' | t | split: ',' -%}
+          {% assign swatches = tone_light | append: tone_medium | append: tone_deep | split: ',' -%}
+          {% for label in labels -%}
+            {% assign depth_index = forloop.index0 | divided_by: 3 | floor -%}
+            {% assign depth = depths[depth_index] -%}
+            {% assign photo_setting = 'depth_photo_' | append: forloop.index -%}
+            {% assign fallback_setting = depth | append: '_photo' -%}
+            {% assign picked_photo = section.settings[photo_setting] | default: section.settings[fallback_setting] -%}
+            <button type="button" class="blko-vm-finder-tile" data-finder-answer="{{ depth }}" data-finder-depth-index="{{ forloop.index0 }}" aria-label="{{ label | strip | escape }}"
+              >{% if picked_photo != blank -%}
+                {{ picked_photo | image_url: width: 560 | image_tag: widths: '160, 320, 560', sizes: '(max-width: 600px) 30vw, 240px', alt: '' -}}
+              {% else -%}
+                <span class="blko-vm-finder-sample" style="--blko-vm-swatch: {{ swatches[forloop.index0] | escape }}" aria-hidden="true"></span
+              >{% endif -%}
+            </button
+          >{% endfor -%}
+        </div
+      ></fieldset
+      ><fieldset data-finder-panel="undertone" hidden
+        ><legend tabindex="-1" class="blko-vm-h2">{{ 'blko.shade_finder_07.q_tone' | t }}</legend
+        ><p class="blko-vm-finder-instruction">{{ 'blko.shade_finder_07.q_tone_hint' | t }}</p
+        ><div class="blko-vm-finder-refine"
+          >{% assign undertones = 'cool,cool-neutral,neutral,warm-neutral,warm' | split: ',' -%}
+          {% assign labels = 'blko.shade_finder_07.tone_labels' | t | split: ',' -%}
+          {% for tone in undertones -%}
+            <button type="button" class="blko-vm-finder-tile" data-finder-answer="{{ tone }}" data-finder-refine-index="{{ forloop.index0 }}" aria-label="{{ labels[forloop.index0] | strip | escape }}"
+              ><span class="blko-vm-finder-sample" aria-hidden="true"></span
+              ><span class="blko-vm-finder-tone-label">{{ labels[forloop.index0] | strip | escape }}</span
+            ></button
+          >{% endfor -%}
+        </div
+        ><button type="button" class="blko-vm-finder-back blko-vm-link" data-finder-answer="">{{ 'blko.shade_finder_07.not_sure' | t }}</button
+      ></fieldset
+      ><fieldset data-finder-panel="sun" hidden
+        ><legend tabindex="-1" class="blko-vm-h2">{{ 'blko.shade_finder_07.q_sun' | t }}</legend
+        ><div class="blko-vm-finder-options"
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="lighter">{{ 'blko.shade_finder_07.sun_same' | t }}</button
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="deeper">{{ 'blko.shade_finder_07.sun_little' | t }}</button
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="deeper">{{ 'blko.shade_finder_07.sun_much' | t }}</button
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="">{{ 'blko.shade_finder_07.not_sure' | t }}</button
+        ></div
+      ></fieldset
+      ><fieldset data-finder-panel="finish" hidden
+        ><legend tabindex="-1" class="blko-vm-h2">{{ 'blko.shade_finder_07.q_finish' | t }}</legend
+        ><div class="blko-vm-finder-options"
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="tint">{{ 'blko.shade_finder_07.finish_tint' | t }}</button
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="concealer">{{ 'blko.shade_finder_07.finish_concealer' | t }}</button
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="">{{ 'blko.shade_finder_07.finish_either' | t }}</button
+        ></div
+      ></fieldset
+
+      ><fieldset data-finder-panel="current" hidden
+        ><legend tabindex="-1" class="blko-vm-h2">{{ 'blko.shade_finder_07.q_current' | t }}</legend
+        ><p>{{ 'blko.shade_finder_07.q_current_hint' | t }}</p
+        ><label for="VmCurrent-{{ section.id }}">{{ 'blko.shade_finder_07.current' | t }}</label
+        ><select class="blko-vm-input" id="VmCurrent-{{ section.id }}" data-finder-current
+          ><option value="">{{ 'blko.shade_finder_07.skip_q' | t }}</option
+        ></select
+        ><button type="button" class="blko-vm-button" data-finder-next>{{ 'blko.shade_finder_07.see' | t }}</button
+      ></fieldset
+      ><div data-finder-result hidden
+        ><h2 class="blko-vm-h2" tabindex="-1">{{ 'blko.shade_finder_07.result' | t }}</h2
+        ><p>{{ 'blko.shade_finder_07.result_hint' | t }}</p
+        ><div class="blko-vm-finder-results{% if sample != blank %} blko-vm-finder-results--with-kit{% endif %}"
+          >{% for index in (1..2) -%}
+            <article data-finder-card hidden
+              ><img data-finder-image alt="" width="420" height="420" hidden
+              ><div class="blko-vm-finder-card-copy"
+                ><p class="blko-vm-finder-result-label"
+                  ><span data-finder-swatch hidden aria-hidden="true"></span
+                  >{% if index == 1 %}{{ 'blko.shade_finder_07.start_here' | t }}{% else %}{{ 'blko.shade_finder_07.also_try' | t }}{% endif -%}
+                </p
+                ><h3 class="blko-vm-h3" data-finder-name></h3
+                ><a class="blko-vm-link" data-finder-link>{{ 'blko.shade_finder_07.details' | t }}</a
+                ><form action="{{ routes.cart_add_url | default: '/cart/add' }}" method="post" data-vm-cart-add
+                  ><input type="hidden" name="id"
+                  ><input type="hidden" name="quantity" value="1"
+                  ><button type="submit" class="blko-vm-button" data-added="{{ 'blko.shade_finder_07.added' | t | escape }}"></button
+                  ><p role="status" data-cart-status data-error="{{ 'blko.shade_finder_07.add_error' | t | escape }}"></p
+                ></form
+              ></div
+            ></article
+          >{% endfor -%}
+          {% if sample != blank -%}
+            {% capture kit_image %}{% render 'blko-vm-variant-image', product: sample, width: 600 %}{% endcapture -%}
+            {% assign kit_image = kit_image | strip -%}
+            <article
+              >{% if kit_image != blank %}<img src="{{ kit_image | escape }}" width="420" height="420" alt="" loading="lazy">{% endif -%}
+              <div class="blko-vm-finder-card-copy"
+                ><p>{{ 'blko.shade_finder_07.kit_label' | t }}</p
+                ><h3 class="blko-vm-h3">{{ sample.title | escape }}</h3
+                >{% render 'blko-vm-price', variant: sample.selected_or_first_available_variant -%}
+                <a class="blko-vm-button blko-vm-button--outline" href="{{ sample.url }}">{{ 'blko.shade_finder_07.kit_link' | t }}</a
+              ></div
+            ></article
+          >{% endif -%}
+        </div
+        ><div class="blko-vm-finder-controls"
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-edit>{{ 'blko.shade_finder_07.edit' | t }}</button
+          ><button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-restart>{{ 'blko.shade_finder_07.restart' | t }}</button
+          >{% for block in section.blocks -%}
+            {% if block.type == '@app' -%}
+              <details><summary>{{ 'blko.shade_finder_07.save_email' | t }}</summary>{% render block %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-skip-email>{{ 'blko.shade_finder_07.skip' | t }}</button></details
+            >{% endif -%}
+          {% endfor -%}
+        </div
+      ></div
+    ></div
+    ><template data-finder-variants
+      >{% assign swatch_lines = section.settings.swatches | newline_to_br | split: '<br />' -%}
+      {% for formula in (1..2) -%}
+        {% if formula == 1 -%}
+          {% assign product = tint -%}
+          {% assign key = 'tint' -%}
+        {% else -%}
+          {% assign product = concealer -%}
+          {% assign key = 'concealer' -%}
+        {% endif -%}
+        {% assign option_name = product.options.first | downcase -%}
+        {% if product != blank and option_name == 'shade' -%}
+          {% for variant in product.variants -%}
+            {% capture image %}{% render 'blko-vm-variant-image', product: product, variant: variant, width: 600 %}{% endcapture -%}
+            {% assign shade_key = variant.option1 | strip | downcase -%}
+            {% assign swatch = nil -%}
+            {% for option_value in product.options_with_values.first.values -%}
+              {% assign option_key = option_value.name | strip | downcase -%}
+              {% if option_key == shade_key -%}
+                {% assign swatch = option_value.swatch.color -%}
+                {% break -%}
+              {% endif -%}
+            {% endfor -%}
+            {% if swatch == blank -%}
+              {% for line in swatch_lines -%}
+                {% assign pair = line | split: '=' -%}
+                {% assign label = pair.first | strip | downcase -%}
+                {% if pair.size == 2 and label == shade_key -%}
+                  {% assign swatch = pair.last | strip -%}
+                  {% break -%}
+                {% endif -%}
+              {% endfor -%}
+            {% endif -%}
+            <span data-id="{{ variant.id }}" data-swatch="{{ swatch | escape }}" data-name="{{ variant.option1 | escape }}" data-product="{{ product.title | escape }}"
+              data-formula="{{ key }}" data-available="{{ variant.available }}" data-requires-plan="{% if product.requires_selling_plan or product.options.size > 1 %}true{% else %}false{% endif %}"
+              data-price="{{ variant.price | money_without_trailing_zeros | escape }}" data-image="{{ image | strip | escape }}"
+              data-url="{{ product.url }}?variant={{ variant.id }}"></span
+          >{% endfor -%}
+        {% endif -%}
+      {% endfor -%}
+    </template
+  ></div
+></blko-vm-finder-quiz
+></blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Shade finder 07 - Quiz",
+  "settings": [
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Colour scheme",
+      "options": [
+        {
+          "value": "porcelain",
+          "label": "Porcelain"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "espresso",
+          "label": "Espresso"
+        }
+      ],
+      "default": "porcelain"
+    },
+    {
+      "type": "product",
+      "id": "tint",
+      "label": "Skin tint",
+      "info": "Its Shade variants make the shortlist. Blank uses the first available product whose first option is Shade."
+    },
+    {
+      "type": "product_list",
+      "id": "concealer",
+      "label": "Concealer",
+      "limit": 1
+    },
+    {
+      "type": "image_picker",
+      "id": "light_photo",
+      "label": "Light depth photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "medium_photo",
+      "label": "Medium depth photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "deep_photo",
+      "label": "Deep depth photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_1",
+      "label": "Depth tile 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_2",
+      "label": "Depth tile 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_3",
+      "label": "Depth tile 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_4",
+      "label": "Depth tile 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_5",
+      "label": "Depth tile 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_6",
+      "label": "Depth tile 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_7",
+      "label": "Depth tile 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_8",
+      "label": "Depth tile 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_9",
+      "label": "Depth tile 9"
+    },
+    {
+      "type": "url",
+      "id": "guide_link",
+      "label": "Shade guide link",
+      "info": "Shown when the store has no shade products. Blank uses the page with the handle shades, then all products."
+    },
+    {
+      "type": "textarea",
+      "id": "swatches",
+      "label": "Shade colours",
+      "info": "One per line: shade name = hex colour. Used for depth tiles without photos and shades with no colour swatch in Shopify.",
+      "default": "01 Fair Cool = #F1D9C9\n02 Fair Neutral = #E9CBB3\n03 Light Warm = #DDB898\n04 Light Neutral = #D2A784\n05 Medium Cool = #C29170\n06 Medium Warm = #AE7A5A\n07 Tan Neutral = #96634A\n08 Tan Warm = #7C4F3A\n09 Deep Warm = #613C2D\n10 Deep Neutral = #472B21\nC1 Fair = #F1D9C9\nC2 Light = #E9CBB3\nC3 Light Medium = #DDB898\nC4 Medium = #C9A07F\nC5 Tan = #AE7A5A\nC6 Tan Deep = #8E5F45\nC7 Deep = #6B442F\nC8 Very Deep = #4A2E22\nClay = #C88E7B\nRosewood = #A8615C\nBerry = #7E3442\nSienna = #B5653F\nTaupe = #8A7565\nEspresso = #3E2A22\nSheer Rose = #D9928F"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shade finder 07 - Quiz"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "sample",
+      "name": "Sample kit",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Sample kit product",
+          "info": "Offered beside the shade result."
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

@@ -1,0 +1,297 @@
+{% assign apps = section.blocks | where: 'type', '@app' %}
+{% capture clips %}
+  {% assign clip_count = 0 %}
+  {% for block in section.blocks %}
+    {% if block.type != 'clip' %}{% continue %}{% endif %}
+    {%- comment -%} Up to four clips: the active one plays large in the centre, its neighbours sit smaller on both sides. {%- endcomment -%}
+    {% if clip_count >= 4 %}{% continue %}{% endif %}
+    {% liquid
+      assign clip = block.settings.video
+      assign bundled_clip = ''
+      # Bundled clips and posters are Velmae demo art: they render only with the section's demo switch on.
+      if section.settings.demo and clip == blank and block.settings.approved_video != blank and block.settings.approved_video != 'none'
+        assign bundled_clip = block.settings.approved_video | prepend: 'blko-vm-rail-' | append: '.mp4' | asset_url
+      endif
+      assign poster = block.settings.poster
+      assign product = block.settings.product | default: all_products[block.settings.product_handle]
+      assign approved_poster = ''
+      assign skin_handles = 'second-skin-tint,soft-cover-concealer,cheek-lip-balm,brow-set-gel,lip-treatment-oil' | split: ','
+      if section.settings.demo != true
+        # no bundled poster on a live store
+      elsif block.settings.approved_poster == 'product-on-skin'
+        if skin_handles contains product.handle
+          assign approved_poster = product.handle | prepend: 'blko-vm-' | append: '--on-skin.webp'
+        endif
+      elsif block.settings.approved_poster != blank and block.settings.approved_poster != 'none'
+        assign approved_poster = block.settings.approved_poster | prepend: 'blko-vm-_lifestyle--people--' | append: '.webp'
+      endif
+      assign variant = product.selected_or_first_available_variant
+      assign option = product.options.first | downcase
+      assign picker = false
+      if option == 'shade' and product.options.size == 1 and product.variants.size > 1
+        assign picker = true
+      endif
+      assign preset_name = block.settings.variant | strip | downcase
+      if preset_name != blank
+        for candidate in product.variants
+          assign candidate_name = candidate.title | downcase
+          assign candidate_id = candidate.id | append: ''
+          if preset_name == candidate_name or preset_name == candidate_id
+            assign variant = candidate
+            break
+          endif
+        endfor
+      endif
+      assign native_add = false
+      if product.requires_selling_plan == false
+        if picker or product.variants.size == 1
+          assign native_add = true
+        endif
+      endif
+      assign picker_id = section.id | append: '-' | append: block.id
+    %}
+    {%- comment -%} Still for a clip without video: merchant poster > bundled demo poster > the product's own photo > Shopify placeholder (editor only). {%- endcomment -%}
+    {% assign product_still = product.featured_media.preview_image | default: product.featured_image %}
+    {% if clip != blank or bundled_clip != blank or poster != blank or approved_poster != blank or product_still != blank or request.design_mode and product != blank %}
+      {% assign clip_count = clip_count | plus: 1 %}
+      <article class="blko-vm-home-shoppable-video-card" data-clip data-pos="[[vm-pos-{{ clip_count }}]]" data-clip-title="{{ product.title | default: 'Clip' | escape }}"{% if clip_count == 1 %} data-active{% endif %} {{ block.shopify_attributes }}>
+        <div class="blko-vm-home-shoppable-video-media"{% if clip == blank and bundled_clip == blank %} data-still{% endif %}>
+          {% if bundled_clip != blank %}
+            {%- comment -%} Bundled stock clip (no sound). Poster: the merchant's photo, else the clip's own first frame, so the switch never jumps between people. {%- endcomment -%}
+            {% if poster != blank %}
+              {% assign preview_url = poster | image_url: width: 720 %}
+            {% else %}
+              {% assign preview_url = block.settings.approved_video | prepend: 'blko-vm-rail-' | append: '.webp' | asset_url %}
+            {% endif %}
+            <video src="{{ bundled_clip }}"{% if preview_url != blank %} poster="{{ preview_url }}"{% endif %} muted loop playsinline preload="none" width="540" height="720" aria-label="{{ product.title | default: 'Product' | escape }} on skin"></video>
+            <div class="blko-vm-home-shoppable-video-controls" data-video-controls hidden>
+              <button type="button" data-play aria-label="{{ 'velmae.play_video' | t | escape }}"><span aria-hidden="true">▶</span></button>
+            </div>
+          {% elsif clip != blank %}
+            {%- comment -%} Poster: the merchant's photo, else the bundled photo, else Shopify's video preview. {%- endcomment -%}
+            {% if poster != blank %}
+              {% assign preview_url = poster | image_url: width: 720 %}
+            {% elsif approved_poster != blank %}
+              {% assign preview_url = approved_poster | asset_url %}
+            {% else %}
+              {% assign preview_url = clip.preview_image | image_url: width: 720 %}
+            {% endif %}
+            {{ clip | video_tag: image_size: '720x', poster: preview_url, loop: true, muted: true, playsinline: true, controls: false, preload: 'none' }}
+            <div class="blko-vm-home-shoppable-video-controls" data-video-controls hidden>
+              <button type="button" data-sound aria-label="{{ 'velmae.unmute_video' | t | escape }}"><span aria-hidden="true">♪</span></button>
+              <button type="button" data-play aria-label="{{ 'velmae.play_video' | t | escape }}"><span aria-hidden="true">▶</span></button>
+            </div>
+          {% elsif poster != blank %}
+            {{ poster | image_url: width: 780 | image_tag: widths: '360, 540, 780', sizes: '(max-width: 749px) 70vw, 34vw', loading: 'lazy' }}
+          {% elsif approved_poster != blank %}
+            <img src="{{ approved_poster | asset_url }}" alt="" width="1229" height="1536" loading="lazy">
+          {% elsif product_still != blank %}
+            {{ product_still | image_url: width: 780 | image_tag: widths: '360, 540, 780', sizes: '(max-width: 749px) 70vw, 34vw', loading: 'lazy', alt: '' }}
+          {% else %}
+            {{ 'product-1' | placeholder_svg_tag: 'blko-vm-home-shoppable-video-placeholder' }}
+          {% endif %}
+          <button type="button" class="blko-vm-home-shoppable-video-select" data-clip-select aria-label="{{ 'velmae.show_clip' | t: title: product.title | escape }}" hidden><span aria-hidden="true">▶</span></button>
+        </div>
+        {% if product != blank %}
+          <div class="blko-vm-home-shoppable-video-product">
+            <a class="blko-vm-home-shoppable-video-product-link" href="{{ product.url }}">
+              {% assign thumb = variant.featured_image | default: product.featured_image %}
+              {% if thumb != blank %}
+                {{ thumb | image_url: width: 144 | image_tag: loading: 'lazy', alt: '' }}
+              {% endif %}
+              <span><strong>{{ product.title | escape }}</strong>
+                {% if option == 'shade' %}<span class="blko-vm-home-shoppable-video-shade" data-video-shade-name>{{ variant.option1 | escape }}</span>{% endif %}
+                <span data-video-price>{{ variant.price | money_without_trailing_zeros }}</span>
+              </span>
+            </a>
+            {% if native_add %}
+              <button type="button" class="blko-vm-home-shoppable-video-add" data-video-add aria-label="Add {{ product.title | escape }}" data-variant="{{ variant.id }}"{% if picker %} aria-expanded="false" aria-controls="{{ picker_id }}-picker"{% elsif variant.available == false %} disabled{% endif %} hidden>+</button>
+            {% endif %}
+            {% if picker and native_add %}
+              <div class="blko-vm-home-shoppable-video-picker" id="{{ picker_id }}-picker" data-video-picker hidden>
+                {% render 'blko-vm-shade-chips', product: product, variant: variant, id: picker_id %}
+                <button type="button" class="blko-vm-button" data-video-confirm{% unless variant.available %} disabled{% endunless %}>Add selected shade</button>
+              </div>
+            {% endif %}
+            <p role="status" data-video-status></p>
+          </div>
+        {% endif %}
+      </article>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign clips = clips | strip %}
+{%- comment -%} Coverflow positions are set in the HTML so the first paint is already centred (clip 1 in the centre, clip 2 on the
+  right, the last clip on the left, any other waiting off stage). The section script keeps them in step from then on. {%- endcomment -%}
+{% for i in (1..clip_count) %}
+  {% liquid
+    assign pos = 2
+    if i == 1
+      assign pos = 0
+    elsif i == 2
+      assign pos = 1
+    elsif i == clip_count and clip_count >= 3
+      assign pos = -1
+    endif
+    if clip_count < 2
+      assign pos = 0
+    endif
+    assign token = '[[vm-pos-' | append: i | append: ']]'
+    assign clips = clips | replace: token, pos
+  %}
+{% endfor %}
+{% if clips != blank or apps.size > 0 %}
+  {{ 'blko-vm-home-shoppable-video.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'blko-vm-home-shoppable-video.js' | asset_url }}"></script>
+  <blko-vm-home-shoppable-video class="blko-vm-home-shoppable-video blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if clip_count > 1 %} data-flow data-flow-still{% endif %} data-label-play="{{ 'velmae.play_video' | t | escape }}" data-label-pause="{{ 'velmae.pause_video' | t | escape }}" data-label-mute="{{ 'velmae.mute_video' | t | escape }}" data-label-unmute="{{ 'velmae.unmute_video' | t | escape }}" data-label-showing="{{ 'velmae.showing_clip' | t: title: '[title]', index: '[index]', count: '[count]' | escape }}">
+    <div class="blko-vm-home-shoppable-video-inner">
+      <div class="blko-vm-home-shoppable-video-head" data-vm-reveal="up">
+        {% if section.settings.heading != blank or section.settings.description != blank %}
+          <div class="blko-vm-home-shoppable-video-intro">
+            {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+            {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+      {% if clips != blank %}<div class="blko-vm-home-shoppable-video-track" data-video-track role="region" aria-label="{{ section.settings.heading | default: 'Product videos' | escape }}" tabindex="-1">{{ clips }}</div>{% endif %}
+      {% if clip_count > 1 %}
+        <div class="blko-vm-home-shoppable-video-nav" data-clip-nav hidden>
+          <button type="button" data-clip-prev aria-label="{{ 'velmae.previous_clip' | t | escape }}"><span aria-hidden="true">←</span></button>
+          <button type="button" data-clip-next aria-label="{{ 'velmae.next_clip' | t | escape }}"><span aria-hidden="true">→</span></button>
+        </div>
+        <p class="blko-vm-visually-hidden" aria-live="polite" data-clip-live></p>
+      {% endif %}
+      {% for app in apps %}{% render app %}{% endfor %}
+    </div>
+  </blko-vm-home-shoppable-video>
+  {% if clip_count > 1 %}<noscript><style>#shopify-section-{{ section.id }} [data-flow] .blko-vm-home-shoppable-video-track { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; } #shopify-section-{{ section.id }} [data-flow] .blko-vm-home-shoppable-video-card { grid-area: auto; width: auto; transform: none; opacity: 1; pointer-events: auto; } #shopify-section-{{ section.id }} [data-flow] .blko-vm-home-shoppable-video-product { opacity: 1; }</style></noscript>{% endif %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home shoppable video",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo clips and posters", "info": "Off on a live store: clips then use the video and poster you upload.", "default": false },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See it on skin"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "clip",
+      "name": "Product clip",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "select",
+          "id": "approved_video",
+          "label": "Bundled clip",
+          "info": "Used when no video is uploaded. Short muted clips without sound.",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "tint-pat",
+              "label": "Patting tint onto cheeks"
+            },
+            {
+              "value": "under-eye",
+              "label": "Under-eye touch-up"
+            },
+            {
+              "value": "lip",
+              "label": "Soft colour on lips"
+            },
+            {
+              "value": "brow",
+              "label": "Brushing brows"
+            }
+          ]
+        },
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Poster or still photo"
+        },
+        {
+          "type": "select",
+          "id": "approved_poster",
+          "label": "Bundled poster",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "blending-tint",
+              "label": "Blending tint"
+            },
+            {
+              "value": "daylight-touch-up",
+              "label": "Daylight touch-up"
+            },
+            {
+              "value": "morning-mirror",
+              "label": "Morning mirror"
+            },
+            {
+              "value": "product-on-skin",
+              "label": "Product photo on skin"
+            }
+          ]
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "product_handle",
+          "label": "Fallback product handle"
+        },
+        {
+          "type": "text",
+          "id": "variant",
+          "label": "Preferred variant title or ID"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home shoppable video"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,101 @@
+{
+  "sections": {
+    "hero": {
+      "type": "blko-vm-promotions-hero",
+      "settings": {
+        "color_scheme": "porcelain",
+        "heading": "Offers on now",
+        "heading_second": "and the ones that stay",
+        "intro": "",
+        "note": "Each offer lists its own end date. One code per order.",
+        "jump_label": "Offer types",
+        "demo": false,
+        "marquee": ""
+      },
+      "blocks": {
+        "sets": {
+          "type": "jump",
+          "settings": {
+            "label": "Sets and kits",
+            "url": "#offers"
+          }
+        },
+        "terms": {
+          "type": "jump",
+          "settings": {
+            "label": "Terms",
+            "url": "#terms"
+          }
+        }
+      },
+      "block_order": [
+        "sets",
+        "terms"
+      ]
+    },
+    "offers": {
+      "type": "blko-vm-promotions-offers",
+      "settings": {
+        "color_scheme": "porcelain",
+        "anchor": "offers",
+        "heading": "On now",
+        "text": "Set prices show here and in your bag. No code needed for sets.",
+        "empty_url": "shopify://collections/all"
+      },
+      "blocks": {},
+      "block_order": []
+    },
+    "adds": {
+      "type": "blko-vm-promotions-shelf",
+      "settings": {
+        "color_scheme": "porcelain",
+        "anchor": "small-adds",
+        "heading": "Small adds",
+        "text": "",
+        "collection": "all",
+        "reduced_only": false,
+        "limit": 8,
+        "link_label": "Shop everything",
+        "demo": false
+      }
+    },
+    "terms": {
+      "type": "blko-vm-promotions-terms",
+      "settings": {
+        "color_scheme": "porcelain",
+        "anchor": "terms",
+        "heading": "Offer terms",
+        "text": "<p>The short version of how each offer works. The full wording sits in our policies.</p>",
+        "open_first": true,
+        "contact_label": "Ask about an offer",
+        "contact_url": "shopify://pages/contact"
+      },
+      "blocks": {
+        "codes": {
+          "type": "term",
+          "settings": {
+            "title": "How codes work",
+            "text": "<p>Enter one code at checkout. Codes don't apply to gift cards or to orders already placed.</p>"
+          }
+        },
+        "sets": {
+          "type": "term",
+          "settings": {
+            "title": "Set prices",
+            "text": "<p>A set's saving is against buying each item at its full price. The set price holds for as long as the set is listed.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "codes",
+        "sets"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "offers",
+    "adds",
+    "terms"
+  ]
+}

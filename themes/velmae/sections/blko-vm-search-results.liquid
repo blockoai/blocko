@@ -1,0 +1,168 @@
+{% comment %}Typed results, filters and pagination from search-results-27. Product actions from featured-products-15.{% endcomment %}
+{{ 'blko-vm-collection-grid.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-search-results.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign query = search.terms | url_encode
+  assign kinds = 'all,product,article,page' | split: ','
+  assign labels = 'All,Products,Articles,Pages' | split: ','
+  assign current = 'all'
+  if search.types.size == 1
+    assign current = search.types.first
+  endif
+  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+  assign popular = section.settings.popular.products
+  if popular == blank or popular.size == 0
+    assign popular = collections.all.products
+  endif
+  assign suggestions = section.settings.suggestions | split: ','
+-%}
+{%- capture discover -%}
+  {%- if suggestions.size > 0 -%}
+    <nav class="blko-vm-results-suggest" aria-labelledby="Suggest-{{ section.id }}">
+      <h2 id="Suggest-{{ section.id }}" class="blko-vm-results-subhead">Popular searches</h2>
+      <ul role="list" data-vm-reveal="stagger">
+        {%- for term in suggestions -%}
+          {%- assign term_clean = term | strip -%}
+          {%- if term_clean != blank -%}
+            <li><a href="{{ routes.search_url }}?q={{ term_clean | url_encode }}&amp;options%5Bprefix%5D=last">{{ term_clean | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </nav>
+  {%- endif -%}
+  {%- if section.settings.show_popular and popular.size > 0 -%}
+    <section class="blko-vm-results-popular" aria-labelledby="Popular-{{ section.id }}">
+      <h2 id="Popular-{{ section.id }}" class="blko-vm-h2" data-vm-reveal="lines">{{ section.settings.popular_title | escape }}</h2>
+      <ul class="blko-vm-results-grid" role="list">
+        {%- for item in popular limit: 4 -%}
+          {%- assign card_id = section.id | append: '-popular-' | append: forloop.index -%}
+          <li class="blko-vm-collection-item" data-vm-reveal="up">
+            <div class="blko-vm-collection-card">
+              {% render 'blko-vm-product-card', product: item, id: card_id, demo: section.settings.demo, reviews_app: section.settings.reviews_app, price_line: true %}
+              <a class="blko-vm-collection-quick" href="{{ item.url }}" data-vm-quick-trigger aria-label="Quick view {{ item.title | escape }}">Quick view</a>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </section>
+  {%- endif -%}
+{%- endcapture -%}
+<section class="blko-vm-results blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Results-{{ section.id }}">
+  <div class="blko-vm-container">
+    <header class="blko-vm-results-head">
+      <h1 class="blko-vm-h1" id="Results-{{ section.id }}" data-vm-reveal="lines">{% if search.performed %}Results for “{{ search.terms | escape }}”{% else %}Search{% endif %}</h1>
+      <form class="blko-vm-results-form" action="{{ routes.search_url }}" method="get" role="search" data-vm-reveal="up">
+        <label for="Query-{{ section.id }}">Search products, articles and pages</label>
+        <div>
+          <input class="blko-vm-input" type="search" id="Query-{{ section.id }}" name="q" value="{{ search.terms | escape }}" required>
+          <input type="hidden" name="options[prefix]" value="last">
+          <button class="blko-vm-button" type="submit">Search</button>
+        </div>
+      </form>
+    </header>
+    {% if search.performed %}
+      <div class="blko-vm-results-summary">
+        <p>{{ search.results_count }} {% if search.results_count == 1 %}result{% else %}results{% endif %} for “{{ search.terms | escape }}”</p>
+        <nav aria-label="Result types" data-vm-reveal="stagger">
+          {% for kind in kinds %}
+            <a href="{{ routes.search_url }}?q={{ query }}&amp;options%5Bprefix%5D=last&amp;type={% if kind == 'all' %}product,article,page{% else %}{{ kind }}{% endif %}"{% if current == kind %} aria-current="page"{% endif %}>{{ labels[forloop.index0] }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+      {% if search.filters.size > 0 or search.sort_options.size > 0 %}
+        <details class="blko-vm-results-filters">
+          <summary>Filter and sort results</summary>
+          <form action="{{ routes.search_url }}" method="get">
+            <input type="hidden" name="q" value="{{ search.terms | escape }}">
+            <input type="hidden" name="type" value="{{ search.types | join: ',' | escape }}">
+            <input type="hidden" name="options[prefix]" value="last">
+            {% for filter in search.filters %}
+              <fieldset>
+                <legend>{{ filter.label | escape }}</legend>
+                {% if filter.type == 'price_range' %}
+                  <label>From <input class="blko-vm-input" name="{{ filter.min_value.param_name }}" type="number" min="0" step="0.01" inputmode="decimal" value="{% if filter.min_value.value %}{{ filter.min_value.value | divided_by: 100.0 }}{% endif %}"></label>
+                  <label>To <input class="blko-vm-input" name="{{ filter.max_value.param_name }}" type="number" min="0" step="0.01" inputmode="decimal" value="{% if filter.max_value.value %}{{ filter.max_value.value | divided_by: 100.0 }}{% endif %}"></label>
+                {% else %}
+                  {% for value in filter.values %}
+                    <label><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}"{% if value.active %} checked{% elsif value.count == 0 %} disabled{% endif %}> {{ value.label | escape }} ({{ value.count }})</label>
+                  {% endfor %}
+                {% endif %}
+              </fieldset>
+            {% endfor %}
+            {% if search.sort_options.size > 0 %}
+              {% assign selected_sort = search.sort_by | default: search.default_sort_by %}
+              <label>Sort by
+                <select class="blko-vm-input" name="sort_by">
+                  {% for option in search.sort_options %}
+                    <option value="{{ option.value | escape }}"{% if option.value == selected_sort %} selected{% endif %}>{{ option.name | escape }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            {% endif %}
+            <button class="blko-vm-button blko-vm-button--outline" type="submit">Apply</button>
+            <a class="blko-vm-link" href="{{ routes.search_url }}?q={{ query }}&amp;type={{ search.types | join: ',' | escape }}&amp;options%5Bprefix%5D=last">Reset filters</a>
+          </form>
+        </details>
+      {% endif %}
+      {% if search.results_count > 0 %}
+        {% paginate search.results by 12 %}
+          <ul class="blko-vm-results-grid" role="list">
+            {% for item in search.results %}
+              {% assign card_id = section.id | append: '-result-' | append: forloop.index %}
+              <li data-vm-reveal="up" class="blko-vm-results-item--{{ item.object_type }}{% if item.object_type == 'product' %} blko-vm-collection-item{% endif %}">
+                {% case item.object_type %}
+                  {% when 'product' %}
+                    <div class="blko-vm-collection-card">
+                      {% render 'blko-vm-product-card', product: item, id: card_id, demo: section.settings.demo, reviews_app: section.settings.reviews_app, price_line: true %}
+                      <a class="blko-vm-collection-quick" href="{{ item.url }}" data-vm-quick-trigger aria-label="Quick view {{ item.title | escape }}">Quick view</a>
+                    </div>
+                  {% when 'article', 'page' %}
+                    <article class="blko-vm-results-entry">
+                      <span class="blko-vm-small">{% if item.object_type == 'article' %}Article{% else %}Page{% endif %}</span>
+                      <h2><a href="{{ item.url }}">{{ item.title | escape }}</a></h2>
+                      <p>{{ item.excerpt_or_content | default: item.content | strip_html | truncatewords: 26 | escape }}</p>
+                    </article>
+                {% endcase %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% if paginate.pages > 1 %}
+            <nav class="blko-vm-results-pages" aria-label="Search results pages">
+              {% if paginate.previous %}<a href="{{ paginate.previous.url }}">Previous</a>{% endif %}
+              <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+              {% if paginate.next %}<a href="{{ paginate.next.url }}">Next</a>{% endif %}
+            </nav>
+          {% endif %}
+        {% endpaginate %}
+      {% else %}
+        <div class="blko-vm-results-empty" data-vm-reveal="up">
+          <h2 class="blko-vm-h3">Nothing matched “{{ search.terms | escape }}”</h2>
+          <p>Check the spelling, try a product name, or use a shorter word.</p>
+          <div class="blko-vm-results-empty-actions">
+            {% if finder != blank %}<a class="blko-vm-button" href="{{ finder }}">Find your shade</a>{% endif %}
+            <a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Browse all products</a>
+          </div>
+        </div>
+        {{ discover }}
+      {% endif %}
+    {% else %}
+      {{ discover }}
+    {% endif %}
+  </div>
+</section>
+{% schema %}
+{
+  "name":"Search 01 - results",
+  "settings":[
+    {"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"porcelain"},
+    {"type":"url","id":"finder_url","label":"Shade finder"},
+    {"type":"text","id":"suggestions","label":"Popular searches","info":"Comma-separated, shown before a search and when nothing matches"},
+    {"type":"checkbox","id":"show_popular","label":"Show popular products when nothing matches","default":true},
+    {"type":"text","id":"popular_title","label":"Popular products heading","default":"Popular right now"},
+    {"type":"collection","id":"popular","label":"Popular products collection","info":"Falls back to all products"},
+    {"type":"checkbox","id":"demo","label":"Use approved demo imagery","default":false},
+    {"type":"checkbox","id":"reviews_app","label":"Show ratings from your reviews app","info":"Stars appear only on products that have review data.","default":true}
+  ],
+  "presets":[{"name":"Search 01 - results"}]
+}
+{% endschema %}

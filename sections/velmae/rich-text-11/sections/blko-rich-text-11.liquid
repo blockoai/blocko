@@ -1,0 +1,251 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .brichtext11[data-tokens="theme"]:not(.blko-theme .brichtext11){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-rich-text-11.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-rich-text-11.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Rich text 11 - Closing band: the Velmae theme section blko-vm-program-band as a library block (vm-port.py, then fixed by hand).
+{%- endcomment -%}
+<div class="brichtext11{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+>{% comment %} Closing dark band for program pages: one line, one action, one quiet link. {% endcomment -%}
+<section class="blko-vm-pp blko-vm-pp-band" aria-labelledby="BandTitle-{{ section.id }}"
+  >{%- assign ribbon_words = section.settings.ribbon | split: ',' -%}
+  {%- if ribbon_words.size > 0 -%}
+    <blko-vm-pp-ribbon class="blko-vm-pp-ribbon" aria-hidden="true"
+      ><div class="blko-vm-pp-ribbon__track" data-ribbon-track
+        ><p class="blko-vm-pp-ribbon__set" data-ribbon-set
+          >{%- for word in ribbon_words -%}<span>{{ word | strip | escape }}</span>{%- endfor -%}
+        </p
+      ></div
+    ></blko-vm-pp-ribbon
+  >{%- endif -%}
+  <div class="blko-vm-container blko-vm-pp-band__inner"
+    ><h2 class="blko-vm-h2" id="BandTitle-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2
+    ><div class="blko-vm-pp-band__side" data-vm-reveal="up"
+      >{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif -%}
+      <div class="blko-vm-pp-band__actions"
+        >{% if section.settings.button_label != blank -%}
+          <a class="blko-vm-button blko-vm-pp-band__button" href="{{ section.settings.button_link | default: routes.account_register_url }}">{{ section.settings.button_label | escape }}</a
+        >{% endif -%}
+        {% if section.settings.link_label != blank and section.settings.link != blank -%}
+          <a class="blko-vm-pp-band__link" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }}</a
+        >{% endif -%}
+      </div
+    ></div
+  ></div
+></section
+></blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Closing band",
+  "settings": [
+    {
+      "type": "text",
+      "id": "ribbon",
+      "label": "Moving line",
+      "info": "Comma separated words that drift slowly across the top. Leave empty to hide."
+    },
+    {
+      "type": "paragraph",
+      "content": "Uses the theme's dark band colour (Design tokens, pop colour 1)."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Know someone who would like this?"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Get started"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "info": "Defaults to account sign-up"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Second link label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Second link"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Closing band",
+      "settings": {
+        "ribbon": "",
+        "heading": "Still between two shades?",
+        "text": "",
+        "button_label": "",
+        "button_link": "",
+        "link_label": "Take the shade finder",
+        "link": ""
+      }
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

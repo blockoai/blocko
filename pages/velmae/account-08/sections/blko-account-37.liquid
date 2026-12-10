@@ -1,0 +1,311 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .baccount37[data-tokens="theme"]:not(.blko-theme .baccount37){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-account-37.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-account-37.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Account 37 - Overview: the Velmae theme section blko-vm-account-main as a library block (vm-port.py, then fixed by hand):
+  profile, last shade ordered with a reorder button, quick links and the order history with a reorder button per line.
+  Signed out (or on a page other than customers/account) it shows a sign-in prompt; the editor adds a hint.
+{%- endcomment -%}
+<div class="baccount37{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+><section class="blko-vm-p7 blko-vm-care blko-vm-p7--account-main blko-vm-scheme-{{ section.settings.scheme }}"
+><div class="blko-vm-container"
+><h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1
+>{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}{% if customer -%}
+    {% assign last_item = nil -%}
+    {% assign last_shade = '' -%}
+    {% for past_order in customer.orders -%}
+      {% for item in past_order.line_items -%}
+        {% capture last_shade %}{% render 'blko-vm-order-shade', item: item %}{% endcapture -%}
+        {% if last_shade != blank -%}
+          {% assign last_item = item -%}
+          {% break -%}
+        {% endif -%}
+      {% endfor -%}
+      {% if last_item %}{% break %}{% endif -%}
+    {% endfor -%}
+    <div class="blko-vm-care-dashboard" data-vm-reveal="stagger"
+      ><section class="blko-vm-care-panel"
+        ><h2 class="blko-vm-h3">{{ 'blko.account_37.profile' | t }}</h2
+        >{% if customer.name != blank %}<p class="blko-vm-care-account-name">{{ customer.name | escape }}</p>{% endif -%}
+        <p class="blko-vm-small">{{ customer.email | escape }}</p
+      ></section
+      ><section class="blko-vm-care-panel"
+        ><h2 class="blko-vm-h3">{{ 'blko.account_37.last_shade' | t }}</h2
+        >{% if last_item -%}
+          <p class="blko-vm-care-shade-label"
+            >{% render 'blko-vm-account-swatch', product: last_item.product, shade: last_shade -%}
+            <span>{{ last_shade | escape }}</span
+          ></p
+          ><p class="blko-vm-small">{{ last_item.product.title | default: last_item.title | escape }}</p
+          >{% if last_item.variant.available and last_item.product.requires_selling_plan == false -%}
+            <form action="{{ routes.cart_add_url }}" method="post" data-vm-cart-add
+              ><input type="hidden" name="id" value="{{ last_item.variant.id }}"
+              ><input type="hidden" name="quantity" value="1"
+              ><button class="blko-vm-button blko-vm-button--outline" type="submit" data-added="{{ 'blko_vm.added' | t | escape }}">{{ 'blko.account_37.reorder_shade' | t }}</button
+              ><span role="status" data-cart-status data-error="{{ 'blko.account_37.reorder_error' | t | escape }}"></span
+            ></form
+          >{% elsif last_item.variant and last_item.variant.available == false -%}
+            <p class="blko-vm-small">{{ 'blko.account_37.unavailable' | t }}</p
+          >{% endif -%}
+        {% else -%}
+          <p class="blko-vm-small">{{ 'blko.account_37.last_shade_empty' | t }}</p
+        >{% endif -%}
+      </section
+      ><nav class="blko-vm-care-panel" aria-label="{{ 'blko.account_37.links_label' | t | escape }}"
+        ><h2 class="blko-vm-h3">{{ 'blko.account_37.links' | t }}</h2
+        ><ul
+          >{% if section.settings.wishlist_link != blank %}<li><a class="blko-vm-link" href="{{ section.settings.wishlist_link }}">{{ 'blko.account_37.wishlist' | t }}</a></li>{% elsif pages.wishlist != blank %}<li><a class="blko-vm-link" href="{{ pages.wishlist.url }}">{{ 'blko.account_37.wishlist' | t }}</a></li>{% endif -%}
+          <li><a class="blko-vm-link" href="{{ routes.account_addresses_url }}">{{ 'blko.account_37.addresses' | t }}</a></li
+          ><li><a class="blko-vm-link" href="{{ routes.account_logout_url }}">{{ 'blko.account_37.sign_out' | t }}</a></li
+        ></ul
+      ></nav
+    ></div
+    ><h2 class="blko-vm-h2">{{ 'blko.account_37.history' | t }}</h2>{% paginate customer.orders by 8 -%}
+<div class="blko-vm-p7-orders" data-vm-reveal="stagger"
+>{% for order in customer.orders -%}
+  <article class="blko-vm-p7-order"
+    ><div class="blko-vm-p7-order-top"><h3>{{ 'blko.account_37.order' | t: name: order.name }}</h3><span>{{ order.created_at | date: '%B %d, %Y' }}</span></div
+    ><p>{{ order.fulfillment_status_label | escape }} / {{ order.total_net_amount | money }}</p
+    ><a class="blko-vm-link" href="{{ order.customer_url }}">{{ 'blko.account_37.details' | t }}</a><ul class="blko-vm-p7-lines"
+>{% for item in order.line_items -%}
+  {% capture shade %}{% render 'blko-vm-order-shade', item: item %}{% endcapture -%}
+  <li
+    >{% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 72, height: 80 }}{% endif -%}
+    <div
+      >{% if item.url != blank %}<a class="blko-vm-link" href="{{ item.url }}">{{ item.title | escape }}</a>{% else %}{{ item.title | escape }}{% endif -%}
+      {% if shade != blank %}<span class="blko-vm-p7-shade">{{ shade | escape }}</span>{% endif -%}
+      <span class="blko-vm-small">{{ 'blko.account_37.quantity' | t: count: item.quantity }}</span
+    ></div
+    >{% if item.variant.available and item.product.requires_selling_plan == false -%}
+      <form action="{{ routes.cart_add_url }}" method="post" data-vm-cart-add
+        ><input type="hidden" name="id" value="{{ item.variant.id }}"
+        ><input type="hidden" name="quantity" value="1"
+        ><button type="submit" data-added="{{ 'blko_vm.added' | t | escape }}" class="blko-vm-button blko-vm-button--outline">{% if shade != blank %}{{ 'blko.account_37.reorder_named' | t: shade: shade }}{% else %}{{ 'blko.account_37.reorder' | t }}{% endif %}</button
+        ><span role="status" data-cart-status data-error="{{ 'blko.account_37.reorder_error' | t | escape }}"></span
+      ></form
+    >{% elsif item.variant and item.variant.available == false -%}
+      <span class="blko-vm-small">{{ 'blko.account_37.unavailable' | t }}</span
+    >{% endif -%}
+  </li
+>{% endfor -%}
+</ul
+  ></article
+>{% else -%}
+<article class="blko-vm-p7-order"
+  ><h3>{{ 'blko.account_37.no_orders' | t }}</h3><p>{{ 'blko.account_37.no_orders_text' | t }}</p
+  >{% assign browse = 'blko.account_37.browse' | t %}{% render 'blko-vm-button', label: browse, url: routes.all_products_collection_url -%}
+</article
+>{% endfor -%}
+</div
+>{% if paginate.pages > 1 %}<nav aria-label="{{ 'blko.account_37.pages_label' | t | escape }}">{{ paginate | default_pagination }}</nav>{% endif -%}
+{% endpaginate %}{% else -%}
+<div class="blko-vm-care-panel" data-vm-reveal="up"
+  ><p>{{ 'blko.account_37.signed_out' | t }}</p
+  ><div class="blko-vm-p7-actions">{% assign sign_in = 'blko.account_37.sign_in' | t %}{% render 'blko-vm-button', label: sign_in, url: routes.account_login_url %}{% if routes.account_register_url != blank %}<a class="blko-vm-link" href="{{ routes.account_register_url }}">{{ 'blko.account_37.register' | t }}</a>{% endif %}</div
+  >{% if request.design_mode %}<p class="blko-vm-small">{{ 'blko.account_37.editor_hint' | t }}</p>{% endif -%}
+</div>{% endif -%}
+</div
+></section
+></blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Account 37 - Overview",
+  "settings": [
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Colour scheme",
+      "options": [
+        {
+          "value": "porcelain",
+          "label": "Porcelain"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "espresso",
+          "label": "Espresso"
+        }
+      ],
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your account"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Find past orders, revisit your shade and manage your delivery details."
+    },
+    {
+      "type": "url",
+      "id": "wishlist_link",
+      "label": "Wishlist page",
+      "info": "Leave blank to use the page with the handle wishlist, if there is one."
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Account 37 - Overview"
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

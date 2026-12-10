@@ -1,0 +1,465 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .breviews57[data-tokens="theme"]:not(.blko-theme .breviews57){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-reviews-57.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-reviews-57.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Reviews 57 - Shade reviews: the Velmae theme section blko-vm-product-reviews as a library block (vm-port.py, then fixed by hand).
+{%- endcomment -%}
+<div class="breviews57{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+>{% comment %}Function source: reviews-56 app-owned reviews shell, redesign layout 04/12. The average and count come only from the standard review metafields. Written reviews come from the reviews app block; without one, the section can list reviews from the product metafield custom.review_list (JSON). FIX3 04/12: the empty state shows only when the count is zero, so it never contradicts the header. R2 04/12: "Write a review" goes only to the merchant's review link or the app block; the contact page fallback is labelled "Tell us how it wore". REVIEWS2 07/12: for the metafield list only (an app block renders its own UI): a thumb of the reviewed shade (variant image, else product image), customer photos from review.photos (list of image URLs) as a strip above the list and thumbs in each review, opening a lightbox; shade and skin type chips, sort, Helpful. Outside product pages: the "Product" setting, else the store's first product.{% endcomment -%}
+{%- liquid
+  if product == blank
+    assign product = section.settings.product
+  endif
+  if product == blank
+    assign product = collections.all.products.first
+  endif
+  assign rating = product.metafields.reviews.rating.value
+  assign count = product.metafields.reviews.rating_count.value | plus: 0
+  assign list = product.metafields.custom.review_list.value
+  assign list_size = 0
+  if section.blocks.size == 0 and list != blank
+    assign list_size = list.size
+  endif
+  assign show = false
+  if product != blank
+    if section.blocks.size > 0 or list_size > 0 or count > 0 or section.settings.show_empty
+      assign show = true
+    endif
+  endif
+  assign page_size = section.settings.page_size | default: 4
+-%}
+{% if show -%}
+  {%- liquid
+    assign review_link = ''
+    assign review_label = section.settings.empty_label
+    if section.settings.empty_link != blank
+      assign review_link = section.settings.empty_link
+    elsif section.blocks.size > 0
+      assign review_link = '#VmReviewsApp-' | append: section.id
+    elsif pages.contact != blank
+      assign review_link = pages.contact.url
+      assign review_label = section.settings.contact_label | default: section.settings.empty_label
+    endif
+    assign scale = rating.scale_max | default: 5 | plus: 0
+    if scale <= 0
+      assign scale = 5
+    endif
+    assign has_shades = false
+    if product.has_only_default_variant == false and product.variants.size > 1
+      assign has_shades = true
+    endif
+  -%}
+  <section id="VmProductReviews" class="blko-vm-pdp-section blko-vm-pdp-reviews blko-vm-scheme-{{ section.settings.scheme | default: 'porcelain' }}" aria-labelledby="VmReviewsTitle-{{ section.id }}"
+    ><div class="blko-vm-pdp-wrap"
+      ><div class="blko-vm-pdp-reviews-head"
+        ><div
+          ><h2 id="VmReviewsTitle-{{ section.id }}" class="blko-vm-pdp-heading" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h2
+          >{% if section.settings.intro != blank %}<p class="blko-vm-pdp-lead">{{ section.settings.intro | escape }}</p>{% endif -%}
+        </div
+        >{% if rating.rating != blank and count > 0 -%}
+          <div class="blko-vm-pdp-reviews-score"
+            ><strong aria-hidden="true">{{ rating.rating | plus: 0 | round: 1 }}</strong
+            ><span>{% render 'blko-vm-rating', product: product, hide_count: true %}<span aria-hidden="true">{% if count == 1 %}{{ 'blko.reviews_57.count_one' | t }}{% else %}{{ 'blko.reviews_57.count_other' | t: count: count }}{% endif %}</span></span
+            >{% if review_link != blank %}<a class="blko-vm-button blko-vm-button--outline" href="{{ review_link }}">{{ review_label | escape }}</a>{% endif -%}
+          </div
+        >{% endif -%}
+      </div
+      >{% if section.blocks.size > 0 -%}
+        {% for block in section.blocks %}<div class="blko-vm-pdp-reviews-app"{% if forloop.first %} id="VmReviewsApp-{{ section.id }}"{% endif %} data-app-on {{ block.shopify_attributes }}>{% render block %}</div>{% endfor -%}
+      {% elsif list_size > 0 -%}
+        {%- liquid
+          assign shade_values = ''
+          assign skin_values = ''
+          assign has_photos = false
+          for review in list
+            if has_shades and review.shade != blank
+              assign shade_values = shade_values | append: review.shade | append: '|'
+            endif
+            if review.skin != blank
+              assign skin_values = skin_values | append: review.skin | append: '|'
+            endif
+            if review.photos != blank
+              assign has_photos = true
+            endif
+          endfor
+          assign shade_values = shade_values | split: '|' | uniq | sort_natural
+          assign skin_values = skin_values | split: '|' | uniq | sort_natural
+        -%}
+        <blko-vm-reviews data-page-size="{{ page_size }}" data-t-showing="{{ 'blko.reviews_57.showing' | t | escape }}" data-t-none="{{ 'blko.reviews_57.none' | t | escape }}" data-t-photo-from="{{ 'blko.reviews_57.photo_from' | t | escape }}" data-t-pos="{{ 'blko.reviews_57.position' | t | escape }}"
+          >{%- if has_photos -%}
+            <ul class="blko-vm-reviews-strip" role="list" aria-label="{{ 'blko.reviews_57.customer_photos' | t }}"
+              >{%- for review in list -%}
+                {%- assign r = forloop.index -%}
+                {%- for photo in review.photos limit: 3 -%}
+                  <li><button type="button" class="blko-vm-reviews-photo" data-review-open="{{ r }}-{{ forloop.index }}" aria-label="{{ 'blko.reviews_57.photo_from' | t: name: review.name }}"><img src="{{ photo | escape }}" alt="" width="160" height="200" loading="lazy"></button></li
+                >{%- endfor -%}
+              {%- endfor -%}
+            </ul
+          >{%- endif -%}
+          <div class="blko-vm-reviews-tools"
+            >{%- if shade_values.size > 1 or skin_values.size > 1 -%}
+              <div class="blko-vm-reviews-filters"
+                >{%- if shade_values.size > 1 -%}
+                  <div class="blko-vm-reviews-chips" role="group" aria-label="{{ 'blko.reviews_57.filter_shade' | t }}"
+                    ><span class="blko-vm-reviews-chips-label" aria-hidden="true">{{ 'blko.reviews_57.shade' | t }}</span
+                    >{%- for value in shade_values -%}<button type="button" class="blko-vm-reviews-chip" data-review-filter="shade" data-value="{{ value | escape }}" aria-pressed="false">{{ value | escape }}</button>{%- endfor -%}
+                  </div
+                >{%- endif -%}
+                {%- if skin_values.size > 1 -%}
+                  <div class="blko-vm-reviews-chips" role="group" aria-label="{{ 'blko.reviews_57.filter_skin' | t }}"
+                    ><span class="blko-vm-reviews-chips-label" aria-hidden="true">{{ 'blko.reviews_57.skin_type' | t }}</span
+                    >{%- for value in skin_values -%}<button type="button" class="blko-vm-reviews-chip" data-review-filter="skin" data-value="{{ value | escape }}" aria-pressed="false">{{ value | escape }}</button>{%- endfor -%}
+                  </div
+                >{%- endif -%}
+              </div
+            >{%- endif -%}
+            <label class="blko-vm-reviews-sort"
+              ><span>{{ 'blko.reviews_57.sort' | t }}</span
+              ><select data-review-sort
+                ><option value="recent">{{ 'blko.reviews_57.recent' | t }}</option
+                ><option value="highest">{{ 'blko.reviews_57.highest' | t }}</option
+                ><option value="lowest">{{ 'blko.reviews_57.lowest' | t }}</option
+                ><option value="photos">{{ 'blko.reviews_57.with_photos' | t }}</option
+              ></select
+            ></label
+          ></div
+          ><ol class="blko-vm-pdp-review-list" role="list" data-vm-reveal="settle"
+            >{% for review in list -%}
+              {%- liquid
+                assign r = forloop.index
+                assign stars = review.rating | plus: 0
+                assign review_scale = review.scale_max | default: scale | plus: 0
+                if review_scale <= 0
+                  assign review_scale = scale
+                endif
+                assign fill = stars | times: 100.0 | divided_by: review_scale | round: 1
+                assign has_worn = false
+                assign thumb = product.featured_image
+                if thumb == blank
+                  assign thumb = product.media.first.preview_image
+                endif
+                if has_shades and review.shade != blank
+                  assign worn = product.variants | where: 'title', review.shade | first
+                  if worn
+                    assign has_worn = true
+                    if worn.featured_image != blank
+                      assign thumb = worn.featured_image
+                    endif
+                  endif
+                endif
+                assign helpful = review.helpful | plus: 0
+              -%}
+              <li class="blko-vm-pdp-review" data-review="{{ r }}" data-rating="{{ stars }}" data-date="{{ review.date | escape }}" data-shade="{% if has_shades %}{{ review.shade | escape }}{% endif %}" data-skin="{{ review.skin | escape }}"{% if forloop.index > page_size %} data-later{% endif %}><div
+                 class="blko-vm-pdp-review-who"
+                  ><p class="blko-vm-pdp-review-name">{{ review.name | escape }}</p
+                  ><div class="blko-vm-reviews-worn"
+                    >{%- if thumb != blank -%}
+                      {{ thumb | image_url: width: 120 | image_tag: width: 48, height: 60, loading: 'lazy', alt: '', class: 'blko-vm-reviews-thumb' -}}
+                    {%- endif -%}
+                    <dl
+                      >{% if has_worn %}<div><dt>{{ 'blko.reviews_57.shade_worn' | t }}</dt><dd>{{ review.shade | escape }}</dd></div>{% elsif has_shades == false %}<div><dt>{{ 'blko.reviews_57.reviewing' | t }}</dt><dd>{{ product.title | escape }}</dd></div>{% endif -%}
+                      {% if review.skin != blank %}<div><dt>{{ 'blko.reviews_57.skin_type' | t }}</dt><dd>{{ review.skin | escape }}</dd></div>{% endif -%}
+                    </dl
+                  ></div
+                ></div
+                ><div class="blko-vm-pdp-review-body"
+                  ><p class="blko-vm-pdp-review-meta"
+                    ><span class="blko-vm-stars" style="--vm-stars: {{ fill }}%" aria-hidden="true"></span
+                    ><span class="blko-vm-visually-hidden">{{ 'blko.reviews_57.rated' | t: stars: stars, max: review_scale }}</span
+                    >{% if review.date != blank %}<time datetime="{{ review.date | escape }}">{{ review.date | date: '%-d %b %Y' }}</time>{% endif -%}
+                  </p
+                  >{% if review.title != blank %}<h3>{{ review.title | escape }}</h3>{% endif -%}
+                  <p class="blko-vm-reviews-text">{{ review.body | escape }}</p
+                  >{%- if review.photos != blank -%}
+                    <ul class="blko-vm-reviews-photos" role="list"
+                      >{%- for photo in review.photos limit: 3 -%}
+                        <li><button type="button" class="blko-vm-reviews-photo" data-review-open="{{ r }}-{{ forloop.index }}" aria-label="{{ 'blko.reviews_57.open_photo' | t: index: forloop.index, name: review.name }}"><img src="{{ photo | escape }}" alt="" width="72" height="90" loading="lazy" data-review-photo="{{ r }}-{{ forloop.index }}"></button></li
+                      >{%- endfor -%}
+                    </ul
+                  >{%- endif -%}
+                  <p class="blko-vm-reviews-helpful"><button type="button" data-review-helpful data-count="{{ helpful }}" aria-pressed="false"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M6.5 9 9.6 3.4a1.6 1.6 0 0 1 2.9 1.1L12 8h3.6a1.7 1.7 0 0 1 1.7 2l-1 5.2a2 2 0 0 1-2 1.6H6.5zM6.5 9H3.5v7.8h3"/></svg>{{ 'blko.reviews_57.helpful' | t }}<span data-helpful-count>{% if helpful > 0 %}{{ helpful }}{% endif %}</span></button></p
+                ></div
+              ></li
+            >{% endfor -%}
+          </ol
+          ><div class="blko-vm-reviews-none" data-review-none hidden
+            ><p>{{ 'blko.reviews_57.none' | t }}</p
+            ><button type="button" class="blko-vm-button blko-vm-button--outline" data-review-clear>{{ 'blko.reviews_57.clear' | t }}</button
+          ></div
+          ><p class="blko-vm-pdp-review-more" data-review-more-row{% if list_size <= page_size %} hidden{% endif %}><span
+             role="status" data-review-status>{{ 'blko.reviews_57.showing' | t: shown: page_size, total: list_size }}</span
+            ><button class="blko-vm-button blko-vm-button--outline" type="button" data-review-more>{{ 'blko.reviews_57.more' | t }}</button
+          ></p
+          ><dialog class="blko-vm-reviews-lightbox" aria-label="{{ 'blko.reviews_57.customer_photo' | t }}" data-review-lightbox
+            ><figure
+              ><img alt="" width="800" height="1000" data-lightbox-img
+              ><figcaption><strong data-lightbox-name></strong><span class="blko-vm-stars" aria-hidden="true" data-lightbox-stars></span><span data-lightbox-title></span></figcaption
+            ></figure
+            ><div class="blko-vm-reviews-lightbox-nav"
+              ><button type="button" data-lightbox-prev aria-label="{{ 'blko.reviews_57.previous_photo' | t }}"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button
+              ><span data-lightbox-pos></span
+              ><button type="button" data-lightbox-next aria-label="{{ 'blko.reviews_57.next_photo' | t }}"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button
+            ></div
+            ><button type="button" class="blko-vm-reviews-lightbox-close" data-lightbox-close aria-label="{{ 'blko.reviews_57.close' | t }}"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button
+          ></dialog
+        ></blko-vm-reviews
+      >{% elsif count == 0 -%}
+        <div class="blko-vm-pdp-reviews-empty" data-vm-reveal="settle"
+          ><div
+            ><h3>{{ 'blko.reviews_57.empty_heading' | t }}</h3
+            ><p>{{ section.settings.empty_text | escape }}</p
+          ></div
+          >{% if review_link != blank %}<a class="blko-vm-button blko-vm-button--outline" href="{{ review_link }}">{{ review_label | escape }}</a>{% endif -%}
+        </div
+      >{% endif -%}
+    </div
+  ></section
+>{% endif -%}
+</blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Shade reviews",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "Used outside product pages. Leave blank to use the first product of the store."
+    },
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Colour scheme",
+      "options": [
+        {
+          "value": "porcelain",
+          "label": "Porcelain"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "espresso",
+          "label": "Espresso"
+        }
+      ],
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Reviews"
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Intro"
+    },
+    {
+      "type": "range",
+      "id": "page_size",
+      "label": "Reviews before Load more",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4,
+      "info": "For reviews listed from the product metafield custom.review_list. A reviews app block uses its own list."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_empty",
+      "label": "Show an empty state without a reviews app",
+      "default": true,
+      "info": "Only shown when the product has no reviews."
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty state text",
+      "default": "Tried it? Tell us what you think."
+    },
+    {
+      "type": "text",
+      "id": "empty_label",
+      "label": "Write a review button",
+      "default": "Write a review"
+    },
+    {
+      "type": "url",
+      "id": "empty_link",
+      "label": "Write a review link",
+      "info": "Your reviews app's form. Without it, the button goes to the app block, or to the contact page with the label below."
+    },
+    {
+      "type": "text",
+      "id": "contact_label",
+      "label": "Contact page button",
+      "default": "Share your feedback"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shade reviews"
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

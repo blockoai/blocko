@@ -1,0 +1,54 @@
+/* Header: logo centred, tools right, category row below (V3 alignment, 04/12). Sentence case, normal tracking. */
+.blko-vm-header { border-block-end: 1px solid var(--color-border); font-size: 14px; letter-spacing: 0; }
+.blko-vm-header a { color: inherit; text-decoration: none; }
+.blko-vm-header-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; min-height: 68px; }
+.blko-vm-header-start { display: flex; align-items: center; }
+.blko-vm-header-brand { display: inline-flex; width: max-content; align-items: center; min-height: 44px; }
+.blko-vm-header-logo { display: block; width: 108px; height: auto; }
+/* P2B 07/12: the fixed width is for the bundled demo artwork only. Text sizes to its content; an image uses Logo width. */
+.blko-vm-header-logo:is(.blko-vm-logo-text, .blko-vm-logo-img) { width: auto; text-align: center; }
+.blko-vm-header-logo.blko-vm-logo-text { max-width: min(36vw, 360px); }
+.blko-vm-header-logo.blko-vm-logo-img { width: var(--blko-vm-logo-w, 140px); max-width: min(36vw, 320px); }
+.blko-vm-header-tools { display: flex; align-items: center; justify-content: end; gap: 4px; }
+.blko-vm-header-tools a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 44px; min-height: 44px; padding-inline: 8px; box-sizing: border-box;
+}
+.blko-vm-header-tools a:hover .blko-vm-icon { opacity: .7; }
+/* Bag count (07/12, Lines §4): plain small text beside the icon, no box, so the header has no dark outline. The link's aria-label carries the count. */
+.blko-vm-header-count {
+  display: inline-block; min-inline-size: 1ch;
+  font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; text-align: start;
+}
+.blko-vm-header-nav ul {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin-block: 0; padding: 0 0 8px; list-style: none;
+}
+.blko-vm-header-nav a {
+  display: inline-flex; align-items: center; min-height: 40px; padding-inline: 4px;
+  font-weight: 500; white-space: nowrap;
+  text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 6px;
+  transition: text-decoration-color var(--blko-vm-micro) ease-out;
+}
+.blko-vm-header-nav a:is(:hover, [aria-expanded="true"], [aria-current="page"]) { text-decoration-color: currentColor; }
+@media (max-width: 1100px) {
+  .blko-vm-header-nav ul { justify-content: start; gap: 4px 20px; }
+}
+@media (max-width: 880px) {
+  .blko-vm-header-top { min-height: 60px; gap: 4px; }
+  .blko-vm-header-logo { width: 88px; }
+  /* Centre column between the tools (2 x 44px + count) on each side: keep the wordmark inside it. */
+  .blko-vm-header-logo.blko-vm-logo-text { max-width: max(112px, calc(100vw - 252px)); }
+  .blko-vm-header-logo.blko-vm-logo-img { width: min(var(--blko-vm-logo-w, 140px), 112px); max-width: max(112px, calc(100vw - 252px)); }
+  .blko-vm-header-tools .blko-vm-header-desktop { display: none; }
+  .blko-vm-header-nav { border-block-start: 1px solid var(--color-border); }
+  .blko-vm-header-nav ul {
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    width: 100%; padding-inline: max(var(--blko-vm-margin), 16px); padding-block-end: 0; box-sizing: border-box;
+    scroll-padding-inline: 16px;
+  }
+  .blko-vm-header-nav ul::-webkit-scrollbar { display: none; }
+}
+
+/* Static header like the reference (P2B 04/12): it scrolls away with the page and never covers section tops. */
+[data-vm-header] { position: relative; z-index: 40; background: var(--color-background); }

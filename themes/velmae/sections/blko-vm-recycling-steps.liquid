@@ -1,0 +1,45 @@
+{{ 'blko-vm-recycling.css' | asset_url | stylesheet_tag }}
+{%- assign scheme = section.settings.color_scheme.id | default: 'porcelain' -%}
+{% if section.blocks.size > 0 %}
+<section class="blko-vm-recycling-steps blko-vm-scheme-{{ scheme }}" aria-labelledby="VmRecycleSteps-{{ section.id }}">
+  <div class="blko-vm-container">
+    <header class="blko-vm-recycling-steps__head" data-vm-reveal="up">
+      <h2 id="VmRecycleSteps-{{ section.id }}" class="blko-vm-h2">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<div class="blko-vm-recycling-steps__intro">{{ section.settings.text }}</div>{% endif %}
+    </header>
+    <ol class="blko-vm-recycling-steps__list" role="list">
+      {% for block in section.blocks %}
+        <li class="blko-vm-recycling-step" data-vm-reveal="blur" style="--vm-i: {{ forloop.index0 | times: 2 }}" {{ block.shopify_attributes }}>
+          <span class="blko-vm-recycling-step__no" aria-hidden="true">{{ forloop.index }}</span>
+          <h3 class="blko-vm-recycling-step__title">{{ block.settings.title | escape }}</h3>
+          {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Recycling steps",
+  "class": "blko-vm-recycling-section",
+  "max_blocks": 5,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Before it goes in the bin" },
+    { "type": "richtext", "id": "text", "label": "Introduction" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Step", "default": "Step" },
+        { "type": "textarea", "id": "text", "label": "Detail" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Recycling steps" }]
+}
+{% endschema %}

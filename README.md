@@ -52,10 +52,16 @@ Without the plugin: every item in the live catalog (https://blocko.ai/browse/) a
 - `tress`: HTML demo only (126 sections/blocks, 39 pages; port to Liquid with the agent prompts in `catalog.json`) (see `catalog.json`). Demo: `demo/tress/`.
 - `twist`: 215 sections/blocks as Liquid, 10 gaps (see `catalog.json`). Demo: `demo/twist/`.
 - `veil`: 205 sections/blocks as Liquid, 10 gaps (see `catalog.json`). Demo: `demo/veil/`.
+- `velmae`: Velmae (beauty): complete Liquid theme, 94 sections/blocks in `sections/velmae/`, 33 page templates in `pages/velmae/`. Preview: https://blocko.ai/themes/velmae/
 
 Each theme lives in `themes/<theme>/` and is a complete OS2 theme folder (layout, templates, sections, blocks, snippets,
 assets, config, locales). Sections that are not yet available as Liquid are listed as gaps in `catalog.json`
 (`targets.shopify`); nothing is faked or silently dropped.
+
+## Sample products
+
+A new store with no products can add a sample catalogue to preview every page: `seed/README.md` (steps, rules,
+one-step removal) and `seed/<industry>.json`. Everything is tagged `blocko-demo`; only for stores that are not open yet.
 
 ## Install a full theme
 

@@ -1,0 +1,330 @@
+{{ 'blko-vm-shades-guide.css' | asset_url | stylesheet_tag }}
+{% comment %}Formula cards use shared shade selection and the featured-products-15 cart flow. Selfie match is app-owned, following shade-finder-06.{% endcomment %}
+{%- liquid
+  assign tint = section.settings.tint | default: all_products['second-skin-tint']
+  assign concealer = section.settings.concealer.first | default: all_products['soft-cover-concealer']
+  if tint == blank
+    for candidate in collections.all.products
+      if candidate.options.first == 'Shade' and candidate.available
+        assign tint = candidate
+        break
+      endif
+    endfor
+  endif
+  if concealer.id == tint.id
+    assign concealer = nil
+  endif
+-%}
+<section class="blko-vm-shades-guide blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-label="Shade guide">
+  <div class="blko-vm-container">
+    {% assign swatch_lines = settings.shade_colors | newline_to_br | split: '<br />' %}
+    <div class="blko-vm-shades-wall" id="shade-wall">
+      {% if tint != blank and tint.options.first == 'Shade' %}
+        <div class="blko-vm-shades-wall__head" data-vm-reveal="up">
+          <h2 class="blko-vm-h2">Every {{ tint.title | downcase | escape }} shade</h2>
+          <p>Named by depth, then undertone. Open a shade to see it on skin.</p>
+        </div>
+        <fieldset class="blko-vm-shades-filter">
+          <legend class="blko-vm-visually-hidden">Filter shades by depth</legend>
+          {% assign filters = 'all,light,medium,deep' | split: ',' %}
+          {% for filter in filters %}
+            <label><input type="radio" name="depth-{{ section.id }}" value="{{ filter }}"{% if forloop.first %} checked{% endif %}><span>{% if filter == 'all' %}All shades{% else %}{{ filter | capitalize }}{% endif %}</span></label>
+          {% endfor %}
+        </fieldset>
+        <ul class="blko-vm-shades-bottles" role="list" data-vm-reveal="stagger">
+          {% for variant in tint.variants %}
+            {% assign name = variant.option1 | downcase %}
+            {% assign shade_depth = 'medium' %}
+            {% if name contains 'deep' or name contains 'tan' %}{% assign shade_depth = 'deep' %}{% elsif name contains 'fair' or name contains 'light' %}{% assign shade_depth = 'light' %}{% endif %}
+            {% assign swatch = nil %}
+            {% for line in swatch_lines %}
+              {% assign pair = line | split: '=' %}
+              {% assign label = pair.first | strip | downcase %}
+              {% if pair.size == 2 and label == name %}{% assign swatch = pair.last | strip %}{% break %}{% endif %}
+            {% endfor %}
+            {% capture bottle %}{% render 'blko-vm-variant-image', product: tint, variant: variant, demo: section.settings.demo, width: 480 %}{% endcapture %}
+            {% assign bottle = bottle | strip %}
+            {% assign number = variant.option1 | split: ' ' | first %}
+            {% assign words = variant.option1 | remove_first: number | strip %}
+            <li data-depth="{{ shade_depth }}">
+              <a href="{{ tint.url }}?variant={{ variant.id }}" class="blko-vm-shades-bottle{% unless variant.available %} is-sold-out{% endunless %}">
+                <span class="blko-vm-shades-bottle__media">
+                  {% if bottle != blank %}<img src="{{ bottle | escape }}" alt="" width="480" height="480" loading="lazy">{% endif %}
+                </span>
+                <span class="blko-vm-shades-bottle__name">
+                  {% if swatch != blank %}<span class="blko-vm-shades-dot" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>{% endif %}
+                  <span><strong>{{ number | escape }}</strong> {{ words | escape }}</span>
+                </span>
+                {% unless variant.available %}<span class="blko-vm-shades-bottle__note">Sold out</span>{% endunless %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <h2 class="blko-vm-h2" data-vm-reveal="up">Browse complexion</h2>
+        <p>Explore the store for available shades.</p>
+        <a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Shop available products</a>
+      {% endif %}
+    </div>
+    {% if tint != blank or concealer != blank %}
+    <h2 class="blko-vm-h2" data-vm-reveal="up">Choose your formula</h2>
+    <div class="blko-vm-shades-formulas" data-vm-reveal="stagger">
+      {% for formula in (1..2) %}
+        {% if formula == 1 %}{% assign matched_product = tint %}{% else %}{% assign matched_product = concealer %}{% endif %}
+        {% if matched_product != blank %}
+          {% assign card_id = section.id | append: '-shade-' | append: formula %}
+          {% if formula == 1 %}
+            {% assign skin_image = section.settings.tint_skin_image %}
+            {% assign card_demo = section.settings.demo %}
+          {% else %}
+            {% assign skin_image = section.settings.concealer_skin_image %}
+            {% assign card_demo = false %}
+          {% endif %}
+          {% render 'blko-vm-product-card', product: matched_product, id: card_id, skin_image: skin_image, demo: card_demo, compact: true %}
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div id="shade-comparison" class="blko-vm-shades-comparison">
+      <h2 class="blko-vm-h2" data-vm-reveal="up">Tint and concealer, depth by depth</h2>
+      <p class="blko-vm-shades-lede">Same depth group, two formulas. Start here if you already wear one of them.</p>
+      {% if tint == blank and concealer == blank %}
+        <p>Shade options will appear here when they’re available.</p>
+      {% else %}
+        {% assign depths = 'light,medium,deep' | split: ',' %}
+        <div class="blko-vm-shades-depths" data-vm-reveal="stagger">
+          {% for depth in depths %}
+            <section>
+              <h3 class="blko-vm-h3">{{ depth | capitalize }}</h3>
+              <div class="blko-vm-shades-pair">
+                {% for formula in (1..2) %}
+                  {% if formula == 1 %}{% assign product = tint %}{% else %}{% assign product = concealer %}{% endif %}
+                  {% if product != blank and product.options.first == 'Shade' %}
+                    <div>
+                      <p>{{ product.title | escape }}</p>
+                      <ul role="list">
+                        {% assign found = false %}
+                        {% for variant in product.variants %}
+                          {% assign name = variant.option1 | downcase %}
+                          {% assign shade_depth = '' %}
+                          {% if name contains 'deep' or name contains 'tan' %}
+                            {% assign shade_depth = 'deep' %}
+                          {% elsif name contains 'fair' or name contains 'light' %}
+                            {% assign shade_depth = 'light' %}
+                          {% elsif name contains 'medium' %}
+                            {% assign shade_depth = 'medium' %}
+                          {% endif %}
+                          {% if shade_depth == depth %}
+                            {% assign found = true %}
+                            {% assign swatch = nil %}
+                            {% for line in swatch_lines %}
+                              {% assign pair = line | split: '=' %}
+                              {% assign label = pair.first | strip | downcase %}
+                              {% if pair.size == 2 and label == name %}{% assign swatch = pair.last | strip %}{% break %}{% endif %}
+                            {% endfor %}
+                            <li>{% if swatch != blank %}<span class="blko-vm-shades-dot" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>{% endif %}<a class="blko-vm-link" href="{{ product.url }}?variant={{ variant.id }}">{{ variant.option1 | escape }}</a>{% unless variant.available %} <span class="blko-vm-small">(sold out)</span>{% endunless %}</li>
+                          {% endif %}
+                        {% endfor %}
+                        {% unless found %}<li>See <a class="blko-vm-link" href="{{ product.url }}">all shades</a></li>{% endunless %}
+                      </ul>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {% assign conversions = section.blocks | where: 'type', 'conversion' %}
+    {% assign valid_conversions = false %}
+    {% for block in conversions %}
+      {% if block.settings.current != blank and block.settings.match != blank %}
+        {% assign valid_conversions = true %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    {% if valid_conversions %}
+      <details class="blko-vm-shades-converter">
+        <summary>Match my current shade</summary>
+        <table>
+          <caption>Compare your current shade with our closest option.</caption>
+          <thead><tr><th scope="col">Your current shade</th><th scope="col">Try this shade</th></tr></thead>
+          <tbody>
+            {% for block in conversions %}
+              {% if block.settings.current != blank and block.settings.match != blank %}
+                <tr {{ block.shopify_attributes }}><th scope="row">{{ block.settings.current | escape }}</th>
+                  <td>{% if block.settings.url != blank %}<a class="blko-vm-link" href="{{ block.settings.url }}">{% endif %}{{ block.settings.match | escape }}{% if block.settings.url != blank %}</a>{% endif %}</td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+    {% endif %}
+    {% assign services = section.blocks | where: 'type', 'service' %}
+    {% assign integrations = section.blocks | where: 'type', '@app' %}
+    {% if services.size > 0 or integrations.size > 0 or shop.shipping_policy != blank or shop.refund_policy != blank %}
+      <div class="blko-vm-shades-services" data-vm-reveal="stagger">
+        {% for block in services %}
+          {% if block.settings.title != blank and block.settings.body != blank %}
+            <article {{ block.shopify_attributes }}>
+              <h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3>
+              {{ block.settings.body }}
+              {% if block.settings.url != blank %}<a class="blko-vm-link" href="{{ block.settings.url }}">Read {{ block.settings.title | downcase | escape }} details</a>{% endif %}
+            </article>
+          {% endif %}
+        {% endfor %}
+        {% if services.size == 0 %}
+          {% if shop.refund_policy != blank %}<article><h3 class="blko-vm-h3">Returns</h3><a class="blko-vm-link" href="{{ shop.refund_policy.url }}">Read our returns policy</a></article>{% endif %}
+          {% if shop.shipping_policy != blank %}<article><h3 class="blko-vm-h3">Shipping</h3><a class="blko-vm-link" href="{{ shop.shipping_policy.url }}">Read our shipping policy</a></article>{% endif %}
+        {% endif %}
+        {% for block in integrations %}
+          <article>{% render block %}</article>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% assign questions = section.blocks | where: 'type', 'faq' %}
+    {% if questions.size > 0 %}
+      <div class="blko-vm-p6-faq">
+      <h2 class="blko-vm-h2" data-vm-reveal="up">Shade questions</h2>
+      <div data-vm-reveal="stagger">
+        {% for block in section.blocks %}
+          {% if block.type == 'faq' and block.settings.question != blank and block.settings.answer != blank %}
+            <details data-vm-accordion {{ block.shopify_attributes }}>
+              <summary>{{ block.settings.question | escape }}</summary>
+              <div>{{ block.settings.answer }}</div>
+            </details>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Shade guide and services",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "product",
+      "id": "tint",
+      "label": "Skin tint"
+    },
+    {
+      "type": "product_list",
+      "id": "concealer",
+      "label": "Concealer",
+      "limit": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use approved demo imagery",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "tint_skin_image",
+      "label": "Tint on skin"
+    },
+    {
+      "type": "image_picker",
+      "id": "concealer_skin_image",
+      "label": "Concealer on skin"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shade guide and services",
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Can I compare tint and concealer at the same depth?",
+            "answer": "<p>Start in the same depth group. Compare the shade names for each formula, then open a shade to see how it looks.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Where can I see which shades are available?",
+            "answer": "<p>Open the shade picker on a formula card or choose a shade in the comparison. Sold-out shades are marked.</p>"
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "conversion",
+      "name": "Shade conversion",
+      "settings": [
+        {
+          "type": "text",
+          "id": "current",
+          "label": "Current shade"
+        },
+        {
+          "type": "text",
+          "id": "match",
+          "label": "Suggested shade"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Shade link"
+        }
+      ]
+    },
+    {
+      "type": "service",
+      "name": "Service",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Details"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Policy link"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

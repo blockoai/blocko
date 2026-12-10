@@ -1,0 +1,86 @@
+{% liquid
+  assign quotes = section.blocks | where: 'type', 'quote'
+  assign logos = section.blocks | where: 'type', 'logo'
+  assign about = section.settings.about_url | default: pages['about'].url
+%}
+{% capture quote_items %}
+  {% for quote in quotes %}
+    {% if quote.settings.text != blank %}
+      <figure class="blko-vm-home-press-quote" data-press-quote {{ quote.shopify_attributes }}>
+        <blockquote><p>“{{ quote.settings.text | escape }}”</p></blockquote>
+        {% if quote.settings.attribution != blank %}<figcaption>{{ quote.settings.attribution | escape }}</figcaption>{% endif %}
+      </figure>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign quote_items = quote_items | strip %}
+{% capture logo_items %}
+  {% for logo in logos %}
+    {% if logo.settings.image != blank %}
+      {% assign logo_alt = logo.settings.name | default: logo.settings.image.alt %}
+      <li {{ logo.shopify_attributes }}>{{ logo.settings.image | image_url: width: 360 | image_tag: widths: '120, 240, 360', sizes: '(max-width: 749px) 96px, 160px', loading: 'lazy', alt: logo_alt }}</li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign logo_items = logo_items | strip %}
+{% if quote_items != blank or section.settings.statement_heading != blank %}
+  {{ 'blko-vm-home-press.css' | asset_url | stylesheet_tag }}
+  <div class="blko-vm-home-press blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+    {% if quote_items != blank %}
+      <script src="{{ 'blko-vm-home-press.js' | asset_url }}" type="module"></script>
+      <div class="blko-vm-home-press-wrap">
+        <blko-vm-home-press-band class="blko-vm-home-press-band blko-vm-scheme-{{ section.settings.quote_scheme.id | default: 'espresso' }}" data-vm-reveal="up">
+          <div class="blko-vm-home-press-quotes" aria-live="polite">{{ quote_items }}</div>
+          {% if logo_items != blank %}<ul class="blko-vm-home-press-logos" role="list" aria-label="As featured in">{{ logo_items }}</ul>{% endif %}
+        </blko-vm-home-press-band>
+      </div>
+    {% endif %}
+    {% if section.settings.statement_heading != blank %}
+      <section class="blko-vm-home-press-statement blko-vm-scheme-{{ section.settings.statement_scheme.id | default: 'sand' }}" aria-labelledby="Statement-{{ section.id }}">
+        <div class="blko-vm-container" data-vm-reveal="up">
+          <h2 id="Statement-{{ section.id }}">{{ section.settings.statement_heading | escape }}</h2>
+          {% if section.settings.statement_body != blank %}<p>{{ section.settings.statement_body | escape | newline_to_br }}</p>{% endif %}
+          {% if about != blank and section.settings.statement_label != blank %}<a class="blko-vm-home-press-button" href="{{ about }}">{{ section.settings.statement_label | escape }}</a>{% endif %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home press and statement",
+  "enabled_on": { "templates": ["index"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "header", "content": "Press band" },
+    { "type": "paragraph", "content": "Add quote blocks from real press coverage. The band stays hidden until a quote is filled in." },
+    { "type": "color_scheme", "id": "quote_scheme", "label": "Band color scheme", "default": "espresso" },
+    { "type": "header", "content": "Brand statement" },
+    { "type": "text", "id": "statement_heading", "label": "Heading" },
+    { "type": "textarea", "id": "statement_body", "label": "Text" },
+    { "type": "text", "id": "statement_label", "label": "Button label", "default": "Learn more" },
+    { "type": "url", "id": "about_url", "label": "Button link", "info": "Defaults to the About page." },
+    { "type": "color_scheme", "id": "statement_scheme", "label": "Statement color scheme", "default": "sand" }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Press quote",
+      "settings": [
+        { "type": "textarea", "id": "text", "label": "Quote" },
+        { "type": "text", "id": "attribution", "label": "Publication" }
+      ]
+    },
+    {
+      "type": "logo",
+      "name": "Press logo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Logo" },
+        { "type": "text", "id": "name", "label": "Publication name" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Home press and statement" }]
+}
+{% endschema %}

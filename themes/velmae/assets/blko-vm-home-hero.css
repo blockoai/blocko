@@ -1,0 +1,64 @@
+/* Campaign hero: a nearly full-bleed rounded photo frame with the heading top left. */
+.blko-vm-home-hero { --blko-vm-frame-gutter: clamp(12px, 1.25vw, 24px); padding: var(--blko-vm-frame-gutter) var(--blko-vm-frame-gutter) 0; background: var(--color-background); color: var(--color-text); }
+.blko-vm-home-hero-frame {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: clamp(520px, 49vw, 940px);
+  border-radius: var(--blko-vm-radius-image, 8px);
+  background: var(--color-bg-alt);
+}
+.blko-vm-home-hero-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.blko-vm-home-hero-drift { position: absolute; inset: -24px 0; display: block; }
+.blko-vm-home-hero-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 62%; }
+.blko-vm-home-hero-copy {
+  position: relative; display: grid; justify-items: start; gap: 18px;
+  max-width: min(560px, 46%);
+  padding: clamp(28px, 3.2vw, 56px) clamp(24px, 3.2vw, 56px);
+}
+.blko-vm-home-hero--dark .blko-vm-home-hero-copy { color: var(--color-text); }
+.blko-vm-home-hero--light .blko-vm-home-hero-copy { color: var(--color-card); }
+.blko-vm-home-hero-title { margin: 0; max-width: 12ch; font: 400 clamp(48px, 5.4vw, 88px)/.98 var(--blko-vm-font-heading); letter-spacing: -.015em; text-wrap: balance; }
+.blko-vm-home-hero-copy p { margin: 0; max-width: 34ch; font-size: calc(18px * var(--blko-vm-type-scale, 1)); line-height: 1.45; }
+.blko-vm-home-hero-actions { margin-top: 8px; }
+.blko-vm-home-hero-button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px;
+  border: 1px solid currentColor; border-radius: 0; color: inherit; text-decoration: none; font: 500 15px/1 var(--blko-vm-font-body);
+  transition: background-color var(--blko-vm-micro, 160ms) ease-out, color var(--blko-vm-micro, 160ms) ease-out;
+}
+.blko-vm-home-hero--dark .blko-vm-home-hero-button:hover { background: var(--color-text); color: var(--color-background); }
+.blko-vm-home-hero--light .blko-vm-home-hero-button:hover { background: var(--color-card); color: var(--color-text); }
+.blko-vm-home-hero-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Load intro: the heading uses the shared lines reveal; the photo settles; copy rises after the heading.
+   Hidden states exist only once the theme script marks html.vm-motion. */
+@keyframes blko-vm-hero-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes blko-vm-hero-settle { from { transform: scale(1.06); } }
+html.vm-motion .blko-vm-home-hero [data-hero-rise] { animation: blko-vm-hero-rise 700ms var(--blko-vm-reveal-ease, ease-out) both; animation-delay: 480ms; }
+html.vm-motion .blko-vm-home-hero .blko-vm-home-hero-actions { animation-delay: 600ms; }
+html.vm-motion .blko-vm-home-hero-photo { animation: blko-vm-hero-settle 1800ms cubic-bezier(.22,.61,.36,1) both; }
+
+@media (max-width: 749px) {
+  .blko-vm-home-hero-frame { display: flex; flex-direction: column; min-height: 0; background: var(--color-card); }
+  .blko-vm-home-hero-media { position: relative; z-index: auto; order: 2; aspect-ratio: 4 / 5; }
+  .blko-vm-home-hero-drift { inset: -14px 0; }
+  .blko-vm-home-hero-photo { object-position: 70% center; }
+  .blko-vm-home-hero-copy { max-width: none; justify-items: center; text-align: center; gap: 12px; padding: 28px 20px 26px; }
+  .blko-vm-home-hero--light .blko-vm-home-hero-copy { color: var(--color-text); }
+  .blko-vm-home-hero-title { font-size: clamp(38px, 10.5vw, 48px); max-width: 14ch; }
+  .blko-vm-home-hero-copy p { font-size: 16px; }
+  .blko-vm-home-hero--light .blko-vm-home-hero-button:hover { background: var(--color-text); color: var(--color-background); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.vm-motion :is(.blko-vm-home-hero [data-hero-rise], .blko-vm-home-hero-photo) { animation: none; }
+}
+/* DIGENT 07/12, P2B HERO 07/12: no photo on a live store. A compact text panel: height follows the copy plus generous
+   padding, never the photo hero's height. */
+.blko-vm-home-hero--text .blko-vm-home-hero-frame { min-height: 0; }
+.blko-vm-home-hero--text .blko-vm-home-hero-copy {
+  max-width: min(720px, 100%); gap: 20px;
+  padding: clamp(56px, 6vw, 96px) clamp(24px, 4.5vw, 72px);
+}
+.blko-vm-home-hero--text .blko-vm-home-hero-title { max-width: 16ch; }
+@media (max-width: 749px) {
+  .blko-vm-home-hero--text .blko-vm-home-hero-frame { background: var(--color-bg-alt); }
+  .blko-vm-home-hero--text .blko-vm-home-hero-copy { gap: 14px; padding: 48px 20px; }
+}

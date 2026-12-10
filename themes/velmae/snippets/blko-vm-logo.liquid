@@ -1,0 +1,35 @@
+{%- doc -%}
+  Store logo for the header, footer and password page (P0 04/12).
+  Order: the merchant's logo image (sized by Logo width); else the Brand name as text, or the store name when that is empty.
+  A text wordmark sizes to its content: long names step down a size and wrap onto two lines, never an ellipsis (P2B 07/12).
+  The bundled artwork is the theme demo store's own logo: it only shows on that store, never on a merchant store.
+  @param {string} class - Class for the image or text wordmark
+  @param {boolean} [light] - Use the light artwork on dark schemes
+{%- enddoc -%}
+{%- liquid
+  assign demo_store = false
+  if settings.logo == blank and settings.logo_text == blank and shop.name == 'Velmae'
+    assign demo_store = true
+  endif
+  assign brand = settings.logo_text | default: shop.name
+  assign brand_size = brand | size
+  assign text_size = ''
+  if brand_size > 20
+    assign text_size = ' blko-vm-logo-text--xlong'
+  elsif brand_size > 11
+    assign text_size = ' blko-vm-logo-text--long'
+  endif
+  assign art = 'blko-vm-logo-wordmark.png'
+  if light
+    assign art = 'blko-vm-logo-wordmark-light.png'
+  endif
+-%}
+{%- if settings.logo != blank -%}
+  {%- capture logo_style -%}--blko-vm-logo-w: {{ settings.logo_width }}px{%- endcapture -%}
+  {%- assign logo_class = class | append: ' blko-vm-logo-img' -%}
+  {{ settings.logo | image_url: width: 640 | image_tag: class: logo_class, alt: brand, width: settings.logo_width, style: logo_style }}
+{%- elsif demo_store -%}
+  <img src="{{ art | asset_url }}" class="{{ class }}" width="814" height="229" alt="{{ shop.name | escape }}">
+{%- else -%}
+  <span class="{{ class }} blko-vm-logo-text{{ text_size }}">{{ brand | escape }}</span>
+{%- endif -%}

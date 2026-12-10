@@ -1,0 +1,103 @@
+{%- doc -%}
+  Interactive chips for Option1 = Shade. Use a unique ID per rendered instance.
+  @param {product} product - Shade product
+  @param {string} id - Unique instance ID
+  @param {variant} [variant] - Selected variant
+  @param {number} [preview_limit] - Number visible before expansion
+  @param {boolean} [preview_only] - Hide the picker without script in a product card
+  @param {boolean} [demo] - Allow bundled Velmae demo images
+{%- enddoc -%}
+{%- liquid
+  assign shade_option = product.options_with_values.first
+  assign option_name = shade_option.name | downcase
+  assign swatch_lines = settings.shade_colors | newline_to_br | split: '<br />'
+-%}
+{% if option_name == 'shade' %}
+  <blko-vm-shades data-product="{{ product.handle | escape }}"{% if preview_only %} data-card-shade-preview hidden{% endif %}>
+    <div class="blko-vm-chip-list" id="{{ id | escape }}" role="radiogroup" aria-label="{{ 'velmae.shade_picker' | t | escape }}">
+      {% for value in shade_option.values %}
+        {%- liquid
+          assign shade = value.name | default: value
+          assign shade_key = shade | strip | downcase
+          assign swatch = value.swatch.color
+          if swatch == blank
+            for line in swatch_lines
+              assign pair = line | split: '='
+              assign label_key = pair.first | strip | downcase
+              if label_key == shade_key and pair.size == 2
+                assign candidate = pair.last | strip | downcase
+                assign marker = candidate | slice: 0
+                assign residue = candidate | remove_first: '#' | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: 'a' | remove: 'b' | remove: 'c' | remove: 'd' | remove: 'e' | remove: 'f'
+                if marker == '#' and candidate.size == 7 and residue == blank
+                  assign swatch = candidate
+                endif
+                break
+              endif
+            endfor
+          endif
+          assign shade_variants = product.variants | where: 'option1', shade
+          assign shade_variant = shade_variants | where: 'available' | first | default: shade_variants.first
+          for candidate_variant in shade_variants
+            if candidate_variant.option2 == variant.option2 and candidate_variant.option3 == variant.option3
+              assign shade_variant = candidate_variant
+              break
+            endif
+          endfor
+          if shade_variant == blank
+            assign shade_variant = value.variant
+          endif
+          assign depth = ''
+          if shade_key contains 'deep' or shade_key contains 'tan'
+            assign depth = 'deep'
+          elsif shade_key contains 'medium'
+            assign depth = 'medium'
+          elsif shade_key contains 'fair' or shade_key contains 'light'
+            assign depth = 'light'
+          endif
+          assign undertone = ''
+          assign shade_words = shade_key | replace: '-', ' ' | split: ' '
+          for tone in shade_words
+            if tone == 'cool' or tone == 'neutral' or tone == 'warm' or tone == 'olive' or tone == 'golden' or tone == 'peach'
+              assign undertone = tone
+            endif
+          endfor
+          assign shade_code = shade | split: ' ' | first
+          assign code_start = shade_code | slice: 0
+          assign code_end = shade_code | slice: 1
+          assign digits = '0123456789'
+          if shade_code.size == 2 and digits contains code_end
+            unless digits contains code_start or code_start == 'C' or code_start == 'c'
+              assign shade_code = shade
+            endunless
+          else
+            assign shade_code = shade
+          endif
+          assign shade_price = shade_variant.price | money_without_trailing_zeros
+          assign label = 'velmae.add_shade' | t: shade: shade_code, price: shade_price
+          if shade_variant.available == false
+            assign label = 'velmae.sold_out' | t
+          endif
+        -%}
+        {%- capture image -%}{% render 'blko-vm-variant-image', product: product, variant: shade_variant, demo: demo %}{%- endcapture -%}
+        {%- capture price_markup -%}{% render 'blko-vm-price', variant: shade_variant %}{%- endcapture -%}
+        {% if shade_variant != blank %}
+          <button class="blko-vm-chip{% if swatch == blank %} blko-vm-chip--text{% endif %}" type="button" data-shade
+            data-variant="{{ shade_variant.id }}" data-name="{{ shade | escape }}" data-depth="{{ depth }}" data-undertone="{{ undertone }}"
+            data-available="{{ shade_variant.available }}" data-image="{{ image | escape }}" data-price="{{ shade_variant.price }}"
+            data-price-markup="{{ price_markup | escape }}" data-add-label="{{ label | escape }}"
+            aria-label="{{ shade | escape }}{% unless shade_variant.available %}, {{ 'velmae.sold_out' | t | escape }}{% endunless %}"
+            role="radio" aria-checked="{% if variant.option1 == shade and preview_only != true %}true{% else %}false{% endif %}"
+            tabindex="-1"{% if preview_limit and forloop.index > preview_limit %} data-extra-shade hidden{% endif %}>
+            <span class="blko-vm-chip-face"{% if swatch != blank %} style="--blko-vm-swatch: {{ swatch | escape }};"{% endif %} aria-hidden="true">
+              {% if swatch == blank %}<span class="blko-vm-label">{{ shade | escape }}</span>{% endif %}
+            </span>
+          </button>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if preview_limit and shade_option.values.size > preview_limit %}
+        {% assign remaining = shade_option.values.size | minus: preview_limit %}
+        <button class="blko-vm-button blko-vm-button--outline blko-vm-chip-more" type="button" data-more-shades aria-controls="{{ id | escape }}" aria-expanded="false" aria-label="{{ 'velmae.more_shades' | t: count: remaining | escape }}">+{{ remaining }}</button>
+    {% endif %}
+  </blko-vm-shades>
+{% endif %}

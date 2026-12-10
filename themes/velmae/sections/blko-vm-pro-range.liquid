@@ -1,0 +1,70 @@
+{{ 'blko-vm-pro.css' | asset_url | stylesheet_tag }}
+{%- assign anchor = section.settings.anchor | default: section.id | handleize -%}
+{%- capture rows -%}
+  {%- for block in section.blocks -%}
+    {%- assign item = block.settings.product -%}
+    {%- if item == blank -%}{%- continue -%}{%- endif -%}
+    <article class="blko-vm-pro-range__row" aria-labelledby="Range-{{ block.id }}" {{ block.shopify_attributes }}>
+      <span class="blko-vm-pro-rule" data-vm-reveal="draw" aria-hidden="true"></span>
+      <div class="blko-vm-pro-range__label" data-vm-reveal="up">
+        <h3 class="blko-vm-h3" id="Range-{{ block.id }}"><a href="{{ item.url }}">{{ item.title | escape }}</a></h3>
+        <p class="blko-vm-pro-range__count">{{ item.variants.size }} {% if item.variants.size == 1 %}{{ section.settings.single_label | escape }}{% else %}{{ section.settings.plural_label | escape }}{% endif %}</p>
+        {%- if block.settings.text != blank -%}<p class="blko-vm-small">{{ block.settings.text | escape }}</p>{%- endif -%}
+      </div>
+      <ul class="blko-vm-pro-range__strip" role="list" data-vm-reveal="stagger">
+        {%- for variant in item.variants -%}
+          {%- capture src -%}{% render 'blko-vm-variant-image', product: item, variant: variant, width: 360, demo: section.settings.demo %}{%- endcapture -%}
+          <li>
+            <a href="{{ variant.url | default: item.url }}" class="blko-vm-pro-range__swatch"{% unless variant.available %} data-sold-out{% endunless %}>
+              <span class="blko-vm-pro-range__frame">
+                {%- if src != blank -%}
+                  <img src="{{ src | strip | escape }}" alt="" width="360" height="540" loading="lazy">
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag }}
+                {%- endif -%}
+              </span>
+              <span class="blko-vm-pro-range__name">{{ variant.title | escape }}</span>
+              {%- unless variant.available -%}<span class="blko-vm-pro-range__out">{{ 'velmae.sold_out' | t }}</span>{%- endunless -%}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </article>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if rows != blank -%}
+<section class="blko-vm-pro-range blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="RangeHeading-{{ section.id }}">
+  <div class="blko-vm-container">
+    <div class="blko-vm-pro-range__head" data-vm-reveal="up">
+      <h2 class="blko-vm-h2" id="RangeHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+    </div>
+    {{ rows }}
+  </div>
+</section>
+{%- elsif request.design_mode -%}
+<section class="blko-vm-pro-range blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-vm-container"><p class="blko-vm-pro-empty">Add a product to show its shades side by side.</p></div></section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Pro shade wall",
+  "tag": "div",
+  "class": "blko-vm-pro-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "range" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Every shade, side by side" },
+    { "type": "text", "id": "text", "label": "Text" },
+    { "type": "text", "id": "single_label", "label": "Count label, one", "default": "shade" },
+    { "type": "text", "id": "plural_label", "label": "Count label, many", "default": "shades" },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo images", "default": false }
+  ],
+  "blocks": [
+    { "type": "formula", "name": "Product", "settings": [
+      { "type": "product", "id": "product", "label": "Product" },
+      { "type": "text", "id": "text", "label": "Note" }
+    ] }
+  ],
+  "presets": [{ "name": "Pro shade wall" }]
+}
+{% endschema %}

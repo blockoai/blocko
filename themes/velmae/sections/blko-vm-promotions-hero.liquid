@@ -1,0 +1,85 @@
+{{ 'blko-vm-promotions.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign jumps = section.blocks | where: 'type', 'jump'
+  assign has_image = false
+  if section.settings.image != blank or section.settings.demo
+    assign has_image = true
+  endif
+-%}
+<section class="blko-vm-promotions-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="PromotionsHeading-{{ section.id }}">
+  <div class="blko-vm-container">
+    <div class="blko-vm-promotions-hero__top">
+      <h1 class="blko-vm-h1 blko-vm-promotions-lines" id="PromotionsHeading-{{ section.id }}" data-vm-reveal="lines">
+        <span class="blko-vm-promotions-line">{{ section.settings.heading | escape }}</span>
+        {%- if section.settings.heading_second != blank -%}
+          <span class="blko-vm-promotions-line blko-vm-heading-accent">{{ section.settings.heading_second | escape }}</span>
+        {%- endif -%}
+      </h1>
+      <div class="blko-vm-promotions-hero__aside" data-vm-reveal="up">
+        {%- if section.settings.intro != blank -%}<p class="blko-vm-lead">{{ section.settings.intro | escape }}</p>{%- endif -%}
+        {%- if section.settings.note != blank -%}<p class="blko-vm-small">{{ section.settings.note | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+    {%- if jumps.size > 0 -%}
+      <nav class="blko-vm-promotions-hero__jumps" aria-label="{{ section.settings.jump_label | escape }}" data-vm-reveal="stagger">
+        {%- for block in jumps -%}
+          {%- if block.settings.label != blank -%}
+            <a href="{{ block.settings.url | default: '#' }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+    {%- if has_image -%}
+      <figure class="blko-vm-promotions-hero__media" data-vm-reveal="image">
+        {%- if section.settings.image != blank -%}
+          {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '600, 900, 1320, 1800, 2400', sizes: '(min-width: 1400px) 1320px, calc(100vw - 40px)', alt: section.settings.image.alt, data-vm-parallax: '' }}
+        {%- else -%}
+          <img src="{{ 'blko-vm-_lifestyle--collection-banners--cheek-and-lip.webp' | asset_url }}" alt="Cheek and lip balm open beside a swipe of its colour" width="1536" height="658" loading="eager" fetchpriority="high" data-vm-parallax>
+        {%- endif -%}
+      </figure>
+    {%- endif -%}
+  </div>
+  {%- assign marquee_items = section.settings.marquee | newline_to_br | split: '<br />' -%}
+  {%- if section.settings.marquee != blank -%}
+    <div class="blko-vm-promotions-marquee" data-vm-marquee data-vm-speed="26">
+      <div data-vm-marquee-track>
+        <ul class="blko-vm-promotions-marquee__set" role="list">
+          {%- for item in marquee_items -%}
+            {%- assign text = item | strip -%}
+            {%- if text != blank -%}<li>{{ text | escape }}</li>{%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+{% schema %}
+{
+  "name": "Promotions opening",
+  "tag": "div",
+  "class": "blko-vm-promotions-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Current offers" },
+    { "type": "text", "id": "heading_second", "label": "Heading second line", "info": "Set in the body face for contrast." },
+    { "type": "text", "id": "intro", "label": "Intro" },
+    { "type": "text", "id": "note", "label": "Small print line" },
+    { "type": "text", "id": "jump_label", "label": "Jump links label", "default": "Offer types" },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Wide image, about 2.3:1. Keep the left side calm." },
+    { "type": "textarea", "id": "marquee", "label": "Moving line", "info": "One standing offer per line. It drifts slowly and speeds up a little while the page scrolls. Leave empty to hide." },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo image", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "jump",
+      "name": "Jump link",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label" },
+        { "type": "text", "id": "url", "label": "Link", "info": "A #section-anchor on this page, or a page link." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Promotions opening" }]
+}
+{% endschema %}

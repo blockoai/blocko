@@ -1,0 +1,179 @@
+{{ 'blko-vm-about-editorial.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'blko-vm-faq-search.js' | asset_url }}" type="module"></script>
+{%- liquid
+  assign heading = section.settings.heading | default: page.title
+  assign policy_count = 0
+  for policy in shop.policies
+    if policy.body != blank
+      assign policy_count = policy_count | plus: 1
+    endif
+  endfor
+  assign link_blocks = section.blocks | where: 'type', 'link'
+  assign show_cards = false
+  if section.settings.show_policies and policy_count > 0
+    assign show_cards = true
+  endif
+  if link_blocks.size > 0
+    assign show_cards = true
+  endif
+-%}
+<section class="blko-vm-content blko-vm-content--legal-reading blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-content__wrap blko-vm-content__wrap--doc">
+    <header class="blko-vm-content__mast">
+      <nav class="blko-vm-content__crumbs" aria-label="Breadcrumb" data-vm-reveal="up">
+        <a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ heading | escape }}</span>
+      </nav>
+      <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ heading | escape }}</h1>
+      {%- if section.settings.intro != blank -%}<p class="blko-vm-content__lede" data-vm-reveal="blur" data-vm-delay="2">{{ section.settings.intro | escape }}</p>{%- endif -%}
+    </header>
+
+    {%- if show_cards -%}
+      <ul class="blko-vm-content__cards" data-vm-reveal="stagger" aria-label="{{ section.settings.cards_label | escape }}">
+        {%- if section.settings.show_policies -%}
+          {%- for policy in shop.policies -%}
+            {%- if policy.body != blank -%}
+              <li><a class="blko-vm-content__card" href="{{ policy.url }}">
+                <span class="blko-vm-content__card-title">{{ policy.title | escape }}</span>
+                <p>{{ policy.body | split: '</p>' | first | strip_html | strip_newlines | truncatewords: 16, '…' | escape }}</p>
+                <span class="blko-vm-content__card-go">Read {% render 'blko-vm-content-icon', name: 'arrow' %}</span>
+              </a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {%- for block in link_blocks -%}
+          {%- if block.settings.title != blank -%}
+            <li {{ block.shopify_attributes }}>
+              {%- if block.settings.url != blank -%}<a class="blko-vm-content__card" href="{{ block.settings.url }}">{%- else -%}<div class="blko-vm-content__card">{%- endif -%}
+                <span class="blko-vm-content__card-title">{{ block.settings.title | escape }}</span>
+                {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+                {%- if block.settings.url != blank -%}<span class="blko-vm-content__card-go">Read {% render 'blko-vm-content-icon', name: 'arrow' %}</span>{%- endif -%}
+              {%- if block.settings.url != blank -%}</a>{%- else -%}</div>{%- endif -%}
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if page.content != blank -%}
+      <blko-vm-contents class="blko-vm-content__doc" data-prefix="Reading-{{ section.id }}">
+        <nav class="blko-vm-content__toc" data-reading-nav hidden data-vm-reveal="blur" aria-label="On this page">
+          <details open><summary>On this page</summary><ol></ol></details>
+        </nav>
+        <div class="blko-vm-content__prose" data-reading-body data-vm-reveal="blur" data-vm-delay="1">
+          {%- if section.settings.show_updated and page.published_at != blank -%}
+            <p class="blko-vm-content__updated">Last updated {{ page.published_at | date: '%B %-d, %Y' }}</p>
+          {%- endif -%}
+          {{ page.content }}
+        </div>
+      </blko-vm-contents>
+    {%- endif -%}
+
+    {% render 'blko-vm-content-help',
+      heading: section.settings.help_heading,
+      text: section.settings.help_text,
+      contact_link: section.settings.contact_link,
+      faq_link: section.settings.faq_link
+    %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Reading page",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave blank to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_updated",
+      "label": "Show last updated date",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policies",
+      "label": "Show store policies as cards",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "cards_label",
+      "label": "Cards label for screen readers",
+      "default": "Policies and related pages"
+    },
+    {
+      "type": "header",
+      "content": "Help"
+    },
+    {
+      "type": "text",
+      "id": "help_heading",
+      "label": "Help heading",
+      "default": "Still have a question?"
+    },
+    {
+      "type": "text",
+      "id": "help_text",
+      "label": "Help text",
+      "default": "We read every message and reply by email."
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Contact page"
+    },
+    {
+      "type": "url",
+      "id": "faq_link",
+      "label": "Help centre"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Link card",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reading page"
+    }
+  ]
+}
+{% endschema %}

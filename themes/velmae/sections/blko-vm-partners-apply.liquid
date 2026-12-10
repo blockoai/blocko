@@ -1,0 +1,114 @@
+{{ 'blko-vm-partners.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign questions = section.blocks | where: 'type', 'question'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+  assign anchor = section.settings.anchor | default: section.id | handleize
+  assign form_id = 'PartnerApply-' | append: section.id
+  assign channels = section.settings.channels | split: ','
+-%}
+<section class="blko-vm-partners-apply blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="AffApplyHeading-{{ section.id }}">
+  <div class="blko-vm-container">
+    <div class="blko-vm-partners-apply__card" data-vm-reveal="settle">
+      <div class="blko-vm-partners-apply__intro">
+        <h2 class="blko-vm-h2" id="AffApplyHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.text != blank -%}<div class="blko-vm-partners-rte">{{ section.settings.text }}</div>{%- endif -%}
+      </div>
+      {%- if app_blocks.size > 0 -%}
+        <div data-app-on>{%- for block in app_blocks -%}{% render block %}{%- endfor -%}</div>
+      {%- else -%}
+        {% form 'contact', id: form_id, class: 'blko-vm-partners-form' %}
+          {%- if form.posted_successfully? -%}
+            <p class="blko-vm-partners-form__state" role="status" data-state="success">{{ section.settings.success | escape }}</p>
+          {%- else -%}
+            {%- if form.errors -%}
+              <div class="blko-vm-partners-form__state" role="alert" data-state="error">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <input type="hidden" name="contact[Form]" value="{{ section.settings.form_name | escape }}">
+            <label>
+              <span>Full name</span>
+              <input class="blko-vm-input" type="text" name="contact[name]" autocomplete="name" required value="{{ form.name | default: customer.name | escape }}">
+            </label>
+            <label>
+              <span>Email</span>
+              <input class="blko-vm-input" type="email" name="contact[email]" autocomplete="email" required spellcheck="false" value="{{ form.email | default: customer.email | escape }}">
+            </label>
+            {%- if channels.size > 0 -%}
+              <label>
+                <span>{{ section.settings.channel_label | escape }}</span>
+                <select class="blko-vm-input" name="contact[{{ section.settings.channel_label | escape }}]" required>
+                  <option value="">Choose one</option>
+                  {%- for channel in channels -%}{%- assign channel_name = channel | strip -%}{%- if channel_name != blank -%}<option>{{ channel_name | escape }}</option>{%- endif -%}{%- endfor -%}
+                </select>
+              </label>
+            {%- endif -%}
+            <label>
+              <span>Link to your channel</span>
+              <input class="blko-vm-input" type="url" name="contact[Channel link]" inputmode="url" placeholder="https://" required>
+            </label>
+            <label class="blko-vm-partners-form__wide">
+              <span>{{ section.settings.message_label | escape }}</span>
+              <textarea class="blko-vm-input" name="contact[body]" rows="3">{{ form.body | escape }}</textarea>
+            </label>
+            {%- if section.settings.consent != blank -%}
+              <label class="blko-vm-partners-form__check blko-vm-partners-form__wide">
+                <input type="checkbox" name="contact[Guidelines]" value="Agreed" required>
+                <span>{{ section.settings.consent | escape }}</span>
+              </label>
+            {%- endif -%}
+            <div class="blko-vm-partners-form__wide blko-vm-partners-form__submit">
+              <button class="blko-vm-button" type="submit">{{ section.settings.submit_label | escape }}</button>
+              {%- if section.settings.note != blank -%}<p class="blko-vm-small">{{ section.settings.note | escape }}</p>{%- endif -%}
+            </div>
+          {%- endif -%}
+        {% endform %}
+      {%- endif -%}
+    </div>
+    {%- if questions.size > 0 -%}
+      <div class="blko-vm-partners-faq">
+        <h3 class="blko-vm-h3" data-vm-reveal="up">{{ section.settings.questions_heading | escape }}</h3>
+        <dl class="blko-vm-partners-faq__grid" data-vm-reveal="stagger">
+          {%- for block in questions -%}
+            {%- if block.settings.question != blank -%}
+              <div {{ block.shopify_attributes }}>
+                <dt>{{ block.settings.question | escape }}</dt>
+                <dd class="blko-vm-partners-rte">{{ block.settings.answer }}</dd>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </dl>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Partners application",
+  "tag": "div",
+  "class": "blko-vm-partners-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "apply" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Apply" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "header", "content": "Form" },
+    { "type": "paragraph", "content": "Applications arrive as contact form messages. Add a partner app block to use its sign-up form instead." },
+    { "type": "text", "id": "form_name", "label": "Form name in the message", "default": "Partner application" },
+    { "type": "text", "id": "channel_label", "label": "Channel field label", "default": "Where you post" },
+    { "type": "text", "id": "channels", "label": "Channel choices", "info": "Separate with commas.", "default": "Short video, Photos, Blog or newsletter, Other" },
+    { "type": "text", "id": "message_label", "label": "Message label", "default": "Anything we should know" },
+    { "type": "text", "id": "consent", "label": "Consent line", "info": "Leave empty to hide the checkbox." },
+    { "type": "text", "id": "submit_label", "label": "Button label", "default": "Send application" },
+    { "type": "text", "id": "success", "label": "Success message", "default": "Thanks. Your application has been sent." },
+    { "type": "text", "id": "note", "label": "Note under the button" },
+    { "type": "text", "id": "questions_heading", "label": "Questions heading", "default": "Questions" }
+  ],
+  "blocks": [
+    { "type": "question", "name": "Question", "settings": [
+      { "type": "text", "id": "question", "label": "Question" },
+      { "type": "richtext", "id": "answer", "label": "Answer" }
+    ] },
+    { "type": "@app" }
+  ],
+  "presets": [{ "name": "Partners application" }]
+}
+{% endschema %}

@@ -1,0 +1,100 @@
+/* Velmae clips (REV VIDEO2 07/12): a centred coverflow. The heading sits centred above; the active clip plays large in the
+   centre with its product line under it; the neighbours sit smaller and dimmed on both sides. Without JS the clips are a plain row.
+   Every card shares one grid cell, so switching only changes transform and opacity: no layout shift. */
+.blko-vm-home-shoppable-video { display: block; overflow-x: clip; padding-block: var(--blko-vm-home-pad); --blko-vm-home-pad: clamp(24px, 2.5vw, 40px); --blko-vm-own-gutter: clamp(16px, 1.7vw, 24px); --color-accent: var(--color-text);
+  --vm-cf-w: clamp(300px, 32vw, 480px); --vm-cf-side: .72; --vm-cf-gap: clamp(20px, 2.2vw, 32px); --vm-cf-step: calc(var(--vm-cf-w) * (1 + var(--vm-cf-side)) / 2 + var(--vm-cf-gap));
+  --vm-cf-dur: 500ms; --vm-cf-ease: cubic-bezier(.22, 1, .36, 1); }
+.blko-vm-home-shoppable-video-inner { width: min(1400px, 100% - 2 * var(--blko-vm-own-gutter)); margin-inline: auto; }
+.blko-vm-home-shoppable-video-head { display: flex; justify-content: center; margin-bottom: clamp(24px, 2.6vw, 40px); text-align: center; }
+.blko-vm-home-shoppable-video-intro { display: grid; justify-items: center; gap: 12px; }
+.blko-vm-home-shoppable-video h2 { margin: 0; font: 400 clamp(36px, 3.8vw, 56px)/1.02 var(--blko-vm-font-heading); letter-spacing: -.01em; }
+.blko-vm-home-shoppable-video-intro p { max-width: 44ch; margin: 0; color: var(--color-text-muted); font-size: 16px; line-height: 1.5; }
+.blko-vm-home-shoppable-video-nav { display: flex; justify-content: center; gap: 8px; margin-top: clamp(20px, 2vw, 28px); }
+.blko-vm-home-shoppable-video-nav[hidden] { display: none; }
+.blko-vm-home-shoppable-video-nav button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-text); border-radius: 0; background: transparent; color: var(--color-text); font: 400 18px/1 var(--blko-vm-font-body); cursor: pointer; transition: background-color var(--blko-vm-micro, 160ms) ease-out, color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-home-shoppable-video-nav button:hover { background: var(--color-text); color: var(--color-background); }
+.blko-vm-home-shoppable-video-nav button:focus-visible, .blko-vm-home-shoppable-video-select:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
+.blko-vm-home-shoppable-video-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.blko-vm-home-shoppable-video-track:focus { outline: none; }
+.blko-vm-home-shoppable-video-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* Side clips: the whole photo is the button; a round play badge says "tap to watch". */
+.blko-vm-home-shoppable-video-select { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.blko-vm-home-shoppable-video-select span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--color-card) 88%, transparent); color: var(--color-text); font-size: 14px; padding-left: 3px; transition: background-color var(--blko-vm-micro, 160ms) ease-out, color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-home-shoppable-video-select:hover span { background: var(--color-text); color: var(--color-background); }
+/* Coverflow: side clips show no play badge; only the centre clip has play/pause. The whole side clip stays the tap target. */
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-select span { display: none; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-select:focus-visible { outline-offset: -3px; }
+.blko-vm-home-shoppable-video-card[data-active] .blko-vm-home-shoppable-video-select { display: none; }
+.blko-vm-home-shoppable-video-card:not([data-active]) .blko-vm-home-shoppable-video-controls { display: none; }
+
+/* Coverflow, once JS has placed the clips (data-flow on the section, data-pos -2…2 on each clip). */
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-track { grid-template-columns: var(--vm-cf-w); justify-content: center; gap: 0; touch-action: pan-y; --vm-cf-drag: 0px; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card {
+  --o: 0; --s: 1; grid-area: 1 / 1; width: var(--vm-cf-w); transform-origin: 50% 42%;
+  transform: translate3d(calc(var(--o) * var(--vm-cf-step) + var(--vm-cf-drag)), 0, 0) scale(var(--s));
+  transition: transform var(--vm-cf-dur) var(--vm-cf-ease), opacity var(--vm-cf-dur) var(--vm-cf-ease);
+}
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card[data-pos="0"] { z-index: 3; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card:is([data-pos="-1"], [data-pos="1"]) { --s: var(--vm-cf-side); z-index: 2; opacity: .55; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card:is([data-pos="-2"], [data-pos="2"]) { --s: calc(var(--vm-cf-side) * .8); z-index: 1; opacity: 0; pointer-events: none; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card[data-pos="-1"] { --o: -1; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card[data-pos="1"] { --o: 1; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card[data-pos="-2"] { --o: -2; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card[data-pos="2"] { --o: 2; }
+/* The product line belongs to the centre clip: it cross-fades in after the slide has started. */
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-product { transition: opacity 320ms ease-out 180ms; }
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card:not([data-pos="0"]) .blko-vm-home-shoppable-video-product { opacity: 0; transition-delay: 0ms; transition-duration: 200ms; }
+/* Images never start a native drag inside the row. */
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-media :is(img, video) { -webkit-user-drag: none; user-select: none; }
+/* No animation for the first placement, wrap-around jumps or while a finger drags the row. */
+.blko-vm-home-shoppable-video[data-flow-still] .blko-vm-home-shoppable-video-card,
+.blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-card[data-snap],
+.blko-vm-home-shoppable-video[data-flow] [data-dragging] .blko-vm-home-shoppable-video-card { transition: none; }
+.blko-vm-home-shoppable-video-media { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--blko-vm-radius-image, 8px); background: var(--color-bg-alt); }
+.blko-vm-home-shoppable-video-media > :is(video, img, svg) { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Stills drift slowly so the row feels like footage; each card starts at a different point. */
+@keyframes blko-vm-video-pan { from { transform: scale(1.07) translate3d(1.6%, 1%, 0); } to { transform: scale(1.07) translate3d(-1.6%, -1%, 0); } }
+html.vm-motion .blko-vm-home-shoppable-video-media > img { animation: blko-vm-video-pan 24s cubic-bezier(.45,0,.55,1) infinite alternate; }
+html.vm-motion .blko-vm-home-shoppable-video-card:nth-child(2n) .blko-vm-home-shoppable-video-media > img { animation-delay: -9s; }
+html.vm-motion .blko-vm-home-shoppable-video-card:nth-child(3n) .blko-vm-home-shoppable-video-media > img { animation-delay: -16s; }
+.blko-vm-home-shoppable-video-controls { position: absolute; inset: 10px 10px auto auto; display: grid; gap: 6px; }
+.blko-vm-home-shoppable-video-controls button { width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer; font: inherit; font-size: 13px; background: color-mix(in srgb, var(--color-input-text, var(--color-text)) 46%, transparent); color: var(--color-card); transition: background-color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-home-shoppable-video-controls button:hover { background: color-mix(in srgb, var(--color-input-text, var(--color-text)) 70%, transparent); }
+.blko-vm-home-shoppable-video-product { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; margin-top: auto; color: var(--color-text); }
+.blko-vm-home-shoppable-video-product-link { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; font-size: 14px; line-height: 1.35; }
+.blko-vm-home-shoppable-video-product-link:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.blko-vm-home-shoppable-video-product-link > span { min-width: 0; }
+.blko-vm-home-shoppable-video-product-link > span > * { display: block; }
+.blko-vm-home-shoppable-video-product-link strong { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.blko-vm-home-shoppable-video-product-link img { flex: 0 0 auto; width: 48px; height: 60px; object-fit: cover; border-radius: 4px; background: var(--color-card); }
+.blko-vm-home-shoppable-video-shade { color: var(--color-text-muted); }
+.blko-vm-home-shoppable-video-shade:empty { display: none; }
+.blko-vm-home-shoppable-video-add { width: 36px; height: 36px; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; font: 300 22px/1 var(--blko-vm-font-body); transition: background-color var(--blko-vm-micro, 160ms) ease-out, color var(--blko-vm-micro, 160ms) ease-out; }
+.blko-vm-home-shoppable-video-add:hover:not(:disabled), .blko-vm-home-shoppable-video-add[aria-expanded="true"] { background: var(--color-text); color: var(--color-background); }
+.blko-vm-home-shoppable-video-add:disabled { opacity: .5; cursor: default; }
+.blko-vm-home-shoppable-video-picker, .blko-vm-home-shoppable-video-product [role="status"] { grid-column: 1 / -1; }
+.blko-vm-home-shoppable-video-picker { position: absolute; inset: auto 0 calc(100% + 8px); z-index: 2; padding: 8px; border-radius: 6px; background: var(--color-card); color: var(--color-text); box-shadow: 0 10px 30px color-mix(in srgb, var(--color-text) 14%, transparent); }
+.blko-vm-home-shoppable-video-picker .blko-vm-chip-list { flex-wrap: nowrap; overflow-x: auto; padding: 4px; margin-bottom: 6px; }
+.blko-vm-home-shoppable-video-picker .blko-vm-chip { flex: 0 0 30px; width: 30px; }
+.blko-vm-home-shoppable-video-picker .blko-vm-chip-face { width: 26px; }
+.blko-vm-home-shoppable-video-picker .blko-vm-button { width: 100%; min-height: 40px; font-size: 13px; }
+.blko-vm-home-shoppable-video-product [role="status"] { margin: 0; font-size: 13px; }
+.blko-vm-home-shoppable-video-product [role="status"]:empty { display: none; }
+@media (max-width: 749px) {
+  .blko-vm-home-shoppable-video { --vm-cf-w: 68vw; --vm-cf-side: .84; --vm-cf-gap: 10px; }
+  .blko-vm-home-shoppable-video-head { margin-bottom: 20px; }
+  .blko-vm-home-shoppable-video-intro p { font-size: 15px; }
+  .blko-vm-home-shoppable-video-nav button { width: 40px; height: 40px; font-size: 16px; }
+  /* Without JS: a swipe rail. */
+  .blko-vm-home-shoppable-video:not([data-flow]) .blko-vm-home-shoppable-video-track { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 74vw; gap: 12px; overflow-x: auto; margin-inline: calc(-1 * var(--blko-vm-own-gutter)); padding-inline: var(--blko-vm-own-gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .blko-vm-home-shoppable-video:not([data-flow]) .blko-vm-home-shoppable-video-card { scroll-snap-align: start; }
+}
+@media (min-width: 750px) {
+  .blko-vm-home-shoppable-video-card[data-pos="0"] .blko-vm-home-shoppable-video-product-link { font-size: 15px; }
+  .blko-vm-home-shoppable-video[data-flow] .blko-vm-home-shoppable-video-media { aspect-ratio: 4 / 5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blko-vm-home-shoppable-video[data-flow] :is(.blko-vm-home-shoppable-video-card, .blko-vm-home-shoppable-video-product) { transition: none; }
+  html.vm-motion .blko-vm-home-shoppable-video-media > img { animation: none; }
+}
+.blko-vm-home-shoppable-video-placeholder { background: var(--color-card); fill: color-mix(in srgb, var(--color-text) 30%, transparent); }

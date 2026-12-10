@@ -1,0 +1,17 @@
+.blko-vm-shades-hero { padding-block: clamp(28px, 6vw, 94px); }
+.blko-vm-shades-scene { display: grid; grid-template-columns: minmax(0,.73fr) minmax(0,1.27fr); align-items: center; gap: clamp(20px, 6vw, 90px); }
+.blko-vm-shades-scene h1 { margin: 0; }
+.blko-vm-shades-scene p { max-width: 30ch; }
+.blko-vm-shades-scene a { margin: 4px 14px 4px 0; }
+.blko-vm-shades-scene img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; border-radius: var(--blko-vm-radius-card); }
+@media (max-width: 779px) {
+  .blko-vm-shades-scene { grid-template-columns: 1fr; }
+}
+.blko-vm-shades-hero__media { overflow: hidden; border-radius: var(--blko-vm-radius-card); }
+.blko-vm-shades-hero__media img { border-radius: 0; }
+.blko-vm-shades-scene .blko-vm-shades-hero__jump { margin-top: 20px; font-size: 15px; color: var(--color-text-muted); }
+
+.blko-vm-shades-scene:not(:has(.blko-vm-shades-hero__media)) { grid-template-columns: 1fr; }
+@media (max-width: 779px) {
+  .blko-vm-shades-scene img { aspect-ratio: 1.2; }
+}

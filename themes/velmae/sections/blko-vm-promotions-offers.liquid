@@ -1,0 +1,206 @@
+{{ 'blko-vm-promotions.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-vm-promotions.js' | asset_url }}"></script>
+{%- liquid
+  assign anchor = section.settings.anchor | default: section.id | handleize
+-%}
+<section class="blko-vm-promotions-offers blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="OffersHeading-{{ section.id }}">
+  <div class="blko-vm-container">
+    <div class="blko-vm-promotions-head" data-vm-reveal="up">
+      <h2 class="blko-vm-h2" id="OffersHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="blko-vm-promotions-mosaic">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when '@app' -%}
+              <div data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 | at_most: 6 }}" class="blko-vm-promotions-tile blko-vm-promotions-tile--app" {{ block.shopify_attributes }}>{% render block %}</div>
+
+            {%- when 'feature' -%}
+              {%- liquid
+                assign item = block.settings.product
+                if item == blank
+                  continue
+                endif
+                assign variant = item.selected_or_first_available_variant
+                assign saving = 0
+                if variant.compare_at_price > variant.price
+                  assign saving = variant.compare_at_price | minus: variant.price
+                endif
+                assign tile_id = 'PromoFeature-' | append: block.id
+                assign price_label = variant.price | money_without_trailing_zeros
+                assign image = block.settings.image
+              -%}
+              <article data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 | at_most: 6 }}" class="blko-vm-promotions-tile blko-vm-promotions-tile--feature" id="{{ block.settings.anchor | default: tile_id | handleize }}" aria-labelledby="{{ tile_id }}-title" {{ block.shopify_attributes }}>
+                <a class="blko-vm-promotions-feature__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if image != blank -%}
+                    {{ image | image_url: width: 1100 | image_tag: loading: 'lazy', widths: '360, 540, 720, 1100', sizes: '(min-width: 990px) 26vw, (min-width: 750px) 45vw, 90vw', alt: '' }}
+                  {%- elsif item.featured_image != blank -%}
+                    {{ item.featured_image | image_url: width: 1100 | image_tag: loading: 'lazy', widths: '360, 540, 720, 1100', sizes: '(min-width: 990px) 26vw, (min-width: 750px) 45vw, 90vw', alt: '' }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'blko-vm-promotions-placeholder' }}
+                  {%- endif -%}
+                  {%- if block.settings.badge != blank -%}<span class="blko-vm-promotions-badge">{{ block.settings.badge | escape }}</span>{%- endif -%}
+                </a>
+                <div class="blko-vm-promotions-feature__body">
+                  <h3 class="blko-vm-h3" id="{{ tile_id }}-title"><a href="{{ item.url }}">{{ block.settings.title | default: item.title | escape }}</a></h3>
+                  {%- if block.settings.text != blank -%}<div class="blko-vm-promotions-rte">{{ block.settings.text }}</div>{%- endif -%}
+                  <p class="blko-vm-promotions-price">
+                    <span class="blko-vm-price{% if saving > 0 %} blko-vm-price--sale{% endif %}">{{ variant.price | money_without_trailing_zeros }}</span>
+                    {%- if saving > 0 -%}
+                      <s class="blko-vm-price-compare"><span class="blko-vm-visually-hidden">Regular price </span>{{ variant.compare_at_price | money_without_trailing_zeros }}</s>
+                    {%- endif -%}
+                  </p>
+                  {%- if saving > 0 -%}<p class="blko-vm-small blko-vm-promotions-saving">You save {{ saving | money_without_trailing_zeros }} against buying each item alone.</p>{%- endif -%}
+                  <div class="blko-vm-promotions-actions">
+                    {%- if item.variants.size == 1 and item.requires_selling_plan == false -%}
+                      {%- assign form_id = 'PromoForm-' | append: block.id -%}
+                      {% form 'product', item, id: form_id, class: 'blko-vm-promotions-form', data-vm-cart-add: '' %}
+                        <input type="hidden" name="id" value="{{ variant.id }}">
+                        <button class="blko-vm-button" type="submit" data-card-add data-added="{{ 'velmae.added' | t | escape }}"{% unless variant.available %} disabled{% endunless %}>
+                          {%- if variant.available -%}{{ 'velmae.add' | t: price: price_label }}{%- else -%}{{ 'velmae.sold_out' | t }}{%- endif -%}
+                        </button>
+                        <p class="blko-vm-status blko-vm-small" role="status" data-cart-status data-error="{{ 'velmae.cart_error' | t | escape }}"></p>
+                      {% endform %}
+                    {%- else -%}
+                      {% render 'blko-vm-button', label: block.settings.button_label, url: item.url %}
+                    {%- endif -%}
+                  </div>
+                </div>
+              </article>
+
+            {%- when 'code' -%}
+              {%- if block.settings.code == blank -%}{%- continue -%}{%- endif -%}
+              <article data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 | at_most: 6 }}" class="blko-vm-promotions-tile blko-vm-promotions-tile--code" id="{{ block.settings.anchor | default: block.id | handleize }}" {{ block.shopify_attributes }}>
+                <h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3>
+                {%- if block.settings.text != blank -%}<div class="blko-vm-promotions-rte">{{ block.settings.text }}</div>{%- endif -%}
+                <blko-vm-promo-code class="blko-vm-promotions-code" data-copied="Copied">
+                  <span class="blko-vm-visually-hidden">Code</span>
+                  <output class="blko-vm-promotions-code__value" data-code>{{ block.settings.code | escape }}</output>
+                  <button class="blko-vm-button blko-vm-button--outline" type="button" data-copy hidden>Copy code</button>
+                  <span class="blko-vm-visually-hidden" role="status" data-copy-status></span>
+                </blko-vm-promo-code>
+                {%- if block.settings.terms != blank -%}<p class="blko-vm-small">{{ block.settings.terms | escape }}</p>{%- endif -%}
+              </article>
+
+            {%- when 'threshold' -%}
+              {%- liquid
+                assign goal = block.settings.amount | times: 100
+                assign total = cart.total_price | default: 0
+                assign remaining = goal | minus: total
+                assign percent = total | times: 100 | divided_by: goal
+                if percent > 100
+                  assign percent = 100
+                endif
+              -%}
+              <article data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 | at_most: 6 }}" class="blko-vm-promotions-tile blko-vm-promotions-tile--threshold" id="{{ block.settings.anchor | default: block.id | handleize }}" {{ block.shopify_attributes }}>
+                <h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3>
+                {%- if block.settings.text != blank -%}<div class="blko-vm-promotions-rte">{{ block.settings.text }}</div>{%- endif -%}
+                {%- if goal > 0 -%}
+                  <div class="blko-vm-promotions-progress">
+                    <progress max="100" value="{{ percent }}" aria-label="{{ block.settings.title | escape }}">{{ percent }}%</progress>
+                    <p class="blko-vm-small" aria-live="polite">
+                      {%- if remaining > 0 -%}
+                        {{ remaining | money_without_trailing_zeros }} to go in your bag.
+                      {%- else -%}
+                        Your bag qualifies.
+                      {%- endif -%}
+                    </p>
+                  </div>
+                {%- endif -%}
+                {%- if block.settings.link_label != blank and block.settings.url != blank -%}
+                  <a class="blko-vm-link" href="{{ block.settings.url }}">{{ block.settings.link_label | escape }}</a>
+                {%- endif -%}
+              </article>
+
+            {%- when 'promise' -%}
+              <article data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 | at_most: 6 }}" class="blko-vm-promotions-tile blko-vm-promotions-tile--promise" id="{{ block.settings.anchor | default: block.id | handleize }}" {{ block.shopify_attributes }}>
+                {%- if block.settings.icon != 'none' -%}{% render 'blko-vm-icon', name: block.settings.icon %}{%- endif -%}
+                <h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3>
+                {%- if block.settings.text != blank -%}<div class="blko-vm-promotions-rte">{{ block.settings.text }}</div>{%- endif -%}
+                {%- if block.settings.link_label != blank and block.settings.url != blank -%}
+                  <a class="blko-vm-link" href="{{ block.settings.url }}">{{ block.settings.link_label | escape }}</a>
+                {%- endif -%}
+              </article>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <p class="blko-vm-promotions-empty">{{ section.settings.empty_text | escape }}
+        {%- if section.settings.empty_url != blank %} <a class="blko-vm-link" href="{{ section.settings.empty_url }}">{{ section.settings.empty_label | escape }}</a>{% endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Promotions offers",
+  "tag": "div",
+  "class": "blko-vm-promotions-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "offers" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "On now" },
+    { "type": "text", "id": "text", "label": "Text" },
+    { "type": "header", "content": "When there are no offers" },
+    { "type": "text", "id": "empty_text", "label": "Message", "default": "There are no offers running right now." },
+    { "type": "text", "id": "empty_label", "label": "Link label", "default": "Shop all" },
+    { "type": "url", "id": "empty_url", "label": "Link" }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Product offer",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "anchor", "label": "Anchor" },
+        { "type": "text", "id": "title", "label": "Title", "info": "Defaults to the product title." },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "text", "id": "badge", "label": "Badge" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Defaults to the product image." },
+        { "type": "text", "id": "button_label", "label": "Button label for products with choices", "default": "Choose options" }
+      ]
+    },
+    {
+      "type": "code",
+      "name": "Discount code",
+      "settings": [
+        { "type": "text", "id": "anchor", "label": "Anchor" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Code" },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "text", "id": "code", "label": "Code" },
+        { "type": "text", "id": "terms", "label": "Terms line" }
+      ]
+    },
+    {
+      "type": "threshold",
+      "name": "Spend threshold",
+      "settings": [
+        { "type": "text", "id": "anchor", "label": "Anchor" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Spend threshold" },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "number", "id": "amount", "label": "Threshold in store currency" },
+        { "type": "text", "id": "link_label", "label": "Link label" },
+        { "type": "text", "id": "url", "label": "Link", "info": "A #section-anchor on this page, or a page link." }
+      ]
+    },
+    {
+      "type": "promise",
+      "name": "Standing offer",
+      "settings": [
+        { "type": "text", "id": "anchor", "label": "Anchor" },
+        { "type": "select", "id": "icon", "label": "Icon", "default": "swap", "options": [
+          { "value": "none", "label": "None" }, { "value": "swap", "label": "Swap" }, { "value": "truck", "label": "Truck" }, { "value": "bag", "label": "Bag" }, { "value": "heart", "label": "Heart" }
+        ] },
+        { "type": "text", "id": "title", "label": "Title", "default": "Standing offer" },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "text", "id": "link_label", "label": "Link label" },
+        { "type": "text", "id": "url", "label": "Link", "info": "A #section-anchor on this page, or a page link." }
+      ]
+    },
+    { "type": "@app" }
+  ],
+  "presets": [{ "name": "Promotions offers" }]
+}
+{% endschema %}

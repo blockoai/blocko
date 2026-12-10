@@ -1,0 +1,45 @@
+{% comment %}P7 PDPLIVE 07/12: a large photo row from the product's own images, so a long product page has visual rhythm on a store with no metafields. Shows only when the product has at least 3 images; uses the last images (lifestyle shots usually come last), never the featured image and never theme demo photos.{% endcomment %}
+{%- liquid
+  assign total = 0
+  for media in product.media
+    if media.media_type == 'image' and media.preview_image != product.featured_media.preview_image
+      assign total = total | plus: 1
+    endif
+  endfor
+  assign min_images = section.settings.min_images | minus: 1
+  assign start = total | minus: 3
+  if start < 0
+    assign start = 0
+  endif
+  assign shown = 0
+  assign seen = 0
+-%}
+{%- if product != blank and total >= min_images and total >= 2 -%}
+  {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+  {%- capture figures -%}
+    {%- for media in product.media -%}
+      {%- if media.media_type == 'image' and media.preview_image != product.featured_media.preview_image -%}
+        {%- if seen >= start and shown < 3 -%}
+          {%- assign shown = shown | plus: 1 -%}
+          {%- assign alt = media.alt | default: product.title -%}
+          <figure class="blko-vm-pdp-strip-item">{{ media.preview_image | image_url: width: 1600 | image_tag: loading: 'lazy', alt: alt, sizes: '(min-width: 990px) 60vw, 100vw', widths: '600,900,1200,1600' }}</figure>
+        {%- endif -%}
+        {%- assign seen = seen | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  <section class="blko-vm-pdp-section blko-vm-pdp-strip blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" aria-label="{{ product.title | escape }} photos">
+    <div class="blko-vm-pdp-wrap blko-vm-pdp-strip-grid" data-count="{{ shown }}" data-vm-reveal="image">{{ figures }}</div>
+  </section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Product photo row",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "range", "id": "min_images", "label": "Show when the product has at least", "min": 3, "max": 8, "step": 1, "default": 3, "unit": "img", "info": "Uses the product's own last photos. The featured photo is left out." }
+  ],
+  "presets": [{ "name": "Product photo row" }]
+}
+{% endschema %}

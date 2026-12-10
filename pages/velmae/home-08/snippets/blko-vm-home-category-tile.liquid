@@ -1,0 +1,24 @@
+{%- doc -%}
+  One category tile for the home category row (CAT3 07/12): a close-up picture, then the name and the real product count.
+  The whole tile is one link.
+  @param {collection} collection - Collection to link
+  @param {string} [label] - Name override
+  @param {image} [photo] - Store image (merchant image > collection image > first product image)
+  @param {string} [attrs] - Theme editor attributes
+  @param {boolean} [show_count] - Show the product count under the name (off by default, CAT4 07/12)
+{%- enddoc -%}
+{%- assign name = label | default: collection.title -%}
+{%- assign count = collection.products_count | default: collection.all_products_count | plus: 0 -%}
+<li class="blko-vm-cat" data-cat {{ attrs }}>
+  <a class="blko-vm-cat-link" href="{{ collection.url }}">
+    <span class="blko-vm-cat-media">
+      {%- if photo != blank -%}
+        {{ photo | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: '(max-width: 749px) 44vw, 20vw', loading: 'lazy', alt: '' }}
+      {%- else -%}
+        {{ 'collection-1' | placeholder_svg_tag: 'blko-vm-cat-placeholder' }}
+      {%- endif -%}
+    </span>
+    <span class="blko-vm-cat-name">{{ name | escape }}</span>
+    {%- if show_count %}<span class="blko-vm-cat-meta">{{ 'blko_vm.lib.products_count' | t: count: count }}</span>{% endif %}
+  </a>
+</li>

@@ -1,0 +1,333 @@
+{{ 'blko-vm-finder-quiz.css' | asset_url | stylesheet_tag }}
+{% comment %}Cart flow from featured-products-15 via the shared store. App-owned photo matching follows shade-finder-06’s optional integration boundary.{% endcomment %}
+{%- liquid
+  assign tint = section.settings.tint | default: all_products['second-skin-tint']
+  assign concealer = section.settings.concealer.first | default: all_products['soft-cover-concealer']
+  assign sample_block = section.blocks | where: 'type', 'sample' | first
+  assign sample = sample_block.settings.product | default: all_products['shade-sample-kit']
+  if tint == blank
+    for candidate in collections.all.products
+      if candidate.options.first == 'Shade' and candidate.available
+        assign tint = candidate
+        break
+      endif
+    endfor
+  endif
+  if concealer.id == tint.id
+    assign concealer = nil
+  endif
+  assign hub_url = pages.shades.url | default: routes.all_products_collection_url
+-%}
+<script type="module" src="{{ 'blko-vm-finder-quiz.js' | asset_url }}"></script>
+<blko-vm-finder-quiz class="blko-vm-finder-quiz blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="VmP6-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-finder-shell">
+    {%- liquid
+      assign swatch_lines = settings.shade_colors | newline_to_br | split: '<br />'
+      assign tone_light = ''
+      assign tone_medium = ''
+      assign tone_deep = ''
+      for line in swatch_lines
+        assign pair = line | split: '='
+        if pair.size == 2
+          assign label = pair.first | strip | downcase
+          assign value = pair.last | strip
+          assign first_char = label | slice: 0
+          if first_char == '0' or first_char == '1'
+            if label contains 'deep' or label contains 'tan'
+              assign tone_deep = tone_deep | append: value | append: ','
+            elsif label contains 'fair' or label contains 'light'
+              assign tone_light = tone_light | append: value | append: ','
+            elsif label contains 'medium'
+              assign tone_medium = tone_medium | append: value | append: ','
+            endif
+          endif
+        endif
+      endfor
+    -%}
+    <header class="blko-vm-finder-header">
+      <h1 id="VmP6-{{ section.id }}" class="blko-vm-visually-hidden">Find your shade</h1>
+    </header>
+    <div data-finder-fallback class="blko-vm-finder-fallback">
+      <p>Compare shades by depth in the shade guide, or try a sample at home.</p>
+      <a class="blko-vm-button" href="{{ hub_url }}#shade-wall">Browse the shade guide</a>
+      {% if sample != blank %}<a class="blko-vm-link" href="{{ sample.url }}">Or try {{ sample.title | downcase | escape }}</a>{% endif %}
+    </div>
+    <div class="blko-vm-finder-workbench" data-finder-quiz hidden>
+      <div class="blko-vm-finder-progress">
+        <button type="button" class="blko-vm-finder-back blko-vm-link" data-finder-back hidden>← Back</button>
+        <span data-finder-step aria-live="polite"></span>
+      </div>
+      <div class="blko-vm-finder-meter" aria-hidden="true"><span></span></div>
+      <fieldset data-finder-panel="depth">
+        <legend tabindex="-1" class="blko-vm-h2">Which is closest to your skin?</legend>
+        <p class="blko-vm-finder-instruction">Compare the photos with your jaw in daylight.</p>
+        <div class="blko-vm-finder-portraits" data-vm-reveal="stagger">
+          {% assign depths = 'light,medium,deep' | split: ',' %}
+          {% assign labels = 'Fair,Light,Golden light,Light medium,Medium,Rich medium,Tan,Deep,Very deep' | split: ',' %}
+          {% assign swatches = tone_light | append: tone_medium | append: tone_deep | split: ',' %}
+          {% for label in labels %}
+            {% assign depth_index = forloop.index0 | divided_by: 3 | floor %}
+            {% assign depth = depths[depth_index] %}
+            {% assign photo_setting = 'depth_photo_' | append: forloop.index %}
+            {% assign fallback_setting = depth | append: '_photo' %}
+            {% assign picked_photo = section.settings[photo_setting] | default: section.settings[fallback_setting] %}
+            {% assign demo_photo = 'blko-vm-finder-depth-' | append: forloop.index | append: '.webp' %}
+            <button type="button" class="blko-vm-finder-tile" data-finder-answer="{{ depth }}" data-finder-depth-index="{{ forloop.index0 }}" aria-label="{{ label }}">
+              {% if picked_photo != blank %}
+                {{ picked_photo | image_url: width: 560 | image_tag: widths: '160, 320, 560', sizes: '(max-width: 600px) 30vw, 240px', alt: '' }}
+              {% elsif section.settings.demo %}
+                {{ demo_photo | asset_url | image_tag: alt: '', width: 210, height: 210 }}
+              {% else %}
+                <span class="blko-vm-finder-sample" style="--blko-vm-swatch: {{ swatches[forloop.index0] | escape }}" aria-hidden="true"></span>
+              {% endif %}
+            </button>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset data-finder-panel="undertone" hidden>
+        <legend tabindex="-1" class="blko-vm-h2">Let’s narrow it down</legend>
+        <p class="blko-vm-finder-instruction">Which undertone looks closest to your bare skin?</p>
+        <div class="blko-vm-finder-refine">
+          {% assign undertones = 'cool,cool-neutral,neutral,warm-neutral,warm' | split: ',' %}
+          {% assign labels = 'Rosy,Rosy neutral,Neutral,Golden neutral,Golden' | split: ',' %}
+          {% for tone in undertones %}
+            <button type="button" class="blko-vm-finder-tile" data-finder-answer="{{ tone }}" data-finder-refine-index="{{ forloop.index0 }}" aria-label="{{ labels[forloop.index0] }}">
+              <span class="blko-vm-finder-sample" aria-hidden="true"></span>
+              <span class="blko-vm-finder-tone-label">{{ labels[forloop.index0] }}</span>
+            </button>
+          {% endfor %}
+        </div>
+        <button type="button" class="blko-vm-finder-back blko-vm-link" data-finder-answer="">I’m not sure</button>
+      </fieldset>
+      <fieldset data-finder-panel="sun" hidden>
+        <legend tabindex="-1" class="blko-vm-h2">How does your skin change in the sun?</legend>
+        <div class="blko-vm-finder-options">
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="lighter">It stays about the same</button>
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="deeper">It gets a little deeper</button>
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="deeper">It gets much deeper</button>
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="">I’m not sure</button>
+        </div>
+      </fieldset>
+      <fieldset data-finder-panel="finish" hidden>
+        <legend tabindex="-1" class="blko-vm-h2">How do you like your base to wear?</legend>
+        <div class="blko-vm-finder-options">
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="tint">Sheer, with a soft sheen</button>
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="concealer">Soft coverage where I want it</button>
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="">I’m open to either</button>
+        </div>
+      </fieldset>
+
+      <fieldset data-finder-panel="current" hidden>
+        <legend tabindex="-1" class="blko-vm-h2">Already wear one of our shades?</legend>
+        <p>Choose a shade you know fits. You can skip this step.</p>
+        <label for="VmCurrent-{{ section.id }}">Current shade</label>
+        <select class="blko-vm-input" id="VmCurrent-{{ section.id }}" data-finder-current>
+          <option value="">Skip this question</option>
+        </select>
+        <button type="button" class="blko-vm-button" data-finder-next>See my shades</button>
+      </fieldset>
+      <div data-finder-result hidden>
+        <h2 class="blko-vm-h2" tabindex="-1">Your shade shortlist</h2>
+        <p>Swipe a stripe of each along your jaw in daylight. Keep the one that disappears.</p>
+        <div class="blko-vm-finder-results{% if sample != blank %} blko-vm-finder-results--with-kit{% endif %}">
+          {% for index in (1..2) %}
+            <article data-finder-card hidden>
+              <img data-finder-image alt="" width="420" height="420" hidden>
+              <div class="blko-vm-finder-card-copy">
+                <p class="blko-vm-finder-result-label">
+                  <span data-finder-swatch hidden aria-hidden="true"></span>
+                  {% if index == 1 %}Start here{% else %}Also try{% endif %}
+                </p>
+                <h3 class="blko-vm-h3" data-finder-name></h3>
+                <a class="blko-vm-link" data-finder-link>View shade details</a>
+                <form action="{{ routes.cart_add_url | default: '/cart/add' }}" method="post" data-vm-cart-add>
+                  <input type="hidden" name="id">
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="blko-vm-button" data-added="Added"></button>
+                  <p role="status" data-cart-status data-error="This shade couldn’t be added. Please try again."></p>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+          {% if sample != blank %}
+            {% capture kit_image %}{% render 'blko-vm-variant-image', product: sample, demo: section.settings.demo, width: 600 %}{% endcapture %}
+            {% assign kit_image = kit_image | strip %}
+            <article>
+              {% if kit_image != blank %}<img src="{{ kit_image | escape }}" width="420" height="420" alt="" loading="lazy">{% endif %}
+              <div class="blko-vm-finder-card-copy">
+                <p>Compare at home</p>
+                <h3 class="blko-vm-h3">{{ sample.title | escape }}</h3>
+                {% render 'blko-vm-price', variant: sample.selected_or_first_available_variant %}
+                <a class="blko-vm-button blko-vm-button--outline" href="{{ sample.url }}">Try the sample kit</a>
+              </div>
+            </article>
+          {% endif %}
+        </div>
+        <div class="blko-vm-finder-controls">
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-edit>Change answers</button>
+          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-restart>Start again</button>
+          {% for block in section.blocks %}
+            {% if block.type == '@app' %}
+              <details><summary>Save by email (optional)</summary>{% render block %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-skip-email>Skip</button></details>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <template data-finder-variants>
+      {% assign swatch_lines = settings.shade_colors | newline_to_br | split: '<br />' %}
+      {% for formula in (1..2) %}
+        {% if formula == 1 %}
+          {% assign product = tint %}
+          {% assign key = 'tint' %}
+        {% else %}
+          {% assign product = concealer %}
+          {% assign key = 'concealer' %}
+        {% endif %}
+        {% assign option_name = product.options.first | downcase %}
+        {% if product != blank and option_name == 'shade' %}
+          {% for variant in product.variants %}
+            {% capture image %}{% render 'blko-vm-variant-image', product: product, variant: variant, demo: section.settings.demo, width: 600 %}{% endcapture %}
+            {% assign shade_key = variant.option1 | strip | downcase %}
+            {% assign swatch = nil %}
+            {% for option_value in product.options_with_values.first.values %}
+              {% assign option_key = option_value.name | strip | downcase %}
+              {% if option_key == shade_key %}
+                {% assign swatch = option_value.swatch.color %}
+                {% break %}
+              {% endif %}
+            {% endfor %}
+            {% if swatch == blank %}
+              {% for line in swatch_lines %}
+                {% assign pair = line | split: '=' %}
+                {% assign label = pair.first | strip | downcase %}
+                {% if pair.size == 2 and label == shade_key %}
+                  {% assign swatch = pair.last | strip %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            <span data-id="{{ variant.id }}" data-swatch="{{ swatch | escape }}" data-name="{{ variant.option1 | escape }}" data-product="{{ product.title | escape }}"
+              data-formula="{{ key }}" data-available="{{ variant.available }}" data-requires-plan="{% if product.requires_selling_plan or product.options.size > 1 %}true{% else %}false{% endif %}"
+              data-price="{{ variant.price | money_without_trailing_zeros | escape }}" data-image="{{ image | strip | escape }}"
+              data-url="{{ product.url }}?variant={{ variant.id }}"></span>
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    </template>
+  </div>
+</blko-vm-finder-quiz>
+
+{% schema %}
+{
+  "name": "Shade finder",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "product",
+      "id": "tint",
+      "label": "Skin tint"
+    },
+    {
+      "type": "product_list",
+      "id": "concealer",
+      "label": "Concealer",
+      "limit": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use approved demo imagery",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "light_photo",
+      "label": "Light depth photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "medium_photo",
+      "label": "Medium depth photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "deep_photo",
+      "label": "Deep depth photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_1",
+      "label": "Depth tile 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_2",
+      "label": "Depth tile 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_3",
+      "label": "Depth tile 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_4",
+      "label": "Depth tile 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_5",
+      "label": "Depth tile 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_6",
+      "label": "Depth tile 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_7",
+      "label": "Depth tile 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_8",
+      "label": "Depth tile 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "depth_photo_9",
+      "label": "Depth tile 9"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shade finder"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "sample",
+      "name": "Sample kit",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Sample kit product",
+          "info": "Offered beside the shade result."
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

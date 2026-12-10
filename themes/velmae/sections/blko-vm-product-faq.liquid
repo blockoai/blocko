@@ -1,0 +1,50 @@
+{% comment %}Redesign 04/12: product questions in a centred column. Product metafields first (custom.faq: JSON list of {"question","answer"}; custom.undertone; custom.packaging), then merchant blocks for this product. No default questions; hidden when there are none.{% endcomment %}
+{% if product != blank %}
+  {% assign details = product.metafields.custom %}
+  {% capture items %}
+    {% for item in details.faq.value %}{% if item.question != blank and item.answer != blank %}<details><summary>{{ item.question | escape }}</summary><div><p>{{ item.answer | escape }}</p></div></details>{% endif %}{% endfor %}
+    {% for block in section.blocks %}
+      {% capture in_scope %}{% render 'blko-vm-in-scope', block: block, product: product %}{% endcapture %}
+      {% if block.settings.question != blank and block.settings.answer != blank %}{% if in_scope == '1' %}
+        <details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}</summary><div>{{ block.settings.answer }}</div></details>
+      {% endif %}{% endif %}
+    {% endfor %}
+  {% endcapture %}
+  {% comment %}The undertone and packaging answers join written questions; they never stand alone as a one-question section.{% endcomment %}
+  {% assign items = items | strip %}
+  {% if items != blank %}
+    {% capture items %}{{ items }}{% if details.undertone.value != blank %}<details><summary>How do I choose my undertone?</summary><div>{{ details.undertone | metafield_tag }}</div></details>{% endif %}{% if details.packaging.value != blank %}<details><summary>How is it packaged?</summary><div>{{ details.packaging | metafield_tag }}</div></details>{% endif %}{% endcapture %}
+  {% endif %}
+  {% assign items = items | strip %}
+  {% if items != blank %}
+    {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+    <section class="blko-vm-pdp-section blko-vm-pdp-faq" aria-labelledby="VmFaq-{{ section.id }}">
+      <div class="blko-vm-pdp-faq-inner">
+        <h2 id="VmFaq-{{ section.id }}" class="blko-vm-pdp-heading" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h2>
+        {% assign contact = section.settings.contact_url | default: pages.contact.url %}
+        {% if contact != blank %}<p class="blko-vm-pdp-faq-help">Can’t find your answer? <a href="{{ contact }}">Contact us</a></p>{% endif %}
+        <div class="blko-vm-pdp-accordion" data-vm-reveal="stagger">{{ items }}</div>
+      </div>
+    </section>
+  {% endif %}
+{% endif %}
+{% schema %}
+{
+  "name": "Product questions",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Questions" },
+    { "type": "url", "id": "contact_url", "label": "Contact link" }
+  ],
+  "blocks": [{
+    "type": "faq", "name": "Question",
+    "settings": [
+      { "type": "text", "id": "question", "label": "Question" },
+      { "type": "richtext", "id": "answer", "label": "Answer" },
+      { "type": "checkbox", "id": "every_product", "label": "Show on every product", "default": false, "info": "Only for text true of every product you sell." },
+      { "type": "product", "id": "only_product", "label": "Or only on this product", "info": "A block with neither option set is not shown." }
+    ]
+  }],
+  "presets": [{ "name": "Product questions" }]
+}
+{% endschema %}

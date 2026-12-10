@@ -1,0 +1,112 @@
+{% comment %} Program pages: optional terms card, FAQ, related links and a help line. {% endcomment %}
+{{ 'blko-vm-program-pages.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign terms = section.blocks | where: 'type', 'term'
+  assign questions = section.blocks | where: 'type', 'faq'
+  assign links = section.blocks | where: 'type', 'link'
+  assign link_count = 0
+  for block in links
+    if block.settings.link != blank and block.settings.title != blank
+      assign link_count = link_count | plus: 1
+    endif
+  endfor
+-%}
+<section class="blko-vm-pp blko-vm-pp-terms blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="TermsTitle-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-pp-terms__grid{% if terms.size == 0 %} blko-vm-pp-terms__grid--faq{% endif %}">
+    {% if terms.size > 0 %}
+      <div class="blko-vm-pp-terms__card" data-vm-reveal="up">
+        <h2 class="blko-vm-h3" id="TermsTitle-{{ section.id }}">{{ section.settings.terms_heading | escape }}</h2>
+        <dl class="blko-vm-pp-terms__rows">
+          {% for block in terms %}
+            <div {{ block.shopify_attributes }}>
+              <dt>{{ block.settings.label | escape }}</dt>
+              <dd>{{ block.settings.value | escape }}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+        {% if section.settings.terms_link != blank %}
+          <a class="blko-vm-link" href="{{ section.settings.terms_link }}">{{ section.settings.terms_link_label | escape }}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="blko-vm-pp-faq">
+      <h2 class="blko-vm-h2"{% if terms.size == 0 %} id="TermsTitle-{{ section.id }}"{% endif %} data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+      {% if questions.size > 0 %}
+        <div class="blko-vm-pp-faq__list" data-vm-reveal="stagger">
+          {% for block in questions %}
+            <details class="blko-vm-pp-faq__item" {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
+              <summary><span>{{ block.settings.question | escape }}</span>{% render 'blko-vm-icon', name: 'chevron' %}</summary>
+              <div class="blko-vm-pp-faq__answer">{{ block.settings.answer }}</div>
+            </details>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if link_count > 0 %}
+        <nav class="blko-vm-pp-related" aria-label="{{ section.settings.related_heading | escape }}">
+          <h3 class="blko-vm-h3">{{ section.settings.related_heading | escape }}</h3>
+          <ul role="list" data-vm-reveal="stagger">
+            {% for block in links %}
+              {% if block.settings.link == blank or block.settings.title == blank %}{% continue %}{% endif %}
+              <li {{ block.shopify_attributes }}>
+                <a href="{{ block.settings.link }}">
+                  <span class="blko-vm-pp-related__title">{{ block.settings.title | escape }}</span>
+                  {% if block.settings.text != blank %}<span class="blko-vm-pp-muted">{{ block.settings.text | escape }}</span>{% endif %}
+                  {% render 'blko-vm-icon', name: 'chevron' %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
+      {% if section.settings.help_link != blank %}
+        <p class="blko-vm-pp-faq__more">{{ section.settings.help_text | escape }} <a class="blko-vm-link" href="{{ section.settings.help_link }}">{{ section.settings.help_link_label | escape }}</a></p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Program terms and FAQ",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "terms_heading", "label": "Terms heading", "default": "The details" },
+    { "type": "url", "id": "terms_link", "label": "Full terms link" },
+    { "type": "text", "id": "terms_link_label", "label": "Full terms label", "default": "Read the full terms" },
+    { "type": "text", "id": "heading", "label": "Questions heading", "default": "Questions" },
+    { "type": "checkbox", "id": "open_first", "label": "Open the first question", "default": true },
+    { "type": "text", "id": "related_heading", "label": "Related links heading", "default": "Related" },
+    { "type": "text", "id": "help_text", "label": "Help line", "default": "Still wondering?" },
+    { "type": "url", "id": "help_link", "label": "Help link" },
+    { "type": "text", "id": "help_link_label", "label": "Help link label", "default": "Ask us" }
+  ],
+  "blocks": [
+    {
+      "type": "term",
+      "name": "Term row",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Term" },
+        { "type": "text", "id": "value", "label": "Value", "default": "Detail" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Answer</p>" }
+      ]
+    },
+    {
+      "type": "link",
+      "name": "Related link",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Link" },
+        { "type": "text", "id": "text", "label": "Detail" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Program terms and FAQ" }]
+}
+{% endschema %}

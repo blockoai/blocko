@@ -1,0 +1,144 @@
+{% comment %}
+  Shade promise: swap request. A returns app block replaces the form; without one the
+  request arrives as a contact email. Shade lists come from products whose first option is Shade.
+{% endcomment %}
+{{ 'blko-vm-program-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'blko-vm-program-pages.js' | asset_url }}" type="module"></script>
+{%- liquid
+  assign app_blocks = section.blocks | where: 'type', '@app'
+  assign source = section.settings.collection.products
+  if source == blank or source.size == 0
+    assign source = collections.all.products
+  endif
+  assign shade_count = 0
+  for item in source limit: 50
+    assign first_option = item.options.first | downcase
+    if first_option == 'shade' and item.variants.size > 1
+      assign shade_count = shade_count | plus: 1
+    endif
+  endfor
+  assign form_id = 'SwapRequest-' | append: section.id
+-%}
+<section class="blko-vm-pp blko-vm-guarantee-request blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="blko-vm-swap-request"{% if app_blocks.size > 0 %} data-app-on{% endif %} aria-labelledby="RequestTitle-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-guarantee-request__grid">
+    <div class="blko-vm-guarantee-request__copy">
+      <h2 class="blko-vm-h2" id="RequestTitle-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<p class="blko-vm-pp-muted" data-vm-reveal="up">{{ section.settings.text | escape }}</p>{% endif %}
+      {% if section.settings.side_heading != blank %}
+        <div class="blko-vm-guarantee-request__side" data-vm-reveal="up">
+          <h3 class="blko-vm-h3">{{ section.settings.side_heading | escape }}</h3>
+          {% if section.settings.side_text != blank %}<p class="blko-vm-pp-muted">{{ section.settings.side_text | escape }}</p>{% endif %}
+          {% if section.settings.side_link != blank %}<a class="blko-vm-link" href="{{ section.settings.side_link }}">{{ section.settings.side_link_label | escape }}</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="blko-vm-guarantee-request__card" data-vm-reveal="up">
+      {% if app_blocks.size > 0 %}
+        <div class="blko-vm-guarantee-request__app">{% for block in app_blocks %}{% render block %}{% endfor %}</div>
+      {% endif %}
+      <div data-blko-own>
+        <blko-vm-swap-form>
+          {% form 'contact', id: form_id, class: 'blko-vm-pp-form' %}
+            {% if form.posted_successfully? %}
+              <div class="blko-vm-pp-form__done" role="status" tabindex="-1" data-form-done>
+                <p class="blko-vm-h3">{{ section.settings.success_heading | escape }}</p>
+                <p class="blko-vm-pp-muted">{{ section.settings.success_text | escape }}</p>
+              </div>
+            {% else %}
+              {% if form.errors %}<div class="blko-vm-status" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+              <input type="hidden" name="contact[Request]" value="Shade swap">
+              <div class="blko-vm-pp-form__field">
+                <label class="blko-vm-label" for="{{ form_id }}-email">Email used for the order</label>
+                <input class="blko-vm-input" id="{{ form_id }}-email" type="email" name="contact[email]" autocomplete="email" spellcheck="false" required{% if customer %} value="{{ customer.email | escape }}"{% endif %}>
+              </div>
+              <div class="blko-vm-pp-form__field">
+                <label class="blko-vm-label" for="{{ form_id }}-order">Order number</label>
+                <input class="blko-vm-input" id="{{ form_id }}-order" type="text" name="contact[Order number]" placeholder="#1001" required>
+              </div>
+              {% if shade_count > 0 %}
+                <div class="blko-vm-pp-form__field blko-vm-pp-form__field--wide">
+                  <label class="blko-vm-label" for="{{ form_id }}-product">Product</label>
+                  <select class="blko-vm-input" id="{{ form_id }}-product" name="contact[Product]" data-swap-product>
+                    {% for item in source limit: 50 %}
+                      {%- assign first_option = item.options.first | downcase -%}
+                      {% if first_option == 'shade' and item.variants.size > 1 %}
+                        <option value="{{ item.title | escape }}" data-handle="{{ item.handle }}">{{ item.title | escape }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+                {%- capture shade_options -%}
+                  {% for item in source limit: 50 %}
+                    {%- assign first_option = item.options.first | downcase -%}
+                    {% if first_option == 'shade' and item.variants.size > 1 %}
+                      <optgroup label="{{ item.title | escape }}" data-handle="{{ item.handle }}">
+                        {% for variant in item.variants %}<option value="{{ item.title | escape }}: {{ variant.title | escape }}">{{ variant.title | escape }}</option>{% endfor %}
+                      </optgroup>
+                    {% endif %}
+                  {% endfor %}
+                {%- endcapture -%}
+                <div class="blko-vm-pp-form__field">
+                  <label class="blko-vm-label" for="{{ form_id }}-have">Shade you have</label>
+                  <select class="blko-vm-input" id="{{ form_id }}-have" name="contact[Shade I have]" required data-swap-shade>{{ shade_options }}</select>
+                </div>
+                <div class="blko-vm-pp-form__field">
+                  <label class="blko-vm-label" for="{{ form_id }}-want">Shade you'd like</label>
+                  <select class="blko-vm-input" id="{{ form_id }}-want" name="contact[Shade I want]" data-swap-shade>
+                    <option value="Not sure, please suggest">Not sure, suggest one</option>
+                    {{ shade_options }}
+                  </select>
+                </div>
+              {% else %}
+                <div class="blko-vm-pp-form__field blko-vm-pp-form__field--wide">
+                  <label class="blko-vm-label" for="{{ form_id }}-item">Product and shade you have</label>
+                  <input class="blko-vm-input" id="{{ form_id }}-item" type="text" name="contact[Product and shade]" required>
+                </div>
+              {% endif %}
+              <fieldset class="blko-vm-pp-form__field blko-vm-pp-form__field--wide blko-vm-guarantee-request__reasons">
+                <legend class="blko-vm-label">How does it look on your jaw?</legend>
+                {% assign reasons = section.settings.reasons | split: ',' %}
+                {% for reason in reasons %}
+                  {%- assign reason_value = reason | strip -%}
+                  <label class="blko-vm-pp-radio"><input type="radio" name="contact[How it looks]" value="{{ reason_value | escape }}"{% if forloop.first %} required{% endif %}><span>{{ reason_value | escape }}</span></label>
+                {% endfor %}
+              </fieldset>
+              <div class="blko-vm-pp-form__field blko-vm-pp-form__field--wide">
+                <label class="blko-vm-label" for="{{ form_id }}-note">Anything else (optional)</label>
+                <textarea class="blko-vm-input" id="{{ form_id }}-note" name="contact[body]" rows="3"></textarea>
+              </div>
+              <div class="blko-vm-pp-form__submit">
+                <button class="blko-vm-button" type="submit">{{ section.settings.submit_label | escape }}</button>
+                {% if section.settings.form_note != blank %}<p class="blko-vm-small">{{ section.settings.form_note | escape }}</p>{% endif %}
+              </div>
+            {% endif %}
+          {% endform %}
+        </blko-vm-swap-form>
+      </div>
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Promise request form",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "paragraph", "content": "Add your returns app block to handle requests there. Without one, requests arrive as contact form emails." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Start a request" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "collection", "id": "collection", "label": "Products with shades", "info": "Empty uses all products whose first option is Shade" },
+    { "type": "text", "id": "reasons", "label": "Look options", "info": "Comma separated", "default": "Too light, Too dark, Too pink, Too yellow, Too grey, Something else" },
+    { "type": "text", "id": "submit_label", "label": "Submit label", "default": "Send request" },
+    { "type": "text", "id": "form_note", "label": "Note under the button" },
+    { "type": "text", "id": "success_heading", "label": "Sent heading", "default": "Request sent" },
+    { "type": "text", "id": "success_text", "label": "Sent text", "default": "We'll reply by email." },
+    { "type": "header", "content": "Side note" },
+    { "type": "text", "id": "side_heading", "label": "Heading" },
+    { "type": "textarea", "id": "side_text", "label": "Text" },
+    { "type": "url", "id": "side_link", "label": "Link" },
+    { "type": "text", "id": "side_link_label", "label": "Link label" }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Promise request form" }]
+}
+{% endschema %}

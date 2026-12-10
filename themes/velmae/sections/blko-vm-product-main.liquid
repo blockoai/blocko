@@ -1,0 +1,595 @@
+{% comment %}Function sources: product-detail-37, rating-09, wishlist-heart-01, back-in-stock-03 and free-gift-02 (offer gating).{% endcomment %}
+{% if product != blank %}
+  {{ 'blko-vm-product-main.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'blko-vm-product-main.js' | asset_url }}"></script>
+  {% liquid
+    assign selected = product.selected_or_first_available_variant
+    assign option = product.options_with_values.first.name | downcase
+    assign demo = section.settings.demo
+    assign is_set = false
+    if product.type == 'Set' or option == 'shades'
+      assign is_set = true
+    endif
+    assign single_size = false
+    if option == 'size' and product.variants.size == 1
+      assign single_size = true
+    endif
+    assign volume = product.metafields.custom.volume.value
+    if volume == blank and single_size
+      assign volume = selected.title
+    endif
+    assign terms_id = 'VmTerms-' | append: section.id
+    assign form_id = 'VmProductForm-' | append: section.id
+    assign bundle = section.settings.bundle | default: all_products['prep-and-tint-set']
+    assign handle = product.handle
+    assign notify_id = 'VmNotify-' | append: section.id
+    assign skin = product.metafields.custom.on_skin.value | default: selected.metafields.custom.on_skin.value
+    assign swatches = product.metafields.custom.arm_swatches.value | default: selected.metafields.custom.arm_swatches.value
+    assign texture = product.metafields.custom.texture.value
+    assign details = product.metafields.custom
+    assign companion = section.settings.companion.first
+    if companion == blank and demo
+      if handle == 'second-skin-tint'
+        assign companion = all_products['barrier-serum']
+      elsif handle == 'barrier-serum'
+        assign companion = all_products['second-skin-tint']
+      endif
+    endif
+    assign companion_variant = companion.first_available_variant | default: companion.selected_or_first_available_variant
+    assign component_products = section.settings.gallery_products
+    assign approved_skin = 'soft-cover-concealer,cheek-lip-balm,brow-set-gel,lip-treatment-oil' | split: ','
+    assign approved_swatches = 'second-skin-tint,soft-cover-concealer,cheek-lip-balm' | split: ','
+    assign texture_slug = ''
+    if demo
+      case handle
+        when 'soft-cover-concealer'
+          assign texture_slug = 'concealer-on-applicator'
+        when 'cheek-lip-balm'
+          assign texture_slug = 'balm-finger-swipe'
+        when 'melting-cleansing-balm'
+          assign texture_slug = 'cleansing-balm-melting'
+      endcase
+    endif
+    assign pack = product.featured_image
+  %}
+  {% capture primary %}{% render 'blko-vm-variant-image', product: product, variant: selected, demo: demo, width: 1440 %}{% endcapture %}
+  {% capture pack_url %}{% render 'blko-vm-variant-image', product: product, demo: demo, width: 1200 %}{% endcapture %}
+  {% capture skin_url %}
+    {%- if skin != blank -%}{{ skin | image_url: width: 1200 }}
+    {%- elsif demo and approved_skin contains handle -%}{{ handle | prepend: 'blko-vm-' | append: '--on-skin.webp' | asset_url }}
+    {%- endif -%}
+  {% endcapture %}
+  {% capture swatch_url %}
+    {%- if swatches != blank -%}{{ swatches | image_url: width: 1200 }}
+    {%- elsif demo and approved_swatches contains handle -%}{{ handle | prepend: 'blko-vm-' | append: '--arm-swatches.webp' | asset_url }}
+    {%- endif -%}
+  {% endcapture %}
+  {% capture texture_url %}
+    {%- if texture != blank -%}{{ texture | image_url: width: 1200 }}
+    {%- elsif texture_slug != blank -%}{{ texture_slug | prepend: 'blko-vm-_lifestyle--textures--' | append: '.webp' | asset_url }}
+    {%- endif -%}
+  {% endcapture %}
+  {% assign primary = primary | strip %}
+  {% capture set_photos %}
+    {% if demo and handle == 'prep-and-tint-set' %}
+      {% assign component_handles = 'melting-cleansing-balm,barrier-serum,second-skin-tint' | split: ',' %}
+      {% for item_handle in component_handles %}
+        {% assign component = all_products[item_handle] %}
+        {% capture component_photo %}{% render 'blko-vm-variant-image', product: component, demo: demo %}{% endcapture %}
+        {% if component_photo != blank %}
+          <figure class="blko-vm-product-image"><img src="{{ component_photo }}" alt="{{ component.title | escape }}" width="720" height="900" loading="lazy"><figcaption>{{ component.title | escape }}</figcaption></figure>
+        {% endif %}
+      {% endfor %}
+      <figure class="blko-vm-product-image"><img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" alt="Second skin tint, ten shades swatched on the arm" width="720" height="900" loading="lazy"><figcaption>Tint shades</figcaption></figure>
+    {% else %}
+      {% for component in component_products %}
+        {% capture component_photo %}{% render 'blko-vm-variant-image', product: component, demo: demo %}{% endcapture %}
+        {% if component_photo != blank %}
+          <figure class="blko-vm-product-image"><img src="{{ component_photo }}" alt="{{ component.title | escape }}" width="720" height="900" loading="lazy"><figcaption>{{ component.title | escape }}</figcaption></figure>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  {% endcapture %}
+  {% assign pack_url = pack_url | strip %}
+  {% assign skin_url = skin_url | strip %}
+  {% assign swatch_url = swatch_url | strip %}
+  {% assign texture_url = texture_url | strip %}
+  {%- liquid
+    assign shade_label = selected.title
+    assign label_parts = selected.title | split: ' '
+    assign label_number = label_parts.first
+    assign label_check = label_number | plus: 0
+    if label_parts.size > 2 and label_check > 0
+      assign label_tone = label_parts.last
+      assign label_depth = selected.title | remove_first: label_number | remove_last: label_tone | strip
+      assign shade_label = label_number | append: ': ' | append: label_depth | append: ', ' | append: label_tone
+    endif
+  -%}
+  {% capture add_label %}{% if selected.available %}Add to bag, {% render 'blko-vm-price', variant: selected, plain: true %}{% else %}Sold out{% endif %}{% endcapture %}
+
+  {%- liquid
+    assign points_rate = section.settings.points_per_dollar | default: 0
+    assign points = selected.price | times: points_rate | divided_by: 100 | floor
+    assign ugc_count = 0
+    for block in section.blocks
+      if block.type == 'ugc' and block.settings.image != blank
+        if block.settings.product == blank or block.settings.product.id == product.id
+          assign ugc_count = ugc_count | plus: 1
+        endif
+      endif
+    endfor
+    assign show_bundle = false
+    if bundle != blank and bundle.id != product.id and is_set == false
+      assign show_bundle = true
+    endif
+  -%}
+  <blko-vm-product class="blko-vm-product blko-vm-scheme-{{ section.settings.color_scheme.id }}" data-handle="{{ handle | escape }}" data-id="{{ product.id }}" data-url="{{ product.url }}" data-title="{{ product.title | escape }}" data-image="{{ pack_url | escape }}">
+    <div class="blko-vm-product-grid">
+      <div class="blko-vm-product-media" data-vm-reveal="image">
+        <div class="blko-vm-product-thumbs" data-vm-thumbs-wrap hidden>
+          <button type="button" class="blko-vm-product-round blko-vm-product-thumbs-step" data-vm-thumbs-step="-1" aria-label="Earlier images">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+          <div class="blko-vm-product-thumbs-list" data-vm-thumbs aria-label="Gallery images"></div>
+          <button type="button" class="blko-vm-product-round blko-vm-product-thumbs-step" data-vm-thumbs-step="1" aria-label="Later images">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+        </div>
+        <div class="blko-vm-product-stage">
+          <div class="blko-vm-product-gallery" role="region" tabindex="0" aria-label="Product gallery" data-vm-gallery>
+            {% if primary != blank %}
+              <figure class="blko-vm-product-image blko-vm-product-image--hero">
+                <img src="{{ primary }}" alt="{{ product.title | escape }}{% unless product.has_only_default_variant %}, {{ selected.title | escape }}{% endunless %}" width="900" height="1125" fetchpriority="high" data-vm-main-image>
+              </figure>
+            {% elsif product.media.size == 0 %}
+              <figure class="blko-vm-product-image blko-vm-product-image--hero blko-vm-product-image--placeholder">{{ 'product-1' | placeholder_svg_tag: 'blko-vm-product-placeholder' }}</figure>
+            {% endif %}
+            {{ set_photos }}
+            {% for mode in (1..4) %}
+              {% liquid
+                assign url = ''
+                case mode
+                  when 1
+                    assign url = skin_url
+                    assign caption = 'On skin'
+                  when 2
+                    assign url = swatch_url
+                    assign caption = 'Shade range'
+                  when 3
+                    assign url = texture_url
+                    assign caption = 'Texture'
+                  when 4
+                    unless pack_url == primary
+                      assign url = pack_url
+                    endunless
+                    assign caption = 'Product'
+                endcase
+              %}
+              {% if url != blank %}
+                <figure class="blko-vm-product-image">
+                  <img src="{{ url }}" alt="{{ product.title | escape }}: {{ caption | downcase }}"{% if mode == 1 %} data-vm-skin-image{% elsif mode == 2 %} data-vm-swatch-image{% endif %} width="900" height="1125" loading="lazy">
+                </figure>
+              {% endif %}
+            {% endfor %}
+            {% for media in product.media %}
+              {% if media.media_type == 'image' and media.preview_image != selected.featured_image and media.preview_image != pack %}
+                <figure class="blko-vm-product-image">{{ media.preview_image | image_url: width: 1200 | image_tag: loading: 'lazy', alt: media.alt }}</figure>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <button type="button" class="blko-vm-product-round blko-vm-product-stage-step" data-vm-gallery-step="-1" aria-label="Previous image" hidden>{% render 'blko-vm-icon', name: 'chevron' %}</button>
+          <button type="button" class="blko-vm-product-round blko-vm-product-stage-step" data-vm-gallery-step="1" aria-label="Next image" hidden>{% render 'blko-vm-icon', name: 'chevron' %}</button>
+          <p class="blko-vm-product-count" data-vm-gallery-count aria-hidden="true"></p>
+        </div>
+      </div>
+
+      <div class="blko-vm-product-buy" id="VmBuy-{{ section.id }}">
+        <div class="blko-vm-product-title">
+          <h1 data-vm-reveal="lines">{{ product.title | escape }}</h1>
+          {% render 'blko-vm-wish-heart', product: product, variant: selected %}
+        </div>
+        <div class="blko-vm-product-price" data-vm-price>{% render 'blko-vm-price', variant: selected, large: true %}</div>
+        {% capture rating_line %}{% render 'blko-vm-rating', product: product, url: '#VmProductReviews' %}{% endcapture %}
+        {% assign rating_line = rating_line | strip %}
+        {% if rating_line != blank %}<div class="blko-vm-product-rating">{{ rating_line }}</div>{% endif %}
+
+        {% form 'product', product, id: form_id, data-vm-cart-add: '' %}
+          {% if product.has_only_default_variant or single_size %}
+            <input type="hidden" name="id" value="{{ selected.id }}">
+          {% else %}
+            <div data-vm-native>
+              <label for="VmVariant-{{ section.id }}">{% if option == 'shades' %}Shade range{% elsif option == 'shade' and product.options.size == 1 %}Shade{% else %}{{ product.options | join: ' / ' | default: 'Option' | escape }}{% endif %}</label>
+              <select name="id" id="VmVariant-{{ section.id }}">
+                {% for variant in product.variants %}
+                  <option value="{{ variant.id }}" data-options="{{ variant.options | json | escape }}" {% if variant.id == selected.id %}selected{% endif %}>{{ variant.title | escape }} — {{ variant.price | money_without_trailing_zeros }}{% unless variant.available %} (Sold out){% endunless %}</option>
+                {% endfor %}
+              </select>
+              <noscript><p>To update availability and product images, open a variant:</p><ul>
+                {% for variant in product.variants %}<li><a href="{{ product.url }}?variant={{ variant.id }}">{{ variant.title | escape }}</a></li>{% endfor %}
+              </ul></noscript>
+            </div>
+            {%- comment -%} DIGENT 07/12: products with two or more options (e.g. Color and Size) get one picker per option; the variant select above stays the no-JS fallback. {%- endcomment -%}
+            {% if product.options.size > 1 %}
+              <div class="blko-vm-product-options" data-vm-options hidden>
+                {% for opt in product.options_with_values %}
+                  <div class="blko-vm-product-option-field">
+                    <label for="VmOpt-{{ section.id }}-{{ forloop.index0 }}">{{ opt.name | escape }}</label>
+                    <select id="VmOpt-{{ section.id }}-{{ forloop.index0 }}" data-vm-option="{{ forloop.index0 }}">
+                      {% for value in opt.values %}<option value="{{ value | escape }}"{% if opt.selected_value == value %} selected{% endif %}>{{ value | escape }}</option>{% endfor %}
+                    </select>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endif %}
+          {% if option == 'shade' and product.options.size == 1 %}
+            <div class="blko-vm-product-picker" data-vm-picker hidden>
+              {% assign match_page = section.settings.match_url | default: pages['shade-finder'].url %}
+              <div class="blko-vm-product-choice-row">
+                <p class="blko-vm-product-choice"><span class="blko-vm-product-choice-label">Shade:</span> <span data-vm-choice aria-live="polite">{{ shade_label | escape }}</span></p>
+                {% if match_page != blank %}<a class="blko-vm-product-finder" href="{{ match_page }}">Not sure? Find your shade</a>{% endif %}
+              </div>
+              <div class="blko-vm-product-filters" role="group" aria-label="Shade depth" hidden data-vm-filters>
+                {% assign depths = 'All,Light,Medium,Deep' | split: ',' %}
+                {% for depth in depths %}<button type="button" data-vm-depth="{{ depth | downcase }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ depth }}</button>{% endfor %}
+              </div>
+              {% render 'blko-vm-shade-chips', product: product, variant: selected, id: section.id, demo: demo %}
+            </div>
+          {% endif %}
+          {% if option == 'shades' and product.options.size == 1 %}
+            <fieldset data-vm-ranges hidden>
+              <legend>Choose a shade range</legend>
+              {% for variant in product.variants %}
+                <label class="blko-vm-product-range">
+                  <input type="radio" name="vm_range_{{ section.id }}" value="{{ variant.id }}"{% if selected.id == variant.id %} checked{% endif %}>
+                  <span>{{ variant.title | escape }}{% unless variant.available %} (Sold out){% endunless %}</span>
+                </label>
+              {% endfor %}
+            </fieldset>
+          {% endif %}
+          {% if volume != blank %}<p class="blko-vm-product-size"><span>Size:</span> {{ volume | escape }}</p>{% endif %}
+          {% if product.selling_plan_groups.size > 0 %}
+            {% assign first_plan = selected.selling_plan_allocations.first %}
+            <fieldset class="blko-vm-product-purchase" data-vm-purchase>
+              <legend>Purchase type</legend>
+              {% unless product.requires_selling_plan %}
+                <label class="blko-vm-product-option">
+                  <input type="radio" name="vm_purchase_{{ section.id }}" value="once" checked data-vm-purchase-once>
+                  <span class="blko-vm-product-option-text">One-time purchase</span>
+                  <span data-vm-once-price>{% render 'blko-vm-price', variant: selected, plain: true %}</span>
+                </label>
+              {% endunless %}
+              <div class="blko-vm-product-option blko-vm-product-option--plan">
+                <label>
+                  <input type="radio" name="vm_purchase_{{ section.id }}" value="plan" data-vm-purchase-plan{% if product.requires_selling_plan %} checked{% endif %}>
+                  <span class="blko-vm-product-option-text">{{ product.selling_plan_groups.first.name | escape }}</span>
+                  <span data-vm-plan-price>{% if first_plan %}{% render 'blko-vm-price', amount: first_plan.price, plain: true %}{% endif %}</span>
+                </label>
+                <div data-vm-plans>
+                  <label for="VmPlan-{{ section.id }}">Deliver</label>
+                  <select name="selling_plan" id="VmPlan-{{ section.id }}">
+                    {% unless product.requires_selling_plan %}<option value="">One-time purchase</option>{% endunless %}
+                    {% for group in product.selling_plan_groups %}
+                      {% for plan in group.selling_plans %}<option value="{{ plan.id }}">{{ plan.name | escape }}</option>{% endfor %}
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+          {% endif %}
+          {% if show_bundle %}
+            {% capture bundle_image %}{% render 'blko-vm-variant-image', product: bundle, demo: demo, width: 240 %}{% endcapture %}
+            {% assign bundle_image = bundle_image | strip %}
+            <a class="blko-vm-product-offer" href="{{ bundle.url }}">
+              {% if bundle_image != blank %}<img src="{{ bundle_image }}" alt="" width="64" height="80" loading="lazy">{% endif %}
+              <span><strong>{{ bundle.title | escape }}</strong>{% if section.settings.bundle_note != blank %}<small>{{ section.settings.bundle_note | escape }}</small>{% endif %}<span class="blko-vm-product-offer-cta">{% if bundle.options.first == 'Shade' %}Select shades{% else %}View set{% endif %}, {% render 'blko-vm-price', amount: bundle.price, plain: true %} →</span></span>
+            </a>
+          {% endif %}
+          <button type="submit" class="blko-vm-button blko-vm-product-add" data-vm-add data-added="Added"{% unless selected.available %} disabled{% endunless %}>{{ add_label }}</button>
+          <div class="blko-vm-product-status" role="status" data-cart-status data-error="Couldn’t add to your bag. Please try again."></div>
+        {% endform %}
+
+        <div data-vm-notify{% if selected.available %} hidden{% endif %}>
+          {% if section.settings.notify_url != blank %}
+            <a href="{{ section.settings.notify_url }}" data-vm-notify-link>Ask about restocks</a>
+          {% elsif section.settings.restock_requests %}
+            {% form 'contact', id: notify_id %}
+              {% if form.posted_successfully? %}
+                <p role="status">Your restock request was sent.</p>
+              {% else %}
+                {{ form.errors | default_errors }}
+                <label for="VmNotifyEmail-{{ section.id }}">Email for restock requests</label>
+                <input id="VmNotifyEmail-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" required>
+                <input type="hidden" name="contact[body]" value="Restock request for {{ product.title | escape }} — {{ shade_label | escape }} ({{ selected.id }})" data-vm-notify-body>
+                {% render 'blko-vm-button', type: 'submit', label: 'Request a restock email' %}
+              {% endif %}
+            {% endform %}
+          {% else %}
+            <a href="{{ routes.all_products_collection_url }}">Browse other products</a>
+          {% endif %}
+        </div>
+
+        {% if points > 0 %}
+          <div class="blko-vm-product-points" data-vm-points data-rate="{{ points_rate }}">
+            <p><strong>Earn <span data-vm-points-value>{{ points }}</span> points</strong>{% if section.settings.points_note != blank %} {{ section.settings.points_note | escape }}{% endif %}</p>
+            {% unless customer %}<p class="blko-vm-product-points-links"><a href="{{ routes.account_register_url }}">Join</a><a href="{{ routes.account_login_url }}">Sign in</a></p>{% endunless %}
+          </div>
+        {% endif %}
+        {% if section.settings.payment_terms %}
+          <div class="blko-vm-product-terms">
+            {% form 'product', product, id: terms_id %}
+              <input type="hidden" name="id" value="{{ selected.id }}" data-vm-terms-variant>
+              {{ form | payment_terms }}
+            {% endform %}
+          </div>
+        {% endif %}
+        <ul class="blko-vm-product-trust">
+          <li><span class="blko-vm-product-dot" data-available="{{ selected.available }}" aria-hidden="true"></span><span data-vm-stock aria-live="polite">{% if selected.available %}In stock{% else %}Sold out{% endif %}</span>{% if section.settings.dispatch_note != blank %}<span class="blko-vm-product-dispatch" data-vm-dispatch{% unless selected.available %} hidden{% endunless %}>{{ section.settings.dispatch_note | escape }}</span>{% endif %}</li>
+          {% if settings.free_shipping_note != blank %}<li>{% render 'blko-vm-icon', name: 'truck' %}{% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{{ settings.free_shipping_note | escape }}</a>{% else %}<span>{{ settings.free_shipping_note | escape }}</span>{% endif %}</li>{% endif %}
+          {% if section.settings.swap_note != blank %}<li>{% render 'blko-vm-icon', name: 'swap' %}{% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{{ section.settings.swap_note | escape }}</a>{% else %}<span>{{ section.settings.swap_note | escape }}</span>{% endif %}</li>{% endif %}
+        </ul>
+
+        {% if companion_variant.available and companion.id != product.id and companion.requires_selling_plan != true and product.requires_selling_plan != true %}
+          <div class="blko-vm-product-pair" data-vm-pair hidden>
+            <h2>Pairs with</h2>
+            {% capture companion_image %}{% render 'blko-vm-variant-image', product: companion, demo: demo, width: 240 %}{% endcapture %}
+            <div class="blko-vm-product-pair-row">
+              <a class="blko-vm-product-pair-item" href="{{ companion.url }}?variant={{ companion_variant.id }}">
+                {% if companion_image != blank %}<img src="{{ companion_image }}" alt="" width="80" height="100" loading="lazy">{% endif %}
+                <span>{{ companion.title | escape }}{% unless companion.has_only_default_variant %}<small>{{ companion_variant.title | escape }}</small>{% endunless %}</span>
+                {% render 'blko-vm-price', variant: companion_variant %}
+              </a>
+              <button type="button" class="blko-vm-button blko-vm-button--outline" data-vm-pair-add data-companion="{{ companion_variant.id }}">Add both to bag</button>
+            </div>
+            <p class="blko-vm-product-status" data-vm-pair-status role="status"></p>
+          </div>
+        {% endif %}
+
+        {% if ugc_count > 0 %}
+          <div class="blko-vm-product-ugc">
+            <h2>{{ section.settings.ugc_heading | default: 'Looks good on you' | escape }}</h2>
+            <ul>
+              {% assign shown = 0 %}
+              {% for block in section.blocks %}
+                {% if block.type == 'ugc' and block.settings.image != blank and shown < 4 %}
+                  {% if block.settings.product == blank or block.settings.product.id == product.id %}
+                    {% assign shown = shown | plus: 1 %}
+                    <li {{ block.shopify_attributes }}>{{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', alt: block.settings.alt, width: 200, height: 250 }}</li>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {% for block in section.blocks %}
+          {% if block.type == '@app' %}<div data-app-on data-blko-own>{% render block %}</div>{% endif %}
+        {% endfor %}
+
+        <div class="blko-vm-product-details">
+          {% if details.contents.value != blank %}
+            <details open><summary>What’s in the set</summary>{{ details.contents | metafield_tag }}</details>
+          {% elsif is_set and product.description != blank %}
+            <details open><summary>What’s in the set</summary>{{ product.description }}</details>
+          {% endif %}
+          {% if product.description != blank and is_set == false or details.short_description.value != blank %}
+            <details{% unless is_set %} open{% endunless %}><summary>Description</summary>
+              {% if details.short_description.value != blank %}{{ details.short_description | metafield_tag }}{% elsif is_set == false %}{{ product.description }}{% endif %}
+              {% if details.finish.value != blank %}<p>Finish: {{ details.finish.value | escape }}</p>{% endif %}
+            </details>
+          {% endif %}
+          {% if details.ingredients.value != blank %}<details><summary>Ingredients</summary>{{ details.ingredients | metafield_tag }}</details>{% endif %}
+          {% if details.how_to_use.value != blank %}<details><summary>How to use</summary>{{ details.how_to_use | metafield_tag }}</details>{% endif %}
+          {%- render 'blko-vm-product-facts', product: product, selected: selected -%}
+        </div>
+
+        <script type="application/json" data-vm-variants>
+          [
+            {% for variant in product.variants %}
+              {% capture image %}{% render 'blko-vm-variant-image', product: product, variant: variant, demo: demo, width: 1440 %}{% endcapture %}
+              {% capture price %}{% render 'blko-vm-price', variant: variant, large: true %}{% endcapture %}
+              {% capture label %}{% if variant.available %}Add to bag, {% render 'blko-vm-price', variant: variant, plain: true %}{% else %}Sold out{% endif %}{% endcapture %}
+              {% assign variant_skin = variant.metafields.custom.on_skin.value %}
+              {% assign variant_swatches = variant.metafields.custom.arm_swatches.value %}
+              {% assign depth = '' %}
+              {% assign words = variant.title | downcase %}
+              {% if words contains 'deep' or words contains 'tan' %}{% assign depth = 'deep' %}
+              {% elsif words contains 'medium' %}{% assign depth = 'medium' %}
+              {% elsif words contains 'light' or words contains 'fair' %}{% assign depth = 'light' %}{% endif %}
+              {% capture variant_skin_url %}{% if variant_skin != blank %}{{ variant_skin | image_url: width: 1200 }}{% else %}{{ skin_url }}{% endif %}{% endcapture %}
+              {
+                "id": {{ variant.id | append: '' | json }},
+                "title": {{ variant.title | json }},
+                "shade": {{ variant.option1 | json }},
+                "available": {{ variant.available | json }},
+                "sku": {{ variant.sku | default: "" | json }},
+                "image": {{ image | strip | json }},
+                "skin": {{ variant_skin_url | strip | json }},
+                "swatches": {% if variant_swatches != blank %}{{ variant_swatches | image_url: width: 1200 | json }}{% else %}{{ swatch_url | json }}{% endif %},
+                "price": {{ price | strip | json }},
+                "plain": {% capture plain %}{% render 'blko-vm-price', variant: variant, plain: true %}{% endcapture %}{{ plain | strip | json }},
+                "cents": {{ variant.price | json }},
+                "label": {{ label | strip | json }},
+                "plans": [
+                  {% for allocation in variant.selling_plan_allocations %}
+                    {% capture plan_price %}{% render 'blko-vm-price', amount: allocation.price, large: true %}{% endcapture %}
+                    {% capture plan_label %}Add to bag, {% render 'blko-vm-price', amount: allocation.price, plain: true %}{% endcapture %}
+                    {% capture plan_plain %}{% render 'blko-vm-price', amount: allocation.price, plain: true %}{% endcapture %}{"id": {{ allocation.selling_plan.id | append: '' | json }}, "price": {{ plan_price | strip | json }}, "plain": {{ plan_plain | strip | json }}, "label": {{ plan_label | strip | json }}}{% unless forloop.last %},{% endunless %}
+                  {% endfor %}
+                ]
+              }{% unless forloop.last %},{% endunless %}
+            {% endfor %}
+          ]
+        </script>
+      </div>
+    </div>
+    <div class="blko-vm-product-sticky" data-vm-sticky data-shown="false">
+      <div class="blko-vm-product-sticky-inner">
+        <span class="blko-vm-product-sticky-item">
+          {% if pack_url != blank %}<img src="{{ pack_url }}" alt="" width="48" height="60" loading="lazy">{% endif %}
+          <span class="blko-vm-product-sticky-name">{{ product.title | escape }}</span>
+        </span>
+        <span class="blko-vm-product-sticky-shade">
+          <span class="blko-vm-product-sticky-chip" data-vm-sticky-chip hidden></span>
+          <span data-vm-sticky-label>{{ shade_label | escape }}</span>
+          <a href="#VmBuy-{{ section.id }}">Edit</a>
+        </span>
+        <button class="blko-vm-button" type="submit" form="{{ form_id }}" data-vm-sticky-add data-added="Added"{% unless selected.available %} disabled{% endunless %}>{{ add_label }}</button>
+      </div>
+    </div>
+    <dialog class="blko-vm-product-zoom" data-vm-lightbox aria-label="{{ product.title | escape }} images">
+      <div class="blko-vm-product-zoom-stage"><img src="{{ primary }}" alt="" width="900" height="1080" loading="lazy" data-vm-zoom-image></div>
+      <button type="button" class="blko-vm-product-zoom-close" data-vm-zoom-close aria-label="Close images">{% render 'blko-vm-icon', name: 'close' %}</button>
+      <button type="button" class="blko-vm-product-zoom-nav" data-vm-zoom-step="-1" aria-label="Previous image">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+      <button type="button" class="blko-vm-product-zoom-nav" data-vm-zoom-step="1" aria-label="Next image">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+      <p class="blko-vm-product-zoom-count" data-vm-zoom-count aria-live="polite"></p>
+    </dialog>
+  </blko-vm-product>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product gallery and buy",
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use approved demo photos",
+      "default": false
+    },
+    {
+      "type": "product",
+      "id": "bundle",
+      "label": "Related set"
+    },
+    {
+      "type": "text",
+      "id": "sample_note",
+      "label": "Sample kit note"
+    },
+    {
+      "type": "text",
+      "id": "swap_note",
+      "label": "Shade swap terms"
+    },
+    {
+      "type": "url",
+      "id": "match_url",
+      "label": "Shade finder link",
+      "info": "Shown next to the shade name as \"Not sure? Find your shade\". Defaults to the shade-finder page."
+    },
+    {
+      "type": "url",
+      "id": "guide_url",
+      "label": "Shade guide link",
+      "info": "Not shown in the buy box; link the guide from the shade finder page."
+    },
+    {
+      "type": "checkbox",
+      "id": "restock_requests",
+      "label": "Accept manual restock requests",
+      "info": "Requests go to the store contact email. Automated alerts require an app.",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "notify_url",
+      "label": "Restock contact link"
+    },
+    {
+      "type": "product_list",
+      "id": "companion",
+      "label": "Pairs with product",
+      "limit": 1
+    },
+    {
+      "type": "product_list",
+      "id": "gallery_products",
+      "label": "Set contents gallery",
+      "limit": 6
+    },
+    {
+      "type": "text",
+      "id": "dispatch_note",
+      "label": "Dispatch estimate"
+    },
+    {
+      "type": "checkbox",
+      "id": "payment_terms",
+      "label": "Show Shop Pay installments when eligible",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "bundle_note",
+      "label": "Related set line"
+    },
+    {
+      "type": "header",
+      "content": "Rewards points"
+    },
+    {
+      "type": "number",
+      "id": "points_per_dollar",
+      "label": "Points per 1 unit of currency",
+      "info": "Leave empty to hide the points box. Match your rewards app."
+    },
+    {
+      "type": "text",
+      "id": "points_note",
+      "label": "Points line",
+      "info": "Shown after “Earn N points”."
+    },
+    {
+      "type": "header",
+      "content": "Customer photos"
+    },
+    {
+      "type": "text",
+      "id": "ugc_heading",
+      "label": "Heading",
+      "default": "Looks good on you"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "ugc",
+      "name": "Customer photo",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo",
+          "info": "Use photos you have permission to share."
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alt text"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Only on this product",
+          "info": "Leave empty to show on every product."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product gallery and buy"
+    }
+  ]
+}
+{% endschema %}

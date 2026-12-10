@@ -1,0 +1,58 @@
+{{ 'blko-vm-partners.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign has_image = false
+  if section.settings.image != blank or section.settings.demo
+    assign has_image = true
+  endif
+-%}
+<section class="blko-vm-partners-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}{% if has_image %} blko-vm-partners-hero--image{% endif %}" aria-labelledby="PartnersHeading-{{ section.id }}">
+  {%- if has_image -%}
+    <figure class="blko-vm-partners-hero__media" data-vm-reveal="image" data-vm-pan>
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '750, 1100, 1500, 1900, 2400', sizes: '100vw', alt: section.settings.image.alt }}
+      {%- else -%}
+        <img src="{{ 'blko-vm-_lifestyle--collection-banners--skin-prep.webp' | asset_url }}" alt="Serum, moisturiser and cleansing balm on a stone tray in warm light" width="1536" height="658" loading="eager" fetchpriority="high">
+      {%- endif -%}
+    </figure>
+  {%- endif -%}
+  <div class="blko-vm-container blko-vm-partners-hero__inner">
+    <div class="blko-vm-partners-hero__copy">
+      <h1 class="blko-vm-h1 blko-vm-partners-lines" id="PartnersHeading-{{ section.id }}" data-vm-reveal="lines">
+        <span class="blko-vm-partners-line">{{ section.settings.heading | escape }}</span>
+        {%- if section.settings.heading_second != blank -%}
+          <span class="blko-vm-partners-line blko-vm-heading-accent">{{ section.settings.heading_second | escape }}</span>
+        {%- endif -%}
+      </h1>
+      {%- if section.settings.intro != blank -%}<p class="blko-vm-lead" data-vm-reveal="blur" data-vm-delay="2">{{ section.settings.intro | escape }}</p>{%- endif -%}
+      <div class="blko-vm-partners-hero__actions" data-vm-reveal="blur" data-vm-delay="3">
+        {%- if section.settings.button_label != blank -%}
+          {%- assign button_url = section.settings.button_url | default: '#apply' -%}
+          {% render 'blko-vm-button', label: section.settings.button_label, url: button_url %}
+        {%- endif -%}
+        {%- if section.settings.link_label != blank and section.settings.link_url != blank -%}
+          <a class="blko-vm-link" href="{{ section.settings.link_url }}">{{ section.settings.link_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Partners opening",
+  "tag": "div",
+  "class": "blko-vm-partners-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Partner program" },
+    { "type": "text", "id": "heading_second", "label": "Heading second line", "info": "Set in the body face." },
+    { "type": "text", "id": "intro", "label": "Intro" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Apply" },
+    { "type": "text", "id": "button_url", "label": "Button link", "default": "#apply", "info": "A page link or #section-anchor." },
+    { "type": "text", "id": "link_label", "label": "Second link label" },
+    { "type": "text", "id": "link_url", "label": "Second link", "info": "A #section-anchor on this page, or a page link." },
+    { "type": "image_picker", "id": "image", "label": "Banner image", "info": "Wide, with a calm area on the left for the text." },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo image", "default": false }
+  ],
+  "presets": [{ "name": "Partners opening" }]
+}
+{% endschema %}

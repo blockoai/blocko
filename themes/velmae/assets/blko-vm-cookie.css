@@ -1,0 +1,11 @@
+.blko-vm-cookie { position: fixed; z-index: 20; inset: auto 24px 24px auto; box-sizing: border-box; width: min(448px, calc(100% - 48px)); max-height: calc(100dvh - 48px); overflow: auto; padding: 24px; border: 1px solid var(--color-border); border-radius: var(--blko-vm-radius-card); color: var(--color-text); background: var(--color-card); box-shadow: var(--blko-vm-overlay-shadow); font-size: 15px; }
+.blko-vm-cookie h2, .blko-vm-cookie p { margin: 0 0 8px; }
+.blko-vm-cookie a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 4px; }
+.blko-vm-cookie details { border-block: 1px solid var(--color-border); margin-block: 8px 16px; }
+.blko-vm-cookie summary, .blko-vm-cookie label { min-height: 44px; box-sizing: border-box; cursor: pointer; }
+.blko-vm-cookie summary { padding-block: 10px; }
+.blko-vm-cookie label { display: flex; align-items: center; gap: 8px; }
+.blko-vm-cookie details button { margin-block: 8px 12px; }
+.blko-vm-cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.blko-vm-cookie [role="alert"] { color: var(--color-error); margin-block-start: 12px; }
+@media (max-width: 540px) { .blko-vm-cookie { inset: auto 12px 12px; width: auto; padding: 16px; } }

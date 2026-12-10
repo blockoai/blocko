@@ -1,0 +1,45 @@
+{{ 'blko-vm-pro.css' | asset_url | stylesheet_tag }}
+{%- assign anchor = section.settings.anchor | default: section.id | handleize -%}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-vm-pro-benefits blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="BenefitsHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-pro-benefits__grid">
+    <div class="blko-vm-pro-benefits__intro" data-vm-reveal="up">
+      <h2 class="blko-vm-h2" id="BenefitsHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<div class="blko-vm-pro-rte">{{ section.settings.text }}</div>{%- endif -%}
+    </div>
+    <ul class="blko-vm-pro-benefits__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- if block.settings.title != blank -%}
+          <li {{ block.shopify_attributes }}>
+            <span class="blko-vm-pro-rule" data-vm-reveal="draw" aria-hidden="true"></span>
+            <h3 class="blko-vm-h3" data-vm-reveal="blur">{{ block.settings.title | escape }}</h3>
+            <div class="blko-vm-pro-rte">{{ block.settings.text }}</div>
+            {%- if block.settings.detail != blank -%}<p class="blko-vm-pro-benefits__detail">{{ block.settings.detail | escape }}</p>{%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Pro benefits",
+  "tag": "div",
+  "class": "blko-vm-pro-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "anchor", "label": "Section anchor", "default": "benefits" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What members get" },
+    { "type": "richtext", "id": "text", "label": "Text" }
+  ],
+  "blocks": [
+    { "type": "benefit", "name": "Benefit", "settings": [
+      { "type": "text", "id": "title", "label": "Title" },
+      { "type": "richtext", "id": "text", "label": "Text" },
+      { "type": "text", "id": "detail", "label": "Detail", "info": "A short figure or term, for example a discount." }
+    ] }
+  ],
+  "presets": [{ "name": "Pro benefits" }]
+}
+{% endschema %}

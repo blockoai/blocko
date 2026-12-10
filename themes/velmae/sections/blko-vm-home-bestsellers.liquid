@@ -1,0 +1,260 @@
+{% comment %} featured-products-15, wishlist-heart-01 and rating-09 via the shared product card. {% endcomment %}
+{%- comment -%}
+  Velmae favourites: heading on the left with up to three text tabs; the shade-kit panel leads the row and spans
+  two rows of products, so choosing a shade by trying it comes first. Six products per tab, buttons on one line per row.
+{%- endcomment -%}
+{% liquid
+  assign tabs = ''
+  assign demo = section.settings.demo
+  assign catalog = collections.all.products
+  assign kit = all_products['shade-sample-kit']
+  assign offer = section.blocks | where: 'type', 'offer' | first
+  assign show_offer = false
+  if offer != blank
+    assign offer_heading = offer.settings.heading
+    assign offer_url = offer.settings.url | default: kit.url
+    if offer_url != blank and offer_heading != blank
+      assign show_offer = true
+    endif
+  endif
+  assign product_limit = 8
+  if show_offer
+    assign product_limit = 6
+  endif
+  assign shelf_blocks = section.blocks | where: 'type', 'shelf'
+  assign shelf_total = shelf_blocks.size | at_most: 3
+  if shelf_total == 0
+    assign shelf_total = 1
+  endif
+%}
+{% capture shelves %}
+  {% for index in (1..shelf_total) %}
+    {% liquid
+      assign position = index | minus: 1
+      assign shelf = shelf_blocks[position]
+      if shelf != blank
+        assign collection = shelf.settings.collection | default: collections[shelf.settings.handle]
+        assign label = shelf.settings.label | default: collection.title
+      else
+        assign collection = collections['bestsellers']
+        assign label = 'Bestsellers'
+      endif
+      assign products = collection.products
+      if products == blank
+        if index > 1
+          continue
+        endif
+        # Falls back to the whole catalogue, so the tab must not keep a collection name it doesn't show.
+        assign products = catalog
+        assign label = 'velmae.shop_all' | t
+      endif
+      if products == blank and request.design_mode != true
+        continue
+      endif
+      assign available = products | where: 'available'
+      assign sold_out = products | where: 'available', false
+      assign sorted_products = available | concat: sold_out
+    %}
+    {%- capture tab -%}
+      <button type="button" id="Tab-{{ section.id }}-{{ index }}" data-tab aria-controls="Shelf-{{ section.id }}-{{ index }}">{{ label | escape }}</button>
+    {%- endcapture -%}
+    {% assign tabs = tabs | append: tab %}
+    <div id="Shelf-{{ section.id }}-{{ index }}" class="blko-vm-home-bestsellers-panel" data-panel {{ shelf.shopify_attributes }}>
+      <h3 class="blko-vm-visually-hidden" data-shelf-heading>{{ label | escape }}</h3>
+      <div class="blko-vm-home-bestsellers-grid" data-shelf-track role="region" aria-label="{{ 'velmae.shelf_products' | t: label: label | escape }}"{% if index == 1 %} data-vm-reveal="stagger"{% endif %}>
+        {% for product in sorted_products limit: product_limit %}
+          {% assign card_id = section.id | append: '-shelf-' | append: index | append: '-' | append: forloop.index %}
+          {% assign skin_image = product.metafields.custom.on_skin.value %}
+          {% assign badge = product.metafields.custom.merchandising_label.value %}
+          {% assign priced_variant = product.selected_or_first_available_variant %}
+          {% if badge == blank and priced_variant.compare_at_price != blank and priced_variant.compare_at_price > priced_variant.price %}
+            {% assign badge = 'velmae.on_sale' | t %}
+          {% endif %}
+          <div class="blko-vm-home-bestsellers-item">
+            {% if badge != blank %}<span class="blko-vm-home-bestsellers-label">{{ badge | escape }}</span>{% endif %}
+            {% render 'blko-vm-product-card', product: product, id: card_id, demo: demo, skin_image: skin_image, compact: true, shelf: true, reviews_app: section.settings.reviews_app %}
+          </div>
+        {% else %}
+          <p>{{ 'velmae.products_soon' | t }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+{% endcapture %}
+{% assign shelves = shelves | strip %}
+{% if shelves != blank %}
+{{ 'blko-vm-home-bestsellers.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-vm-home-bestsellers.js' | asset_url }}"></script>
+<blko-vm-home-bestsellers class="blko-vm-home-bestsellers blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-home-bestsellers-inner">
+    <div class="blko-vm-home-bestsellers-head">
+      <h2 class="blko-vm-home-bestsellers-title" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+      <div class="blko-vm-home-bestsellers-nav">
+        <div class="blko-vm-home-bestsellers-tabs" data-tabs aria-label="{{ 'velmae.product_collections' | t | escape }}" hidden>{{ tabs }}</div>
+        <a class="blko-vm-home-bestsellers-all" href="{{ routes.all_products_collection_url }}">{{ 'velmae.shop_all' | t }} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="blko-vm-home-bestsellers-layout{% if show_offer %} blko-vm-home-bestsellers-layout--offer{% endif %}">
+      {% if show_offer %}
+        <a class="blko-vm-home-bestsellers-offer blko-vm-scheme-{{ offer.settings.color_scheme.id | default: 'espresso' }}" href="{{ offer_url | escape }}" data-vm-reveal="up" {{ offer.shopify_attributes }}>
+          <span class="blko-vm-home-bestsellers-offer-copy">
+            {% if offer.settings.value != blank %}<span class="blko-vm-home-bestsellers-offer-value">{{ offer.settings.value | escape }}</span>{% endif %}
+            <strong>{{ offer_heading | escape }}</strong>
+            {% if offer.settings.text != blank %}<span class="blko-vm-home-bestsellers-offer-text">{{ offer.settings.text | escape }}</span>{% endif %}
+          </span>
+          <span class="blko-vm-home-bestsellers-offer-photo">
+            {% if offer.settings.image != blank %}
+              {{ offer.settings.image | image_url: width: 900 | image_tag: widths: '360, 600, 900', sizes: '(max-width: 749px) 40vw, 26vw', loading: 'lazy', alt: '' }}
+            {% elsif demo %}
+              <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy">
+            {% elsif kit.featured_image != blank %}
+              {{ kit.featured_image | image_url: width: 900 | image_tag: widths: '360, 600, 900', sizes: '(max-width: 749px) 40vw, 26vw', loading: 'lazy', alt: '' }}
+            {% endif %}
+          </span>
+          {% if offer.settings.label != blank %}
+            <span class="blko-vm-home-bestsellers-offer-button">{{ offer.settings.label | escape }}{% if offer.settings.url == blank and kit != blank %} {{ kit.price | money_without_trailing_zeros }}{% endif %}</span>
+          {% endif %}
+        </a>
+      {% endif %}
+      <div class="blko-vm-home-bestsellers-panels">{{ shelves }}</div>
+    </div>
+  </div>
+</blko-vm-home-bestsellers>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home bestsellers",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "checkbox",
+      "id": "reviews_app",
+      "label": "Show ratings from your reviews app",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use bundled demo photography",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home bestsellers",
+      "blocks": [
+        {
+          "type": "shelf",
+          "settings": {
+            "label": "Bestsellers",
+            "handle": "bestsellers"
+          }
+        },
+        {
+          "type": "shelf",
+          "settings": {
+            "label": "Complexion",
+            "handle": "complexion"
+          }
+        },
+        {
+          "type": "shelf",
+          "settings": {
+            "label": "Cheek and lip",
+            "handle": "cheek-and-lip"
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "shelf",
+      "name": "Collection tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tab label",
+          "default": "All"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "handle",
+          "label": "Fallback collection handle"
+        }
+      ]
+    },
+    {
+      "type": "offer",
+      "name": "Shade kit panel",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Verified value"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Try three shades"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Description"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo",
+          "info": "Portrait works best, for example shades swatched on skin."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Link label",
+          "default": "See offer"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Destination",
+          "info": "Leave empty to link to the shade sample kit."
+        },
+        {
+          "type": "color_scheme",
+          "id": "color_scheme",
+          "label": "Panel color scheme",
+          "default": "espresso"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4
+}
+{% endschema %}

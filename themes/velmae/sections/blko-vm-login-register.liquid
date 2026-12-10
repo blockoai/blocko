@@ -1,0 +1,27 @@
+{% comment %} Functional contract: account-36 and login-32. {% endcomment %}
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-customer-care.css' | asset_url | stylesheet_tag }}
+
+<section class="blko-vm-p7 blko-vm-care blko-vm-p7--login-register blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+<div class="blko-vm-container blko-vm-p7-login-layout">
+<div class="blko-vm-p7-login-copy"><h1 class="blko-vm-h1" data-vm-reveal="lines">Create your account</h1><p class="blko-vm-small">See the shades you ordered and find your order status.</p>{% form 'create_customer' %}
+{% if form.errors != blank %}<div class="blko-vm-p7-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+<label class="blko-vm-p7-field" for="{{ section.id }}-customer-first-name">First name<input class="blko-vm-input" id="{{ section.id }}-customer-first-name" name="customer[first_name]" type="text" autocomplete="given-name"></label><label class="blko-vm-p7-field" for="{{ section.id }}-customer-last-name">Last name<input class="blko-vm-input" id="{{ section.id }}-customer-last-name" name="customer[last_name]" type="text" autocomplete="family-name"></label><label class="blko-vm-p7-field" for="{{ section.id }}-customer-email">Email<input class="blko-vm-input" id="{{ section.id }}-customer-email" name="customer[email]" type="email" autocomplete="email" required></label><label class="blko-vm-p7-field" for="{{ section.id }}-customer-password">Password<input class="blko-vm-input" id="{{ section.id }}-customer-password" name="customer[password]" type="password" autocomplete="new-password" required></label>
+<button class="blko-vm-button" type="submit">Create account</button>
+{% endform %}</div>
+<aside class="blko-vm-care-aside" data-vm-reveal="up"><h2 class="blko-vm-h2">Keep your shade close</h2><p>See the exact shade you ordered, check delivery and save addresses for your next checkout.</p><p>Already have an account? <a class="blko-vm-link" href="{{ routes.account_login_url }}">Sign in</a></p></aside>
+</div>
+</section>
+{% schema %}
+{
+  "name": "Create your account",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    }
+  ]
+}
+{% endschema %}

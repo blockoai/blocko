@@ -1,0 +1,100 @@
+{{ 'blko-vm-recycling.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign scheme = section.settings.color_scheme.id | default: 'porcelain'
+  assign form_id = 'VmMailback-' | append: section.id
+  assign counts = section.settings.count_options | split: ','
+-%}
+<section class="blko-vm-recycling-mailback blko-vm-scheme-{{ scheme }}" aria-labelledby="VmMailbackTitle-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-recycling-mailback__grid">
+    <div class="blko-vm-recycling-mailback__copy" data-vm-reveal="up">
+      <h2 id="VmMailbackTitle-{{ section.id }}" class="blko-vm-h2">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.text != blank %}<div class="blko-vm-recycling-mailback__text">{{ section.settings.text }}</div>{% endif %}
+      {% if section.blocks.size > 0 %}
+        <ol class="blko-vm-recycling-mailback__steps" role="list">
+          {% for block in section.blocks %}
+            <li {{ block.shopify_attributes }}><span aria-hidden="true">{{ forloop.index }}</span><p>{{ block.settings.text | escape }}</p></li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+      {% if section.settings.credit != blank %}<p class="blko-vm-recycling-mailback__credit">{% render 'blko-vm-icon', name: 'swap' %}<span>{{ section.settings.credit | escape }}</span></p>{% endif %}
+    </div>
+
+    <div class="blko-vm-recycling-mailback__card" data-vm-reveal="settle">
+      {% form 'contact', id: form_id, class: 'blko-vm-recycling-form' %}
+        <input type="hidden" name="contact[Request]" value="{{ section.settings.request_tag | escape }}">
+        <h3 class="blko-vm-h3">{{ section.settings.form_heading | escape }}</h3>
+        {% if form.posted_successfully? %}
+          <p class="blko-vm-recycling-form__status" role="status" data-state="success" tabindex="-1">{{ section.settings.success | escape }}</p>
+        {% elsif form.errors %}
+          <div class="blko-vm-recycling-form__status" role="alert" data-state="error" id="{{ form_id }}-error">
+            <p>{{ section.settings.error | escape }}</p>
+            {{ form.errors | default_errors }}
+          </div>
+        {% endif %}
+        <div class="blko-vm-recycling-form__row">
+          <label for="{{ form_id }}-name">Name</label>
+          <input class="blko-vm-input" id="{{ form_id }}-name" type="text" name="contact[Name]" value="{{ form.name | escape }}" autocomplete="name" required>
+        </div>
+        <div class="blko-vm-recycling-form__row">
+          <label for="{{ form_id }}-email">Email address</label>
+          <input class="blko-vm-input" id="{{ form_id }}-email" type="email" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" required{% if form.errors contains 'email' %} aria-invalid="true" aria-describedby="{{ form_id }}-error"{% endif %}>
+        </div>
+        <div class="blko-vm-recycling-form__pair">
+          {% if counts.size > 0 and counts[0] != blank %}
+            <div class="blko-vm-recycling-form__row">
+              <label for="{{ form_id }}-count">How many empties</label>
+              <span class="blko-vm-recycling-form__select">
+                <select class="blko-vm-input" id="{{ form_id }}-count" name="contact[Empties]" required>
+                  <option value="" disabled selected>Choose</option>
+                  {% for option in counts %}<option>{{ option | strip | escape }}</option>{% endfor %}
+                </select>
+                {% render 'blko-vm-icon', name: 'chevron' %}
+              </span>
+            </div>
+          {% endif %}
+          <div class="blko-vm-recycling-form__row">
+            <label for="{{ form_id }}-postcode">Postcode</label>
+            <input class="blko-vm-input" id="{{ form_id }}-postcode" type="text" name="contact[Postcode]" autocomplete="postal-code" required>
+          </div>
+        </div>
+        <div class="blko-vm-recycling-form__row">
+          <label for="{{ form_id }}-body">Anything we should know <span class="blko-vm-small">(optional)</span></label>
+          <textarea class="blko-vm-input" id="{{ form_id }}-body" name="contact[body]" rows="3"></textarea>
+        </div>
+        {% render 'blko-vm-button', label: section.settings.button_label, type: 'submit' %}
+        {% if section.settings.privacy != blank %}<p class="blko-vm-small">{{ section.settings.privacy | escape }}</p>{% endif %}
+      {% endform %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Empties mail-back",
+  "class": "blko-vm-recycling-section",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Send your empties back" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "credit", "label": "Credit or reward line", "info": "Leave blank unless you offer one" },
+    { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Ask for a return label" },
+    { "type": "text", "id": "count_options", "label": "Empties options", "default": "1 to 5, 6 to 10, More than 10", "info": "Separate with commas" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Send request" },
+    { "type": "text", "id": "success", "label": "Success message", "default": "Sent. We will reply by email." },
+    { "type": "text", "id": "error", "label": "Error message", "default": "Please check the highlighted fields and send again." },
+    { "type": "text", "id": "privacy", "label": "Privacy note" },
+    { "type": "text", "id": "request_tag", "label": "Request type sent with the message", "default": "Empties return label" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Step", "default": "Step" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Empties mail-back" }]
+}
+{% endschema %}

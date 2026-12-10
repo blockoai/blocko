@@ -1,0 +1,17 @@
+{%- doc -%}
+  Prints "1" when a product-page block applies to this product: its product picker matches,
+  or it has no product and "Show on every product" is ticked. A picked product that doesn't
+  exist on the store resolves to blank, so demo blocks stay hidden on a real store.
+  @param {object} block - The block, with settings.only_product and settings.every_product
+  @param {product} product - The product being shown
+{%- enddoc -%}
+{%- liquid
+  assign scoped = block.settings.only_product
+  if scoped != blank
+    if scoped.id == product.id
+      echo '1'
+    endif
+  elsif block.settings.every_product
+    echo '1'
+  endif
+-%}

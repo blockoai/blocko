@@ -1,0 +1,287 @@
+{% comment %} Behavior: footer-16, localization-03, newsletter-10. Velmae layout (04/12): shade-advice signup card, brand column with plain promises beside 4 link columns, legal row. {% endcomment %}
+{{ "blko-vm-footer.css" | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign logo_light = true
+  if section.settings.color_scheme != blank and section.settings.color_scheme.id != 'espresso' and section.settings.color_scheme.id != 'plum'
+    assign logo_light = false
+  endif
+  assign names = 'Shop,Help,About,Programs' | split: ','
+  assign menu_ids = 'shop,help,about,programs' | split: ','
+  assign menu_blocks = section.blocks | where: 'type', 'menu'
+  assign commitments = section.blocks | where: 'type', 'commitment'
+  assign app_blocks = section.blocks | where: 'type', '@app'
+%}
+<footer class="blko-vm-footer blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'sand' }}">
+  <div class="blko-vm-container">
+    {% if section.settings.newsletter %}
+      <div class="blko-vm-footer-signup" data-vm-reveal>
+        <div class="blko-vm-footer-signup-copy">
+          <h2 class="blko-vm-footer-signup-title">{{ section.settings.newsletter_heading | default: 'Join our emails' | escape }}</h2>
+          <p>{{ section.settings.newsletter_offer | default: 'Hear about new arrivals first.' | escape }}</p>
+        </div>
+        {% form 'customer', id: 'blko-vm-footer-newsletter', class: 'blko-vm-footer-form' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {% if form.posted_successfully? %}
+            <p class="blko-vm-footer-note" role="status">Thanks for signing up.</p>
+          {% else %}
+            <label class="blko-vm-footer-label" for="blko-vm-footer-email">Email address</label>
+            <div class="blko-vm-footer-field">
+              <input class="blko-vm-input" id="blko-vm-footer-email" type="email" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" placeholder="you@example.com" required {% if form.errors %}aria-invalid="true" aria-describedby="blko-vm-footer-error"{% endif %}>
+              {% render 'blko-vm-button', type: 'submit', label: 'Sign up' %}
+            </div>
+            {% if form.errors %}<div id="blko-vm-footer-error" class="blko-vm-footer-note" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+          {% endif %}
+        {% endform %}
+      </div>
+    {% endif %}
+
+    <div class="blko-vm-footer-main">
+      <div class="blko-vm-footer-brand-col">
+        <a class="blko-vm-footer-brand" href="{{ routes.root_url }}">{% render 'blko-vm-logo', class: 'blko-vm-footer-logo', light: logo_light %}</a>
+        {% if section.settings.line != blank %}<p class="blko-vm-footer-line">{{ section.settings.line | escape }}</p>{% endif %}
+        {% assign promise_labels = commitments | map: 'settings' | map: 'link' | compact | join: '' | strip %}
+        {% if promise_labels != blank %}
+          <ul class="blko-vm-footer-promises" role="list" aria-label="{{ section.settings.commitments_heading | default: 'Our promises' | escape }}">
+            {% for block in commitments %}
+              {% if block.settings.label == blank or block.settings.link == blank %}{% continue %}{% endif %}
+              <li {{ block.shopify_attributes }}>{% if block.settings.link != blank %}<a href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% else %}{{ block.settings.label | escape }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+      <div class="blko-vm-footer-links">
+        {% comment %} Menu columns are blocks (a section with app blocks may hold only one menu setting). With none added, four default columns use the store's own pages. {% endcomment %}
+        {% if menu_blocks.size > 0 %}
+          {% for block in menu_blocks %}
+            {% assign menu = block.settings.menu %}
+            {% assign key = menu_ids[forloop.index0] %}
+            {% assign col_name = block.settings.heading | default: menu.title | default: names[forloop.index0] %}
+            {% capture col_links %}
+              {% for link in menu.links %}
+                {% assign handle = link.url | split: '?' | first | split: '/' | last %}
+                {% if handle == 'rewards' and section.settings.rewards_app_link == false %}{% continue %}{% endif %}
+                <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+              {% else %}
+                {% render 'blko-vm-footer-fallback-links', key: key %}
+              {% endfor %}
+            {% endcapture %}
+            {% if col_links contains '<li' %}
+              <nav class="blko-vm-footer-col" aria-label="{{ col_name | escape }}" {{ block.shopify_attributes }}>
+                <h3 class="blko-vm-footer-heading">{{ col_name | escape }}</h3>
+                <ul role="list">{{ col_links }}</ul>
+              </nav>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% for key in menu_ids %}
+            {% capture col_links %}{% render 'blko-vm-footer-fallback-links', key: key %}{% endcapture %}
+            {% if col_links contains '<li' %}
+              <nav class="blko-vm-footer-col" aria-label="{{ names[forloop.index0] }}">
+                <h3 class="blko-vm-footer-heading">{{ names[forloop.index0] }}</h3>
+                <ul role="list">{{ col_links }}</ul>
+              </nav>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+      {% if app_blocks.size > 0 %}
+        <div class="blko-vm-footer-apps">
+          {% for block in app_blocks %}{% render block %}{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="blko-vm-footer-base">
+      <small class="blko-vm-footer-copy">© {{ 'now' | date: '%Y' }} {{ settings.logo_text | default: shop.name | escape }}</small>
+      <nav class="blko-vm-footer-legal" aria-label="Store policies">
+        <ul role="list">
+          {% for policy in shop.policies %}{% if policy != blank %}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{% endif %}{% endfor %}
+          {% if shop.privacy_policy != blank %}
+            <li><a href="{{ shop.privacy_policy.url }}" data-vm-cookie-trigger>Cookie settings</a></li>
+          {% else %}
+            <li><button type="button" data-vm-cookie-trigger hidden>Cookie settings</button></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% if localization.available_countries.size > 1 or localization.available_languages.size > 1 %}
+        {% form 'localization', id: 'blko-vm-footer-localization', class: 'blko-vm-footer-localization' %}
+          {% if localization.available_countries.size > 1 %}
+            <label><span class="blko-vm-visually-hidden">Country or region</span>
+              <span class="blko-vm-footer-picker">
+                <select name="country_code">
+                  {% for country in localization.available_countries %}
+                    <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>{{ country.name | escape }} ({{ country.currency.iso_code }})</option>
+                  {% endfor %}
+                </select>
+                {% render 'blko-vm-icon', name: 'chevron' %}
+              </span>
+            </label>
+          {% endif %}
+          {% if localization.available_languages.size > 1 %}
+            <label><span class="blko-vm-visually-hidden">Language</span>
+              <span class="blko-vm-footer-picker">
+                <select name="language_code">
+                  {% for language in localization.available_languages %}
+                    <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | escape }}</option>
+                  {% endfor %}
+                </select>
+                {% render 'blko-vm-icon', name: 'chevron' %}
+              </span>
+            </label>
+          {% endif %}
+          <button type="submit" class="blko-vm-footer-update">Update</button>
+        {% endform %}
+      {% endif %}
+      {% if shop.enabled_payment_types.size > 0 %}
+        <ul class="blko-vm-footer-payments" role="list" aria-label="Accepted payment methods">
+          {% for payment in shop.enabled_payment_types %}<li>{{ payment | payment_type_svg_tag }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sand"
+    },
+    {
+      "type": "text",
+      "id": "line",
+      "label": "Store line under the logo"
+    },
+    {
+      "type": "checkbox",
+      "id": "newsletter",
+      "label": "Show newsletter signup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter heading",
+      "default": "Join our emails"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_offer",
+      "label": "Verified signup offer"
+    },
+    {
+      "type": "image_picker",
+      "id": "newsletter_image",
+      "label": "Newsletter image",
+      "info": "Not shown in the current layout; kept so saved settings stay valid."
+    },
+    {
+      "type": "checkbox",
+      "id": "rewards_app_link",
+      "label": "Show rewards link when the rewards app is active",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "commitments_heading",
+      "label": "Promises label (for screen readers)",
+      "default": "Our promises"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        {
+          "type": "commitment",
+          "settings": {
+            "icon": "access",
+            "label": "Accessibility"
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu column",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Empty: the menu's name."
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ]
+    },
+    {
+      "type": "commitment",
+      "name": "Promise",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "swap",
+              "label": "Swap"
+            },
+            {
+              "value": "recycle",
+              "label": "Recycle"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "access",
+              "label": "Accessibility"
+            },
+            {
+              "value": "truck",
+              "label": "Delivery"
+            }
+          ],
+          "default": "swap",
+          "info": "Not shown in the current layout; kept so saved settings stay valid."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Promise",
+          "info": "Only promises your store keeps, e.g. a returns or shipping policy."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,49 @@
+{% comment %} Functional contract: wishlist-01 and P0 wishlist events. {% endcomment %}
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-customer-care.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-wishlist.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-vm-wishlist-main.js' | asset_url }}"></script>
+{% assign app_blocks = section.blocks | where: 'type', '@app' %}
+<section class="blko-vm-p7 blko-vm-care blko-vm-p7--wishlist-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+<div class="blko-vm-container">
+<h1 class="blko-vm-h1" data-vm-reveal="lines">Saved shades</h1>
+<p>Come back to the products and shades you’re considering.</p>
+    {% if app_blocks.size == 0 %}<blko-vm-wishlist-page data-root="{{ routes.root_url | escape }}">
+      <p data-list-status role="status"></p>
+      <ul class="blko-vm-saved-grid" role="list" data-list></ul>
+      <div class="blko-vm-saved-empty" data-empty hidden>
+        <p>Nothing saved yet. Tap the heart on a shade to keep it here.</p>
+        {% render 'blko-vm-button', label: 'Shop all', url: routes.all_products_collection_url %}
+      </div>
+      <noscript><p>Enable JavaScript to view shades saved on this device.</p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Shop all</a></noscript>
+    </blko-vm-wishlist-page>{% else %}<div class="blko-vm-p7-app" data-app-on>{% for block in app_blocks %}{% render block %}{% endfor %}</div>{% endif %}
+    <div class="blko-vm-care-band" data-vm-reveal="up">
+      <h2 class="blko-vm-h2">Still between shades?</h2>
+      <p>Try your shortlist along your jaw in daylight and see which shade blends into your skin.</p>
+      {% if pages['shade-finder'] != blank %}<a class="blko-vm-link" href="{{ pages['shade-finder'].url }}">Open the shade finder</a>{% endif %}
+    </div>
+</div>
+</section>
+{% schema %}
+{
+  "name": "Saved shades",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Saved shades"
+    }
+  ]
+}
+{% endschema %}

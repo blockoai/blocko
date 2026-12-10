@@ -1,0 +1,121 @@
+{% comment %} Refer page opening: offer, invite panel (@app slot with account fallback), packshot pair. {% endcomment %}
+{{ 'blko-vm-program-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'blko-vm-program-pages.js' | asset_url }}" type="module"></script>
+{%- liquid
+  assign app_blocks = section.blocks | where: 'type', '@app'
+  assign share_url = section.settings.share_url | default: shop.url | default: routes.root_url
+  assign has_offer = false
+  if section.settings.friend_value != blank or section.settings.you_value != blank
+    assign has_offer = true
+  endif
+-%}
+<section class="blko-vm-pp blko-vm-refer-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if app_blocks.size > 0 %} data-app-on{% endif %} aria-labelledby="ReferTitle-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-refer-hero__grid">
+    <div class="blko-vm-refer-hero__copy">
+      <h1 class="blko-vm-h1 blko-vm-pp-title" id="ReferTitle-{{ section.id }}" data-vm-reveal="lines">
+        <span class="blko-vm-pp-line">{{ section.settings.heading | escape }}</span>
+        {%- if section.settings.heading_2 != blank -%}
+          {{ ' ' }}<span class="blko-vm-pp-line blko-vm-heading-accent">{{ section.settings.heading_2 | escape }}</span>
+        {%- endif -%}
+      </h1>
+      {% if section.settings.intro != blank %}
+        <p class="blko-vm-lead blko-vm-pp-lead" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>
+      {% endif %}
+
+      {% if has_offer %}
+        <dl class="blko-vm-refer-hero__offer" data-vm-reveal="stagger">
+          {% if section.settings.friend_value != blank %}
+            <div class="blko-vm-refer-hero__deal">
+              <dt>{{ section.settings.friend_label | escape }}</dt>
+              <dd><span class="blko-vm-refer-hero__value">{{ section.settings.friend_value | escape }}</span>{{ section.settings.friend_text | escape }}</dd>
+            </div>
+          {% endif %}
+          {% if section.settings.you_value != blank %}
+            <div class="blko-vm-refer-hero__deal">
+              <dt>{{ section.settings.you_label | escape }}</dt>
+              <dd><span class="blko-vm-refer-hero__value">{{ section.settings.you_value | escape }}</span>{{ section.settings.you_text | escape }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+      {% endif %}
+
+      <div class="blko-vm-refer-hero__panel" id="ReferInvite-{{ section.id }}" data-vm-reveal="up">
+        {% if app_blocks.size > 0 %}
+          <div class="blko-vm-refer-hero__app">{% for block in app_blocks %}{% render block %}{% endfor %}</div>
+        {% endif %}
+        <div data-blko-own>
+          {% if customer %}
+            <h2 class="blko-vm-h3">{{ section.settings.signed_in_heading | escape }}</h2>
+            <blko-vm-refer-share data-url="{{ share_url | escape }}" data-title="{{ settings.logo_text | default: shop.name | escape }}">
+              <label class="blko-vm-label" for="ReferLink-{{ section.id }}">{{ section.settings.link_label | escape }}</label>
+              <div class="blko-vm-refer-hero__link">
+                <input class="blko-vm-input" id="ReferLink-{{ section.id }}" type="text" value="{{ share_url | escape }}" readonly>
+                <button class="blko-vm-button" type="button" data-copy>Copy link</button>
+              </div>
+              <div class="blko-vm-refer-hero__ways">
+                <a class="blko-vm-button blko-vm-button--outline" href="mailto:?subject={{ section.settings.email_subject | url_encode }}&amp;body={{ share_url | url_encode }}">Send by email</a>
+                <button class="blko-vm-button blko-vm-button--outline" type="button" data-share hidden>More ways to share</button>
+              </div>
+              <p class="blko-vm-small blko-vm-refer-hero__status" role="status" data-status></p>
+            </blko-vm-refer-share>
+          {% else %}
+            <h2 class="blko-vm-h3">{{ section.settings.signed_out_heading | escape }}</h2>
+            {% if section.settings.signed_out_text != blank %}<p class="blko-vm-pp-muted">{{ section.settings.signed_out_text | escape }}</p>{% endif %}
+            <div class="blko-vm-refer-hero__ways">
+              {% render 'blko-vm-button', label: 'Create an account', url: routes.account_register_url %}
+              <a class="blko-vm-button blko-vm-button--outline" href="{{ routes.account_login_url }}">Sign in</a>
+            </div>
+          {% endif %}
+        </div>
+        {% if section.settings.fine_print != blank %}
+          <p class="blko-vm-small blko-vm-refer-hero__fine">{{ section.settings.fine_print | escape }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="blko-vm-refer-hero__media">
+      <figure class="blko-vm-refer-hero__main" data-vm-reveal="image" data-vm-zoom>
+        {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-shade-sample-kit--packshot.webp', demo_alt: 'Shade sample kit with three tint bottles in their box', demo_width: 1024, demo_height: 1536, product_index: 0, placeholder: 'product-1', width: 1400, widths: '480, 720, 1000, 1400', sizes: '(min-width: 990px) 44vw, 100vw', eager: true %}
+      </figure>
+      <figure class="blko-vm-refer-hero__inset" data-vm-parallax>
+        {% render 'blko-vm-media-fallback', image: section.settings.image_2, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--packshot.webp', demo_alt: 'Second skin tint bottle with its cap off', demo_width: 1024, demo_height: 1536, product_index: 1, placeholder: 'product-2', width: 600, widths: '300, 450, 600', sizes: '(min-width: 990px) 16vw, 36vw' %}
+        {% if section.settings.inset_caption != blank %}<figcaption class="blko-vm-small">{{ section.settings.inset_caption | escape }}</figcaption>{% endif %}
+      </figure>
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Refer hero",
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Share what works" },
+    { "type": "text", "id": "heading_2", "label": "Heading, second line", "info": "Set in the body font, for a two-voice heading" },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Invite a friend to try the shade that suits them." },
+    { "type": "header", "content": "Offer" },
+    { "type": "paragraph", "content": "Leave the values empty until your referral program is set up. Nothing is promised while they are empty." },
+    { "type": "text", "id": "friend_label", "label": "Friend label", "default": "Your friend gets" },
+    { "type": "text", "id": "friend_value", "label": "Friend value" },
+    { "type": "text", "id": "friend_text", "label": "Friend detail" },
+    { "type": "text", "id": "you_label", "label": "Your label", "default": "You get" },
+    { "type": "text", "id": "you_value", "label": "Your value" },
+    { "type": "text", "id": "you_text", "label": "Your detail" },
+    { "type": "header", "content": "Invite panel" },
+    { "type": "paragraph", "content": "Add your referral app block to show personal invite links. Without one, signed-in shoppers can share the store link and signed-out shoppers see account buttons." },
+    { "type": "text", "id": "signed_out_heading", "label": "Signed-out heading", "default": "Get your invite link" },
+    { "type": "text", "id": "signed_out_text", "label": "Signed-out text", "default": "Sign in or create an account to start inviting." },
+    { "type": "text", "id": "signed_in_heading", "label": "Signed-in heading", "default": "Share the store" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Store link" },
+    { "type": "url", "id": "share_url", "label": "Link to share", "info": "Defaults to your store's home page" },
+    { "type": "text", "id": "email_subject", "label": "Email subject", "default": "A shade worth trying" },
+    { "type": "text", "id": "fine_print", "label": "Fine print" },
+    { "type": "header", "content": "Images" },
+    { "type": "image_picker", "id": "image", "label": "Main image" },
+    { "type": "image_picker", "id": "image_2", "label": "Small image" },
+    { "type": "text", "id": "inset_caption", "label": "Small image caption" }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Refer hero" }]
+}
+{% endschema %}

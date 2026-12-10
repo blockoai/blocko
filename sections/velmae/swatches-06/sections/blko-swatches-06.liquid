@@ -1,0 +1,553 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .bswatches06[data-tokens="theme"]:not(.blko-theme .bswatches06){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-swatches-06.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-swatches-06.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Swatches 06 - Shade guide and services: the Velmae theme section blko-vm-shades-guide as a library block (vm-port.py, then fixed by hand).
+{%- endcomment -%}
+<div class="bswatches06{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+>{% comment %}Formula cards use shared shade selection and the featured-products-15 cart flow. Selfie match is app-owned, following shade-finder-06.{% endcomment -%}
+{%- liquid
+  assign tint = section.settings.tint | default: all_products['second-skin-tint']
+  assign concealer = section.settings.concealer.first | default: all_products['soft-cover-concealer']
+  if tint == blank
+    for candidate in collections.all.products
+      if candidate.options.first == 'Shade' and candidate.available
+        assign tint = candidate
+        break
+      endif
+    endfor
+  endif
+  if concealer.id == tint.id
+    assign concealer = nil
+  endif
+-%}
+{%- assign app_blocks = section.blocks | where: 'type', '@app' -%}
+<section class="blko-vm-shades-guide blko-vm-scheme-{{ section.settings.scheme }}"{% if app_blocks.size > 0 %} data-app-on{% endif %} aria-label="{{ 'blko.swatches_06.label' | t | escape }}"><div
+   class="blko-vm-container"
+    >{% assign swatch_lines = section.settings.swatches | newline_to_br | split: '<br />' -%}
+    <div class="blko-vm-shades-wall" id="shade-wall"
+      >{% if tint != blank and tint.options.first == 'Shade' -%}
+        <div class="blko-vm-shades-wall__head" data-vm-reveal="up"
+          ><h2 class="blko-vm-h2">{%- assign tint_lower = tint.title | downcase -%}{{ 'blko.swatches_06.every' | t: title: tint_lower }}</h2
+          >{% if section.settings.wall_text != blank %}<p>{{ section.settings.wall_text | escape }}</p>{% endif -%}
+        </div
+        ><fieldset class="blko-vm-shades-filter"
+          ><legend class="blko-vm-visually-hidden">{{ 'blko.swatches_06.filter' | t }}</legend
+          >{% assign filters = 'all,light,medium,deep' | split: ',' -%}
+          {% for filter in filters -%}
+            <label><input type="radio" name="depth-{{ section.id }}" value="{{ filter }}"{% if forloop.first %} checked{% endif %}><span>{% assign filter_key = 'blko.swatches_06.depth_' | append: filter %}{{ filter_key | t }}</span></label
+          >{% endfor -%}
+        </fieldset
+        ><ul class="blko-vm-shades-bottles" role="list" data-vm-reveal="stagger"
+          >{% for variant in tint.variants -%}
+            {% assign name = variant.option1 | downcase -%}
+            {% assign shade_depth = 'medium' -%}
+            {% if name contains 'deep' or name contains 'tan' %}{% assign shade_depth = 'deep' %}{% elsif name contains 'fair' or name contains 'light' %}{% assign shade_depth = 'light' %}{% endif -%}
+            {% assign swatch = nil -%}
+            {% for option_value in tint.options_with_values.first.values -%}
+              {% assign option_key = option_value.name | strip | downcase -%}
+              {% if option_key == name %}{% assign swatch = option_value.swatch.color %}{% break %}{% endif -%}
+            {% endfor -%}
+            {% if swatch == blank -%}
+            {% for line in swatch_lines -%}
+              {% assign pair = line | split: '=' -%}
+              {% assign label = pair.first | strip | downcase -%}
+              {% if pair.size == 2 and label == name %}{% assign swatch = pair.last | strip %}{% break %}{% endif -%}
+            {% endfor -%}
+            {% endif -%}
+            {% capture bottle %}{% render 'blko-vm-variant-image', product: tint, variant: variant, width: 480 %}{% endcapture -%}
+            {% assign bottle = bottle | strip -%}
+            {% assign number = variant.option1 | split: ' ' | first -%}
+            {% assign words = variant.option1 | remove_first: number | strip -%}
+            <li data-depth="{{ shade_depth }}"
+              ><a href="{{ tint.url }}?variant={{ variant.id }}" class="blko-vm-shades-bottle{% unless variant.available %} is-sold-out{% endunless %}"
+                ><span class="blko-vm-shades-bottle__media"
+                  >{% if bottle != blank %}<img src="{{ bottle | escape }}" alt="" width="480" height="480" loading="lazy">{% endif -%}
+                </span
+                ><span class="blko-vm-shades-bottle__name"
+                  >{% if swatch != blank %}<span class="blko-vm-shades-dot" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>{% endif -%}
+                  <span><strong>{{ number | escape }}</strong> {{ words | escape }}</span
+                ></span
+                >{% unless variant.available %}<span class="blko-vm-shades-bottle__note">{{ 'blko.swatches_06.sold_out' | t }}</span>{% endunless -%}
+              </a
+            ></li
+          >{% endfor -%}
+        </ul
+      >{% else -%}
+        <h2 class="blko-vm-h2" data-vm-reveal="up">{{ 'blko.swatches_06.empty_heading' | t }}</h2
+        ><p>{{ 'blko.swatches_06.empty_text' | t }}</p
+        ><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">{{ 'blko.swatches_06.empty_link' | t }}</a
+      >{% endif -%}
+    </div
+    >{% if tint != blank or concealer != blank -%}
+    {% if section.settings.formula_heading != blank %}<h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.formula_heading | escape }}</h2>{% endif -%}
+    <div class="blko-vm-shades-formulas" data-vm-reveal="stagger"
+      >{% for formula in (1..2) -%}
+        {% if formula == 1 %}{% assign matched_product = tint %}{% else %}{% assign matched_product = concealer %}{% endif -%}
+        {% if matched_product != blank -%}
+          {% assign card_id = section.id | append: '-shade-' | append: formula -%}
+          {% if formula == 1 -%}
+            {% assign skin_image = section.settings.tint_skin_image -%}
+          {% else -%}
+            {% assign skin_image = section.settings.concealer_skin_image -%}
+          {% endif -%}
+          {% render 'blko-vm-product-card', product: matched_product, id: card_id, skin_image: skin_image, compact: true -%}
+        {% endif -%}
+      {% endfor -%}
+    </div
+    >{% endif -%}
+
+    <div id="shade-comparison" class="blko-vm-shades-comparison"
+      >{% if section.settings.comparison_heading != blank %}<h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.comparison_heading | escape }}</h2>{% endif -%}
+      {% if section.settings.comparison_text != blank %}<p class="blko-vm-shades-lede">{{ section.settings.comparison_text | escape }}</p>{% endif -%}
+      {% if tint == blank and concealer == blank -%}
+        <p>{{ 'blko.swatches_06.no_shades' | t }}</p
+      >{% else -%}
+        {% assign depths = 'light,medium,deep' | split: ',' -%}
+        <div class="blko-vm-shades-depths" data-vm-reveal="stagger"
+          >{% for depth in depths -%}
+            <section
+              ><h3 class="blko-vm-h3">{% assign depth_key = 'blko.swatches_06.depth_' | append: depth %}{{ depth_key | t }}</h3
+              ><div class="blko-vm-shades-pair"
+                >{% for formula in (1..2) -%}
+                  {% if formula == 1 %}{% assign product = tint %}{% else %}{% assign product = concealer %}{% endif -%}
+                  {% if product != blank and product.options.first == 'Shade' -%}
+                    <div
+                      ><p>{{ product.title | escape }}</p
+                      ><ul role="list"
+                        >{% assign found = false -%}
+                        {% for variant in product.variants -%}
+                          {% assign name = variant.option1 | downcase -%}
+                          {% assign shade_depth = '' -%}
+                          {% if name contains 'deep' or name contains 'tan' -%}
+                            {% assign shade_depth = 'deep' -%}
+                          {% elsif name contains 'fair' or name contains 'light' -%}
+                            {% assign shade_depth = 'light' -%}
+                          {% elsif name contains 'medium' -%}
+                            {% assign shade_depth = 'medium' -%}
+                          {% endif -%}
+                          {% if shade_depth == depth -%}
+                            {% assign found = true -%}
+                            {% assign swatch = nil -%}
+                            {% for line in swatch_lines -%}
+                              {% assign pair = line | split: '=' -%}
+                              {% assign label = pair.first | strip | downcase -%}
+                              {% if pair.size == 2 and label == name %}{% assign swatch = pair.last | strip %}{% break %}{% endif -%}
+                            {% endfor -%}
+                            <li>{% if swatch != blank %}<span class="blko-vm-shades-dot" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>{% endif %}<a class="blko-vm-link" href="{{ product.url }}?variant={{ variant.id }}">{{ variant.option1 | escape }}</a>{% unless variant.available %} <span class="blko-vm-small">{{ 'blko.swatches_06.sold_out_inline' | t }}</span>{% endunless %}</li
+                          >{% endif -%}
+                        {% endfor -%}
+                        {% unless found %}<li><a class="blko-vm-link" href="{{ product.url }}">{{ 'blko.swatches_06.all_shades' | t }}</a></li>{% endunless -%}
+                      </ul
+                    ></div
+                  >{% endif -%}
+                {% endfor -%}
+              </div
+            ></section
+          >{% endfor -%}
+        </div
+      >{% endif -%}
+    </div
+
+    >{% assign conversions = section.blocks | where: 'type', 'conversion' -%}
+    {% assign valid_conversions = false -%}
+    {% for block in conversions -%}
+      {% if block.settings.current != blank and block.settings.match != blank -%}
+        {% assign valid_conversions = true -%}
+        {% break -%}
+      {% endif -%}
+    {% endfor -%}
+    {% if valid_conversions -%}
+      <details class="blko-vm-shades-converter" data-blko-own
+        ><summary>{{ 'blko.swatches_06.match' | t }}</summary
+        ><table
+          ><caption>{{ 'blko.swatches_06.match_caption' | t }}</caption
+          ><thead><tr><th scope="col">{{ 'blko.swatches_06.current' | t }}</th><th scope="col">{{ 'blko.swatches_06.try' | t }}</th></tr></thead
+          ><tbody
+            >{% for block in conversions -%}
+              {% if block.settings.current != blank and block.settings.match != blank -%}
+                <tr {{ block.shopify_attributes }}><th scope="row">{{ block.settings.current | escape }}</th
+                  ><td>{% if block.settings.url != blank %}<a class="blko-vm-link" href="{{ block.settings.url }}">{% endif %}{{ block.settings.match | escape }}{% if block.settings.url != blank %}</a>{% endif %}</td
+                ></tr
+              >{% endif -%}
+            {% endfor -%}
+          </tbody
+        ></table
+      ></details
+    >{% endif -%}
+    {% assign services = section.blocks | where: 'type', 'service' -%}
+    {% assign integrations = section.blocks | where: 'type', '@app' -%}
+    {% if services.size > 0 or integrations.size > 0 or shop.shipping_policy != blank or shop.refund_policy != blank -%}
+      <div class="blko-vm-shades-services" data-vm-reveal="stagger"
+        >{% for block in services -%}
+          {% if block.settings.title != blank and block.settings.body != blank -%}
+            <article {{ block.shopify_attributes }}
+              ><h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3
+              >{{ block.settings.body -}}
+              {% if block.settings.url != blank %}<a class="blko-vm-link" href="{{ block.settings.url }}">{%- assign service_lower = block.settings.title | downcase -%}{{ 'blko.swatches_06.read' | t: title: service_lower }}</a>{% endif -%}
+            </article
+          >{% endif -%}
+        {% endfor -%}
+        {% if services.size == 0 -%}
+          {% if shop.refund_policy != blank %}<article><h3 class="blko-vm-h3">{{ 'blko.swatches_06.returns' | t }}</h3><a class="blko-vm-link" href="{{ shop.refund_policy.url }}">{{ 'blko.swatches_06.returns_link' | t }}</a></article>{% endif -%}
+          {% if shop.shipping_policy != blank %}<article><h3 class="blko-vm-h3">{{ 'blko.swatches_06.shipping' | t }}</h3><a class="blko-vm-link" href="{{ shop.shipping_policy.url }}">{{ 'blko.swatches_06.shipping_link' | t }}</a></article>{% endif -%}
+        {% endif -%}
+        {% for block in integrations -%}
+          <article>{% render block %}</article
+        >{% endfor -%}
+      </div
+    >{% endif -%}
+    {% assign questions = section.blocks | where: 'type', 'faq' -%}
+    {% if questions.size > 0 -%}
+      <div class="blko-vm-p6-faq"
+      >{% if section.settings.faq_heading != blank %}<h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.faq_heading | escape }}</h2>{% endif -%}
+      <div data-vm-reveal="stagger"
+        >{% for block in section.blocks -%}
+          {% if block.type == 'faq' and block.settings.question != blank and block.settings.answer != blank -%}
+            <details data-vm-accordion {{ block.shopify_attributes }}
+              ><summary>{{ block.settings.question | escape }}</summary
+              ><div>{{ block.settings.answer }}</div
+            ></details
+          >{% endif -%}
+        {% endfor -%}
+      </div
+    ></div
+    >{% endif -%}
+  </div
+></section
+></blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Shade guide and services",
+  "settings": [
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Colour scheme",
+      "options": [
+        {
+          "value": "porcelain",
+          "label": "Porcelain"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "espresso",
+          "label": "Espresso"
+        }
+      ],
+      "default": "porcelain"
+    },
+    {
+      "type": "product",
+      "id": "tint",
+      "label": "Skin tint"
+    },
+    {
+      "type": "product_list",
+      "id": "concealer",
+      "label": "Concealer",
+      "limit": 1
+    },
+    {
+      "type": "image_picker",
+      "id": "tint_skin_image",
+      "label": "Tint on skin"
+    },
+    {
+      "type": "image_picker",
+      "id": "concealer_skin_image",
+      "label": "Concealer on skin"
+    },
+    {
+      "type": "textarea",
+      "id": "wall_text",
+      "label": "Shade wall text",
+      "default": "Named by depth, then undertone. Open a shade to see it on skin."
+    },
+    {
+      "type": "text",
+      "id": "formula_heading",
+      "label": "Formula heading",
+      "default": "Choose your formula"
+    },
+    {
+      "type": "text",
+      "id": "comparison_heading",
+      "label": "Comparison heading",
+      "default": "Tint and concealer, depth by depth"
+    },
+    {
+      "type": "textarea",
+      "id": "comparison_text",
+      "label": "Comparison text",
+      "default": "Same depth group, two formulas. Start here if you already wear one of them."
+    },
+    {
+      "type": "text",
+      "id": "faq_heading",
+      "label": "Questions heading",
+      "default": "Shade questions"
+    },
+    {
+      "type": "textarea",
+      "id": "swatches",
+      "label": "Shade colours",
+      "info": "One per line: shade name = hex colour. Used when a shade has no colour swatch in Shopify.",
+      "default": "01 Fair Cool = #F1D9C9\n02 Fair Neutral = #E9CBB3\n03 Light Warm = #DDB898\n04 Light Neutral = #D2A784\n05 Medium Cool = #C29170\n06 Medium Warm = #AE7A5A\n07 Tan Neutral = #96634A\n08 Tan Warm = #7C4F3A\n09 Deep Warm = #613C2D\n10 Deep Neutral = #472B21\nC1 Fair = #F1D9C9\nC2 Light = #E9CBB3\nC3 Light Medium = #DDB898\nC4 Medium = #C9A07F\nC5 Tan = #AE7A5A\nC6 Tan Deep = #8E5F45\nC7 Deep = #6B442F\nC8 Very Deep = #4A2E22\nClay = #C88E7B\nRosewood = #A8615C\nBerry = #7E3442\nSienna = #B5653F\nTaupe = #8A7565\nEspresso = #3E2A22\nSheer Rose = #D9928F"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shade guide and services",
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Can I compare tint and concealer at the same depth?",
+            "answer": "<p>Start in the same depth group. Compare the shade names for each formula, then open a shade to see how it looks.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Where can I see which shades are available?",
+            "answer": "<p>Open the shade picker on a formula card or choose a shade in the comparison. Sold-out shades are marked.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "How do I read the shade names?",
+            "answer": "<p>Depth comes first. Cool usually reads rosier, warm reads more golden, and neutral falls between the two.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "How should I compare two shades?",
+            "answer": "<p>Try them along your jaw in daylight. Compare how the blended edges look against your neck.</p>"
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "conversion",
+      "name": "Shade conversion",
+      "settings": [
+        {
+          "type": "text",
+          "id": "current",
+          "label": "Current shade"
+        },
+        {
+          "type": "text",
+          "id": "match",
+          "label": "Suggested shade"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Shade link"
+        }
+      ]
+    },
+    {
+      "type": "service",
+      "name": "Service",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Details"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Policy link"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

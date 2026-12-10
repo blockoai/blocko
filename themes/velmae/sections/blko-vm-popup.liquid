@@ -1,0 +1,87 @@
+{% comment %} Behavior: popup-09 timed signup, dismissal and Shopify customer form. {% endcomment %}
+{% if section.settings.offer != blank or request.design_mode %}
+  {{ "blko-vm-popup.css" | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ "blko-vm-popup.js" | asset_url }}"></script>
+  <blko-vm-popup data-delay="{{ section.settings.delay }}" data-campaign="{{ section.id }}:{{ section.settings.offer | handleize }}">
+    <dialog class="blko-vm-popup{% if section.settings.image == blank and section.settings.demo != true %} blko-vm-popup--text{% endif %} blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" aria-labelledby="blko-vm-popup-title">
+      <form method="dialog" class="blko-vm-popup-close"><button type="submit" aria-label="Close signup" autofocus>{% render 'blko-vm-icon', name: 'close' %}</button></form>
+      {% if section.settings.image != blank %}
+        {{ section.settings.image | image_url: width: 760 | image_tag: widths: '380, 760', sizes: '(max-width: 620px) 90vw, 360px', loading: 'lazy', alt: '' }}
+      {% elsif section.settings.demo %}
+        <img src="{{ 'blko-vm-_lifestyle--people--daylight-touch-up.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" data-vm-demo-art>
+      {% endif %}
+      <div class="blko-vm-popup-copy">
+        <h2 class="blko-vm-h2" id="blko-vm-popup-title">{{ section.settings.offer | default: 'Add a signup offer' | escape }}</h2>
+        {% if section.settings.body != blank %}<p>{{ section.settings.body | escape }}</p>{% endif %}
+        {% form 'customer', id: 'blko-vm-popup-form' %}
+          {% if form.posted_successfully? %}
+            <p role="status" data-vm-popup-result>Thanks for signing up. {{ section.settings.confirmation | escape }}</p>
+          {% else %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label for="blko-vm-popup-email">Email address</label>
+            <input class="blko-vm-input" id="blko-vm-popup-email" name="contact[email]" type="email" value="{{ form.email | escape }}" autocomplete="email" required {% if form.errors %}aria-invalid="true" aria-describedby="blko-vm-popup-error"{% endif %}>
+            {% if form.errors %}<div id="blko-vm-popup-error" role="alert" data-vm-popup-result>{{ form.errors | default_errors }}</div>{% endif %}
+            {% render 'blko-vm-button', label: 'Sign up', type: 'submit' %}
+          {% endif %}
+        {% endform %}
+      </div>
+    </dialog>
+  </blko-vm-popup>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Signup popup",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "offer",
+      "label": "Verified signup offer"
+    },
+    {
+      "type": "text",
+      "id": "body",
+      "label": "Offer details"
+    },
+    {
+      "type": "text",
+      "id": "confirmation",
+      "label": "Confirmation instructions"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Signup photo",
+      "info": "Leave empty for a text-only popup."
+    },
+    { "type": "checkbox", "id": "demo", "label": "Show demo photo", "default": false, "info": "Theme demo only. Leave off on a real store." },
+    {
+      "type": "range",
+      "id": "delay",
+      "label": "Show after",
+      "default": 12,
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "unit": "s"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Signup popup"
+    }
+  ]
+}
+{% endschema %}

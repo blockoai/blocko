@@ -1,0 +1,201 @@
+/* Collection 01 - depth. V3 redesign round, 04/12: 4-col board, editorial photo 2x2 beside the title, quiet filter bar, image-tile cards. */
+.blko-vm-collection { --vm-col-gap: 16px; --vm-tile-radius: min(var(--blko-vm-radius-image, 8px), 8px); padding-block: 12px clamp(56px, 7vw, 112px); }
+.blko-vm-collection-wrap { box-sizing: border-box; width: min(100% - clamp(32px, 6.7vw, 96px), 1400px); margin-inline: auto; }
+
+/* Slim bar: breadcrumb, count and pills, Filter and sort. */
+.blko-vm-collection-bar { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-height: 56px; margin-block-end: 24px; }
+.blko-vm-collection-bar::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--color-border); transform-origin: left center; }
+.blko-vm-collection-crumbs { display: flex; gap: 8px; font-size: 14px; color: var(--color-text-muted); }
+.blko-vm-collection-crumbs a { color: inherit; text-decoration: none; }
+.blko-vm-collection-crumbs a:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: .2em; }
+.blko-vm-collection-crumbs [aria-current] { color: var(--color-text); }
+.blko-vm-collection-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; font-size: 14px; }
+.blko-vm-collection-summary p { margin: 0; }
+.blko-vm-collection-count { margin-inline-end: 6px !important; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.blko-vm-collection-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding-inline: 12px 10px; border-radius: 80px; background: var(--color-bg-alt); color: inherit; text-decoration: none; transition: background-color var(--blko-vm-micro) ease-out; }
+.blko-vm-collection-pill:hover { background: var(--color-control); }
+.blko-vm-collection-clear { display: inline-flex; align-items: center; min-height: 32px; }
+
+.blko-vm-collection-facets { position: static; }
+.blko-vm-collection-facets > details > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding-inline: 16px; border: 1px solid var(--color-text); border-radius: var(--blko-vm-radius-button, 3px); font-size: 14px; font-weight: 500; cursor: pointer; list-style: none; transition: background-color var(--blko-vm-micro) ease-out; }
+.blko-vm-collection-facets > details > summary:hover { background: var(--color-bg-alt); }
+.blko-vm-collection-facets > details > summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; transition: rotate var(--blko-vm-micro) ease-out; }
+.blko-vm-collection-facets > details[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.blko-vm-collection-facets summary::-webkit-details-marker { display: none; }
+.blko-vm-collection-sheet-head, .blko-vm-collection-sheet-done, .blko-vm-collection-sheet-clear { display: none; }
+.blko-vm-collection-facets form { display: grid; gap: 0; }
+.blko-vm-collection-group { position: relative; border-top: 1px solid var(--color-border); }
+.blko-vm-collection-group > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 500; cursor: pointer; list-style: none; }
+.blko-vm-collection-group > summary::after { content: "+"; margin-inline-start: auto; color: var(--color-text-muted); }
+.blko-vm-collection-group[open] > summary::after { content: "−"; }
+.blko-vm-collection-sort { display: grid; gap: 4px; padding-block: 4px 12px; font-size: 14px; }
+.blko-vm-collection-facets button[type="submit"] { justify-self: start; margin-block-start: 10px; }
+.blko-vm-collection-options { display: grid; gap: 0 14px; padding: 0 2px 8px; }
+.blko-vm-collection-option { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.blko-vm-collection-option input { width: 14px; height: 14px; margin: 0; accent-color: var(--color-text); }
+.blko-vm-collection-option:has(input:disabled) { color: var(--color-text-muted); cursor: default; }
+.blko-vm-collection-option .blko-vm-small { font-variant-numeric: tabular-nums; }
+.blko-vm-collection-prices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.blko-vm-collection-prices input, .blko-vm-collection-sort select { width: 100%; margin-block-start: 4px; }
+
+@media (min-width: 681px) {
+  /* Desktop: a dropdown panel under the bar, never a modal; the page stays usable. */
+  .blko-vm-collection-facets > details[open] > form { position: absolute; inset: calc(100% + 8px) 0 auto auto; width: min(100%, 960px); max-height: min(70vh, 640px); overflow-y: auto; box-sizing: border-box; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-items: start; gap: 0 28px; padding: 20px 24px 24px; border-radius: var(--vm-tile-radius); background: var(--color-background); box-shadow: var(--blko-vm-overlay-shadow); }
+  .vm-motion .blko-vm-collection-facets > details[open] > form { animation: blko-vm-collection-drop var(--vm-overlay, 300ms) var(--vm-ease-ui, ease-out); }
+  .blko-vm-collection-facets form > :is(.blko-vm-collection-sort, .blko-vm-collection-group) { border-top: 0; }
+  /* No store filters: a narrow sort dropdown, never a wide empty sheet (FILTER-BUG 07/12). */
+  .blko-vm-collection-facets--sort > details[open] > form { width: min(100%, 300px); grid-template-columns: minmax(0, 1fr); }
+}
+@keyframes blko-vm-collection-drop { from { opacity: 0; translate: 0 -6px; } }
+
+/* Board: 4 columns, gap 16; the first editorial photo spans 2 cols x 2 rows, the title sits beside it. */
+.blko-vm-collection-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 40px var(--vm-col-gap); align-items: stretch; }
+.blko-vm-collection-board > .blko-vm-collection-grid { display: contents; list-style: none; }
+.blko-vm-collection-intro { grid-column: 1 / -1; display: grid; align-content: start; justify-items: start; gap: 14px; padding-block: 8px 0; }
+.blko-vm-collection-board--banner .blko-vm-collection-intro { grid-column: 3 / span 2; grid-row: 1; padding-block: clamp(8px, 2vw, 32px) 8px; }
+.blko-vm-collection-title { margin: 0; font: 400 clamp(44px, 4.2vw, 64px) / 1 var(--blko-vm-font-heading); letter-spacing: -.03em; }
+.blko-vm-collection-line { margin: 0; max-width: 42ch; font-size: 17px; line-height: 1.5; color: var(--color-text-muted); }
+.blko-vm-collection-depth { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 6px; }
+.blko-vm-collection-depth > span { margin-inline-end: 6px; font-size: 14px; color: var(--color-text-muted); }
+.blko-vm-collection-depth a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding-inline: 12px 16px; border: 1px solid var(--color-control); border-radius: 80px; text-decoration: none; color: inherit; font-size: 14px; transition: background-color var(--blko-vm-micro) ease-out, border-color var(--blko-vm-micro) ease-out; }
+.blko-vm-collection-depth a:hover { border-color: var(--color-text); }
+.blko-vm-collection-depth a[aria-current] { border-color: var(--color-text); background: var(--color-text); color: var(--color-background); }
+.blko-vm-collection-depth a span { inline-size: 14px; block-size: 14px; box-sizing: border-box; border: 1px solid var(--color-control, currentColor); border-radius: 50%; background: var(--color-pop-3); }
+.blko-vm-collection-depth [data-depth="medium"] { background: var(--color-pop-2); }
+.blko-vm-collection-depth [data-depth="deep"] { background: var(--color-pop-1); }
+
+.blko-vm-collection-banner-frame, .blko-vm-collection-editorial-media { position: relative; overflow: clip; border-radius: var(--vm-tile-radius); background: var(--color-bg-alt); }
+.blko-vm-collection-banner-frame { grid-column: 1 / span 2; grid-row: 1 / span 2; min-height: 520px; }
+.blko-vm-collection-banner-drift { position: absolute; inset: -24px 0; }
+.blko-vm-collection-banner, .blko-vm-collection-editorial-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.blko-vm-collection-banner { object-position: center 45%; }
+
+/* Interleaved editorial photo, 2x2, copy laid over the bottom-left. */
+.blko-vm-collection-editorial { grid-column: span 2; grid-row: span 2; position: relative; min-height: 520px; display: grid; }
+.blko-vm-collection-editorial--left { grid-column: 1 / span 2; }
+.blko-vm-collection-editorial--right { grid-column: 3 / span 2; }
+.blko-vm-collection-editorial-media { grid-area: 1 / 1; }
+.blko-vm-collection-editorial-media img { position: absolute; inset: -24px 0; height: calc(100% + 48px); }
+.blko-vm-collection-editorial-copy { grid-area: 1 / 1; align-self: end; position: relative; display: grid; justify-items: start; gap: 10px; padding: clamp(20px, 2.6vw, 40px); color: var(--color-background); background: linear-gradient(to top, color-mix(in srgb, var(--color-text) 55%, transparent), transparent); border-radius: 0 0 var(--vm-tile-radius) var(--vm-tile-radius); }
+.blko-vm-collection-editorial-copy h2 { margin: 0; font: 400 clamp(30px, 2.8vw, 40px) / 1.05 var(--blko-vm-font-heading); letter-spacing: -.02em; }
+.blko-vm-collection-editorial-copy p { margin: 0; max-width: 40ch; font-size: 16px; line-height: 1.5; }
+.blko-vm-collection-editorial-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: .25em; }
+
+/* Cards: off-white image tile, radius 8, text on the page, full-width outline button with price. */
+.blko-vm-collection-item, .blko-vm-collection-rail-list > li { min-width: 0; display: flex; }
+.blko-vm-collection-card { position: relative; flex: 1; display: flex; min-width: 0; overflow-wrap: anywhere; container-type: inline-size; }
+.blko-vm-collection-card .blko-vm-card { --blko-vm-card-ratio: 3 / 4; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 0; border-radius: 0; background: none; }
+.blko-vm-collection-card .blko-vm-card > * { order: 3; }
+.blko-vm-collection-card .blko-vm-card-media { order: 0; margin-block-end: 10px; border-radius: var(--vm-tile-radius); background: var(--color-card); }
+.blko-vm-collection-card .blko-vm-card-media a { display: block; overflow: hidden; border-radius: var(--vm-tile-radius); }
+.blko-vm-collection-card .blko-vm-card-image { border-radius: 0; background: var(--color-card); }
+.blko-vm-collection-card .blko-vm-rating { order: 1; font-size: 13px; }
+.blko-vm-collection-card .blko-vm-card-name { order: 2; font: 400 clamp(20px, 1.7vw, 24px) / 1.12 var(--blko-vm-font-heading); letter-spacing: -.02em; }
+.blko-vm-collection-card .blko-vm-card-name a { text-decoration: none; }
+.blko-vm-collection-card .blko-vm-card-name a:hover { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }
+.blko-vm-collection-card .blko-vm-card > .blko-vm-small { font-size: 15px; line-height: 1.4; color: var(--color-text); }
+/* Every card shows its price line (sale or not) so price and action sit on the same lines across a row (FILTER-BUG 07/12). */
+.blko-vm-collection-card .blko-vm-card-form { margin-block-start: auto; padding-block-start: 10px; }
+.blko-vm-collection-card .blko-vm-card > .blko-vm-button { margin-block-start: 10px; }
+.blko-vm-collection-card .blko-vm-card-form { min-width: 0; }
+.blko-vm-collection-card :is([data-select-shade], [data-card-add], .blko-vm-card > .blko-vm-button) { width: 100%; min-height: 48px; box-sizing: border-box; white-space: normal; }
+.blko-vm-collection-card [data-select-shade], .blko-vm-collection-card .blko-vm-card > .blko-vm-button--outline { border-color: var(--color-text); }
+.blko-vm-collection-card .blko-vm-card-skin { display: none; }
+/* Preview chips stay hidden until the shopper asks to pick a shade. */
+.blko-vm-collection-card:not([data-picking]) [data-card-shade-preview] { display: none; }
+.blko-vm-collection-badge { position: absolute; inset: 12px auto auto 12px; z-index: 1; padding: 4px 10px; border-radius: 80px; background: var(--color-background); color: var(--color-text); font-size: 13px; line-height: 1.4; pointer-events: none; }
+.blko-vm-collection-quick { position: absolute; z-index: 1; inset: calc(100cqw * 4 / 3 - 52px) 12px auto; display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: var(--blko-vm-radius-button, 3px); background: var(--color-background); color: var(--color-text); font-size: 14px; font-weight: 500; text-decoration: none; opacity: 0; transition: opacity 250ms ease-out; }
+.blko-vm-collection-card:hover .blko-vm-collection-quick, .blko-vm-collection-quick:focus-visible { opacity: 1; }
+@media (hover: none) { .blko-vm-collection-quick { inset: calc(100cqw * 4 / 3 - 44px) auto auto 8px; min-height: 36px; padding-inline: 10px; font-size: 13px; opacity: 1; } }
+
+/* 1x1 promo tiles (offer, shade guide). */
+.blko-vm-collection-feature { overflow: hidden; min-width: 0; display: flex; flex-direction: column; background: var(--color-bg-alt); border-radius: var(--vm-tile-radius); }
+.blko-vm-collection-feature > .blko-vm-collection-feature-media { position: relative; flex: 1 1 auto; min-height: 240px; overflow: clip; }
+.blko-vm-collection-feature-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.blko-vm-collection-feature > div:last-child { flex: none; padding: clamp(16px, 2vw, 28px); }
+.blko-vm-collection-feature h2 { margin-block: 0 14px; font: 400 clamp(24px, 2.2vw, 34px) / 1.08 var(--blko-vm-font-heading); letter-spacing: -.02em; }
+.blko-vm-collection-feature .blko-vm-button { border-color: var(--color-text); }
+.blko-vm-collection-feature--text { min-height: 220px; justify-content: end; }
+
+.blko-vm-collection-empty { grid-column: 1 / -1; display: grid; justify-items: start; gap: 12px; padding: clamp(24px, 4vw, 56px); background: var(--color-card); border-radius: var(--vm-tile-radius); }
+.blko-vm-collection-board--banner .blko-vm-collection-empty { grid-column: 3 / span 2; }
+.blko-vm-collection-empty :is(h2, p) { margin: 0; }
+.blko-vm-collection-empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-block-start: 6px; }
+.blko-vm-collection-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; margin-block-start: 48px; }
+.blko-vm-collection-pages a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Rail below the grid: three across. */
+.blko-vm-collection-rail { margin-block-start: clamp(64px, 7vw, 96px); }
+.blko-vm-collection-rail-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-block-end: 24px; }
+.blko-vm-collection-rail-head h2 { margin: 0; font: 400 clamp(34px, 3.4vw, 52px) / 1.02 var(--blko-vm-font-heading); letter-spacing: -.03em; }
+.blko-vm-collection-rail-arrows { display: flex; gap: 8px; }
+.blko-vm-collection-rail-arrow { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-control); border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: border-color var(--blko-vm-micro) ease-out, opacity var(--blko-vm-micro) ease-out; }
+.blko-vm-collection-rail-arrow:hover { border-color: var(--color-text); }
+.blko-vm-collection-rail-arrow[data-vm-rail-prev] .blko-vm-icon { rotate: 90deg; }
+.blko-vm-collection-rail-arrow[data-vm-rail-next] .blko-vm-icon { rotate: -90deg; }
+.blko-vm-collection-rail-list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--vm-col-gap)) / 3); gap: var(--vm-col-gap); }
+
+/* Text at the end of the page, shortened with Read more. */
+.blko-vm-collection-seo { max-width: 760px; margin: clamp(64px, 7vw, 96px) auto 0; text-align: center; }
+.blko-vm-collection-seo h2 { margin: 0 0 14px; font: 400 clamp(26px, 2.4vw, 34px) / 1.1 var(--blko-vm-font-heading); }
+.blko-vm-collection-seo-body { color: var(--color-text-muted); font-size: 15px; line-height: 1.6; }
+.blko-vm-collection-seo-body > :first-child { margin-top: 0; }
+blko-vm-collection-more[data-clamp] .blko-vm-collection-seo-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.blko-vm-collection-seo-more { margin-block-start: 8px; min-height: 44px; border: 0; background: none; color: var(--color-text); font: inherit; font-size: 15px; cursor: pointer; }
+
+.blko-vm-collection-app { margin-block-start: 48px; }
+
+@media (max-width: 989px) {
+  .blko-vm-collection-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 12px; }
+  .blko-vm-collection-board--banner .blko-vm-collection-intro, .blko-vm-collection-intro { grid-column: 1 / -1; grid-row: auto; padding-block: 0; }
+  .blko-vm-collection-banner-frame { grid-column: 1 / -1; grid-row: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .blko-vm-collection-editorial, .blko-vm-collection-editorial--left, .blko-vm-collection-editorial--right { grid-column: 1 / -1; grid-row: auto; min-height: 0; aspect-ratio: 4 / 5; }
+  .blko-vm-collection-board--banner .blko-vm-collection-empty { grid-column: 1 / -1; }
+  .blko-vm-collection-rail-list { grid-auto-columns: calc((100% - var(--vm-col-gap)) / 2); }
+}
+@media (max-width: 680px) {
+  .blko-vm-collection-bar { gap: 8px 12px; min-height: 52px; margin-block-end: 18px; }
+  .blko-vm-collection-crumbs { display: none; }
+  .blko-vm-collection-summary { order: 2; flex-basis: 100%; margin-inline-start: 0; padding-block-end: 10px; }
+  .blko-vm-collection-summary:not(:has(.blko-vm-collection-pill)) { order: 0; flex-basis: auto; padding-block-end: 0; }
+  .blko-vm-collection-facets { margin-inline-start: auto; }
+  .blko-vm-collection-title { font-size: 40px; }
+  .blko-vm-collection-line { font-size: 16px; }
+  .blko-vm-collection-depth > span { display: none; }
+  .blko-vm-collection-banner { object-position: 68% 60%; }
+  .blko-vm-collection-card .blko-vm-card-name { font-size: 18px; }
+  .blko-vm-collection-card .blko-vm-card > .blko-vm-small { font-size: 14px; }
+  .blko-vm-collection-card :is([data-select-shade], [data-card-add], .blko-vm-card > .blko-vm-button) { min-height: 44px; padding-inline: 6px; font-size: 13px; }
+  .blko-vm-collection-badge { inset: 8px auto auto 8px; font-size: 12px; padding: 3px 8px; }
+  .blko-vm-collection-feature h2 { font-size: 22px; }
+  .blko-vm-collection-feature > .blko-vm-collection-feature-media { min-height: 180px; }
+  .blko-vm-collection-rail-list { grid-auto-columns: 72%; }
+  .blko-vm-collection-seo { text-align: start; }
+  /* Mobile filter drawer from the left. */
+  .blko-vm-collection-facets > details > summary { min-height: 44px; }
+  /* The bar's z-index 5 traps the drawer's own z-index; while the drawer is open the bar rises above the header (z 40) so the whole sheet is on top and tappable (FILTER-BUG 07/12). */
+  .blko-vm-collection-bar:has(.blko-vm-collection-facets > details[open]) { z-index: 70; }
+  .blko-vm-collection-facets > details[open] > summary::before { content: ""; position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--color-text) 40%, transparent); }
+  .blko-vm-collection-facets > details[open] > form { align-content: start; position: fixed; inset: 0 auto 0 0; z-index: 61; width: min(88vw, 380px); overflow-y: auto; box-sizing: border-box; padding: 0 20px 24px; background: var(--color-background); box-shadow: var(--blko-vm-overlay-shadow); }
+  .vm-motion .blko-vm-collection-facets > details[open] > form { animation: vm-drawer-left var(--vm-overlay, 300ms) var(--vm-ease-ui, ease-out); }
+  .blko-vm-collection-sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: 60px; margin-inline: -20px; padding-inline: 20px 8px; background: var(--color-background); border-bottom: 1px solid var(--color-border); }
+  .blko-vm-collection-sheet-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  .blko-vm-collection-sheet-close { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
+  .blko-vm-collection-sheet-clear { display: inline-flex; align-items: center; justify-self: center; min-height: 44px; margin-block-start: 12px; }
+  .blko-vm-collection-sheet-done { display: inline-flex; justify-content: center; position: sticky; bottom: 16px; margin-block-start: 20px; width: 100%; }
+  .blko-vm-collection-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blko-vm-collection-prices { grid-column: 1 / -1; }
+}
+
+/* Motion (runtime in blko-vm-base): the bar rule draws in, images settle, cards rise in turn. */
+/* Only the hairline draws. Scaling the bar itself would make it the containing block of the fixed mobile drawer, which then reopens squeezed inside the bar after a filter change (FILTER-BUG 07/12). */
+.vm-motion .blko-vm-collection-bar[data-vm-reveal="draw"]:not(.blko-vm-none) { scale: none; transition: none; }
+.vm-motion .blko-vm-collection-bar[data-vm-reveal="draw"]::after { scale: 0 1; transition: scale 1100ms var(--vm-ease); }
+.vm-motion .blko-vm-collection-bar[data-vm-reveal="draw"].vm-in::after { scale: 1 1; }
+.vm-motion .blko-vm-collection-item[data-vm-reveal="up"] .blko-vm-card-image[data-card-image] { scale: 1.04; transition: scale 1400ms var(--vm-ease), opacity 400ms ease-out; }
+.vm-motion .blko-vm-collection-item[data-vm-reveal="up"].vm-in .blko-vm-card-image[data-card-image] { scale: 1; }
+@media (hover: hover) { .vm-motion .blko-vm-collection-item.vm-in .blko-vm-card:hover .blko-vm-card-image[data-card-image] { scale: 1.03; } }
+@media (prefers-reduced-motion: reduce) {
+  .blko-vm-collection-quick, .blko-vm-collection-facets > details > summary::after { transition: none; }
+}
+.blko-vm-collection-editorial-media img { object-position: center 30%; }

@@ -1,0 +1,76 @@
+{{ 'blko-vm-shades-hero.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign tint = section.settings.tint | default: all_products['second-skin-tint']
+  if tint == blank
+    for candidate in collections.all.products
+      if candidate.options.first == 'Shade' and candidate.available
+        assign tint = candidate
+        break
+      endif
+    endfor
+  endif
+  assign finder_url = pages['shade-finder'].url
+-%}
+<section class="blko-vm-shades-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="VmP6-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-shades-scene">
+    <div>
+      <h1 id="VmP6-{{ section.id }}" class="blko-vm-display" data-vm-reveal="lines">The shade guide</h1>
+      <p class="blko-vm-lead" data-vm-reveal="up">Chosen on skin, not on a chart. Compare tint and concealer by depth.</p>
+      {% if section.settings.swap != blank %}<p>{{ section.settings.swap | escape }}</p>{% endif %}
+      {% if finder_url != blank %}<a class="blko-vm-button" href="{{ finder_url }}">Find your shade</a>{% endif %}
+      <a class="blko-vm-link" href="#shade-wall">See every shade</a>
+      <p class="blko-vm-shades-hero__jump">Jump to <a class="blko-vm-link" href="#shade-comparison">tint and concealer by depth</a></p>
+    </div>
+    {% if section.settings.image != blank or section.settings.demo or tint.featured_image != blank %}
+    <div class="blko-vm-shades-hero__media" data-vm-reveal="image">
+    {% assign hero_image = section.settings.image | default: tint.featured_image %}
+    {% if section.settings.image != blank %}
+      {{ section.settings.image | image_url: width: 1320 | image_tag: widths: '390, 660, 960, 1320', loading: 'eager', sizes: '(min-width: 780px) 60vw, 100vw' }}
+    {% elsif section.settings.demo %}
+      <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" width="1200" height="900" fetchpriority="high" data-vm-parallax="0.7" alt="Tint swatches across three skin depths">
+    {% elsif hero_image != blank %}
+      {{ hero_image | image_url: width: 960 | image_tag: widths: '390, 660, 960', loading: 'eager', sizes: '(min-width: 780px) 60vw, 100vw' }}
+    {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Shade guide introduction",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "product",
+      "id": "tint",
+      "label": "Skin tint"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Swatch image"
+    },
+    {
+      "type": "text",
+      "id": "swap",
+      "label": "Shade swap terms"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use approved demo imagery",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shade guide introduction"
+    }
+  ]
+}
+{% endschema %}

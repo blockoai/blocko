@@ -1,0 +1,35 @@
+{%- liquid
+  assign swatch = nil
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'shade'
+      for value in option.values
+        if value.name == shade
+          assign swatch = value.swatch.color
+          break
+        endif
+      endfor
+      break
+    endif
+  endfor
+  if swatch == blank
+    assign key = shade | downcase
+    assign colours = settings.shade_colors | newline_to_br | split: '<br />'
+    for line in colours
+      assign pair = line | split: '='
+      assign label = pair.first | strip | downcase
+      if label == key and pair.size == 2
+        assign candidate = pair.last | strip | downcase
+        assign marker = candidate | slice: 0
+        assign residue = candidate | remove_first: '#' | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: 'a' | remove: 'b' | remove: 'c' | remove: 'd' | remove: 'e' | remove: 'f'
+        if marker == '#' and candidate.size == 7 and residue == blank
+          assign swatch = candidate
+        endif
+        break
+      endif
+    endfor
+  endif
+-%}
+{%- if swatch != blank -%}
+  <span class="blko-vm-care-swatch" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>
+{%- endif -%}

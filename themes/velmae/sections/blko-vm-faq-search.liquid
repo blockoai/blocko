@@ -1,0 +1,224 @@
+{{ 'blko-vm-about-editorial.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-c2-editorial.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'blko-vm-faq-search.js' | asset_url }}" type="module"></script>
+{%- liquid
+  assign topics = 'Shade,Swap,Shipping,Prep,Account' | split: ','
+  assign topic_labels = 'Finding your shade,Returns and exchanges,Orders and shipping,Using the products,Account and rewards' | split: ','
+  assign questions = section.blocks | where: 'type', 'question'
+-%}
+<section class="blko-vm-content blko-vm-content--faq-search blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-content__wrap">
+    <div class="blko-vm-content__faq-mast">
+      <header class="blko-vm-content__mast">
+        <nav class="blko-vm-content__crumbs" aria-label="Breadcrumb">
+          <a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ section.settings.heading | escape }}</span>
+        </nav>
+        <h1 class="blko-vm-display" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
+        {%- if section.settings.intro != blank -%}<p class="blko-vm-content__lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{%- endif -%}
+        <div class="blko-vm-content__faq-search" data-faq-control hidden>
+          <label class="blko-vm-visually-hidden" for="HelpSearch-{{ section.id }}">Search help</label>
+          <div>
+            {% render 'blko-vm-content-icon', name: 'search' %}
+            <input class="blko-vm-input" id="HelpSearch-{{ section.id }}" type="search" placeholder="Search, for example: shipping" autocomplete="off" data-faq-input aria-controls="Faq-{{ section.id }}">
+          </div>
+          <p role="status" data-faq-status></p>
+        </div>
+      </header>
+      {%- if section.settings.show_image -%}
+        <div class="blko-vm-content__media" data-vm-reveal="image">
+          {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--people--laughing-in-sun.webp', demo_alt: 'A person laughing in warm afternoon light', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1100, widths: '400, 700, 1100', sizes: '(min-width: 760px) 34vw, 100vw', eager: true %}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <blko-vm-faq class="blko-vm-content__faq">
+      <nav class="blko-vm-content__faq-topics" aria-label="Help topics" data-faq-topics data-vm-reveal="up">
+        <ol>
+          {%- for topic in topics -%}
+            {%- assign count = 0 -%}
+            {%- for q in questions -%}{%- if q.settings.group == topic and q.settings.question != blank -%}{%- assign count = count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+            {%- if count > 0 -%}
+              <li><a href="#Faq-{{ section.id }}-{{ topic | handleize }}" data-faq-topic="{{ topic | handleize }}">{{ topic_labels[forloop.index0] }} <small>{{ count }}</small></a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ol>
+      </nav>
+      <div id="Faq-{{ section.id }}">
+        {%- for topic in topics -%}
+          {%- assign count = 0 -%}
+          {%- for q in questions -%}{%- if q.settings.group == topic and q.settings.question != blank -%}{%- assign count = count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+          {%- if count > 0 -%}
+            <div class="blko-vm-content__faq-group" id="Faq-{{ section.id }}-{{ topic | handleize }}" data-faq-group data-vm-reveal="up">
+              <h2>{{ topic_labels[forloop.index0] }}</h2>
+              {%- for block in questions -%}
+                {%- if block.settings.group == topic and block.settings.question != blank -%}
+                  <details class="blko-vm-content__qa" {{ block.shopify_attributes }} data-faq-item data-vm-accordion>
+                    <summary>{{ block.settings.question | escape }}{% render 'blko-vm-content-icon', name: 'plus' %}</summary>
+                    <div class="blko-vm-content__qa-body">{{ block.settings.answer }}</div>
+                  </details>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+        <div class="blko-vm-content__empty" data-faq-empty hidden>
+          <h2 class="blko-vm-content__h3">No answers match that search</h2>
+          <p>Try a shorter word, or write to us and we will answer directly.</p>
+          {%- if section.settings.contact_link != blank -%}<a class="blko-vm-button" href="{{ section.settings.contact_link }}">Contact us</a>{%- endif -%}
+        </div>
+        {%- for block in section.blocks -%}
+          {%- if block.type == '@app' -%}<div class="blko-vm-content__shelf">{% render block %}</div>{%- endif -%}
+        {%- endfor -%}
+      </div>
+    </blko-vm-faq>
+
+    {% render 'blko-vm-content-help',
+      heading: section.settings.help_heading,
+      text: section.settings.help_text,
+      contact_link: section.settings.contact_link,
+      finder_link: section.settings.finder_link,
+      tracking_link: section.settings.tracking_link
+    %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Help and FAQ",
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How can we help?"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Search the answers below, or pick a topic."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show image",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Help"
+    },
+    {
+      "type": "text",
+      "id": "help_heading",
+      "label": "Help heading",
+      "default": "Still need a hand?"
+    },
+    {
+      "type": "text",
+      "id": "help_text",
+      "label": "Help text",
+      "default": "Write to us and we will reply by email."
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Contact page"
+    },
+    {
+      "type": "url",
+      "id": "finder_link",
+      "label": "Shade finder"
+    },
+    {
+      "type": "url",
+      "id": "tracking_link",
+      "label": "Order tracking"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "select",
+          "id": "group",
+          "label": "Topic",
+          "default": "Shade",
+          "options": [
+            { "value": "Shade", "label": "Finding your shade" },
+            { "value": "Swap", "label": "Returns and exchanges" },
+            { "value": "Shipping", "label": "Orders and shipping" },
+            { "value": "Prep", "label": "Using the products" },
+            { "value": "Account", "label": "Account and rewards" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Help and FAQ",
+      "blocks": [
+        {
+          "type": "question",
+          "settings": {
+            "group": "Shade",
+            "question": "How do I compare two shades?",
+            "answer": "<p>Blend a little of each along your jaw and look at the edges in daylight.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "group": "Swap",
+            "question": "Where can I check the return terms?",
+            "answer": "<p>See the store’s return policy, or contact us for help with your order.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "group": "Shipping",
+            "question": "Where can I find my tracking link?",
+            "answer": "<p>Look for the tracking link in your shipping email.</p>"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "group": "Prep",
+            "question": "What goes on before tint?",
+            "answer": "<p>Let your skincare settle, then blend a thin layer of tint where you want coverage.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,209 @@
+{% liquid
+  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+  assign kit = section.settings.kit | default: all_products['shade-sample-kit']
+  assign rewards = section.settings.rewards_url | default: pages['rewards'].url
+  assign kit_note = section.settings.kit_note
+  assign rows = 0
+  if finder != blank
+    assign rows = rows | plus: 1
+  endif
+  if kit.url != blank
+    assign rows = rows | plus: 1
+  endif
+  if rewards != blank
+    assign rows = rows | plus: 1
+  endif
+%}
+{%- comment -%}
+  Velmae "start with your shade" (REV START 07/12): one daylight photo beside three photo cards (shade finder, sample kit, rewards).
+  Each card is one link with its own photo under a soft scrim, the text on the photo and a round arrow chip; the three cards together
+  are as tall as the photo. A card with no photo falls back to a tinted surface. Optional heading and intro render only when set.
+{%- endcomment -%}
+{% if rows > 0 %}
+  {{ 'blko-vm-home-programs.css' | asset_url | stylesheet_tag }}
+  {%- capture arrow -%}<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 10h12M11 5l5 5-5 5"/></svg>{%- endcapture -%}
+  <section class="blko-vm-home-programs blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if section.settings.heading != blank %} aria-labelledby="Programs-{{ section.id }}"{% else %} aria-label="Shade programmes"{% endif %}>
+    <div class="blko-vm-container blko-vm-home-programs-layout">
+      {%- if section.settings.image != blank -%}
+        <div class="blko-vm-home-programs-frame" data-vm-reveal="up">
+          {{ section.settings.image | image_url: width: 1400 | image_tag: widths: '600, 900, 1200, 1400', sizes: '(max-width: 899px) 100vw, 42vw', loading: 'lazy', alt: section.settings.image.alt }}
+        </div>
+      {%- elsif section.settings.demo -%}
+        <div class="blko-vm-home-programs-frame" data-vm-reveal="up">
+          <img src="{{ 'blko-vm-_lifestyle--programs--shade-finder.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 58%;">
+        </div>
+      {%- endif -%}
+      <div class="blko-vm-home-programs-side">
+        {%- if section.settings.heading != blank or section.settings.intro != blank -%}
+          <div class="blko-vm-home-programs-head" data-vm-reveal="up">
+            {%- if section.settings.heading != blank %}<h2 class="blko-vm-home-programs-title" id="Programs-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% endif -%}
+            {%- if section.settings.intro != blank %}<p class="blko-vm-home-programs-intro">{{ section.settings.intro | escape }}</p>{% endif -%}
+          </div>
+        {%- endif -%}
+        <ul class="blko-vm-home-programs-list" role="list" data-vm-reveal="stagger" style="--vm-rows: {{ rows }};">
+          {%- if finder != blank -%}
+            <li><a class="blko-vm-home-programs-row" href="{{ finder | escape }}" data-row="finder">
+              <span class="blko-vm-home-programs-media" aria-hidden="true">
+                {%- if section.settings.finder_image != blank -%}
+                  {{ section.settings.finder_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
+                {%- elsif section.settings.demo -%}
+                  <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 42%;">
+                {%- endif -%}
+              </span>
+              <span class="blko-vm-home-programs-text">
+                <span class="blko-vm-home-programs-name">Find your shade</span>
+                {%- if section.settings.finder_note != blank %}<span class="blko-vm-home-programs-note">{{ section.settings.finder_note | escape }}</span>{% endif -%}
+              </span>
+              <span class="blko-vm-home-programs-go" aria-hidden="true">{{ arrow }}</span>
+            </a></li>
+          {%- endif -%}
+          {%- if kit.url != blank -%}
+            <li><a class="blko-vm-home-programs-row" href="{{ kit.url | escape }}" data-row="kit">
+              <span class="blko-vm-home-programs-media" aria-hidden="true">
+                {%- if section.settings.kit_image != blank -%}
+                  {{ section.settings.kit_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
+                {%- elsif section.settings.demo and kit.handle == 'shade-sample-kit' -%}
+                  <img src="{{ 'blko-vm-_lifestyle--programs--sample-kit.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 62%;">
+                {%- elsif kit.featured_image != blank -%}
+                  {{ kit.featured_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
+                {%- endif -%}
+              </span>
+              <span class="blko-vm-home-programs-text">
+                <span class="blko-vm-home-programs-name">{{ kit.title | escape }}<span class="blko-vm-home-programs-price">{{ kit.price | money_without_trailing_zeros }}</span></span>
+                {%- if kit_note != blank %}<span class="blko-vm-home-programs-note">{{ kit_note | escape }}</span>{% endif -%}
+              </span>
+              <span class="blko-vm-home-programs-go" aria-hidden="true">{{ arrow }}</span>
+            </a></li>
+          {%- endif -%}
+          {%- if rewards != blank -%}
+            <li><a class="blko-vm-home-programs-row" href="{{ rewards | escape }}" data-row="rewards">
+              <span class="blko-vm-home-programs-media" aria-hidden="true">
+                {%- if section.settings.rewards_image != blank -%}
+                  {{ section.settings.rewards_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
+                {%- elsif section.settings.demo -%}
+                  <img src="{{ 'blko-vm-_lifestyle--textures--concealer-on-applicator.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 45%;">
+                {%- endif -%}
+              </span>
+              <span class="blko-vm-home-programs-text">
+                <span class="blko-vm-home-programs-name">Rewards</span>
+                {%- if section.settings.rewards_note != blank %}<span class="blko-vm-home-programs-note">{{ section.settings.rewards_note | escape }}</span>{% endif -%}
+              </span>
+              <span class="blko-vm-home-programs-go" aria-hidden="true">{{ arrow }}</span>
+            </a></li>
+          {%- endif -%}
+        </ul>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home shade programs",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Main photo",
+      "info": "The large photo beside the cards. Leave empty to show the cards full width."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Optional. Leave empty to show only the photo and the cards."
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Intro line"
+    },
+    {
+      "type": "url",
+      "id": "rewards_url",
+      "label": "Rewards link",
+      "info": "Leave empty to use the page with the handle rewards. The tile shows only when one of them exists."
+    },
+    {
+      "type": "image_picker",
+      "id": "rewards_image",
+      "label": "Rewards card photo",
+      "info": "Leave empty for a plain tinted card."
+    },
+    {
+      "type": "text",
+      "id": "rewards_note",
+      "label": "Rewards description",
+      "default": "Explore your rewards."
+    },
+    {
+      "type": "text",
+      "id": "rewards_tiers",
+      "label": "Tier names",
+      "info": "Not shown in the current layout; kept so saved settings stay valid."
+    },
+    {
+      "type": "url",
+      "id": "finder_url",
+      "label": "Shade finder link"
+    },
+    {
+      "type": "image_picker",
+      "id": "finder_image",
+      "label": "Shade finder card photo",
+      "info": "Leave empty for a plain tinted card."
+    },
+    {
+      "type": "text",
+      "id": "finder_note",
+      "label": "Shade finder description",
+      "default": "Narrow down your shade before you buy."
+    },
+    {
+      "type": "product",
+      "id": "kit",
+      "label": "Sample kit"
+    },
+    {
+      "type": "image_picker",
+      "id": "kit_image",
+      "label": "Sample kit card photo",
+      "info": "Leave empty to use the product photo, or a plain tinted card."
+    },
+    {
+      "type": "text",
+      "id": "kit_note",
+      "label": "Verified sample kit offer"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use bundled demo photography",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "kit_scheme",
+      "label": "Sample kit card color scheme",
+      "default": "espresso",
+      "info": "Not shown in the current layout; kept so saved settings stay valid."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home shade programs"
+    }
+  ]
+}
+{% endschema %}

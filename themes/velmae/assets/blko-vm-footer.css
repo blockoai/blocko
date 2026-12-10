@@ -1,0 +1,67 @@
+/* Velmae footer (04/12): signup card, brand column with plain promises beside 4 link columns, legal row.
+   Same .blko-vm-container as every section, so left edges match the header. Tokens only. */
+.blko-vm-footer { padding-block: clamp(40px, 5vw, 72px) 24px; font-size: 15px; }
+.blko-vm-footer ul { list-style: none; margin: 0; padding: 0; }
+.blko-vm-footer a, .blko-vm-footer-base button[data-vm-cookie-trigger] { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--blko-vm-micro) ease-out; }
+.blko-vm-footer a:hover, .blko-vm-footer-base button[data-vm-cookie-trigger]:hover { text-decoration-color: currentColor; }
+
+/* 1. Signup card: the one thing the footer asks for, set apart on the page surface. */
+.blko-vm-footer-signup {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 24px clamp(24px, 4vw, 72px);
+  padding: clamp(24px, 3.2vw, 48px); border-radius: var(--blko-vm-radius-card, 8px);
+  background: var(--color-card); color: var(--color-text);
+}
+.blko-vm-footer-signup-title { margin: 0 0 8px; font: 400 clamp(30px, 3vw, 44px)/1.05 var(--blko-vm-font-heading); letter-spacing: var(--blko-vm-tracking-tight, -.02em); }
+.blko-vm-footer-signup-copy p { margin: 0; max-width: 42ch; color: var(--color-text-muted); }
+.blko-vm-footer-form { display: grid; gap: 8px; min-width: 0; }
+.blko-vm-footer-label { font-size: 14px; color: var(--color-text-muted); }
+.blko-vm-footer-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.blko-vm-footer-field .blko-vm-input { min-height: 48px; width: 100%; }
+.blko-vm-footer-field .blko-vm-button { min-height: 48px; padding-inline: 28px; }
+.blko-vm-footer-note { margin: 0; font-size: 15px; }
+
+/* 2. Brand column + link columns. */
+.blko-vm-footer-main {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px clamp(24px, 4vw, 72px);
+  padding-block: clamp(40px, 4.5vw, 64px);
+}
+.blko-vm-footer-logo { display: block; width: 120px; height: auto; }
+/* P2B 07/12: fixed width for the demo artwork only; text sizes to its content, an image uses Logo width. */
+.blko-vm-footer-logo.blko-vm-logo-text { width: fit-content; max-width: 100%; }
+.blko-vm-footer-logo.blko-vm-logo-img { width: var(--blko-vm-logo-w, 140px); max-width: 100%; }
+.blko-vm-footer-line { margin: 16px 0 0; max-width: 28ch; font: 400 22px/1.2 var(--blko-vm-font-heading); }
+.blko-vm-footer-promises { display: grid; gap: 4px; margin-block-start: 24px !important; }
+.blko-vm-footer-promises li { font-size: 15px; line-height: 1.5; color: var(--color-text-muted); }
+.blko-vm-footer-promises a { color: var(--color-text); }
+.blko-vm-footer-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(16px, 2vw, 32px); }
+.blko-vm-footer-heading { margin: 0 0 8px; font: 500 15px/1.4 var(--blko-vm-font-body); }
+.blko-vm-footer-col li a { display: inline-flex; align-items: center; min-height: 34px; font-size: 15px; line-height: 1.3; }
+.blko-vm-footer-apps { grid-column: 1 / -1; }
+
+/* 3. Legal row. */
+.blko-vm-footer-base {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding-block-start: 16px; font-size: 13px;
+}
+.blko-vm-footer-legal ul { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.blko-vm-footer-legal a, .blko-vm-footer-base button[data-vm-cookie-trigger] { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; }
+.blko-vm-footer-base button[data-vm-cookie-trigger] { background: none; border: 0; cursor: pointer; padding: 0; font: inherit; }
+.blko-vm-footer-localization { display: flex; align-items: center; gap: 16px; margin-inline-start: auto; }
+.blko-vm-footer-picker { position: relative; display: flex; }
+.blko-vm-footer-picker select { appearance: none; min-height: 36px; padding: 0 22px 0 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.blko-vm-footer-picker .blko-vm-icon { position: absolute; inset: 10px 0 auto auto; width: 14px; height: 14px; pointer-events: none; }
+.blko-vm-footer-update { min-height: 36px; padding: 0; border: 0; background: none; color: inherit; font: 500 13px/1 var(--blko-vm-font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.blko-vm-footer-payments { display: flex; flex-wrap: wrap; gap: 6px; }
+.blko-vm-footer-payments svg { display: block; width: 34px; height: auto; }
+.blko-vm-footer-base > :first-child { margin-inline-end: 8px; }
+.blko-vm-footer-base:not(:has(.blko-vm-footer-localization)) .blko-vm-footer-payments { margin-inline-start: auto; }
+
+@media (max-width: 1000px) {
+  .blko-vm-footer-signup, .blko-vm-footer-main { grid-template-columns: minmax(0, 1fr); }
+  .blko-vm-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .blko-vm-footer-field { grid-template-columns: minmax(0, 1fr); }
+  .blko-vm-footer-field .blko-vm-button { width: 100%; }
+  .blko-vm-footer-localization { margin-inline-start: 0; }
+}

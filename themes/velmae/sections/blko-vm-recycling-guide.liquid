@@ -1,0 +1,159 @@
+{{ 'blko-vm-recycling.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'blko-vm-recycling.js' | asset_url }}" type="module" defer></script>
+{%- liquid
+  assign scheme = section.settings.color_scheme.id | default: 'porcelain'
+  assign packs = section.blocks | where: 'type', 'pack'
+-%}
+<section class="blko-vm-recycling-guide blko-vm-scheme-{{ scheme }}" aria-labelledby="VmRecycle-{{ section.id }}">
+  <div class="blko-vm-container">
+    <header class="blko-vm-recycling-guide__head">
+      <h1 id="VmRecycle-{{ section.id }}" class="blko-vm-display" data-vm-reveal="lines">
+        {{- section.settings.heading | escape -}}
+        {%- if section.settings.heading_2 != blank -%}<br>{{ section.settings.heading_2 | escape }}{%- endif -%}
+      </h1>
+      <div class="blko-vm-recycling-guide__intro" data-vm-reveal="up">
+        {% if section.settings.text != blank %}<div class="blko-vm-lead">{{ section.settings.text }}</div>{% endif %}
+        {% if section.settings.note != blank %}<p class="blko-vm-small">{{ section.settings.note | escape }}</p>{% endif %}
+      </div>
+    </header>
+
+    {% if packs.size > 0 %}
+      <blko-vm-recycling-picker class="blko-vm-recycling-picker" data-vm-rail-root>
+        <div class="blko-vm-recycling-picker__bar">
+          <h2 class="blko-vm-recycling-picker__label" id="VmRecyclePick-{{ section.id }}">{{ section.settings.picker_label | escape }}</h2>
+          <div class="blko-vm-recycling-picker__arrows">
+            <button class="blko-vm-recycling-picker__arrow" type="button" data-vm-rail-prev aria-label="Scroll products back">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+            <button class="blko-vm-recycling-picker__arrow" type="button" data-vm-rail-next aria-label="Scroll products forward">{% render 'blko-vm-icon', name: 'chevron' %}</button>
+          </div>
+        </div>
+        <div class="blko-vm-recycling-picker__rail" data-vm-rail data-recycle-tabs aria-labelledby="VmRecyclePick-{{ section.id }}" data-vm-reveal="stagger">
+          {% for block in packs %}
+            {%- liquid
+              assign item = block.settings.product
+              assign name = block.settings.name | default: item.title
+              capture thumb
+                if block.settings.image != blank
+                  echo block.settings.image | image_url: width: 240
+                else
+                  render 'blko-vm-variant-image', product: item, demo: section.settings.demo, width: 240
+                endif
+              endcapture
+              assign thumb = thumb | strip
+            -%}
+            <a class="blko-vm-recycling-tab" href="#VmRecyclePanel-{{ block.id }}" id="VmRecycleTab-{{ block.id }}" data-recycle-tab{% if forloop.first %} aria-current="true"{% endif %} {{ block.shopify_attributes }}>
+              <span class="blko-vm-recycling-tab__media">{% if thumb != blank %}<img src="{{ thumb | escape }}" alt="" width="240" height="360" loading="lazy">{% endif %}</span>
+              <span class="blko-vm-recycling-tab__name">{{ name | escape }}</span>
+            </a>
+          {% endfor %}
+        </div>
+
+        <div class="blko-vm-recycling-panels">
+          {% for block in packs %}
+            {%- liquid
+              assign item = block.settings.product
+              assign name = block.settings.name | default: item.title
+              capture photo
+                if block.settings.image != blank
+                  echo block.settings.image | image_url: width: 1000
+                else
+                  render 'blko-vm-variant-image', product: item, demo: section.settings.demo, width: 1000
+                endif
+              endcapture
+              assign photo = photo | strip
+              assign rows = block.settings.parts | newline_to_br | split: '<br />'
+            -%}
+            <article class="blko-vm-recycling-panel" id="VmRecyclePanel-{{ block.id }}" data-recycle-panel aria-labelledby="VmRecyclePanelTitle-{{ block.id }}">
+              <figure class="blko-vm-recycling-panel__media">
+                {% if photo != blank %}<img src="{{ photo | escape }}" alt="{{ name | escape }} with its parts" width="1024" height="1536" loading="lazy">{% endif %}
+              </figure>
+              <div class="blko-vm-recycling-panel__body">
+                <h3 class="blko-vm-h3" id="VmRecyclePanelTitle-{{ block.id }}">{{ name | escape }}</h3>
+                {% if block.settings.summary != blank %}<p class="blko-vm-recycling-panel__summary">{{ block.settings.summary | escape }}</p>{% endif %}
+                <ol class="blko-vm-recycling-parts" role="list">
+                  {% for row in rows %}
+                    {%- assign cells = row | strip | split: '|' -%}
+                    {% if cells.size > 0 and cells[0] != blank %}
+                      {%- assign where = cells[2] | strip | downcase -%}
+                      {%- liquid
+                        assign route = 'bin'
+                        if where contains 'send' or where contains 'return' or where contains 'back to us'
+                          assign route = 'back'
+                        elsif where contains 'waste' or where contains 'rubbish' or where contains 'general'
+                          assign route = 'waste'
+                        endif
+                      -%}
+                      <li class="blko-vm-recycling-part blko-vm-recycling-part--{{ route }}" style="--i: {{ forloop.index0 }}">
+                        <span class="blko-vm-recycling-part__no" aria-hidden="true">{{ forloop.index }}</span>
+                        <div class="blko-vm-recycling-part__what">
+                          <h4>{{ cells[0] | strip | escape }}</h4>
+                          {% if cells[1] != blank %}<p>{{ cells[1] | strip | escape }}</p>{% endif %}
+                        </div>
+                        <div class="blko-vm-recycling-part__where">
+                          {% if cells[2] != blank %}<p class="blko-vm-recycling-part__bin">{{ cells[2] | strip | escape }}</p>{% endif %}
+                          {% if cells[3] != blank %}<p>{{ cells[3] | strip | escape }}</p>{% endif %}
+                        </div>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                </ol>
+                {% if item != blank %}
+                  <a class="blko-vm-link" href="{{ item.url }}">See {{ item.title | escape }}</a>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </blko-vm-recycling-picker>
+    {% elsif request.design_mode %}
+      <p class="blko-vm-recycling-guide__empty">Add a Pack block for each product. List one part per line as: part | material | where it goes | tip.</p>
+    {% endif %}
+
+    {% if section.settings.missing_text != blank %}
+      <div class="blko-vm-recycling-guide__missing" data-vm-reveal="up">
+        <p>{{ section.settings.missing_text | escape }}</p>
+        {% if section.settings.missing_label != blank and section.settings.missing_url != blank %}
+          <a class="blko-vm-link" href="{{ section.settings.missing_url }}">{{ section.settings.missing_label | escape }}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Recycling guide",
+  "class": "blko-vm-recycling-section",
+  "max_blocks": 16,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading", "label": "Heading, first line", "default": "Where each part goes" },
+    { "type": "text", "id": "heading_2", "label": "Heading, second line" },
+    { "type": "richtext", "id": "text", "label": "Introduction" },
+    { "type": "text", "id": "note", "label": "Local rules note", "default": "Recycling rules differ by area. Check your local guidance." },
+    { "type": "text", "id": "picker_label", "label": "Picker label", "default": "Choose a product" },
+    { "type": "text", "id": "missing_text", "label": "Missing product text" },
+    { "type": "text", "id": "missing_label", "label": "Missing product link label" },
+    { "type": "url", "id": "missing_url", "label": "Missing product link" },
+    { "type": "checkbox", "id": "demo", "label": "Use approved demo imagery", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "pack",
+      "name": "Pack",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "name", "label": "Name override" },
+        { "type": "image_picker", "id": "image", "label": "Pack photo" },
+        { "type": "text", "id": "summary", "label": "Summary" },
+        {
+          "type": "textarea",
+          "id": "parts",
+          "label": "Parts",
+          "info": "One part per line: part | material | where it goes | tip. Lines that say send or return are marked as come back to us."
+        }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Recycling guide" }]
+}
+{% endschema %}

@@ -1,0 +1,118 @@
+{% comment %}P7 HOWTO 07/12: "worn on skin" gallery. Square photos captioned only with the shade worn, no names.
+Photos come from the merchant's photo blocks or a photo/UGC app block; the section ships empty and renders nothing until one is added.
+With the demo switch on, a photo block can name a demo photo number N, which loads blko-vm-ugc-N.webp from the theme assets;
+each demo photo shows only once its file loads. VELMAE-FIX 09/12: only files listed in snippets/blko-vm-demo-file are named, so a missing one is never requested.{% endcomment %}
+{% if product != blank %}
+  {%- liquid
+    assign demo = section.settings.demo
+    assign fixed = 0
+    assign slots = 0
+    assign apps = 0
+    for block in section.blocks
+      if block.type == '@app'
+        assign apps = apps | plus: 1
+      elsif block.type == 'photo'
+        capture in_scope
+          render 'blko-vm-in-scope', block: block, product: product
+        endcapture
+        if in_scope == '1'
+          if block.settings.image != blank
+            assign fixed = fixed | plus: 1
+          elsif demo and block.settings.demo_photo > 0
+            assign file = 'blko-vm-ugc-' | append: block.settings.demo_photo | append: '.webp'
+            capture shipped
+              render 'blko-vm-demo-file', file: file
+            endcapture
+            if shipped == '1'
+              assign slots = slots | plus: 1
+            endif
+          endif
+        endif
+      endif
+    endfor
+  -%}
+  {% if fixed > 0 or slots > 0 or apps > 0 %}
+    {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+    {% capture worn_markup %}
+      <section class="blko-vm-pdp-section blko-vm-pdp-worn" aria-labelledby="VmWorn-{{ section.id }}">
+        <div class="blko-vm-pdp-wrap">
+          <div class="blko-vm-pdp-worn-head">
+            <h2 id="VmWorn-{{ section.id }}" class="blko-vm-pdp-heading" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h2>
+            {% if section.settings.intro != blank %}<p class="blko-vm-pdp-lead">{{ section.settings.intro | escape }}</p>{% endif %}
+          </div>
+          {% if fixed > 0 or slots > 0 %}
+            <ul class="blko-vm-pdp-worn-grid" role="list" data-vm-reveal="stagger">
+              {% for block in section.blocks %}
+                {% if block.type == 'photo' %}
+                  {% capture in_scope %}{% render 'blko-vm-in-scope', block: block, product: product %}{% endcapture %}
+                  {% if in_scope == '1' %}
+                    {% assign shade = block.settings.shade | strip %}
+                    {% capture alt %}{{ product.title }}{% if shade != blank %}, {{ section.settings.caption_prefix }} {{ shade }}{% endif %}{% endcapture %}
+                    {% if block.settings.image != blank %}
+                      <li class="blko-vm-pdp-worn-item" {{ block.shopify_attributes }}>
+                        <figure>
+                          {{ block.settings.image | image_url: width: 900 | image_tag: width: 600, height: 600, loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw', widths: '300, 450, 600, 900', alt: alt, class: 'blko-vm-pdp-worn-photo' }}
+                          {% if shade != blank %}<figcaption>{{ section.settings.caption_prefix | escape }} {{ shade | escape }}</figcaption>{% endif %}
+                        </figure>
+                      </li>
+                    {% elsif demo and block.settings.demo_photo > 0 %}
+                      {% assign file = 'blko-vm-ugc-' | append: block.settings.demo_photo | append: '.webp' %}
+                      {% capture shipped %}{% render 'blko-vm-demo-file', file: file %}{% endcapture %}
+                      {% if shipped == '1' %}
+                      <li class="blko-vm-pdp-worn-item" data-slot-item {{ block.shopify_attributes }}>
+                        <figure>
+                          <img class="blko-vm-pdp-worn-photo" data-slot-file="{{ file | asset_url }}" alt="{{ alt | strip | escape }}" width="600" height="600" loading="lazy">
+                          {% if shade != blank %}<figcaption>{{ section.settings.caption_prefix | escape }} {{ shade | escape }}</figcaption>{% endif %}
+                        </figure>
+                      </li>
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% for block in section.blocks %}{% if block.type == '@app' %}<div class="blko-vm-pdp-worn-app" {{ block.shopify_attributes }}>{% render block %}</div>{% endif %}{% endfor %}
+        </div>
+      </section>
+    {% endcapture %}
+    {% if slots > 0 %}
+      <script type="module" src="{{ 'blko-vm-demo-slot.js' | asset_url }}"></script>
+      {% liquid
+        assign min = 1
+        if fixed > 0 or apps > 0
+          assign min = 0
+        endif
+      %}
+      <blko-vm-demo-slot data-min="{{ min }}"><template>{{ worn_markup }}</template></blko-vm-demo-slot>
+    {% else %}
+      {{ worn_markup }}
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% schema %}
+{
+  "name": "Product worn on skin",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Use approved demo photos", "default": false },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shades on skin" },
+    { "type": "text", "id": "intro", "label": "Intro" },
+    { "type": "text", "id": "caption_prefix", "label": "Caption before the shade", "default": "Wearing" }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "photo", "name": "Photo", "limit": 12,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Square works best. Use photos you have permission to show." },
+        { "type": "text", "id": "shade", "label": "Shade worn" },
+        { "type": "checkbox", "id": "every_product", "label": "Show on every product", "default": false },
+        { "type": "product", "id": "only_product", "label": "Or only on this product", "info": "A block with neither option set is not shown." },
+        { "type": "range", "id": "demo_photo", "label": "Demo photo number", "min": 0, "max": 8, "step": 1, "default": 0, "info": "Only with the demo switch on and no photo picked. 0 = none." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Product worn on skin" }]
+}
+{% endschema %}

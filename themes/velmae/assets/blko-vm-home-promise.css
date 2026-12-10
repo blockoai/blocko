@@ -1,0 +1,44 @@
+/* Mission (REV PROMISE3 07/12: compact, centred, fits one screen): the statement, story and link sit centred over the photo; the commitments hang low in a narrow
+   column beside it and end on the photo's bottom edge. Photo and list are centred together. The highlight rotates with the photo and shows by text colour only (no rules, user 07/12). */
+.blko-vm-home-promise { display: block; --blko-vm-own-gutter: clamp(16px, 1.7vw, 24px); --vm-promise-side: 250px;
+  /* A compact block centred on the page: a ~700px square photo and a narrow list close beside it (about 1000px in all).
+     The photo also shrinks so headline + photo + list fit one 1440x900 screen. */
+  --vm-promise-photo: min(700px, 56vw, calc(100svh - 236px)); }
+.blko-vm-home-promise-inner { width: min(1400px, 100% - 2 * var(--blko-vm-own-gutter)); margin-inline: auto; }
+.blko-vm-home-promise-grid { display: grid; grid-template-columns: var(--vm-promise-photo) minmax(0, var(--vm-promise-side)); justify-content: center; column-gap: clamp(28px, 2.6vw, 40px); row-gap: clamp(24px, 2.4vw, 36px); }
+.blko-vm-home-promise-intro { grid-column: 1; display: grid; justify-items: center; gap: 16px; text-align: center; }
+.blko-vm-home-promise-media { grid-column: 1; }
+.blko-vm-home-promise-side { grid-column: 2; align-self: end; }
+.blko-vm-home-promise-title { margin: 0; max-width: 20ch; text-wrap: balance; font: 400 clamp(44px, 4vw, 60px)/1.02 var(--blko-vm-font-heading); letter-spacing: -.01em; white-space: pre-line; }
+.blko-vm-home-promise-intro p { margin: 0; max-width: 48ch; color: var(--color-text-muted, var(--color-text)); font-size: clamp(17px, 1.25vw, 19px); line-height: 1.5; text-wrap: pretty; }
+.blko-vm-home-promise-link { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; color: var(--color-text); font: 500 clamp(15px, 1.1vw, 17px)/1 var(--blko-vm-font-body); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.blko-vm-home-promise-link:hover { text-decoration-thickness: 2px; }
+.blko-vm-home-promise-media { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--blko-vm-radius-image, 8px); background: var(--color-bg-alt); }
+.blko-vm-home-promise-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.03; transition: opacity 900ms ease-out, scale 1600ms cubic-bezier(.2,.7,.2,1); }
+.blko-vm-home-promise-photo:first-child, .blko-vm-home-promise-photo[data-active] { opacity: 1; scale: 1; }
+.blko-vm-home-promise[data-ready] .blko-vm-home-promise-photo:not([data-active]) { opacity: 0; scale: 1.03; }
+.blko-vm-home-promise-list { display: grid; gap: clamp(24px, 2.4vw, 34px); margin: 0; padding: 0; list-style: none; }
+.blko-vm-home-promise-list li { position: relative; display: grid; gap: 8px; transition: color 500ms ease-out; }
+.blko-vm-home-promise[data-ready] .blko-vm-home-promise-list li { cursor: pointer; color: color-mix(in srgb, var(--color-text) 42%, var(--color-background)); }
+.blko-vm-home-promise[data-ready] .blko-vm-home-promise-list li[aria-current="true"] { color: var(--color-text); }
+.blko-vm-home-promise-list h3 { margin: 0; font: 500 clamp(18px, 1.4vw, 20px)/1.3 var(--blko-vm-font-body); }
+.blko-vm-home-promise-list p { max-width: 32ch; margin: 0; font-size: calc(clamp(16px, 1.2vw, 18px) * var(--blko-vm-type-scale, 1)); line-height: 1.45; }
+/* No photo (live store without images): one centred column. */
+.blko-vm-home-promise-grid:not(:has(.blko-vm-home-promise-media)) { grid-template-columns: minmax(0, 760px); justify-content: center; }
+.blko-vm-home-promise-grid:not(:has(.blko-vm-home-promise-media)) .blko-vm-home-promise-side { grid-column: 1; }
+@media (max-width: 989px) {
+  .blko-vm-home-promise-grid, .blko-vm-home-promise-grid:not(:has(.blko-vm-home-promise-media)) { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin-inline: auto; }
+  .blko-vm-home-promise-side, .blko-vm-home-promise-grid:not(:has(.blko-vm-home-promise-media)) .blko-vm-home-promise-side { grid-column: 1; }
+}
+@media (max-width: 749px) {
+  .blko-vm-home-promise-grid { row-gap: 24px; }
+  .blko-vm-home-promise-title { font-size: clamp(36px, 9.6vw, 44px); }
+  .blko-vm-home-promise-intro p { font-size: 17px; }
+  .blko-vm-home-promise-side { padding-inline: 4px; }
+  .blko-vm-home-promise-list h3 { font-size: 19px; }
+  .blko-vm-home-promise-list p { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blko-vm-home-promise-photo, .blko-vm-home-promise-list li { transition: none; }
+}
+.blko-vm-home-promise { --blko-vm-home-pad: clamp(24px, 2.5vw, 40px); }

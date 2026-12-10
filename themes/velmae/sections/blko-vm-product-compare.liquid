@@ -1,0 +1,201 @@
+{% comment %}Redesign 04/12: before/after slider. Photos come from the product (custom.before_image, custom.after_image) or the section; hidden without both. PDPSIMPLE 07/12: the copy column is the heading and the shade finder link only, centred against the photo; claims live in Product claims. P7 HOWTO 07/12: with the demo switch on, the demo products also look for blko-vm-ba-<handle>-bare.webp and -on.webp; the pair shows only once both files load (the concealer swatches stay until then).{% endcomment %}
+{% if product != blank %}
+  {%- liquid
+    assign details = product.metafields.custom
+    assign before = details.before_image.value
+    assign after = details.after_image.value
+    assign scoped = section.settings.only_product
+    if before == blank and after == blank
+      assign use_section = section.settings.every_product
+      if scoped != blank
+        assign use_section = false
+        if scoped.id == product.id
+          assign use_section = true
+        endif
+      endif
+      if use_section
+        assign before = section.settings.before_image
+        assign after = section.settings.after_image
+      endif
+    endif
+  -%}
+  {% capture before_url %}{% if before != blank %}{{ before | image_url: width: 1400 }}{% elsif section.settings.demo and product.handle == 'soft-cover-concealer' %}{{ 'blko-vm-soft-cover-concealer--arm-swatches.webp' | asset_url }}{% endif %}{% endcapture %}
+  {% capture after_url %}{% if after != blank %}{{ after | image_url: width: 1400 }}{% elsif section.settings.demo and product.handle == 'soft-cover-concealer' %}{{ 'blko-vm-soft-cover-concealer--on-skin.webp' | asset_url }}{% endif %}{% endcapture %}
+  {% assign before_url = before_url | strip %}
+  {% assign after_url = after_url | strip %}
+  {%- liquid
+    assign pair_bare = ''
+    assign pair_on = ''
+    if section.settings.demo and before == blank and after == blank
+      case product.handle
+        when 'second-skin-tint', 'soft-cover-concealer', 'cheek-lip-balm', 'brow-set-gel'
+          assign bare_file = 'blko-vm-ba-' | append: product.handle | append: '-bare.webp'
+          assign on_file = 'blko-vm-ba-' | append: product.handle | append: '-on.webp'
+          capture shipped
+            render 'blko-vm-demo-file', file: bare_file
+            render 'blko-vm-demo-file', file: on_file
+          endcapture
+          if shipped == '11'
+            assign pair_bare = bare_file | asset_url
+            assign pair_on = on_file | asset_url
+          endif
+      endcase
+    endif
+    assign slot_mode = ''
+    if pair_bare != blank
+      if before_url != blank and after_url != blank
+        assign slot_mode = 'swap'
+      else
+        assign slot_mode = 'reveal'
+        assign before_url = pair_bare
+        assign after_url = pair_on
+      endif
+    endif
+    assign heading = section.settings.heading
+    assign before_label = section.settings.before_label
+    assign after_label = section.settings.after_label
+    if slot_mode == 'reveal'
+      assign heading = section.settings.pair_heading
+      assign before_label = section.settings.pair_before_label
+      assign after_label = section.settings.pair_after_label
+    endif
+  -%}
+  {% if before_url != blank and after_url != blank %}
+    {%- liquid
+      assign has_shades = false
+      if product.has_only_default_variant == false and product.variants.size > 1
+        assign has_shades = true
+      endif
+      assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+    -%}
+    {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+    <script type="module" src="{{ 'blko-vm-product-story.js' | asset_url }}"></script>
+    {% if slot_mode != blank %}<script type="module" src="{{ 'blko-vm-demo-slot.js' | asset_url }}"></script>{% endif %}
+    {% capture compare_markup %}
+    <section class="blko-vm-pdp-section blko-vm-pdp-compare" aria-labelledby="VmCompare-{{ section.id }}">
+      <div class="blko-vm-pdp-wrap blko-vm-pdp-split blko-vm-pdp-compare--split">
+        <div class="blko-vm-pdp-copy">
+          <h2 id="VmCompare-{{ section.id }}" class="blko-vm-pdp-heading" data-vm-reveal="lines"{% if slot_mode == 'swap' %} data-slot-text="{{ section.settings.pair_heading | escape }}"{% endif %}>{{ heading | escape }}</h2>
+          {% if finder != blank and has_shades %}<a class="blko-vm-pdp-link" href="{{ finder }}">{{ section.settings.finder_label | escape }}</a>{% endif %}
+        </div>
+        <figure class="blko-vm-pdp-compare-figure" data-vm-reveal="image">
+          <blko-vm-compare class="blko-vm-pdp-compare-stage" style="--vm-pos: 50%;">
+            <img src="{{ after_url }}" alt="{{ after_label | escape }}: {{ product.title | escape }}" width="1120" height="1400" loading="lazy"{% if slot_mode != blank %} data-slot-file="{{ pair_on }}"{% endif %}{% if slot_mode == 'swap' %} data-slot-alt="{{ section.settings.pair_after_label | escape }}: {{ product.title | escape }}"{% endif %}>
+            <img class="blko-vm-pdp-compare-before" src="{{ before_url }}" alt="{{ before_label | escape }}: {{ product.title | escape }}" width="1120" height="1400" loading="lazy"{% if slot_mode != blank %} data-slot-file="{{ pair_bare }}"{% endif %}{% if slot_mode == 'swap' %} data-slot-alt="{{ section.settings.pair_before_label | escape }}: {{ product.title | escape }}"{% endif %}>
+            <span class="blko-vm-pdp-compare-label blko-vm-pdp-compare-label--before" aria-hidden="true"{% if slot_mode == 'swap' %} data-slot-text="{{ section.settings.pair_before_label | escape }}"{% endif %}>{{ before_label | escape }}</span>
+            <span class="blko-vm-pdp-compare-label blko-vm-pdp-compare-label--after" aria-hidden="true"{% if slot_mode == 'swap' %} data-slot-text="{{ section.settings.pair_after_label | escape }}"{% endif %}>{{ after_label | escape }}</span>
+            <span class="blko-vm-pdp-compare-handle" aria-hidden="true"><span></span></span>
+            <input type="range" min="0" max="100" value="50" step="1" aria-label="Compare {{ before_label | escape }} and {{ after_label | escape }}" aria-valuetext="50% {{ before_label | escape }}" data-vm-compare-input{% if slot_mode == 'swap' %} data-slot-label="Compare {{ section.settings.pair_before_label | escape }} and {{ section.settings.pair_after_label | escape }}"{% endif %}>
+          </blko-vm-compare>
+        </figure>
+      </div>
+    </section>
+    {% endcapture %}
+    {% case slot_mode %}
+      {% when 'reveal' %}<blko-vm-demo-slot data-min="2"><template>{{ compare_markup }}</template></blko-vm-demo-slot>
+      {% when 'swap' %}<blko-vm-demo-slot data-mode="swap" data-min="2">{{ compare_markup }}</blko-vm-demo-slot>
+      {% else %}{{ compare_markup }}
+    {% endcase %}
+  {% endif %}
+{% endif %}
+{% schema %}
+{
+  "name": "Product before and after",
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use approved demo photos",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See the difference"
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image",
+      "label": "Before photo",
+      "info": "Product metafields custom.before_image and custom.after_image take priority."
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image",
+      "label": "After photo"
+    },
+    {
+      "type": "checkbox",
+      "id": "every_product",
+      "label": "Use section photos on every product",
+      "default": false
+    },
+    {
+      "type": "product",
+      "id": "only_product",
+      "label": "Or only on this product"
+    },
+    {
+      "type": "text",
+      "id": "before_label",
+      "label": "Before label",
+      "default": "Before"
+    },
+    {
+      "type": "text",
+      "id": "after_label",
+      "label": "After label",
+      "default": "After"
+    },
+    {
+      "type": "url",
+      "id": "finder_url",
+      "label": "Shade finder link",
+      "info": "Defaults to the shade-finder page. Shown on products with shades."
+    },
+    {
+      "type": "text",
+      "id": "finder_label",
+      "label": "Shade finder link text",
+      "default": "Not sure of your shade? Find your match"
+    },
+    {
+      "type": "header",
+      "content": "Demo photo pair"
+    },
+    {
+      "type": "paragraph",
+      "content": "Used only with the demo switch on, for the demo products' bare and one-layer photos."
+    },
+    {
+      "type": "text",
+      "id": "pair_heading",
+      "label": "Heading",
+      "default": "Bare skin and one layer"
+    },
+    {
+      "type": "text",
+      "id": "pair_before_label",
+      "label": "Before label",
+      "default": "Bare skin"
+    },
+    {
+      "type": "text",
+      "id": "pair_after_label",
+      "label": "After label",
+      "default": "With one layer"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product before and after"
+    }
+  ]
+}
+{% endschema %}

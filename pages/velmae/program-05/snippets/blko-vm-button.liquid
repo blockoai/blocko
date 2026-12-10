@@ -1,0 +1,19 @@
+{%- doc -%}
+  Theme action button or link.
+  @param {string} label - Visible button label
+  @param {string} [url] - Renders a link when supplied
+  @param {string} [type] - Button type, defaults to button
+  @param {boolean} [outline] - Alternate treatment
+  @param {boolean} [disabled] - Disable a button
+  @param {string} [icon] - Decorative icon name
+{%- enddoc -%}
+{%- capture classes -%}blko-vm-button{% if outline %} blko-vm-button--outline{% endif %}{%- endcapture -%}
+{%- capture content -%}
+  {%- if icon != blank -%}{% render 'blko-vm-icon', name: icon %}{%- endif -%}
+  {{ label | escape }}
+{%- endcapture -%}
+{% if url != blank %}
+  <a class="{{ classes }}" href="{{ url }}">{{ content }}</a>
+{% else %}
+  <button class="{{ classes }}" type="{{ type | default: 'button' | escape }}"{% if disabled %} disabled{% endif %}>{{ content }}</button>
+{% endif %}

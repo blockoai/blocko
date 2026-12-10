@@ -1,0 +1,139 @@
+{{ 'blko-vm-home-routine.css' | asset_url | stylesheet_tag }}
+<section class="blko-vm-home-routine blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Routine-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-home-routine-layout{% if section.settings.image == blank and section.settings.demo == false %} blko-vm-home-routine-layout--text{% endif %}">
+    {% if section.settings.image != blank or section.settings.demo %}
+    <div class="blko-vm-home-routine-still" data-vm-reveal="image">
+      {% if section.settings.image != blank %}
+        {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '420, 720, 960, 1200', sizes: '(max-width: 749px) 100vw, 52vw', loading: 'lazy' }}
+      {% else %}
+        <img src="{{ 'blko-vm-_lifestyle--textures--serum-dropper.webp' | asset_url }}" alt="A drop of serum at the tip of a glass pipette" width="900" height="1000" loading="lazy">
+        <img class="blko-vm-home-routine-inset" src="{{ 'blko-vm-_lifestyle--textures--balm-finger-swipe.webp' | asset_url }}" alt="Cleansing balm texture on a fingertip" width="320" height="360" loading="lazy">
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="blko-vm-home-routine-copy" data-vm-reveal="up">
+      <h2 class="blko-vm-h2" id="Routine-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <ol data-vm-reveal="stagger">
+        {% for block in section.blocks %}
+          {% assign step_product = block.settings.product | default: all_products[block.settings.handle] %}
+          {% assign link = step_product.url %}
+          <li {{ block.shopify_attributes }}>
+            <div>
+              <h3>{% if link != blank %}<a href="{{ link }}">{{ block.settings.title | escape }}</a>{% else %}{{ block.settings.title | escape }}{% endif %}</h3>
+              <p>{{ block.settings.description | escape }}</p>
+              {% if step_product != blank and step_product.title != blank %}
+                <p class="blko-vm-home-routine-product">{{ step_product.title | escape }}{% if step_product.available %} <span>{{ step_product.price | money }}</span>{% else %} <span>Sold out</span>{% endif %}</p>
+              {% endif %}
+            </div>
+            {% if link != blank and step_product.featured_image != blank %}
+              <a class="blko-vm-home-routine-thumb" href="{{ link }}" tabindex="-1" aria-hidden="true">{{ step_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', width: 80, height: 100 }}</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Home four-step prep",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Prep under it"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Texture photo"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "default": false,
+      "label": "Use bundled demo photography"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home four-step prep",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "title": "Cleanse",
+            "handle": "melting-cleansing-balm",
+            "description": "Massage balm over dry skin, then rinse."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Press in serum",
+            "handle": "barrier-serum",
+            "description": "Press a few drops into slightly damp skin."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Moisturise",
+            "handle": "daily-moisturiser",
+            "description": "Smooth a thin layer over the areas that feel dry."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Blend your tint",
+            "handle": "second-skin-tint",
+            "description": "Warm two pumps between your fingers and blend out."
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Routine step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Step title"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Instruction"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "handle",
+          "label": "Fallback product handle"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

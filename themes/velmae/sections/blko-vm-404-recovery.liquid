@@ -1,0 +1,189 @@
+{{ 'blko-vm-about-editorial.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign picked = section.blocks | where: 'type', 'product'
+  assign picked_count = 0
+  for block in picked
+    if block.settings.product != blank
+      assign picked_count = picked_count | plus: 1
+    endif
+  endfor
+  assign shelf = section.settings.collection.products
+  if shelf == blank or shelf.size == 0
+    assign shelf = collections.all.products
+  endif
+-%}
+<section class="blko-vm-content blko-vm-content--404-recovery blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-content__wrap">
+    <div class="blko-vm-content__split">
+      <div>
+        <p class="blko-vm-content__label" data-vm-reveal="up">{{ section.settings.label | escape }}</p>
+        <h1 class="blko-vm-display" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
+        {%- if section.settings.text != blank -%}<p class="blko-vm-content__lede" data-vm-reveal="blur" data-vm-delay="1">{{ section.settings.text | escape }}</p>{%- endif -%}
+        <form class="blko-vm-content__search" action="{{ routes.search_url }}" method="get" role="search" data-vm-reveal="blur" data-vm-delay="2">
+          <label class="blko-vm-visually-hidden" for="RecoverySearch-{{ section.id }}">Search the shop</label>
+          <div class="blko-vm-content__inline">
+            <input class="blko-vm-input" id="RecoverySearch-{{ section.id }}" type="search" name="q" placeholder="Search the shop" required>
+            <button class="blko-vm-button" type="submit">Search</button>
+          </div>
+        </form>
+        <p class="blko-vm-content__quick-title" data-vm-reveal="up" data-vm-delay="2">Or go straight to</p>
+        <ul class="blko-vm-content__chips" data-vm-reveal="stagger">
+          {%- if section.settings.tint_link != blank -%}<li><a class="blko-vm-content__chip" href="{{ section.settings.tint_link }}">{{ section.settings.tint_label | escape }}</a></li>{%- endif -%}
+          {%- if section.settings.concealer_link != blank -%}<li><a class="blko-vm-content__chip" href="{{ section.settings.concealer_link }}">{{ section.settings.concealer_label | escape }}</a></li>{%- endif -%}
+          {%- if section.settings.finder_link != blank -%}<li><a class="blko-vm-content__chip" href="{{ section.settings.finder_link }}">Find your shade</a></li>{%- endif -%}
+          <li><a class="blko-vm-content__chip" href="{{ routes.all_products_collection_url }}">Shop everything</a></li>
+          <li><a class="blko-vm-content__chip" href="{{ routes.root_url }}">Home page</a></li>
+        </ul>
+      </div>
+      {%- if section.settings.show_image -%}
+        <div class="blko-vm-content__media blko-vm-content__media--portrait" data-vm-reveal="image" data-vm-pan>
+          {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--oak-vanity.webp', demo_alt: 'A bottle of skin tint and a cheek balm on an oak vanity in morning light', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1200, widths: '480, 800, 1200', sizes: '(min-width: 760px) 42vw, 100vw', eager: true %}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_products -%}
+      {%- if picked_count > 0 or shelf.size > 0 -%}
+        <div class="blko-vm-content__shelf">
+          <div class="blko-vm-content__shelf-head" data-vm-reveal="up">
+            <div>
+              <h2 class="blko-vm-h2">{{ section.settings.products_heading | escape }}</h2>
+              {%- if section.settings.products_text != blank -%}<p>{{ section.settings.products_text | escape }}</p>{%- endif -%}
+            </div>
+            <a class="blko-vm-link" href="{{ section.settings.collection.url | default: routes.all_products_collection_url }}">Shop all</a>
+          </div>
+          <div class="blko-vm-content__products" data-vm-reveal="stagger" data-vm-delay="1">
+            {%- if picked_count > 0 -%}
+              {%- for block in picked -%}
+                {%- if block.settings.product != blank -%}
+                  {%- assign card_id = section.id | append: '-' | append: block.id -%}
+                  <div {{ block.shopify_attributes }}>{% render 'blko-vm-product-card', product: block.settings.product, id: card_id %}</div>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- else -%}
+              {%- for item in shelf limit: 4 -%}
+                {%- assign card_id = section.id | append: '-auto-' | append: forloop.index -%}
+                <div>{% render 'blko-vm-product-card', product: item, id: card_id %}</div>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Page not found",
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Page not found"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "This page has moved on"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "The link may be old or mistyped. Search the shop, or start from one of these."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show image",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Quick links"
+    },
+    {
+      "type": "url",
+      "id": "tint_link",
+      "label": "First link"
+    },
+    {
+      "type": "text",
+      "id": "tint_label",
+      "label": "First link label",
+      "default": "Skin tint"
+    },
+    {
+      "type": "url",
+      "id": "concealer_link",
+      "label": "Second link"
+    },
+    {
+      "type": "text",
+      "id": "concealer_label",
+      "label": "Second link label",
+      "default": "Concealer"
+    },
+    {
+      "type": "url",
+      "id": "finder_link",
+      "label": "Shade finder"
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_products",
+      "label": "Show products",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "products_heading",
+      "label": "Heading",
+      "default": "Popular right now"
+    },
+    {
+      "type": "text",
+      "id": "products_text",
+      "label": "Text"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Leave blank to show products from the whole store. Product blocks take priority."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

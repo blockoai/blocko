@@ -1,0 +1,89 @@
+{%- comment -%} Commitments are the merchant's own promises: nothing ships by default, and the section renders only when one has a title. {%- endcomment -%}
+{% assign items = section.blocks | where: 'type', 'commitment' %}
+{% assign filled = 0 %}
+{% for block in items %}{% if block.settings.title != blank %}{% assign filled = filled | plus: 1 %}{% endif %}{% endfor %}
+{% if filled == 0 and request.design_mode %}
+  <div class="blko-vm-container blko-vm-section" {{ section.shopify_attributes }}><p class="blko-vm-small">Add a commitment with a title to show this section. It stays hidden on the store until then.</p></div>
+{% endif %}
+{% if filled > 0 %}
+  {{ 'blko-vm-home-promise.css' | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ 'blko-vm-home-promise.js' | asset_url }}"></script>
+  {% assign demo_images = 'second-skin-tint--jaw-test-light,second-skin-tint--jaw-test-medium,second-skin-tint--jaw-test-deep' | split: ',' %}
+  <blko-vm-home-promise class="blko-vm-home-promise blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+    {%- comment -%} Velmae story (REV PROMISE 07/12): the statement, story and link centred over the photo; the commitments sit low in a narrow column beside it, ending on the photo's bottom edge. Photo and list are centred together on the page. {%- endcomment -%}
+    {% assign about = section.settings.link | default: pages['about'].url %}
+    <section class="blko-vm-home-promise-inner"{% if section.settings.heading != blank %} aria-labelledby="Promise-{{ section.id }}"{% else %} aria-label="Our commitments"{% endif %}>
+      <div class="blko-vm-home-promise-grid">
+        {% if section.settings.heading != blank or section.settings.body != blank or section.settings.link_label != blank %}
+        <div class="blko-vm-home-promise-intro" data-vm-reveal="up">
+          {% if section.settings.heading != blank %}<h2 class="blko-vm-home-promise-title" id="Promise-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% endif %}
+          {% if section.settings.body != blank %}<p>{{ section.settings.body | escape | newline_to_br }}</p>{% endif %}
+          {% if section.settings.link_label != blank and about != blank %}<a class="blko-vm-home-promise-link" href="{{ about }}">{{ section.settings.link_label | escape }} <span aria-hidden="true">→</span></a>{% endif %}
+        </div>
+        {% endif %}
+        {% capture photos %}
+          {% for block in items %}
+            {% assign photo = block.settings.image | default: section.settings.image %}
+            {% if photo != blank %}
+              {{ photo | image_url: width: 1400 | image_tag: class: 'blko-vm-home-promise-photo', data-promise-photo: forloop.index0, widths: '400, 640, 960, 1200, 1400', sizes: '(max-width: 989px) 100vw, 700px', loading: 'lazy', alt: '' }}
+            {% elsif section.settings.demo and forloop.index0 < 3 %}
+              <img class="blko-vm-home-promise-photo" data-promise-photo="{{ forloop.index0 }}" src="{{ demo_images[forloop.index0] | prepend: 'blko-vm-' | append: '.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy">
+            {% endif %}
+          {% endfor %}
+        {% endcapture %}
+        {% assign photos = photos | strip %}
+        {% if photos != blank %}<div class="blko-vm-home-promise-media" data-vm-reveal="image">{{ photos }}</div>{% endif %}
+        <div class="blko-vm-home-promise-side">
+          <ol class="blko-vm-home-promise-list" role="list" data-vm-reveal="stagger">
+            {% for block in items %}
+              {% if block.settings.title != blank %}
+                <li data-promise-item="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                  <h3>{{ block.settings.title | escape }}</h3>
+                  {% if block.settings.body != blank %}<p>{{ block.settings.body | escape }}</p>{% endif %}
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+    </section>
+  </blko-vm-home-promise>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Home mission",
+  "enabled_on": { "templates": ["index"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "textarea", "id": "heading", "label": "Statement" },
+    { "type": "textarea", "id": "body", "label": "Brand story" },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link", "label": "Link", "info": "Defaults to the About page." },
+    { "type": "image_picker", "id": "image", "label": "Fallback photo", "info": "Used for any commitment without its own photo." },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo photos", "default": false }
+  ],
+  "presets": [
+    {
+      "name": "Home mission",
+      "blocks": [
+        { "type": "commitment" },
+        { "type": "commitment" },
+        { "type": "commitment" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "commitment",
+      "name": "Commitment",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "info": "Only promises your store keeps, such as your own returns or shade policy." },
+        { "type": "textarea", "id": "body", "label": "Description" },
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Square works best. Shown while this commitment is highlighted." }
+      ]
+    }
+  ]
+}
+{% endschema %}

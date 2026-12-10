@@ -1,0 +1,127 @@
+{% comment %}Predictive Search API and section rendering from search-overlay-04. FIX3 04/12: full-width panel that drops from under the header; products (image, name, price, rating), suggested searches, collections and pages; arrow keys and Enter; popular searches before you type.{% endcomment %}
+{{ 'blko-vm-search-overlay.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-vm-search-overlay.js' | asset_url }}"></script>
+{%- liquid
+  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+  assign uid = section.id
+  assign popular_collection = section.settings.popular_collection
+-%}
+<blko-vm-search-overlay data-section="{{ section.id }}" data-suggest="{{ routes.predictive_search_url }}">
+  <dialog class="blko-vm-search-sheet blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="SearchSheet-{{ uid }}">
+    <div class="blko-vm-search-shell">
+      <h2 class="blko-vm-visually-hidden" id="SearchSheet-{{ uid }}">Search the store</h2>
+      <form class="blko-vm-search-form" action="{{ routes.search_url }}" method="get" role="search">
+        <div class="blko-vm-search-field">
+          {% render 'blko-vm-icon', name: 'search' %}
+          <label class="blko-vm-visually-hidden" for="Predictive-{{ uid }}">Search the store</label>
+          <input autofocus type="search" name="q" id="Predictive-{{ uid }}" autocomplete="off" spellcheck="false" placeholder="{{ section.settings.placeholder | escape }}" required
+            role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="SearchPopularList-{{ uid }} SearchPicksList-{{ uid }}" aria-haspopup="listbox">
+          <button class="blko-vm-search-clear" type="button" data-search-clear aria-label="Clear search" hidden>{% render 'blko-vm-icon', name: 'close' %}</button>
+        </div>
+        <input type="hidden" name="options[prefix]" value="last">
+        <button class="blko-vm-button" type="submit">Search</button>
+        <button class="blko-vm-search-close" type="button" data-search-close>Close<span class="blko-vm-visually-hidden"> search</span></button>
+      </form>
+      <p class="blko-vm-search-status blko-vm-visually-hidden" role="status"></p>
+      <div data-search-results></div>
+      <div class="blko-vm-search-idle" id="SearchIdle-{{ uid }}">
+        {% capture terms %}{% for block in section.blocks %}{% if block.type == 'term' and block.settings.term != blank %}<li role="option" id="SearchTerm-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option {{ block.shopify_attributes }}><a tabindex="-1" href="{{ routes.search_url }}?q={{ block.settings.term | url_encode }}&amp;options%5Bprefix%5D=last">{{ block.settings.term | escape }}</a></li>{% endif %}{% endfor %}{% endcapture %}
+        {% assign terms = terms | strip %}
+        {% if terms != blank or finder != blank %}
+          <div class="blko-vm-search-group">
+            {% if terms != blank %}
+              <h3 id="SearchPopular-{{ uid }}">{{ section.settings.popular_heading | escape }}</h3>
+              <ul class="blko-vm-search-terms" id="SearchPopularList-{{ uid }}" role="listbox" aria-labelledby="SearchPopular-{{ uid }}">{{ terms }}</ul>
+            {% endif %}
+            {% if finder != blank %}<p class="blko-vm-search-finder">Looking for a match? <a class="blko-vm-link" href="{{ finder }}">Find your shade</a></p>{% endif %}
+          </div>
+        {% endif %}
+        {% if popular_collection != blank and popular_collection.products.size > 0 %}
+          <div class="blko-vm-search-group blko-vm-search-group--products">
+            <h3 id="SearchPicks-{{ uid }}">{{ section.settings.picks_heading | default: popular_collection.title | escape }}</h3>
+            <ul class="blko-vm-search-cards" id="SearchPicksList-{{ uid }}" role="listbox" aria-labelledby="SearchPicks-{{ uid }}">
+              {% for item in popular_collection.products limit: 4 %}
+                {% assign option_id = 'SearchPick-' | append: uid | append: '-' | append: forloop.index %}
+                {% render 'blko-vm-search-card', product: item, id: option_id %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </dialog>
+  {% if predictive_search.performed %}
+    {%- liquid
+      assign found = predictive_search.resources
+      assign terms_url = predictive_search.terms | url_encode
+      assign side = found.queries.size | plus: found.collections.size | plus: found.pages.size
+    -%}
+    <template data-search-fragment>
+      <div class="blko-vm-search-results{% if side == 0 %} blko-vm-search-results--products{% endif %}" id="SearchList-{{ uid }}">
+        {% if found.products.size > 0 or side > 0 %}
+          {% if side > 0 %}
+            <div class="blko-vm-search-side">
+              {% if found.queries.size > 0 %}
+                <div class="blko-vm-search-group">
+                  <h3 id="SearchQ-{{ uid }}">Suggestions</h3>
+                  <ul class="blko-vm-search-links" id="SearchQList-{{ uid }}" role="listbox" aria-labelledby="SearchQ-{{ uid }}">
+                    {% for query in found.queries %}<li role="option" id="SearchQ-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ query.url }}">{{ query.styled_text }}</a></li>{% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+              {% if found.collections.size > 0 %}
+                <div class="blko-vm-search-group">
+                  <h3 id="SearchC-{{ uid }}">Collections</h3>
+                  <ul class="blko-vm-search-links" id="SearchCList-{{ uid }}" role="listbox" aria-labelledby="SearchC-{{ uid }}">
+                    {% for item in found.collections %}<li role="option" id="SearchC-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+              {% if found.pages.size > 0 %}
+                <div class="blko-vm-search-group">
+                  <h3 id="SearchP-{{ uid }}">Pages</h3>
+                  <ul class="blko-vm-search-links" id="SearchPList-{{ uid }}" role="listbox" aria-labelledby="SearchP-{{ uid }}">
+                    {% for item in found.pages %}<li role="option" id="SearchP-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if found.products.size > 0 %}
+            <div class="blko-vm-search-group blko-vm-search-group--products">
+              <h3 id="SearchPr-{{ uid }}">Products</h3>
+              <ul class="blko-vm-search-cards" id="SearchPrList-{{ uid }}" role="listbox" aria-labelledby="SearchPr-{{ uid }}">
+                {% for item in found.products %}
+                  {% assign option_id = 'SearchPr-' | append: uid | append: '-' | append: forloop.index %}
+                  {% render 'blko-vm-search-card', product: item, id: option_id %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          <ul class="blko-vm-search-all" id="SearchAllList-{{ uid }}" role="listbox" aria-label="All results">
+            <li role="option" id="SearchAll-{{ uid }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ routes.search_url }}?q={{ terms_url }}&amp;options%5Bprefix%5D=last">Show all results for “{{ predictive_search.terms | escape }}”</a></li>
+          </ul>
+        {% else %}
+          <p class="blko-vm-search-none" data-search-none>No matches for “{{ predictive_search.terms | escape }}”. Try another word{% if finder != blank %}, or <a class="blko-vm-link" href="{{ finder }}">find your shade</a>{% endif %}.</p>
+        {% endif %}
+      </div>
+    </template>
+  {% endif %}
+</blko-vm-search-overlay>
+{% schema %}
+{
+  "name": "Search 02 - predictive",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "Search products and shades" },
+    { "type": "url", "id": "finder_url", "label": "Shade finder" },
+    { "type": "text", "id": "popular_heading", "label": "Popular searches heading", "default": "Popular searches" },
+    { "type": "collection", "id": "popular_collection", "label": "Products before you type", "info": "Shows up to 4 products from this collection." },
+    { "type": "text", "id": "picks_heading", "label": "Products heading", "info": "Defaults to the collection title." }
+  ],
+  "blocks": [
+    { "type": "term", "name": "Popular search", "limit": 8, "settings": [{ "type": "text", "id": "term", "label": "Search term" }] }
+  ],
+  "presets": [{ "name": "Search 02 - predictive" }]
+}
+{% endschema %}

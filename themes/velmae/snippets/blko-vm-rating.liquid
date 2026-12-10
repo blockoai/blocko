@@ -1,0 +1,35 @@
+{%- doc -%}
+  Draws stars, the average and the review count from the standard Shopify review metafields
+  (product.metafields.reviews.rating and rating_count), which any reviews app fills.
+  Renders nothing at all when there is no rating, so callers can test the captured output.
+  @param {product} product - Product to read
+  @param {boolean} [reviews_app] - Pass false to hide ratings (merchant setting); anything else shows them when present
+  @param {string} [url] - Optional link, e.g. to the reviews section
+  @param {boolean} [hide_count] - Leave out the "(N)" count when the caller prints it itself
+{%- enddoc -%}
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value
+  assign count = product.metafields.reviews.rating_count.value | plus: 0
+  assign max = rating.scale_max | default: 5 | plus: 0
+  if max <= 0
+    assign max = 5
+  endif
+-%}
+{%- if reviews_app != false and rating.rating != blank and count > 0 -%}
+  {%- liquid
+    assign value = rating.rating | plus: 0 | round: 1
+    assign fill = rating.rating | times: 100.0 | divided_by: max | round: 1
+    assign label = 'velmae.rating' | t: value: value, max: max, count: count
+    if url != blank
+      assign tag = 'a'
+    else
+      assign tag = 'span'
+    endif
+  -%}
+  <{{ tag }} class="blko-vm-rating"{% if url != blank %} href="{{ url }}"{% endif %}>
+    <span class="blko-vm-stars" style="--vm-stars: {{ fill }}%" aria-hidden="true"></span>
+    <span class="blko-vm-rating-value" aria-hidden="true">{{ value }}</span>
+    {%- unless hide_count %}<span class="blko-vm-rating-count" aria-hidden="true">({{ count }})</span>{% endunless %}
+    <span class="blko-vm-visually-hidden">{{ label | escape }}</span>
+  </{{ tag }}>
+{%- endif -%}

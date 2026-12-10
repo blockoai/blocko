@@ -1,0 +1,447 @@
+.blko-vm-theme {
+  --blko-vm-space-1: 4px;
+  --blko-vm-space-2: 8px;
+  --blko-vm-space-3: 12px;
+  --blko-vm-space-4: 16px;
+  --blko-vm-space-5: 24px;
+  --blko-vm-space-6: 32px;
+  --blko-vm-space-7: 48px;
+  --blko-vm-space-8: 72px;
+  --blko-vm-space-9: 112px;
+  --blko-vm-gutter: 24px;
+  --blko-vm-margin: clamp(20px, 3.4vw, 48px);
+  --blko-vm-columns: 12;
+  --blko-vm-section-padding: var(--blko-vm-space-9);
+  --blko-vm-micro: 160ms;
+  --blko-vm-reveal: 520ms;
+  --blko-vm-scene: 700ms;
+  --blko-vm-reveal-ease: cubic-bezier(.22,.61,.36,1);
+  --blko-vm-scene-ease: cubic-bezier(.65,0,.35,1);
+  --blko-vm-overlay-shadow: 0 12px 32px color-mix(in srgb, var(--color-input-text) 14%, transparent);
+  /* V3 alignment (04/12): light large type, negative tracking, airy gaps. Sizes are tokens so
+     page owners can read them; settings still scale them through --blko-vm-type-scale. */
+  --blko-vm-size-h1: clamp(44px, 5.6vw, 80px);
+  --blko-vm-size-h2: clamp(36px, 4.2vw, 60px);
+  --blko-vm-size-tile: clamp(28px, 2.8vw, 40px);
+  --blko-vm-size-card: clamp(18px, 1.7vw, 24px);
+  --blko-vm-size-body: 16px;
+  --blko-vm-tracking-tight: -.04em;
+  --blko-vm-tracking-body: -.02em;
+  --blko-vm-section-gap: clamp(48px, 5vw, 72px);
+  --blko-vm-frame-inset: clamp(12px, 1.25vw, 24px);
+  margin: 0;
+  background: var(--color-background, #f4eee6);
+  color: var(--color-text, #241c17);
+  font: 400 calc(var(--blko-vm-size-body) * var(--blko-vm-type-scale, 1))/1.5 var(--blko-vm-font-body, system-ui, sans-serif);
+  letter-spacing: var(--blko-vm-tracking-body);
+}
+
+.blko-vm-theme :where(.blko-vm-container, .blko-vm-card, .blko-vm-button, .blko-vm-input, .blko-vm-chip) { box-sizing: border-box; }
+.blko-vm-theme :where(input, progress) { accent-color: var(--color-accent, #a0532f); }
+.blko-vm-theme :where(a:any-link) { color: var(--color-accent, #a0532f); }
+.blko-vm-theme :focus-visible { outline: 2px solid var(--color-accent, #a0532f); outline-offset: 3px; }
+.blko-vm-theme [hidden] { display: none !important; }
+.blko-vm-theme [data-app-on] [data-blko-own]:not([data-blko-keep]) { display: none; }
+.blko-vm-theme :where(.blko-vm-scheme-porcelain, .blko-vm-scheme-sand, .blko-vm-scheme-espresso) { background: var(--color-background); color: var(--color-text); }
+
+.blko-vm-main { min-block-size: 50vh; }
+.blko-vm-main > .shopify-section + .shopify-section { margin-block-start: var(--blko-vm-section-spacing, 0px); }
+.blko-vm-container { width: min(calc(100% - 2 * var(--blko-vm-margin)), var(--blko-vm-page-width, 1400px)); margin-inline: auto; }
+.blko-vm-grid { display: grid; grid-template-columns: repeat(var(--blko-vm-columns), minmax(0, 1fr)); gap: var(--blko-vm-gutter); }
+.blko-vm-section { padding-block: var(--blko-vm-section-padding); }
+/* Full-bleed frame: viewport minus a small inset, 8px radius (hero, editorial banners). */
+.blko-vm-frame { margin-inline: var(--blko-vm-frame-inset); border-radius: var(--blko-vm-radius-image, 8px); overflow: clip; }
+
+.blko-vm-display, .blko-vm-h1, .blko-vm-h2 {
+  font-family: var(--blko-vm-font-heading, Georgia, serif);
+  font-weight: 400;
+  letter-spacing: var(--blko-vm-heading-tracking, -.015em);
+  text-transform: var(--blko-vm-heading-case, none);
+}
+.blko-vm-display, .blko-vm-h1 { font-size: max(40px, calc(var(--blko-vm-size-h1) * var(--blko-vm-type-scale))); line-height: .95; }
+.blko-vm-h2 { font-size: max(34px, calc(var(--blko-vm-size-h2) * var(--blko-vm-type-scale))); line-height: 1; }
+/* Tile and card titles: the body grotesk at its lightest weight, tight tracking (no serif at small sizes). */
+.blko-vm-tile-title, .blko-vm-card-title {
+  margin: 0;
+  font-family: var(--blko-vm-font-body);
+  font-weight: 400;
+  letter-spacing: var(--blko-vm-tracking-tight);
+}
+.blko-vm-tile-title { font-size: calc(var(--blko-vm-size-tile) * var(--blko-vm-type-scale)); line-height: .95; }
+.blko-vm-card-title { font-size: calc(var(--blko-vm-size-card) * var(--blko-vm-type-scale)); line-height: 1.12; }
+.blko-vm-h3 { font-size: calc(22px * var(--blko-vm-type-scale)); line-height: 1.3; font-weight: 500; }
+.blko-vm-numeral { font-size: calc(64px * var(--blko-vm-type-scale)); line-height: 1; font-weight: 500; letter-spacing: -.02em; }
+.blko-vm-quote { font-size: calc(28px * var(--blko-vm-type-scale)); line-height: 1.4; }
+.blko-vm-lead { font-size: calc(20px * var(--blko-vm-type-scale)); line-height: 1.5; }
+.blko-vm-small { font-size: calc(14px * var(--blko-vm-type-scale)); line-height: 1.5; color: var(--color-text-muted, #6b5f56); }
+.blko-vm-label { font-size: max(13px, calc(13px * var(--blko-vm-type-scale))); line-height: 1.4; font-weight: 500; }
+.blko-vm-heading-accent { font-family: var(--blko-vm-font-body); font-style: var(--blko-vm-heading-accent-style, normal); }
+.blko-vm-link { color: var(--color-accent, #a0532f); text-underline-offset: .22em; }
+.blko-vm-link:hover { text-decoration-thickness: 2px; }
+/* Standalone text links (a link on its own line, a list of links, a jump bar, breadcrumbs): no resting underline,
+   underline on hover and keyboard focus. A link inside a sentence keeps the underline (WCAG 1.4.1), so only these
+   containers opt out. Header, footer, PDP, search and home campaign/categories links belong to their own owners. */
+:is(.blko-vm-home-bestsellers-nav, .blko-vm-student-hero__actions, .blko-vm-pro-hero__actions, .blko-vm-partners-hero__actions,
+  .blko-vm-planet-hero__actions, .blko-vm-planet-refill__copy, .blko-vm-planet-progress__more, .blko-vm-pp-actions, .blko-vm-pp-band__actions,
+  .blko-vm-pp-terms__card, .blko-vm-guarantee-request__side, .blko-vm-p7-actions, .blko-vm-p7-order, .blko-vm-rewards-jumps, .blko-vm-care-band,
+  .blko-vm-care-band > p, .blko-vm-care-panel, .blko-vm-care-panel li, .blko-vm-promotions-tile, .blko-vm-promotions-shelf__tools,
+  .blko-vm-promotions-terms__links, .blko-vm-recycling-panel__body, .blko-vm-recycling-guide__missing, .blko-vm-content__crumbs,
+  .blko-vm-content__mast > p, .blko-vm-bag-overview, .blko-vm-whats-in-it h3, .blko-vm-shades-guide li, .blko-vm-shades-guide article,
+  .blko-vm-shades-guide div, .blko-vm-shades-hero__copy, .blko-vm-shades-hero div) > a:not(.blko-vm-button) , a.blko-vm-care-back { text-decoration-line: none; }
+:is(.blko-vm-home-bestsellers-nav, .blko-vm-student-hero__actions, .blko-vm-pro-hero__actions, .blko-vm-partners-hero__actions,
+  .blko-vm-planet-hero__actions, .blko-vm-planet-refill__copy, .blko-vm-planet-progress__more, .blko-vm-pp-actions, .blko-vm-pp-band__actions,
+  .blko-vm-pp-terms__card, .blko-vm-guarantee-request__side, .blko-vm-p7-actions, .blko-vm-p7-order, .blko-vm-rewards-jumps, .blko-vm-care-band,
+  .blko-vm-care-band > p, .blko-vm-care-panel, .blko-vm-care-panel li, .blko-vm-promotions-tile, .blko-vm-promotions-shelf__tools,
+  .blko-vm-promotions-terms__links, .blko-vm-recycling-panel__body, .blko-vm-recycling-guide__missing, .blko-vm-content__crumbs,
+  .blko-vm-content__mast > p, .blko-vm-bag-overview, .blko-vm-whats-in-it h3, .blko-vm-shades-guide li, .blko-vm-shades-guide article,
+  .blko-vm-shades-guide div, .blko-vm-shades-hero__copy, .blko-vm-shades-hero div) > a:not(.blko-vm-button):is(:hover, :focus-visible), a.blko-vm-care-back:is(:hover, :focus-visible) { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+
+.blko-vm-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--color-button, #241c17);
+  border-radius: var(--blko-vm-radius-button, 0px);
+  background: var(--color-button, #241c17);
+  color: var(--color-button-text, #f4eee6);
+  font: var(--blko-vm-button-weight, 500) calc(14px * var(--blko-vm-type-scale, 1))/1.2 var(--blko-vm-font-body, system-ui, sans-serif);
+  letter-spacing: var(--blko-vm-button-tracking, 0);
+  text-transform: var(--blko-vm-button-case, none);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--blko-vm-micro) ease-out, color var(--blko-vm-micro) ease-out;
+}
+.blko-vm-button:hover:not(:disabled) { background: var(--color-button-hover, #3b2f27); }
+.blko-vm-button--outline { color: var(--color-text); background: transparent; border-color: var(--color-text); }
+.blko-vm-button--outline:hover:not(:disabled) { color: var(--color-button-text); background: var(--color-button); border-color: var(--color-button); }
+/* Underline field (newsletter): no box, one ink hairline, action sits inside the line. */
+.blko-vm-underline-field { display: flex; align-items: end; gap: 12px; border-block-end: 1px solid var(--color-text); }
+.blko-vm-underline-field input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
+.blko-vm-underline-field input::placeholder { color: var(--color-text-muted); }
+.blko-vm-underline-field button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 500 14px/1 var(--blko-vm-font-body); cursor: pointer; }
+.blko-vm-underline-field button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.blko-vm-button:disabled { cursor: default; opacity: .65; }
+.blko-vm-input {
+  min-height: 48px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-control);
+  border-radius: var(--blko-vm-radius-input, 0px);
+  background: var(--color-input-bg);
+  color: var(--color-input-text);
+  font: inherit;
+}
+.blko-vm-icon { width: 20px; height: 20px; flex: none; }
+.blko-vm-price { font-size: calc(16px * var(--blko-vm-type-scale)); font-weight: 500; font-variant-numeric: tabular-nums; }
+.blko-vm-price--product { font-size: calc(26px * var(--blko-vm-type-scale)); }
+.blko-vm-price--sale { color: var(--color-sale); }
+.blko-vm-price-compare { color: var(--color-text-muted); margin-inline-start: 6px; }
+.blko-vm-rating { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1; color: var(--color-text); text-decoration: none; font-variant-numeric: tabular-nums; }
+a.blko-vm-rating .blko-vm-rating-count { text-decoration: underline; text-underline-offset: .2em; }
+a.blko-vm-rating:hover .blko-vm-rating-count { text-decoration-thickness: 2px; }
+/* Stars: five star shapes cut from one bar by a mask (exact box, nothing clipped), filled to the average with a hard-stop gradient for partial stars; the rest is a soft tint of the ink. */
+.blko-vm-stars { --vm-stars: 0%; --vm-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath fill='black' d='M12 1.6l3.1 6.4 7 1-5.1 4.9 1.2 7L12 17.6l-6.2 3.3 1.2-7L1.9 9l7-1z'/%3E%3C/svg%3E"); display: inline-block; flex: none; width: 5.4em; height: 1em; vertical-align: -.12em; background: linear-gradient(90deg, var(--color-text) var(--vm-stars), color-mix(in srgb, var(--color-text) 22%, transparent) var(--vm-stars)); -webkit-mask: var(--vm-star) 0 0 / 1.08em 1em repeat-x; mask: var(--vm-star) 0 0 / 1.08em 1em repeat-x; }
+.blko-vm-rating-count { color: var(--color-text-muted); }
+.blko-vm-rating--empty { min-height: 1.25em; }
+@media (forced-colors: active) { .blko-vm-stars { forced-color-adjust: none; background: linear-gradient(90deg, CanvasText var(--vm-stars), GrayText var(--vm-stars)); } }
+
+.blko-vm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.blko-vm-card-media { position: relative; min-width: 0; }
+.blko-vm-card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--blko-vm-card-ratio, 2/3);
+  object-fit: cover;
+  background: var(--color-card);
+  border-radius: var(--blko-vm-radius-image, 8px);
+}
+.blko-vm-card-media + * { margin-block-start: 8px; }
+.blko-vm-card-name { font-size: calc(var(--blko-vm-size-card) * var(--blko-vm-type-scale)); font-weight: 400; line-height: 1.12; letter-spacing: var(--blko-vm-tracking-tight); margin: 0; }
+.blko-vm-card-name a { text-decoration: none; }
+.blko-vm-card-name a:hover { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.blko-vm-card-name a { color: inherit; }
+.blko-vm-card p { margin: 0; }
+.blko-vm-card-form { display: grid; min-width: 0; gap: 8px; }
+.blko-vm-card-form [data-cart-status]:empty { position: absolute; }
+.blko-vm-card .blko-vm-card-form [data-card-shade-preview] { display: flex; flex-wrap: nowrap; align-items: center; min-width: 0; gap: 4px; }
+.blko-vm-card .blko-vm-card-form [data-card-shade-preview] .blko-vm-chip-list {
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 3px;
+  scrollbar-width: thin;
+}
+.blko-vm-card .blko-vm-card-form [data-card-shade-preview] .blko-vm-chip { flex: 0 0 auto; }
+.blko-vm-card .blko-vm-card-form [data-card-shade-preview] .blko-vm-chip:not(.blko-vm-chip--text) { width: 23px; min-height: 30px; }
+.blko-vm-card .blko-vm-card-form [data-card-shade-preview] .blko-vm-chip:not(.blko-vm-chip--text) .blko-vm-chip-face { width: 19px; }
+.blko-vm-card .blko-vm-card-form [data-card-shade-preview] .blko-vm-chip-more {
+  flex: 0 0 auto;
+  min-width: 26px;
+  min-height: 30px;
+  padding: 0 3px;
+  font-size: 13px;
+}
+.blko-vm-card-media > blko-vm-wish-heart { position: absolute; inset: 8px 8px auto auto; }
+/* Wishlist heart (snippet blko-vm-wish-heart; cards, search, PDP): card-colour fill as before, no border, 44px, global focus ring.
+   Unselected = outline heart; selected (aria-pressed) = heart filled in the accent token. Only the icon scales. */
+.blko-vm-button.blko-vm-wish-button { min-width: 44px; min-height: 44px; padding: 0; border-color: transparent; background: var(--color-card); color: var(--color-text); }
+.blko-vm-button.blko-vm-wish-button:hover:not(:disabled) { border-color: transparent; background: var(--color-card); color: var(--color-accent-scheme, var(--color-accent)); }
+.blko-vm-wish-button svg { fill: transparent; transition: fill var(--blko-vm-micro, 160ms) ease-out, opacity var(--blko-vm-micro, 160ms) ease-out, transform 220ms cubic-bezier(.3, 1.5, .5, 1); }
+.blko-vm-wish-button:active svg { transform: scale(.84); opacity: .7; }
+.blko-vm-button.blko-vm-wish-button[aria-pressed="true"] { color: var(--color-accent-scheme, var(--color-accent)); }
+.blko-vm-wish-button[aria-pressed="true"] svg { fill: currentColor; }
+@media (prefers-reduced-motion: reduce) { .blko-vm-wish-button svg { transition: none; } .blko-vm-wish-button:active svg { transform: none; } }
+
+.blko-vm-chip-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+.blko-vm-chip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.blko-vm-chip-face {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  aspect-ratio: 3/4;
+  border: 1px solid var(--color-control);
+  border-radius: 3px;
+  background: var(--blko-vm-swatch, var(--color-card));
+  transition: border-color var(--blko-vm-micro) ease-out;
+}
+.blko-vm-chip:hover .blko-vm-chip-face { border-color: var(--color-accent); }
+.blko-vm-chip[aria-checked="true"] .blko-vm-chip-face { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.blko-vm-chip--text { width: auto; max-width: 100%; }
+.blko-vm-chip--text .blko-vm-chip-face { width: auto; min-width: 44px; min-height: 48px; padding: 4px 8px; box-sizing: border-box; aspect-ratio: auto; }
+.blko-vm-chip-more { min-width: 44px; min-height: 48px; font: inherit; }
+.blko-vm-visually-hidden:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.blko-vm-skip:focus { position: fixed; inset: 12px auto auto 12px; z-index: 100; padding: 12px; background: var(--color-card); color: var(--color-text); }
+.blko-vm-status { color: var(--color-error); }
+.blko-vm-status[data-state="success"] { color: var(--color-success); }
+
+@media (max-width: 749px) {
+  .blko-vm-theme { --blko-vm-gutter: 16px; --blko-vm-margin: 20px; --blko-vm-columns: 4; --blko-vm-section-padding: var(--blko-vm-space-8); font-size: calc(16px * var(--blko-vm-type-scale)); }
+  .blko-vm-display { line-height: 1.02; }
+  /* Display face stays on mobile (V3): Caslon at these sizes still reads cleanly. */
+  .blko-vm-h1 { font-size: calc(36px * var(--blko-vm-type-scale)); line-height: 1.08; }
+  .blko-vm-h2 { font-size: calc(32px * var(--blko-vm-type-scale)); line-height: 1.1; }
+  .blko-vm-h3 { font-size: calc(20px * var(--blko-vm-type-scale)); }
+  .blko-vm-numeral { font-size: calc(48px * var(--blko-vm-type-scale)); }
+  .blko-vm-quote { font-size: calc(22px * var(--blko-vm-type-scale)); }
+  .blko-vm-lead { font-size: calc(18px * var(--blko-vm-type-scale)); }
+  .blko-vm-price--product { font-size: calc(22px * var(--blko-vm-type-scale)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blko-vm-theme { --blko-vm-micro: 0ms; --blko-vm-reveal: 0ms; --blko-vm-scene: 0ms; }
+}
+.blko-vm-card-skin {
+  position: absolute;
+  inset: auto 8px 8px auto;
+  width: min(32%, 60px);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--blko-vm-radius-image, 10px);
+}
+
+.blko-vm-main blko-vm-contents[data-prefix="Policy"] { display: block; }
+.blko-vm-main blko-vm-contents[data-prefix="Policy"] .shopify-policy__container { max-width: none; padding-inline: 0; }
+
+/* Home sections share a single vertical rhythm and preserve their individual schemes. */
+.blko-vm-main { --blko-vm-home-pad: clamp(22px, 3.05vw, 44px); }
+.blko-vm-main :is(.blko-vm-home-shoppable-video, .blko-vm-home-programs, .blko-vm-home-promise, .blko-vm-home-reviews, .blko-vm-home-press, .blko-vm-home-signup) {
+  --blko-vm-section-padding: var(--blko-vm-home-pad);
+}
+
+/* ===== Motion system (V3) =====
+   Contract for every section:
+     data-vm-reveal="up"       fade in and rise 16px when it enters the viewport
+     data-vm-reveal="image"    clip reveal plus scale 1.06 -> 1 (on the element, or its first img/video)
+     data-vm-reveal="stagger"  each direct child rises 60ms after the previous one
+     data-vm-reveal="lines"    headline reveals line by line (masked rise); use on hero headings
+     data-vm-parallax          slow drift, at most 24px, while the element crosses the viewport
+     data-vm-rail (+ data-vm-rail-prev / data-vm-rail-next inside data-vm-rail-root)
+                               snap scrolling with arrows that fade at the ends
+     data-vm-hover-image       a second image inside .blko-vm-card-media, shown on hover
+     data-vm-reveal="blur"     soft blur-in (6px blur, 12px rise) for cards and copy blocks
+     data-vm-reveal="settle"   scale .97 -> 1 with a fade, for tiles and image panels
+     data-vm-reveal="draw"     hairline or bar drawn from the left (scaleX 0 -> 1)
+     data-vm-delay="1|2|3"     extra 100 / 200 / 300ms delay on any reveal
+     data-vm-marquee           a row of [data-vm-marquee-track] scrolls slowly; page scroll speeds it up, eases back in ~1.2s
+     data-vm-progress          a bar that fills over --vm-progress-time (default 7s) while it has [aria-current="true"]
+     data-vm-pan               slow drift of a photo (scale 1.06, 22s, alternate) for reels and social rows
+     data-vm-pulse             a soft ring that breathes around a hotspot dot
+   Hidden states apply only once blko-vm-base.js has added .vm-motion to <html>,
+   so content stays visible without JavaScript and with reduced motion.
+   Full-page QA shots: add ?motion=off to the URL to skip the hidden states. */
+.blko-vm-theme {
+  --vm-ease: cubic-bezier(.22,1,.36,1);
+  --vm-ease-ui: cubic-bezier(.2,.7,.2,1);
+  --vm-rise: 16px;
+  --vm-dur: 760ms;
+  --vm-dur-image: 1300ms;
+  --vm-step: 60ms;
+  --vm-overlay: 300ms;
+}
+.vm-motion [data-vm-reveal="up"],
+.vm-motion [data-vm-reveal="stagger"] > * {
+  opacity: 0;
+  translate: 0 var(--vm-rise);
+  transition: opacity var(--vm-dur) var(--vm-ease), translate var(--vm-dur) var(--vm-ease);
+  transition-delay: calc(var(--vm-i, 0) * var(--vm-step));
+}
+.vm-motion [data-vm-reveal="up"].vm-in,
+.vm-motion [data-vm-reveal="stagger"].vm-in > * { opacity: 1; translate: 0 0; }
+
+.vm-motion [data-vm-reveal="image"] {
+  clip-path: inset(0 0 14% 0);
+  transition: clip-path var(--vm-dur-image) var(--vm-ease);
+}
+.vm-motion [data-vm-reveal="image"] :is(img, video, svg):first-of-type,
+.vm-motion :is(img, video)[data-vm-reveal="image"] {
+  scale: 1.06;
+  transition: scale var(--vm-dur-image) var(--vm-ease);
+}
+.vm-motion [data-vm-reveal="image"].vm-in { clip-path: inset(0); }
+.vm-motion [data-vm-reveal="image"].vm-in :is(img, video, svg):first-of-type,
+.vm-motion :is(img, video)[data-vm-reveal="image"].vm-in { scale: 1; }
+
+.vm-line { display: inline-block; overflow: clip; overflow-clip-margin: .12em; vertical-align: top; padding-block-end: .06em; margin-block-end: -.06em; }
+.vm-line > .vm-word { display: inline-block; }
+.vm-motion [data-vm-reveal="lines"] .vm-word {
+  translate: 0 105%;
+  transition: translate 900ms var(--vm-ease);
+  transition-delay: calc(var(--vm-i, 0) * 90ms + 120ms);
+}
+.vm-motion [data-vm-reveal="lines"].vm-in .vm-word { translate: 0 0; }
+
+.vm-motion [data-vm-parallax] { will-change: translate; translate: 0 var(--vm-py, 0px); }
+.vm-motion :is(img, video, picture)[data-vm-parallax] { scale: 1.08; }
+
+/* Lather-style extras, slower and softer for Velmae (no bounce). */
+.vm-motion :is([data-vm-reveal="blur"], [data-vm-reveal="settle"], [data-vm-reveal="draw"]) {
+  transition: opacity 900ms var(--vm-ease), translate 900ms var(--vm-ease), scale 900ms var(--vm-ease), filter 900ms var(--vm-ease);
+  transition-delay: calc(var(--vm-i, 0) * var(--vm-step));
+}
+.vm-motion [data-vm-reveal="blur"]:not(.vm-in) { opacity: 0; translate: 0 12px; filter: blur(6px); }
+.vm-motion [data-vm-reveal="settle"]:not(.vm-in) { opacity: 0; scale: .97; }
+.vm-motion [data-vm-reveal="draw"] { transform-origin: left center; }
+.vm-motion [data-vm-reveal="draw"]:not(.vm-in) { scale: 0 1; }
+.vm-motion [data-vm-delay="1"] { transition-delay: 100ms !important; }
+.vm-motion [data-vm-delay="2"] { transition-delay: 200ms !important; }
+.vm-motion [data-vm-delay="3"] { transition-delay: 300ms !important; }
+
+[data-vm-marquee] { overflow: clip; }
+[data-vm-marquee-track] { display: flex; width: max-content; will-change: transform; }
+
+[data-vm-progress] { display: block; overflow: clip; }
+[data-vm-progress] > * { display: block; height: 100%; background: currentColor; transform-origin: left center; }
+.vm-motion [data-vm-progress][aria-current="true"] > * { scale: 0 1; animation: vm-progress var(--vm-progress-time, 7s) linear forwards; }
+@keyframes vm-progress { to { scale: 1 1; } }
+
+.vm-motion [data-vm-pan] :is(img, video):first-of-type,
+.vm-motion :is(img, video)[data-vm-pan] { animation: vm-pan 22s ease-in-out infinite alternate; }
+@keyframes vm-pan { from { transform: scale(1.06) translate3d(1.5%, 1%, 0); } to { transform: scale(1.06) translate3d(-1.5%, -1%, 0); } }
+
+[data-vm-pulse] { position: relative; }
+.vm-motion [data-vm-pulse]::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid currentColor; pointer-events: none;
+  animation: vm-pulse 2.6s cubic-bezier(.2,.7,.2,1) infinite;
+}
+@keyframes vm-pulse { 0% { transform: scale(1); opacity: .6; } 75%, 100% { transform: scale(1.9); opacity: 0; } }
+
+/* Rails */
+[data-vm-rail] { position: relative; min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; }
+[data-vm-rail]::-webkit-scrollbar { display: none; }
+[data-vm-rail] > * { scroll-snap-align: start; }
+[data-vm-rail-prev], [data-vm-rail-next] { transition: opacity var(--blko-vm-micro) ease-out, visibility var(--blko-vm-micro) ease-out; }
+[data-vm-rail-root][data-at-start] [data-vm-rail-prev],
+[data-vm-rail-root][data-at-end] [data-vm-rail-next] { opacity: 0; visibility: hidden; }
+
+/* Image hover: slow zoom and an optional second image. Buttons are never moved. */
+.blko-vm-card-media { overflow: clip; border-radius: var(--blko-vm-radius-image, 10px); }
+.blko-vm-card-media .blko-vm-card-image { transition: scale 900ms var(--vm-ease), opacity 500ms ease-out; }
+.blko-vm-card-media [data-vm-hover-image] { position: absolute; inset: 0; opacity: 0; }
+.blko-vm-card-media [data-vm-hover-image][src=""] { display: none; }
+@media (hover: hover) {
+  .blko-vm-card:hover .blko-vm-card-media .blko-vm-card-image,
+  [data-vm-zoom]:hover :is(img, video):first-of-type { scale: 1.04; }
+  .blko-vm-card:hover .blko-vm-card-media:has([data-vm-hover-image]:not([src=""])) [data-card-image] { opacity: 0; }
+  .blko-vm-card:hover .blko-vm-card-media [data-vm-hover-image] { opacity: 1; }
+}
+[data-vm-zoom] { overflow: clip; }
+[data-vm-zoom] :is(img, video):first-of-type { transition: scale 900ms var(--vm-ease); }
+
+/* Drawers and modals: fade, and drawers slide, at 300ms. */
+.vm-motion .blko-vm-theme dialog[open],
+.vm-motion dialog.blko-vm-mega[open] { animation: vm-dialog-in var(--vm-overlay) var(--vm-ease-ui); }
+.vm-motion .blko-vm-theme dialog[open]::backdrop { animation: vm-fade-in var(--vm-overlay) var(--vm-ease-ui); }
+.vm-motion .blko-vm-theme :is(dialog[data-blko-vm-cart-drawer], [data-vm-drawer="right"])[open] { animation-name: vm-drawer-right; }
+.vm-motion .blko-vm-theme [data-vm-drawer="left"][open] { animation-name: vm-drawer-left; }
+.vm-motion .blko-vm-theme [data-vm-drawer="top"][open] { animation-name: vm-drawer-top; }
+@keyframes vm-fade-in { from { opacity: 0; } }
+@keyframes vm-dialog-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes vm-drawer-right { from { translate: 100% 0; } }
+@keyframes vm-drawer-left { from { translate: -100% 0; } }
+@keyframes vm-drawer-top { from { opacity: 0; translate: 0 -16px; } }
+.vm-motion .blko-vm-theme details[data-vm-accordion] > :not(summary) { animation: vm-dialog-in 280ms var(--vm-ease-ui); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-motion [data-vm-reveal], .vm-motion [data-vm-reveal] *, .vm-motion [data-vm-parallax] { filter: none !important; }
+  .vm-motion [data-vm-reveal], .vm-motion [data-vm-reveal] *, .vm-motion [data-vm-parallax] { opacity: 1 !important; translate: none !important; scale: none !important; clip-path: none !important; transition: none !important; }
+  [data-vm-rail] { scroll-behavior: auto; }
+  .vm-motion :is([data-vm-pan], [data-vm-pan] *, [data-vm-progress] > *), .vm-motion [data-vm-pulse]::after { animation: none !important; }
+  .vm-motion [data-vm-progress] > * { scale: 1 1; }
+  .blko-vm-theme dialog[open], .blko-vm-theme dialog[open]::backdrop, .blko-vm-theme details > * { animation: none !important; }
+  .blko-vm-card-media .blko-vm-card-image, [data-vm-zoom] :is(img, video) { transition: none; scale: none !important; }
+}
+
+/* Card alignment contract (user 04/12): cards in one row are equal height, and the bottom group
+   (price or swatch row, then the action) is pinned to the card bottom. The ::before spacer (order 4)
+   takes the free space, so text above stays top-aligned and every button shares one bottom line.
+   Rows reserve --blko-vm-card-meta whether they show a price, swatches or nothing. Rails must let
+   items stretch (default grid/flex behaviour); promo tiles in a rail end on the same line. */
+.blko-vm-theme { --blko-vm-card-meta: 36px; }
+.blko-vm-theme .blko-vm-card:not(.blko-vm-quick .blko-vm-card) { height: 100%; }
+.blko-vm-theme .blko-vm-card:not(.blko-vm-quick .blko-vm-card)::before { content: ""; order: 4; flex: 1 1 0; }
+/* The rating row has one fixed height with or without stars, so a reviewed card never pushes its title down (FILTER-BUG 07/12). */
+.blko-vm-theme .blko-vm-card > .blko-vm-rating { box-sizing: border-box; height: 20px; min-height: 20px; align-self: start; }
+.blko-vm-theme .blko-vm-card > [data-card-price] { order: 4; display: flex; align-items: center; min-height: var(--blko-vm-card-meta); }
+.blko-vm-theme .blko-vm-card > :is(.blko-vm-card-form, .blko-vm-button) { order: 5; margin-block-start: 0; }
+.blko-vm-theme .blko-vm-card .blko-vm-card-form > :is(blko-vm-shades, [data-card-shade-preview]) { order: 4; min-height: var(--blko-vm-card-meta); max-height: var(--blko-vm-card-meta); overflow: clip; overflow-clip-margin: 4px; }
+.blko-vm-theme .blko-vm-card .blko-vm-card-form > :is([data-select-shade], [data-card-add], [data-cart-status]) { order: 5; }
+/* Card actions keep symmetric block padding so labels sit centred, whatever spacing a section adds around them (P0 nit 04/12). */
+.blko-vm-theme .blko-vm-card :is(.blko-vm-card > .blko-vm-button, [data-select-shade], [data-card-add]) { padding-block: 10px; }
+
+/* Text wordmark when the store has no logo image (P0 04/12) */
+/* P2B 07/12: the wordmark sizes to its content. Long names step down a size and wrap (balanced), never an ellipsis. */
+.blko-vm-logo-text { display: block; width: auto; max-width: min(60vw, 420px); font-family: var(--blko-vm-font-heading, Georgia, serif); font-size: 28px; line-height: 1.05; letter-spacing: -0.01em; color: currentColor; white-space: normal; text-wrap: balance; overflow-wrap: break-word; }
+.blko-vm-logo-text--long { font-size: 24px; }
+.blko-vm-logo-text--xlong { font-size: 20px; }
+@media (max-width: 749px) {
+  .blko-vm-logo-text { font-size: 22px; }
+  .blko-vm-logo-text--long { font-size: 19px; }
+  .blko-vm-logo-text--xlong { font-size: 16px; }
+}
+/* Merchant logo image: Theme settings > Logo width, capped so it never crowds the header tools on a phone. */
+.blko-vm-logo-img { width: var(--blko-vm-logo-w, 140px); max-width: 100%; height: auto; }
+
+/* Shopify placeholder when a photo slot has no merchant image, no demo art and no store product (P0 PHOTO 04/12) */
+.blko-vm-media-placeholder { display: block; width: 100%; height: 100%; background: var(--color-card); fill: var(--color-text-muted); }

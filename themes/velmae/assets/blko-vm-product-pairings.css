@@ -1,0 +1,33 @@
+.blko-vm-product-shelf { display:block; background:var(--color-background); color:var(--color-text); }
+.blko-vm-product-shelf[hidden] { display:none; }
+.blko-vm-product-shelf-inner { width:min(calc(100% - 96px),1320px); margin:auto; padding-block:96px; position:relative; }
+.blko-vm-product-shelf h2 { font:400 clamp(40px,3.6vw,56px)/1.05 var(--blko-vm-font-heading); margin:0 0 32px; }
+.blko-vm-product-shelf-grid { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 3 * 16px) / 4); gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; overscroll-behavior-x:contain; }
+.blko-vm-product-shelf-grid::-webkit-scrollbar { display:none; }
+.blko-vm-product-shelf-grid > * { scroll-snap-align:start; }
+.blko-vm-product-shelf .blko-vm-card { display:flex; flex-direction:column; align-items:stretch; min-width:0; }
+.blko-vm-product-shelf .blko-vm-card-form { display:contents; }
+.blko-vm-product-shelf .blko-vm-card-form [data-cart-status]:empty { display:none; }
+.blko-vm-product-shelf .blko-vm-card [data-select-shade],
+.blko-vm-product-shelf .blko-vm-card [data-card-add],
+.blko-vm-product-shelf .blko-vm-card-form [data-cart-status] { order:5; }
+.blko-vm-product-shelf .blko-vm-card blko-vm-shades { display:flex; align-items:center; gap:2px; flex-wrap:wrap; }
+.blko-vm-product-shelf .blko-vm-card [hidden] { display:none !important; }
+.blko-vm-product-shelf .blko-vm-card .blko-vm-chip-list { gap:2px; }
+.blko-vm-product-shelf .blko-vm-card [data-shade][data-name="Clear" i] { display:none; }
+.blko-vm-product-shelf .blko-vm-card .blko-vm-chip-face { width:26px; }
+.blko-vm-product-shelf .blko-vm-card .blko-vm-chip--text .blko-vm-chip-face { width:auto; min-height:44px; }
+.blko-vm-product-shelf .blko-vm-price--sale { color:var(--color-accent); }
+@media(max-width:760px) {
+  .blko-vm-product-shelf-inner { width:calc(100% - 40px); padding-block:48px; }
+  .blko-vm-product-shelf h2 { font:400 32px/1.1 var(--blko-vm-font-body); }
+  .blko-vm-product-shelf-grid { grid-auto-columns:72%; gap:12px; margin-right:-20px; padding-right:20px; }
+  .blko-vm-product-shelf-inner .blko-vm-product-rule { display:none; }
+}
+.blko-vm-product-shelf .blko-vm-card-image--skin { display:none; }
+.blko-vm-product-shelf img[src*="blko-vm-barrier-serum--30-ml.webp"] { filter:grayscale(1) sepia(.12); }
+
+.blko-vm-product-shelf .blko-vm-product-rail-arrow { top:28%; }
+@media (prefers-reduced-motion: reduce) { .blko-vm-product-shelf-grid { scroll-behavior:auto; } }
+/* Alignment contract (P0 04/12): a card without swatches keeps the swatch row's space under its price, so price rows line up across the rail. */
+.blko-vm-product-shelf-grid:has(blko-vm-shades) .blko-vm-card:not(:has(blko-vm-shades)) > [data-card-price] { align-items: flex-start; padding-block-start: 6px; min-height: calc(2 * var(--blko-vm-card-meta) + 8px); }

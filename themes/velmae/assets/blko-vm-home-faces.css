@@ -1,0 +1,13 @@
+.blko-vm-home-faces h2 { margin: 0 0 32px; }
+.blko-vm-home-faces-grid { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: var(--blko-vm-gutter); align-items: start; }
+.blko-vm-home-faces-grid figure { margin: 0; }
+.blko-vm-home-faces-grid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--blko-vm-radius-image, 10px); }
+.blko-vm-home-faces-grid figure:nth-child(3n) img { aspect-ratio: 1; }
+.blko-vm-home-faces-grid figcaption { margin-top: 10px; }
+@media (max-width: 749px) {
+  .blko-vm-home-faces-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blko-vm-home-faces-grid figure:nth-child(3n) { grid-column: 1 / -1; }
+  .blko-vm-home-faces-grid figure:nth-child(3n) img { aspect-ratio: 3 / 2; }
+}
+
+.blko-vm-home-faces { padding-block: var(--blko-vm-home-pad); }

@@ -1,0 +1,115 @@
+{{ 'blko-vm-account-programs.css' | asset_url | stylesheet_tag }}
+{{ 'blko-vm-customer-care.css' | asset_url | stylesheet_tag }}
+{% assign stores = section.blocks | where: 'type', 'stockist' %}
+<section class="blko-vm-p7 blko-vm-care blko-vm-content--stores-locator blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-vm-container">
+    <div class="blko-vm-care-split">
+      <header>
+        <h1 class="blko-vm-h1" data-vm-reveal="lines">Find a counter</h1>
+        <p>Try tint and concealer on your skin and compare shades in person.</p>
+        {% if stores.size > 0 %}
+          <a class="blko-vm-button blko-vm-button--outline" href="#vm-counters-{{ section.id }}">Find a location</a>
+        {% elsif section.settings.contact_link != blank %}
+          <a class="blko-vm-button blko-vm-button--outline" href="{{ section.settings.contact_link }}">Ask about locations</a>
+        {% endif %}
+      </header>
+      <figure class="blko-vm-care-photo" data-vm-reveal="image">
+        {% render 'blko-vm-media-fallback', image: section.settings.intro_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--limestone-vanity.webp', demo_alt: 'Complexion products on a limestone vanity', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1200, widths: '400, 640, 900, 1200', sizes: '(min-width: 721px) 45vw, 100vw', eager: true, parallax: '' %}
+      </figure>
+    </div>
+    <div class="blko-vm-care-band" id="vm-counters-{{ section.id }}">
+      {% if stores.size > 0 %}
+        <h2 class="blko-vm-h2" data-vm-reveal="up">Counters and stockists</h2>
+        {% if section.settings.demo_counters %}<p>Example locations shown for this store preview.</p>{% endif %}
+        <ul class="blko-vm-care-directory" data-vm-reveal="stagger">
+          {% for block in stores %}
+            <li class="blko-vm-care-panel" {{ block.shopify_attributes }}>
+              <h3 class="blko-vm-h3">{{ block.settings.name | escape }}</h3>
+              {% if block.settings.city != blank %}<p class="blko-vm-small">{{ block.settings.city | escape }}</p>{% endif %}
+              {% if block.settings.address != blank %}<address>{{ block.settings.address | escape | newline_to_br }}</address>{% endif %}
+              {{ block.settings.hours }}
+              {% if block.settings.directions != blank %}
+                <a class="blko-vm-link" href="{{ block.settings.directions }}">Get directions <span class="blko-vm-visually-hidden">to {{ block.settings.name | escape }}</span></a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% elsif section.blocks.size == 0 %}
+        <h2 class="blko-vm-h2" data-vm-reveal="up">No counters listed</h2>
+        <p>You can still narrow down your options with the online shade finder.</p>
+      {% endif %}
+      {% for block in section.blocks %}{% if block.type == '@app' %}{% render block %}{% endif %}{% endfor %}
+    </div>
+    <div class="blko-vm-care-band" data-vm-reveal="up">
+      <h2 class="blko-vm-h2">Before you try a shade</h2>
+      <p>Bring the tint you wear now. Try two shades along your jaw, then check them in daylight.</p>
+      {% if pages['shade-finder'] != blank %}<a class="blko-vm-link" href="{{ pages['shade-finder'].url }}">Compare shades online</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Store locator",
+  "settings": [
+    { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Contact page"
+    },
+    {
+      "type": "image_picker",
+      "id": "intro_image",
+      "label": "Intro image"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo_counters",
+      "label": "Show example directory",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stockist",
+      "name": "Counter",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name"
+        },
+        {
+          "type": "text",
+          "id": "city",
+          "label": "City or area"
+        },
+        {
+          "type": "textarea",
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "type": "richtext",
+          "id": "hours",
+          "label": "Hours"
+        },
+        {
+          "type": "url",
+          "id": "directions",
+          "label": "Directions"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

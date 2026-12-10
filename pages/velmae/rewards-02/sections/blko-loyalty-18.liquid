@@ -1,0 +1,882 @@
+{%- liquid
+  assign s = section.settings
+  assign blko_apps = section.blocks | where: 'type', '@app'
+-%}
+{%- liquid
+  # "Follow my theme" (default): on a theme without body.blko-theme, the block takes the theme's fonts (Dawn
+  # type_header_font / type_body_font, Horizon type_heading_font, Blocko and Lather font_heading / font_body), the
+  # section's colour scheme and the theme's corners. Inside a Blocko theme (body.blko-theme) the CSS rule below does
+  # not match: that theme's tokens apply. A value the theme does not give keeps the bundled preset.
+  # color_scheme is a text setting (a scheme id, works in themes without colour schemes). An older install may still
+  # hold a color_scheme object: read its .settings first, then look the id up in settings.color_schemes.
+  assign blko_scid = s.color_scheme.id | default: s.color_scheme
+  assign blko_hf = settings.type_header_font | default: settings.type_heading_font | default: settings.font_heading | default: settings.heading_font
+  assign blko_bf = settings.type_body_font | default: settings.font_body | default: settings.body_font | default: blko_hf
+  assign blko_sc = s.color_scheme.settings
+  if blko_sc == blank
+    assign blko_sc_id = s.color_scheme | default: 'scheme-1'
+    assign blko_sc = settings.color_schemes[blko_sc_id].settings
+  endif
+  assign c_bg = blko_sc.background
+  assign c_tx = blko_sc.text | default: blko_sc.foreground
+  assign c_bt = blko_sc.button | default: blko_sc.primary_button_background | default: c_tx
+  assign c_bl = blko_sc.button_label | default: blko_sc.primary_button_text | default: c_bg
+  assign c_bd = blko_sc.border | default: blko_sc.input_border
+  if c_bd == blank
+    assign c_bd = 'color-mix(in oklab,' | append: c_tx | append: ' 16%,' | append: c_bg | append: ')'
+  endif
+  assign blko_rb = settings.buttons_radius | default: settings.button_border_radius_primary | default: settings.radius_button
+  assign blko_rc = settings.product_card_corner_radius | default: settings.card_corner_radius | default: settings.radius_card | default: settings.media_radius
+  assign blko_ri = settings.media_radius | default: settings.radius_image | default: blko_rc
+  # Values the install prompt read from this theme and wrote into the section win over the guesses above.
+  if s.theme_values
+    assign blko_hf = s.heading_font
+    assign blko_bf = s.body_font
+    assign blko_rb = s.radius_button
+    assign blko_rc = s.radius_card
+    assign blko_ri = s.radius_card
+  endif
+-%}
+{%- if s.tokens == 'theme' -%}{%- capture blko_v -%}
+{%- if blko_hf != blank -%}--blko-font-heading:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-display:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-condensed:"{{ blko_hf.family }}",{{ blko_hf.fallback_families }};--blko-font-weight-heading:{{ blko_hf.weight }};--blko-theme-heading-tracking:normal;--blko-theme-heading-case:none;--blko-heading-transform:none;--blko-heading-style:normal;--blko-theme-button-case:none;--blko-theme-button-tracking:normal;{%- endif -%}
+{%- if blko_bf != blank -%}--blko-font-body:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};--blko-font-mono:"{{ blko_bf.family }}",{{ blko_bf.fallback_families }};{%- endif -%}
+{%- if c_bg != blank and c_tx != blank -%}--blko-color-bg:{{ c_bg }};--blko-color-text:{{ c_tx }};--blko-color-button:{{ c_bt }};--blko-color-button-text:{{ c_bl }};{%- if blko_sc.border != blank or blko_sc.input_border != blank -%}--blko-color-border:{{ blko_sc.border | default: blko_sc.input_border }};{%- endif -%}{%- if blko_sc.text_muted != blank -%}--blko-color-text-muted:{{ blko_sc.text_muted }};{%- endif -%}{%- if blko_sc.background_alt != blank -%}--blko-color-bg-alt:{{ blko_sc.background_alt }};{%- endif -%}{%- if blko_sc.accent != blank -%}--blko-color-accent:{{ blko_sc.accent }};{%- endif -%}{%- if blko_sc.button_hover != blank -%}--blko-color-button-hover:{{ blko_sc.button_hover }};{%- endif -%}{%- endif -%}
+{%- if blko_rb != blank -%}--blko-radius-button:{{ blko_rb }}px;--blko-theme-radius-button:{{ blko_rb }}px;{%- endif -%}
+{%- if blko_rc != blank -%}--blko-radius-card:{{ blko_rc }}px;--blko-radius-base:{{ blko_rc }}px;--blko-radius-panel:{{ blko_rc | times: 2 }}px;--blko-radius-sm:min(8px,{{ blko_rc }}px);{%- endif -%}
+{%- if blko_ri != blank -%}--blko-radius-image:{{ blko_ri }}px;{%- endif -%}
+{%- endcapture -%}
+{%- if blko_v != blank -%}<style>{%- if blko_hf != blank -%}{{ blko_hf | font_face: font_display: 'swap' }}{%- endif -%}{%- if blko_bf != blank and blko_bf != blko_hf -%}{{ blko_bf | font_face: font_display: 'swap' }}{%- endif -%}#shopify-section-{{ section.id }} .bloyalty18[data-tokens="theme"]:not(.blko-theme .bloyalty18){ {{- blko_v -}} }</style>{%- endif -%}
+<script data-blko-th>(function(){if(window.blkoTh)return;var C=function(e){return getComputedStyle(e)},N=function(c){return !c||c=="transparent"||/rgba\([^)]*,\s*0\)$/.test(c)},U=/^("?Times New Roman"?|Times|serif|-webkit-standard)(,|$)/i,L=function(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},K=function(a,b){var x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};var T=window.blkoTh=function(r){try{if(r.closest(".blko-theme"))return;var d=document.createElement("div"),sc=r.getAttribute("data-scheme");d.className=(sc?"color-"+sc+" ":"")+"blko-th-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:absolute;left:-9999px;top:0;width:320px;visibility:hidden;pointer-events:none";d.innerHTML='<h2 class="h2 heading title">Aa</h2><p>Aa</p><button type="submit" class="button button--primary btn btn--primary btn-primary">Aa</button><a href="#" class="button button--primary btn btn--primary">Aa</a><div class="card product-card card--product"></div>';(r.parentElement||document.body).appendChild(d);var h=d.children[0],p=d.children[1],v={},fx=r.hasAttribute("data-th-fixed"),bg=null,e,c;for(e=d;e;e=e.parentElement){c=C(e).backgroundColor;if(!N(c)){bg=c;break}}var tx=C(p).color;if(!bg&&!U.test(C(p).fontFamily))bg="rgb(255, 255, 255)";if(bg&&K(tx,bg)>=4.5){v["color-bg"]=bg;v["color-text"]=tx}if(!fx){if(!U.test(C(p).fontFamily))v["font-body"]=v["font-mono"]=C(p).fontFamily;var hs=C(h);if(!U.test(hs.fontFamily)){v["font-heading"]=v["font-display"]=v["font-condensed"]=hs.fontFamily;v["font-weight-heading"]=hs.fontWeight;v["theme-heading-case"]=v["heading-transform"]=hs.textTransform;v["theme-heading-tracking"]=hs.letterSpacing;v["heading-style"]=hs.fontStyle}}[d.children[2],d.children[3]].some(function(b){var s=C(b);if(N(s.backgroundColor)||s.backgroundColor=="rgb(239, 239, 239)"||s.backgroundColor=="rgb(240, 240, 240)"||K(s.color,s.backgroundColor)<4.5)return false;if(v["color-bg"]){v["color-button"]=s.backgroundColor;v["color-button-text"]=s.color}if(!fx){v["radius-button"]=v["theme-radius-button"]=s.borderTopLeftRadius}v["theme-button-case"]=s.textTransform;return true});var cr=C(d.children[4]).borderTopLeftRadius;if(!fx&&cr&&cr!="0px"){v["radius-card"]=v["radius-image"]=v["radius-base"]=cr}d.remove();for(var k in v)r.style.setProperty("--blko-"+k,v[k]);if(v["color-bg"])r.setAttribute("data-th-c","")}catch(x){}};var run=function(n){(n||document).querySelectorAll('[data-tokens="theme"]').forEach(T)};if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){run()});else run();document.addEventListener("shopify:section:load",function(e){run(e.target)})})();</script>
+{%- endif -%}
+{{ 'blko-ui-core.css' | asset_url | stylesheet_tag }}
+{{ 'blko-loyalty-18.css' | asset_url | stylesheet_tag }}
+<script data-blko-ui-gate>try{if(!new URLSearchParams(location.search).has('static')&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('blko-ui-load')}catch(e){}</script>
+<script src="{{ 'blko-ui-motion.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'blko-loyalty-18.js' | asset_url }}" defer="defer"></script>
+{%- render 'blko-fonts-velmae', mode: 'faces', source: s.tokens, tokens: s.tokens -%}
+{%- if s.tokens == 'theme' and blko_hf == blank -%}{%- render 'blko-fonts-velmae', mode: 'faces', source: 'preset', tokens: 'preset' -%}{%- endif -%}
+{%- comment -%}
+  Velmae Loyalty 18 - Rewards: the Velmae theme section blko-vm-rewards-main as a library block (vm-port.py, then fixed by hand).
+{%- endcomment -%}
+<div class="bloyalty18{% if s.tokens == 'theme' and blko_scid != blank %} color-{{ blko_scid }}{% endif %}" data-tokens="{{ s.tokens }}"{% if s.tokens == 'theme' %} data-scheme="{{ blko_scid }}"{% if c_bg != blank and c_tx != blank %} data-th-c{% endif %}{% if s.theme_values %} data-th-fixed{% endif %}{% endif %} style="--pt:{{ s.padding_top }}px;--pb:{{ s.padding_bottom }}px"{% if blko_apps.size > 0 %} data-app-on{% endif %}
+><script>try{if(!/[?&](static|motion=off)\b/.test(location.search)&&!navigator.webdriver&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vm-motion')}catch(e){}</script><blko-vm-store class="blko-vm-theme" data-root="{{ routes.root_url }}" data-cart-url="{{ routes.cart_url }}"
+>{% comment %} Functional contract: loyalty-17 and referral-01. Point values, tiers and rewards come only from merchant settings or the rewards app. {% endcomment -%}
+{% liquid
+  assign steps = section.blocks | where: 'type', 'step'
+  assign earning = section.blocks | where: 'type', 'earn'
+  assign perks = section.blocks | where: 'type', 'perk' | first
+  assign tiers = section.blocks | where: 'type', 'tier'
+  assign rewards = section.blocks | where: 'type', 'reward'
+  assign reward_count = 0
+  for reward in rewards
+    if reward.settings.title != blank or reward.settings.product != blank
+      assign reward_count = reward_count | plus: 1
+    endif
+  endfor
+  assign referral = section.blocks | where: 'type', 'referral' | first
+  assign questions = section.blocks | where: 'type', 'faq'
+  assign join = section.blocks | where: 'type', 'join' | first
+  assign app_blocks = section.blocks | where: 'type', '@app'
+  assign points = customer.metafields.rewards.points.value
+  assign tier_name = customer.metafields.rewards.tier.value
+  capture account_actions
+    if customer
+      assign action_label = 'blko.loyalty_18.my_account' | t
+      render 'blko-vm-button', label: action_label, url: routes.account_url
+    else
+      assign action_label = 'blko.loyalty_18.join_free' | t
+      render 'blko-vm-button', label: action_label, url: routes.account_register_url
+      echo '<a class="blko-vm-link" href="'
+      echo routes.account_login_url
+      echo '">'
+      echo 'blko.loyalty_18.sign_in' | t
+      echo '</a>'
+    endif
+  endcapture
+-%}
+<section class="blko-vm-p7 blko-vm-p7--rewards-main blko-vm-scheme-{{ section.settings.scheme }}"{% if app_blocks.size > 0 %} data-app-on{% endif %}><div
+   class="blko-vm-p7-rewards-hero"
+    >{% if section.settings.show_photos -%}
+      <div class="blko-vm-p7-rewards-photo" data-vm-reveal="stagger"
+        >{% for i in (1..4) -%}
+          {% assign tile_key = 'hero_tile_' | append: i -%}
+          {% assign tile = section.settings[tile_key] -%}
+          {% if i == 1 %}{% assign tile = section.settings.hero_image %}{% endif -%}
+          {% assign product_index = i | minus: 1 -%}
+          <div data-vm-zoom
+            >{% render 'blko-vm-media-fallback', image: tile, product_index: product_index, width: 640, widths: '240, 420, 640', sizes: '(max-width: 720px) 40vw, 22vw' -%}
+          </div
+        >{% endfor -%}
+      </div
+    >{% endif -%}
+    <div class="blko-vm-p7-intro"
+      >{% if customer -%}
+        {%- assign hello_name = customer.first_name | default: customer.name -%}<p class="blko-vm-p7-hello" data-vm-reveal="up">{{ 'blko.loyalty_18.hello' | t: name: hello_name }}</p
+      >{% endif -%}
+      <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1
+      >{% if section.settings.intro != blank %}<p class="blko-vm-p7-lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{% endif -%}
+      {% if customer and points != blank -%}
+        <dl class="blko-vm-p7-balance" data-vm-reveal="up" data-blko-own
+          ><div><dt>{{ 'blko.loyalty_18.your_points' | t }}</dt><dd>{{ points | escape }}</dd></div
+          >{% if tier_name != blank %}<div><dt>{{ 'blko.loyalty_18.your_tier' | t }}</dt><dd>{{ tier_name | escape }}</dd></div>{% endif -%}
+        </dl
+      >{% elsif section.settings.rate != blank -%}
+        <p class="blko-vm-p7-rate" data-vm-reveal="up">{{ section.settings.rate | escape }}</p
+      >{% endif -%}
+      <div class="blko-vm-p7-actions" data-vm-reveal="up">{{ account_actions }}</div
+    ></div
+  ></div
+
+  ><div class="blko-vm-container"
+    >{% if steps.size > 0 or tiers.size > 0 or rewards.size > 0 or questions.size > 0 -%}
+      <nav class="blko-vm-rewards-jumps" aria-label="{{ 'blko.loyalty_18.jumps' | t | escape }}" data-vm-reveal="up"
+        >{% if steps.size > 0 %}<a href="#RewardsSteps-{{ section.id }}">{{ 'blko.loyalty_18.how' | t }}</a>{% endif -%}
+        {% if tiers.size > 0 %}<a href="#RewardsTiers-{{ section.id }}">{{ 'blko.loyalty_18.tiers' | t }}</a>{% endif -%}
+        {% if rewards.size > 0 %}<a href="#RewardsCatalogue-{{ section.id }}">{{ 'blko.loyalty_18.catalogue' | t }}</a>{% endif -%}
+        {% if questions.size > 0 %}<a href="#RewardsQuestions-{{ section.id }}">{{ 'blko.loyalty_18.questions' | t }}</a>{% endif -%}
+      </nav
+    >{% endif -%}
+    {% if steps.size > 0 -%}
+      <div id="RewardsSteps-{{ section.id }}" class="blko-vm-p7-rewards-group blko-vm-p7-steps"
+        ><div class="blko-vm-p7-steps-panel"
+          ><h2 class="blko-vm-h2" data-vm-reveal="up">{{ 'blko.loyalty_18.how' | t }}</h2
+          ><ol data-vm-reveal="stagger"
+            >{% for block in steps -%}
+              {% if block.settings.title != blank -%}
+                <li {{ block.shopify_attributes }}
+                  ><h3>{{ block.settings.title | escape }}</h3
+                  ><div>{{ block.settings.text }}</div
+                ></li
+              >{% endif -%}
+            {% endfor -%}
+          </ol
+          >{% if customer -%}
+            {% assign step_label = 'blko.loyalty_18.see_account' | t -%}
+            {% render 'blko-vm-button', label: step_label, url: routes.account_url, outline: true -%}
+          {% else -%}
+            {% assign step_label = 'blko.loyalty_18.join' | t -%}
+            {% render 'blko-vm-button', label: step_label, url: routes.account_register_url, outline: true -%}
+          {% endif -%}
+        </div
+        >{% if section.settings.show_steps_image -%}
+          <div class="blko-vm-p7-steps-image" data-vm-reveal="image"
+            >{% render 'blko-vm-media-fallback', image: section.settings.steps_image, product_index: 4, width: 1200, widths: '400, 800, 1200', sizes: '(min-width: 721px) 50vw, 100vw', parallax: '0.5' -%}
+          </div
+        >{% endif -%}
+      </div
+    >{% endif -%}
+
+    {% if earning.size > 0 -%}
+      <div class="blko-vm-p7-rewards-group blko-vm-p7-earn"
+        ><div class="blko-vm-p7-group-head" data-vm-reveal="up"
+          ><h2 class="blko-vm-h2">{{ 'blko.loyalty_18.earn' | t }}</h2
+          >{% if section.settings.earn_note != blank %}<p>{{ section.settings.earn_note | escape }}</p>{% endif -%}
+        </div
+        ><ul data-vm-reveal="stagger"
+          >{% for block in earning -%}
+            {% if block.settings.title != blank -%}
+              <li {{ block.shopify_attributes }}
+                ><span class="blko-vm-p7-earn-icon">{% assign earn_icon = block.settings.symbol | default: 'bag' %}{% render 'blko-vm-icon', name: earn_icon %}</span
+                ><div
+                  ><h3>{{ block.settings.title | escape }}</h3
+                  >{% if block.settings.value != blank %}<p class="blko-vm-p7-points">{{ block.settings.value | escape }}</p>{% endif -%}
+                  {{ block.settings.text -}}
+                  {% if block.settings.url != blank %}<a class="blko-vm-link" href="{{ block.settings.url }}">{{ 'blko.loyalty_18.details' | t }}</a>{% endif -%}
+                </div
+              ></li
+            >{% endif -%}
+          {% endfor -%}
+        </ul
+      ></div
+    >{% endif -%}
+  </div
+
+  >{% if perks != blank or tiers.size > 0 or app_blocks.size > 0 -%}
+    <div id="RewardsTiers-{{ section.id }}" class="blko-vm-p7-rewards-group blko-vm-p7-perks"
+      ><div class="blko-vm-container"
+        ><div class="blko-vm-p7-group-head" data-vm-reveal="up"
+          ><h2 class="blko-vm-h2">{% if tiers.size > 0 %}{{ 'blko.loyalty_18.tiers' | t }}{% else %}{{ 'blko.loyalty_18.perks' | t }}{% endif %}</h2
+          >{% if perks != blank -%}
+            <div {{ perks.shopify_attributes }}
+              >{% if perks.settings.title != blank %}<h3>{{ perks.settings.title | escape }}</h3>{% endif -%}
+              {{ perks.settings.text -}}
+            </div
+          >{% endif -%}
+        </div
+        >{% if tiers.size > 0 -%}
+          <p class="blko-vm-p7-tier-hint" id="RewardTierHint-{{ section.id }}">{{ 'blko.loyalty_18.scroll_hint' | t }}</p
+          ><div class="blko-vm-p7-tier-scroll" role="region" aria-label="{{ 'blko.loyalty_18.compare_tiers' | t | escape }}" aria-describedby="RewardTierHint-{{ section.id }}" tabindex="0" data-vm-reveal="up"
+            ><table class="blko-vm-p7-tier-table"
+              ><caption class="blko-vm-visually-hidden">{{ 'blko.loyalty_18.tiers_caption' | t }}</caption
+              ><thead
+                ><tr><th scope="col">{{ 'blko.loyalty_18.tier' | t }}</th
+                  >{% for block in tiers -%}
+                    <th scope="col"{% if block.settings.featured %} class="is-featured"{% endif %} {{ block.shopify_attributes }}
+                      >{{ block.settings.title | escape -}}
+                      {% if tier_name != blank and tier_name == block.settings.title %}<span class="blko-vm-p7-tag">{{ 'blko.loyalty_18.your_tier' | t }}</span>{% endif -%}
+                    </th
+                  >{% endfor -%}
+                </tr
+              ></thead
+              ><tbody
+                ><tr><th scope="row">{{ 'blko.loyalty_18.spend' | t }}</th>{% for block in tiers %}<td>{{ block.settings.threshold | escape }}</td>{% endfor %}</tr
+                ><tr><th scope="row">{{ 'blko.loyalty_18.per_dollar' | t }}</th>{% for block in tiers %}<td>{{ block.settings.multiplier | default: '—' | escape }}</td>{% endfor %}</tr
+                >{% assign benefit_rows = 'birthday,shipping,early_access,gift' | split: ',' -%}
+                {% for row in benefit_rows -%}
+                  {% assign benefit = row -%}
+                  {% assign benefit_key = 'blko.loyalty_18.benefit_' | append: row -%}
+                  {% assign show_benefit = false -%}
+                  {% for block in tiers %}{% if block.settings[benefit] %}{% assign show_benefit = true %}{% break %}{% endif %}{% endfor -%}
+                  {% if show_benefit -%}
+                    <tr><th scope="row">{{ benefit_key | t }}</th
+                      >{% for block in tiers -%}
+                        <td>{% if block.settings[benefit] %}<span class="blko-vm-p7-tier-dot" aria-hidden="true"></span><span class="blko-vm-visually-hidden">{{ 'blko.loyalty_18.included' | t }}</span>{% else %}<span aria-hidden="true">—</span><span class="blko-vm-visually-hidden">{{ 'blko.loyalty_18.unavailable' | t }}</span>{% endif %}</td
+                      >{% endfor -%}
+                    </tr
+                  >{% endif -%}
+                {% endfor -%}
+                {% assign notes = tiers | map: 'settings' | map: 'text' | compact -%}
+                {% if notes.size > 0 -%}
+                  <tr><th scope="row">{{ 'blko.loyalty_18.other' | t }}</th>{% for block in tiers %}<td>{{ block.settings.text }}</td>{% endfor %}</tr
+                >{% endif -%}
+              </tbody
+            ></table
+          ></div
+        >{% endif -%}
+        {% if app_blocks.size > 0 -%}
+          <div class="blko-vm-p7-rewards-app" data-app-on
+            >{% for block in app_blocks %}{% render block %}{% endfor -%}
+          </div
+        >{% endif -%}
+      </div
+    ></div
+  >{% endif -%}
+
+  <div class="blko-vm-container"
+    >{% if rewards.size > 0 -%}
+      <div id="RewardsCatalogue-{{ section.id }}" class="blko-vm-p7-rewards-group blko-vm-p7-catalogue" data-vm-rail-root
+        ><div class="blko-vm-p7-group-head" data-vm-reveal="up"
+          ><h2 class="blko-vm-h2">{{ 'blko.loyalty_18.redeem' | t }}</h2
+          >{% if reward_count > 0 and section.settings.catalogue_note != blank %}<p>{{ section.settings.catalogue_note | escape }}</p>{% endif -%}
+          {% if reward_count > 0 -%}
+          <div class="blko-vm-p7-rail-arrows"
+            ><button class="blko-vm-p7-arrow" type="button" data-vm-rail-prev aria-label="{{ 'blko.loyalty_18.prev' | t | escape }}">{% render 'blko-vm-icon', name: 'chevron' %}</button
+            ><button class="blko-vm-p7-arrow" type="button" data-vm-rail-next aria-label="{{ 'blko.loyalty_18.next' | t | escape }}">{% render 'blko-vm-icon', name: 'chevron' %}</button
+          ></div
+          >{% endif -%}
+        </div
+        >{% if reward_count > 0 -%}
+        <ul class="blko-vm-p7-reward-list" data-vm-rail data-vm-reveal="stagger"
+          >{% for block in rewards -%}
+            {% liquid
+              assign item = block.settings.product
+              assign reward_title = block.settings.title | default: item.title
+            -%}
+            {% if reward_title != blank -%}
+              <li class="blko-vm-p7-reward" {{ block.shopify_attributes }}
+                ><div class="blko-vm-p7-reward-media" data-vm-zoom
+                  >{% if block.settings.image -%}
+                    {{ block.settings.image | image_url: width: 720 | image_tag: loading: 'lazy', alt: reward_title, widths: '360, 540, 720', sizes: '(min-width: 721px) 25vw, 70vw' -}}
+                  {% elsif item.featured_image -%}
+                    {{ item.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', alt: reward_title, widths: '360, 540, 720', sizes: '(min-width: 721px) 25vw, 70vw' -}}
+                  {% endif -%}
+                </div
+                ><h3>{% if item.url != blank %}<a href="{{ item.url }}">{{ reward_title | escape }}</a>{% else %}{{ reward_title | escape }}{% endif %}</h3
+                >{% if block.settings.note != blank %}<p class="blko-vm-small">{{ block.settings.note | escape }}</p>{% endif -%}
+                {% if block.settings.cost != blank %}<p class="blko-vm-p7-cost">{{ block.settings.cost | escape }}</p>{% endif -%}
+              </li
+            >{% endif -%}
+          {% endfor -%}
+        </ul
+        >{% else -%}
+          <p>{{ 'blko.loyalty_18.empty' | t }}</p
+        >{% endif -%}
+      </div
+    >{% endif -%}
+
+    {% if referral != blank -%}
+      <div class="blko-vm-p7-rewards-group blko-vm-p7-referral{% if section.settings.referral_image %} has-photo{% endif %}" {{ referral.shopify_attributes }}
+        >{% if section.settings.referral_image -%}
+          <div class="blko-vm-p7-referral-photo" data-vm-reveal="image"
+            >{{ section.settings.referral_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400, 720, 1200', sizes: '(min-width: 721px) 45vw, 100vw' -}}
+          </div
+        >{% endif -%}
+        <div class="blko-vm-p7-referral-copy" data-vm-reveal="up"
+          ><h2 class="blko-vm-h2">{% if referral.settings.title != blank %}{{ referral.settings.title | escape }}{% else %}{{ 'blko.loyalty_18.refer' | t }}{% endif %}</h2
+          >{{ referral.settings.text -}}
+          <div class="blko-vm-p7-actions"
+            >{% if section.settings.referral_url != blank -%}
+              {% assign referral_label = 'blko.loyalty_18.referral_details' | t %}{% render 'blko-vm-button', label: referral_label, url: section.settings.referral_url -%}
+            {% else -%}
+              {{ account_actions -}}
+            {% endif -%}
+          </div
+        ></div
+        >{% if referral.settings.give != blank or referral.settings.get != blank -%}
+          <dl class="blko-vm-p7-referral-deal" data-vm-reveal="stagger"
+            >{% if referral.settings.give != blank %}<div><dt>{{ 'blko.loyalty_18.they_get' | t }}</dt><dd>{{ referral.settings.give | escape }}</dd></div>{% endif -%}
+            {% if referral.settings.get != blank %}<div><dt>{{ 'blko.loyalty_18.you_get' | t }}</dt><dd>{{ referral.settings.get | escape }}</dd></div>{% endif -%}
+          </dl
+        >{% endif -%}
+      </div
+    >{% endif -%}
+
+    {% if questions.size > 0 -%}
+      <div id="RewardsQuestions-{{ section.id }}" class="blko-vm-p7-rewards-group blko-vm-p7-rewards-faq"
+        ><h2 class="blko-vm-h2" data-vm-reveal="up">{{ 'blko.loyalty_18.faq' | t }}</h2
+        ><div
+          >{% assign topics = 'Membership,Points,Redemption' | split: ',' -%}
+          {% for topic in topics -%}
+            {% assign has_topic = false -%}
+            {% capture topic_questions -%}
+              {% for block in questions -%}
+                {% assign question_topic = block.settings.topic | default: 'Membership' -%}
+                {% if question_topic == topic and block.settings.title != blank -%}
+                  {% assign has_topic = true -%}
+                  <details data-vm-accordion {{ block.shopify_attributes }}
+                    ><summary>{{ block.settings.title | escape }}</summary
+                    ><div>{{ block.settings.text }}</div
+                  ></details
+                >{% endif -%}
+              {% endfor -%}
+            {% endcapture -%}
+            {% if has_topic -%}
+              <div class="blko-vm-p7-faq-topic" data-vm-reveal="up"
+                ><h3>{% assign topic_key = 'blko.loyalty_18.topic_' | append: topic | downcase %}{{ topic_key | t }}</h3
+                >{{ topic_questions -}}
+              </div
+            >{% endif -%}
+          {% endfor -%}
+        </div
+      ></div
+    >{% endif -%}
+  </div
+
+  >{% if join != blank -%}
+    <div class="blko-vm-p7-rewards-final" {{ join.shopify_attributes }}
+      ><div class="blko-vm-container" data-vm-reveal="up"
+        ><div
+          ><h2 class="blko-vm-h2">{% if customer %}{{ 'blko.loyalty_18.your_account' | t }}{% elsif join.settings.title != blank %}{{ join.settings.title | escape }}{% else %}{{ 'blko.loyalty_18.join' | t }}{% endif %}</h2
+          >{% unless customer %}{{ join.settings.text }}{% endunless -%}
+        </div
+        ><div class="blko-vm-p7-actions">{{ account_actions }}</div
+      ></div
+    ></div
+  >{% endif -%}
+</section
+></blko-vm-store
+></div
+
+>
+
+{% schema %}
+{
+  "name": "Loyalty 18 - Rewards",
+  "settings": [
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Colour scheme",
+      "options": [
+        {
+          "value": "porcelain",
+          "label": "Porcelain"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "espresso",
+          "label": "Espresso"
+        }
+      ],
+      "default": "porcelain"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Hero heading",
+      "default": "Beauty rewards"
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Hero description"
+    },
+    {
+      "type": "text",
+      "id": "rate",
+      "label": "Earning rate (optional)",
+      "info": "Shown in the hero to signed-out visitors. Use the rate published by your rewards program."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_photos",
+      "label": "Show photo tiles",
+      "default": true,
+      "info": "Tiles without an image show store product photos."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero image"
+    },
+    {
+      "type": "text",
+      "id": "earn_note",
+      "label": "Ways to earn note (optional)"
+    },
+    {
+      "type": "text",
+      "id": "catalogue_note",
+      "label": "Rewards catalogue note (optional)"
+    },
+    {
+      "type": "image_picker",
+      "id": "referral_image",
+      "label": "Referral image"
+    },
+    {
+      "type": "url",
+      "id": "referral_url",
+      "label": "Referral link"
+    },
+    {
+      "type": "paragraph",
+      "content": "Signed-in members see their balance when the rewards app writes the customer metafields rewards.points and rewards.tier."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_tile_2",
+      "label": "Hero tile 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_tile_3",
+      "label": "Hero tile 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_tile_4",
+      "label": "Hero tile 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_steps_image",
+      "label": "Show steps image",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "steps_image",
+      "label": "How it works photo"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "tokens",
+      "label": "Colors, fonts, corners",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Follow my theme"
+        },
+        {
+          "value": "preset",
+          "label": "Bundled preset (Velmae)"
+        }
+      ],
+      "default": "theme",
+      "info": "Follow my theme: the theme's heading and body fonts, the colour scheme below and the theme's corners."
+    },
+    {
+      "type": "text",
+      "id": "color_scheme",
+      "label": "Color scheme id",
+      "default": "scheme-1",
+      "info": "One of your theme's colour scheme ids (scheme-1, scheme-2…). Themes without colour schemes ignore it."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_values",
+      "label": "Use the fonts and corners below",
+      "default": false,
+      "info": "Off: the section reads fonts and corners from your theme by itself."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "radius_button",
+      "label": "Button corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "radius_card",
+      "label": "Card and image corners",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones use 70%."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "step",
+      "name": "How it works step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Details"
+        },
+        {
+          "type": "select",
+          "id": "symbol",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "account",
+              "label": "Account"
+            },
+            {
+              "value": "bag",
+              "label": "Shopping bag"
+            },
+            {
+              "value": "swap",
+              "label": "Redeem"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            }
+          ],
+          "default": "account"
+        }
+      ],
+      "limit": 3
+    },
+    {
+      "type": "earn",
+      "name": "Earning option",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Details"
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Points (optional)",
+          "info": "Enter the value published by your rewards program."
+        },
+        {
+          "type": "select",
+          "id": "symbol",
+          "label": "Icon",
+          "default": "bag",
+          "options": [
+            {
+              "value": "bag",
+              "label": "Bag"
+            },
+            {
+              "value": "account",
+              "label": "Account"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "swap",
+              "label": "Arrows"
+            },
+            {
+              "value": "truck",
+              "label": "Delivery"
+            }
+          ]
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Optional link"
+        }
+      ]
+    },
+    {
+      "type": "perk",
+      "name": "Member perks",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Details"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "tier",
+      "name": "Member tier",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "threshold",
+          "label": "Threshold (optional)",
+          "info": "Enter the threshold published by your rewards program."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Perks"
+        },
+        {
+          "type": "checkbox",
+          "id": "featured",
+          "label": "Highlight this tier",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "multiplier",
+          "label": "Points per dollar"
+        },
+        {
+          "type": "checkbox",
+          "id": "birthday",
+          "label": "Birthday points",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "shipping",
+          "label": "Standard shipping perk",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "early_access",
+          "label": "Early shade access",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "gift",
+          "label": "Full-size gift",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "reward",
+      "name": "Reward",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image (optional)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading (optional)",
+          "info": "Defaults to the product title."
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Details (optional)"
+        },
+        {
+          "type": "text",
+          "id": "cost",
+          "label": "Points needed (optional)",
+          "info": "Enter the value published by your rewards program."
+        }
+      ]
+    },
+    {
+      "type": "referral",
+      "name": "Referral band",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Details"
+        },
+        {
+          "type": "text",
+          "id": "give",
+          "label": "Friend's offer (optional)"
+        },
+        {
+          "type": "text",
+          "id": "get",
+          "label": "Your offer (optional)"
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Details"
+        },
+        {
+          "type": "select",
+          "id": "topic",
+          "label": "Question topic",
+          "default": "Membership",
+          "options": [
+            {
+              "value": "Membership",
+              "label": "Membership"
+            },
+            {
+              "value": "Points",
+              "label": "Points"
+            },
+            {
+              "value": "Redemption",
+              "label": "Redemption"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "join",
+      "name": "Final account invitation",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Details"
+        }
+      ],
+      "limit": 1
+    }
+  ],
+  "presets": [
+    {
+      "name": "Loyalty 18 - Rewards",
+      "settings": {
+        "scheme": "porcelain",
+        "heading": "Beauty rewards",
+        "intro": "",
+        "rate": "",
+        "earn_note": "",
+        "catalogue_note": "",
+        "referral_url": ""
+      },
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "title": "How do I use a reward?",
+            "text": "<p>Sign in, open the bag, and choose a reward before you check out. Rewards apply to one order at a time.</p>",
+            "topic": "Redemption"
+          }
+        }
+      ]
+    }
+  ],
+  "class": "blko-bundle"
+}
+{% endschema %}

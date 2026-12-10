@@ -1,0 +1,96 @@
+{{ 'blko-vm-student.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign app_blocks = section.blocks | where: 'type', '@app'
+  assign has_image = false
+  if section.settings.image != blank or section.settings.demo
+    assign has_image = true
+  endif
+-%}
+<section class="blko-vm-student-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}{% unless has_image %} blko-vm-student-hero--text{% endunless %}" aria-labelledby="StudentHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-student-hero__grid">
+    <div class="blko-vm-student-hero__copy">
+      <h1 class="blko-vm-h1 blko-vm-student-lines" id="StudentHeading-{{ section.id }}" data-vm-reveal="lines">
+        {%- if section.settings.heading_accent != blank -%}
+          <span class="blko-vm-student-line blko-vm-heading-accent">{{ section.settings.heading_accent | escape }}</span>
+        {%- endif -%}
+        <span class="blko-vm-student-line">{{ section.settings.heading | escape }}</span>
+      </h1>
+      {%- if section.settings.intro != blank -%}<p class="blko-vm-lead" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{%- endif -%}
+
+      {%- if section.settings.offer != blank -%}
+        <div class="blko-vm-student-offer" data-vm-reveal="up">
+          <p class="blko-vm-numeral">{{ section.settings.offer | escape }}</p>
+          {%- if section.settings.offer_text != blank -%}<p>{{ section.settings.offer_text | escape }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="blko-vm-student-hero__actions" data-vm-reveal="up">
+        {%- if app_blocks.size > 0 -%}
+          <div class="blko-vm-student-app" data-app-on>
+            {%- for block in app_blocks -%}{% render block %}{%- endfor -%}
+          </div>
+        {%- elsif section.settings.verify_url != blank -%}
+          {% render 'blko-vm-button', label: section.settings.verify_label, url: section.settings.verify_url %}
+        {%- elsif customer -%}
+          {% render 'blko-vm-button', label: section.settings.account_label, url: routes.account_url %}
+        {%- else -%}
+          {% render 'blko-vm-button', label: section.settings.register_label, url: routes.account_register_url %}
+        {%- endif -%}
+        {%- if section.settings.secondary_label != blank and section.settings.secondary_url != blank -%}
+          <a class="blko-vm-link" href="{{ section.settings.secondary_url }}">{{ section.settings.secondary_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.verify_note != blank -%}<p class="blko-vm-small" data-vm-reveal="up">{{ section.settings.verify_note | escape }}</p>{%- endif -%}
+    </div>
+
+    {%- if has_image -%}
+      <div class="blko-vm-student-hero__visual">
+        <figure class="blko-vm-student-hero__media" data-vm-reveal="image">
+          {%- if section.settings.image != blank -%}
+            {{ section.settings.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '480, 720, 1000, 1300, 1600', sizes: '(min-width: 990px) 46vw, 100vw', alt: section.settings.image.alt, data-vm-parallax: '' }}
+          {%- else -%}
+            <img src="{{ 'blko-vm-_lifestyle--people--getting-ready-side-by-side.webp' | asset_url }}" alt="Two friends at a table trying cheek and lip balm" width="1229" height="1536" loading="eager" fetchpriority="high" data-vm-parallax>
+          {%- endif -%}
+        </figure>
+        {%- if section.settings.card_title != blank -%}
+          <a class="blko-vm-student-hero__card" href="{{ section.settings.card_url | default: '#' }}" data-vm-reveal="blur" data-vm-delay="3">
+            <span class="blko-vm-student-hero__card-title">{{ section.settings.card_title | escape }}</span>
+            {%- if section.settings.card_text != blank -%}<span class="blko-vm-small">{{ section.settings.card_text | escape }}</span>{%- endif -%}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Student opening",
+  "tag": "div",
+  "class": "blko-vm-student-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
+    { "type": "text", "id": "heading_accent", "label": "Heading first line", "info": "Set in the body face." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Student pricing" },
+    { "type": "text", "id": "intro", "label": "Intro" },
+    { "type": "text", "id": "offer", "label": "Offer figure", "info": "Only state an offer that is running." },
+    { "type": "text", "id": "offer_text", "label": "Offer line" },
+    { "type": "header", "content": "Verification" },
+    { "type": "paragraph", "content": "Add a verification app block, or link to your verification page. Without either, the button sends shoppers to create an account." },
+    { "type": "text", "id": "verify_label", "label": "Verify button label", "default": "Verify student status" },
+    { "type": "url", "id": "verify_url", "label": "Verification link" },
+    { "type": "text", "id": "register_label", "label": "Button label without verification", "default": "Create an account" },
+    { "type": "text", "id": "account_label", "label": "Button label for signed-in customers", "default": "Go to my account" },
+    { "type": "text", "id": "verify_note", "label": "Note under the button" },
+    { "type": "text", "id": "secondary_label", "label": "Second link label" },
+    { "type": "text", "id": "secondary_url", "label": "Second link", "info": "A #section-anchor on this page, or a page link." },
+    { "type": "header", "content": "Image" },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Portrait, 4:5." },
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo image", "default": false },
+    { "type": "text", "id": "card_title", "label": "Card over image title" },
+    { "type": "text", "id": "card_text", "label": "Card over image text" },
+    { "type": "text", "id": "card_url", "label": "Card link", "info": "A page link or #section-anchor." }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Student opening" }]
+}
+{% endschema %}

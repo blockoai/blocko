@@ -1,0 +1,75 @@
+{% comment %} Behavior: Velmae native storefront controls. {% endcomment %}
+{{ "blko-vm-offers.css" | asset_url | stylesheet_tag }}
+
+<div class="blko-vm-offers blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" popover id="blko-vm-offers-panel" role="region" aria-labelledby="blko-vm-offers-title">
+  <div class="blko-vm-offers-head">
+    <h2 class="blko-vm-h2" id="blko-vm-offers-title">Current offers</h2>
+    <button type="button" popovertarget="blko-vm-offers-panel" popovertargetaction="hide" aria-label="Close offers" autofocus>{% render 'blko-vm-icon', name: 'close' %}</button>
+  </div>
+  {% for block in section.blocks %}
+    {% if block.settings.title != blank %}
+      <article class="blko-vm-offers-item" {{ block.shopify_attributes }}>
+        <h3>{{ block.settings.title | escape }}</h3>
+        {{ block.settings.body }}
+        {% if block.settings.url != blank and block.settings.label != blank %}
+          {% render 'blko-vm-button', label: block.settings.label, url: block.settings.url, outline: true %}
+        {% endif %}
+      </article>
+    {% endif %}
+  {% else %}
+    <p>There are no offers listed right now.</p>
+  {% endfor %}
+</div>
+
+{% schema %}
+{
+  "name": "Offers drawer",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "porcelain"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Offers drawer"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "offer",
+      "name": "Offer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Offer title"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Terms"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Link label"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
