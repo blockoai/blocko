@@ -111,13 +111,15 @@ on the page. No empty picker, no demo handle.
 
 ## Store objects: menus and pages, one review (step 9)
 
-The merchant approves everything once, in Q1 (step 0): the 2 menus and the missing pages. Q1 also announces the
+The merchant approves everything once, in Q1 (step 0): new menus and missing pages only. Nothing new → no Q1. Q1 also announces the
 only clicks: Shopify's "Publish all changes" for this one batch and Publish in Canvas at the end. No other
 question; never stop between objects.
 
 - Menus: header = the live theme's header menu, else `main-menu`; footer = the live theme's footer menus (`footer`
   with ≤ 2 links → the menu with nested groups, a column per group, max 4, unused columns off). Never edit an
   existing menu: create `velmae-main` and `velmae-footer` (a copy of those menus plus links to the theme pages).
+  Either handle already exists (an earlier Blocko install) → REUSE it as is: no new menu, no `velmae-main-1` copy,
+  not in Q1, not staged. A reused menu missing links to new pages → list them in Needs my input.
 - Pages: password page ON (store not live) and yes to Q1 → create ALL missing pages of the Pages table: title,
   handle, template `page.<h>`, empty body. Password OFF (live store): pages are not in Q1; create none, list them
   in Needs my input. No to Q1 → create nothing, list. Never edit an existing page.
@@ -128,7 +130,7 @@ question; never stop between objects.
   - Program pages, HIDDEN: Rewards, Refill, Refer, Guarantee, Pro, Student, Partners, Events, Promotions,
     Recycling.
   - `velmae-main` and `velmae-footer` link only visible pages.
-- Stage the 2 menus and all the pages together as ONE Store changes batch, then tell the merchant once: "Click
+- Stage the new menus and all the new pages together as ONE Store changes batch, then tell the merchant once: "Click
   Publish all changes: it creates only these new menus and pages (core visible, programs hidden); the theme stays
   unpublished." Do not wait for a reply and do not end the turn; go on with steps 10–12 and check the result in
   step 12.
@@ -249,9 +251,9 @@ app, turn on no app embed.
 
 | Step | Post |
 |---|---|
-| 0 | store facts, state A/B/C, Q1 (menus + pages) and the answer |
+| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1" |
 | 1 | this file and docs.md read, or what failed |
-| 2 | themes table (name, id, role), TARGET_ID, role |
+| 2 | TARGET_ID role read again (unpublished), new name |
 | 3 | files per folder = tree (275: sections 111, templates 46, assets 89); media in Files (n of 110) |
 | 4 | BRAND table: item, value, source (brand, vendor, logo, INK, PAGE, ACCENT, fonts, email, free shipping, socials, shade option + values) |
 | 5 | 3 × 12 scheme table + contrast table (text pairs ≥ 4.5, control ≥ 3) |
