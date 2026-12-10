@@ -30,7 +30,7 @@
         </div>
       {%- elsif section.settings.demo -%}
         <div class="blko-vm-home-programs-frame" data-vm-reveal="up">
-          <img src="{{ 'blko-vm-_lifestyle--programs--shade-finder.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 58%;">
+          <img src="{{ 'blko-vm-_lifestyle--programs--shade-finder.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 58%;">
         </div>
       {%- endif -%}
       <div class="blko-vm-home-programs-side">
@@ -47,7 +47,7 @@
                 {%- if section.settings.finder_image != blank -%}
                   {{ section.settings.finder_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- elsif section.settings.demo -%}
-                  <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 42%;">
+                  <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 42%;">
                 {%- endif -%}
               </span>
               <span class="blko-vm-home-programs-text">
@@ -63,7 +63,7 @@
                 {%- if section.settings.kit_image != blank -%}
                   {{ section.settings.kit_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- elsif section.settings.demo and kit.handle == 'shade-sample-kit' -%}
-                  <img src="{{ 'blko-vm-_lifestyle--programs--sample-kit.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 62%;">
+                  <img src="{{ 'blko-vm-_lifestyle--programs--sample-kit.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 62%;">
                 {%- elsif kit.featured_image != blank -%}
                   {{ kit.featured_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- endif -%}
@@ -81,7 +81,7 @@
                 {%- if section.settings.rewards_image != blank -%}
                   {{ section.settings.rewards_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- elsif section.settings.demo -%}
-                  <img src="{{ 'blko-vm-_lifestyle--textures--concealer-on-applicator.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 45%;">
+                  <img src="{{ 'blko-vm-_lifestyle--textures--concealer-on-applicator.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 45%;">
                 {%- endif -%}
               </span>
               <span class="blko-vm-home-programs-text">

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10 (593adc3cbc)
+
+- velmae: theme updated (275 files); its 110 demo photos and clips moved to `media/velmae/` (upload them to Files; the theme reads them with `file_url`)
+
 ## 2026-12-10 (d05974ad92)
 
 - velmae: new complete Liquid theme, 94 sections/blocks, 33 page templates

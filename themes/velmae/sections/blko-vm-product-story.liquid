@@ -44,8 +44,8 @@
       assign has_use = true
     endif
   -%}
-  {% capture photo_texture %}{% if texture_image != blank %}{{ texture_image | image_url: width: 1200 }}{% elsif texture_asset != blank %}{{ texture_asset | prepend: 'blko-vm-_lifestyle--' | append: '.webp' | asset_url }}{% endif %}{% endcapture %}
-  {% capture photo_use %}{% if use_image != blank %}{{ use_image | image_url: width: 1200 }}{% elsif demo and product.handle == 'second-skin-tint' %}{{ 'blko-vm-complexion-brush--packshot.webp' | asset_url }}{% elsif demo and product.handle == 'barrier-serum' or demo and product.handle == 'prep-and-tint-set' %}{% render 'blko-vm-variant-image', product: product, demo: true, width: 1200 %}{% endif %}{% endcapture %}
+  {% capture photo_texture %}{% if texture_image != blank %}{{ texture_image | image_url: width: 1200 }}{% elsif texture_asset != blank %}{{ texture_asset | prepend: 'blko-vm-_lifestyle--' | append: '.webp' | file_url }}{% endif %}{% endcapture %}
+  {% capture photo_use %}{% if use_image != blank %}{{ use_image | image_url: width: 1200 }}{% elsif demo and product.handle == 'second-skin-tint' %}{{ 'blko-vm-complexion-brush--packshot.webp' | file_url }}{% elsif demo and product.handle == 'barrier-serum' or demo and product.handle == 'prep-and-tint-set' %}{% render 'blko-vm-variant-image', product: product, demo: true, width: 1200 %}{% endif %}{% endcapture %}
   {% assign photo_texture = photo_texture | strip %}
   {% assign photo_use = photo_use | strip %}
   {% if has_ingredients or has_use %}
@@ -89,7 +89,7 @@
               {%- if use_video != blank -%}
                 {{ use_video | video_tag: muted: true, loop: true, playsinline: true, controls: true, preload: 'none', image_size: '1200x' }}
               {%- else -%}
-                <video muted loop playsinline controls preload="none" width="720" height="900" poster="{{ demo_clip | append: '.webp' | asset_url }}" aria-label="{{ section.settings.use_heading | escape }}: {{ product.title | escape }}"><source src="{{ demo_clip | append: '.mp4' | asset_url }}" type="video/mp4"></video>
+                <video muted loop playsinline controls preload="none" width="720" height="900" poster="{{ demo_clip | append: '.webp' | file_url }}" aria-label="{{ section.settings.use_heading | escape }}: {{ product.title | escape }}"><source src="{{ demo_clip | append: '.mp4' | file_url }}" type="video/mp4"></video>
               {%- endif -%}
               <button type="button" class="blko-vm-howto-toggle" data-howto-toggle data-play="Play video" data-pause="Pause video" aria-pressed="false" hidden>
                 <svg class="blko-vm-howto-icon blko-vm-howto-icon--play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg>

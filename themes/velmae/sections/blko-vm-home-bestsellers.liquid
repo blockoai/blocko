@@ -106,7 +106,7 @@
             {% if offer.settings.image != blank %}
               {{ offer.settings.image | image_url: width: 900 | image_tag: widths: '360, 600, 900', sizes: '(max-width: 749px) 40vw, 26vw', loading: 'lazy', alt: '' }}
             {% elsif demo %}
-              <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy">
+              <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy">
             {% elsif kit.featured_image != blank %}
               {{ kit.featured_image | image_url: width: 900 | image_tag: widths: '360, 600, 900', sizes: '(max-width: 749px) 40vw, 26vw', loading: 'lazy', alt: '' }}
             {% endif %}

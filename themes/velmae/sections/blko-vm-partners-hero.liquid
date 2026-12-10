@@ -11,7 +11,7 @@
       {%- if section.settings.image != blank -%}
         {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '750, 1100, 1500, 1900, 2400', sizes: '100vw', alt: section.settings.image.alt }}
       {%- else -%}
-        <img src="{{ 'blko-vm-_lifestyle--collection-banners--skin-prep.webp' | asset_url }}" alt="Serum, moisturiser and cleansing balm on a stone tray in warm light" width="1536" height="658" loading="eager" fetchpriority="high">
+        <img src="{{ 'blko-vm-_lifestyle--collection-banners--skin-prep.webp' | file_url }}" alt="Serum, moisturiser and cleansing balm on a stone tray in warm light" width="1536" height="658" loading="eager" fetchpriority="high">
       {%- endif -%}
     </figure>
   {%- endif -%}

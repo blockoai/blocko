@@ -37,7 +37,7 @@
       {%- if section.settings.image != blank -%}
         {{ section.settings.image | image_url: width: 1400 | image_tag: widths: '390, 600, 900, 1200, 1400', sizes: '(min-width: 990px) 46vw, 100vw', class: 'blko-vm-planet-hero__img', alt: section.settings.image.alt | default: '' }}
       {%- elsif section.settings.demo -%}
-        <img class="blko-vm-planet-hero__img" src="{{ 'blko-vm-prep-and-tint-set--packshot.webp' | asset_url }}" width="1024" height="1536" alt="Paper box holding three glass bottles: serum, moisturiser and tint">
+        <img class="blko-vm-planet-hero__img" src="{{ 'blko-vm-prep-and-tint-set--packshot.webp' | file_url }}" width="1024" height="1536" alt="Paper box holding three glass bottles: serum, moisturiser and tint">
       {%- else -%}
         {%- assign fallback = collections.all.products | where: 'available' | first | default: collections.all.products.first -%}
         {%- if fallback.featured_image != blank -%}

@@ -27,7 +27,7 @@
     {% if section.settings.image != blank %}
       {{ section.settings.image | image_url: width: 1320 | image_tag: widths: '390, 660, 960, 1320', loading: 'eager', sizes: '(min-width: 780px) 60vw, 100vw' }}
     {% elsif section.settings.demo %}
-      <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" width="1200" height="900" fetchpriority="high" data-vm-parallax="0.7" alt="Tint swatches across three skin depths">
+      <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" width="1200" height="900" fetchpriority="high" data-vm-parallax="0.7" alt="Tint swatches across three skin depths">
     {% elsif hero_image != blank %}
       {{ hero_image | image_url: width: 960 | image_tag: widths: '390, 660, 960', loading: 'eager', sizes: '(min-width: 780px) 60vw, 100vw' }}
     {% endif %}

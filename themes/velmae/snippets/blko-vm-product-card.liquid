@@ -40,7 +40,7 @@
       assign skin_image_url = skin_image | image_url: width: skin_width
     elsif demo and shades
       if item.handle == 'second-skin-tint' or item.handle == 'soft-cover-concealer'
-        assign skin_image_url = item.handle | prepend: 'blko-vm-' | append: '--on-skin.webp' | asset_url
+        assign skin_image_url = item.handle | prepend: 'blko-vm-' | append: '--on-skin.webp' | file_url
       endif
     endif
     assign price = variant.price | money_without_trailing_zeros

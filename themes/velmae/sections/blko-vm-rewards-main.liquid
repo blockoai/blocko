@@ -44,7 +44,7 @@
               {% if tile != blank %}
                 {{ tile | image_url: width: 640 | image_tag: widths: '240, 420, 640', sizes: '(max-width: 720px) 40vw, 22vw', alt: '' }}
               {% else %}
-                {{ demo_photo | asset_url | image_tag: alt: '', width: 540, height: 540 }}
+                {{ demo_photo | file_url | image_tag: alt: '', width: 540, height: 540 }}
               {% endif %}
             </div>
           {% endif %}
@@ -103,7 +103,7 @@
             {% if section.settings.steps_image %}
               {{ section.settings.steps_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400, 800, 1200', sizes: '(min-width: 721px) 50vw, 100vw', data-vm-parallax: '0.5' }}
             {% else %}
-              {{ 'blko-vm-_lifestyle--programs--rewards.webp' | asset_url | image_tag: alt: '', loading: 'lazy', width: 800, height: 800, data-vm-parallax: '0.5' }}
+              {{ 'blko-vm-_lifestyle--programs--rewards.webp' | file_url | image_tag: alt: '', loading: 'lazy', width: 800, height: 800, data-vm-parallax: '0.5' }}
             {% endif %}
           </div>
         {% endif %}

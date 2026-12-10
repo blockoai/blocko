@@ -26,7 +26,7 @@
         {% if section.settings.image %}
           {{ section.settings.image | image_url: width: 1440 | image_tag: class: 'blko-vm-sets-image', widths: '480,720,960,1440', sizes: '(min-width: 761px) 56vw, 100vw' }}
         {% elsif section.settings.demo %}
-          <img class="blko-vm-sets-image" src="{{ 'blko-vm-_lifestyle--vanity--limestone-by-the-window.webp' | asset_url }}" alt="" width="1440" height="960">
+          <img class="blko-vm-sets-image" src="{{ 'blko-vm-_lifestyle--vanity--limestone-by-the-window.webp' | file_url }}" alt="" width="1440" height="960">
         {% elsif set_product.featured_image %}
           {{ set_product.featured_image | image_url: width: 1440 | image_tag: class: 'blko-vm-sets-image', widths: '480,720,960,1440', sizes: '(min-width: 761px) 56vw, 100vw' }}
         {% endif %}

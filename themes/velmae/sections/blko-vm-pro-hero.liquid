@@ -13,7 +13,7 @@
         {%- if section.settings.image != blank -%}
           {{ section.settings.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '480, 720, 1000, 1300, 1600', sizes: '(min-width: 990px) 42vw, 100vw', alt: section.settings.image.alt, data-vm-parallax: '' }}
         {%- else -%}
-          <img src="{{ 'blko-vm-_lifestyle--people--holding-glass-bottle.webp' | asset_url }}" alt="A man holding a bottle of second skin tint up to the light" width="1229" height="1536" loading="eager" fetchpriority="high" data-vm-parallax>
+          <img src="{{ 'blko-vm-_lifestyle--people--holding-glass-bottle.webp' | file_url }}" alt="A man holding a bottle of second skin tint up to the light" width="1229" height="1536" loading="eager" fetchpriority="high" data-vm-parallax>
         {%- endif -%}
       </figure>
     {%- endif -%}

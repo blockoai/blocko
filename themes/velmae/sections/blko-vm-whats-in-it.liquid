@@ -9,7 +9,7 @@
       {% if section.settings.image != blank %}
         {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '390, 660, 960, 1200', sizes: '(min-width: 780px) 55vw, 100vw' }}
       {% elsif section.settings.demo %}
-        <img src="{{ 'blko-vm-_lifestyle--textures--tint-drop-on-glass.webp' | asset_url }}" alt="A drop of skin tint spread on glass" width="900" height="750">
+        <img src="{{ 'blko-vm-_lifestyle--textures--tint-drop-on-glass.webp' | file_url }}" alt="A drop of skin tint spread on glass" width="900" height="750">
       {% endif %}
     </header>
     <div class="blko-vm-ingredients-commitments">

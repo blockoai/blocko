@@ -56,17 +56,17 @@
   {% capture pack_url %}{% render 'blko-vm-variant-image', product: product, demo: demo, width: 1200 %}{% endcapture %}
   {% capture skin_url %}
     {%- if skin != blank -%}{{ skin | image_url: width: 1200 }}
-    {%- elsif demo and approved_skin contains handle -%}{{ handle | prepend: 'blko-vm-' | append: '--on-skin.webp' | asset_url }}
+    {%- elsif demo and approved_skin contains handle -%}{{ handle | prepend: 'blko-vm-' | append: '--on-skin.webp' | file_url }}
     {%- endif -%}
   {% endcapture %}
   {% capture swatch_url %}
     {%- if swatches != blank -%}{{ swatches | image_url: width: 1200 }}
-    {%- elsif demo and approved_swatches contains handle -%}{{ handle | prepend: 'blko-vm-' | append: '--arm-swatches.webp' | asset_url }}
+    {%- elsif demo and approved_swatches contains handle -%}{{ handle | prepend: 'blko-vm-' | append: '--arm-swatches.webp' | file_url }}
     {%- endif -%}
   {% endcapture %}
   {% capture texture_url %}
     {%- if texture != blank -%}{{ texture | image_url: width: 1200 }}
-    {%- elsif texture_slug != blank -%}{{ texture_slug | prepend: 'blko-vm-_lifestyle--textures--' | append: '.webp' | asset_url }}
+    {%- elsif texture_slug != blank -%}{{ texture_slug | prepend: 'blko-vm-_lifestyle--textures--' | append: '.webp' | file_url }}
     {%- endif -%}
   {% endcapture %}
   {% assign primary = primary | strip %}
@@ -80,7 +80,7 @@
           <figure class="blko-vm-product-image"><img src="{{ component_photo }}" alt="{{ component.title | escape }}" width="720" height="900" loading="lazy"><figcaption>{{ component.title | escape }}</figcaption></figure>
         {% endif %}
       {% endfor %}
-      <figure class="blko-vm-product-image"><img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" alt="Second skin tint, ten shades swatched on the arm" width="720" height="900" loading="lazy"><figcaption>Tint shades</figcaption></figure>
+      <figure class="blko-vm-product-image"><img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" alt="Second skin tint, ten shades swatched on the arm" width="720" height="900" loading="lazy"><figcaption>Tint shades</figcaption></figure>
     {% else %}
       {% for component in component_products %}
         {% capture component_photo %}{% render 'blko-vm-variant-image', product: component, demo: demo %}{% endcapture %}

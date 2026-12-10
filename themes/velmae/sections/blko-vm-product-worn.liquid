@@ -61,7 +61,7 @@ each demo photo shows only once its file loads. VELMAE-FIX 09/12: only files lis
                       {% if shipped == '1' %}
                       <li class="blko-vm-pdp-worn-item" data-slot-item {{ block.shopify_attributes }}>
                         <figure>
-                          <img class="blko-vm-pdp-worn-photo" data-slot-file="{{ file | asset_url }}" alt="{{ alt | strip | escape }}" width="600" height="600" loading="lazy">
+                          <img class="blko-vm-pdp-worn-photo" data-slot-file="{{ file | file_url }}" alt="{{ alt | strip | escape }}" width="600" height="600" loading="lazy">
                           {% if shade != blank %}<figcaption>{{ section.settings.caption_prefix | escape }} {{ shade | escape }}</figcaption>{% endif %}
                         </figure>
                       </li>

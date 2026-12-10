@@ -59,14 +59,14 @@ blko-vm-shade-<product>-<n>.webp (n = shade position from 1) when snippets/blko-
       elsif demo
         case product.handle
           when 'second-skin-tint', 'soft-cover-concealer', 'cheek-lip-balm'
-            assign photo = 'blko-vm-' | append: product.handle | append: '--arm-swatches.webp' | asset_url
+            assign photo = 'blko-vm-' | append: product.handle | append: '--arm-swatches.webp' | file_url
             assign photo_alt = product.title | append: ', shades swatched on the arm'
           when 'brow-set-gel', 'lip-treatment-oil'
-            assign photo = 'blko-vm-' | append: product.handle | append: '--on-skin.webp' | asset_url
+            assign photo = 'blko-vm-' | append: product.handle | append: '--on-skin.webp' | file_url
           when 'barrier-serum'
-            assign photo = 'blko-vm-_lifestyle--textures--serum-dropper.webp' | asset_url
+            assign photo = 'blko-vm-_lifestyle--textures--serum-dropper.webp' | file_url
           when 'prep-and-tint-set'
-            assign photo = 'blko-vm-_lifestyle--vanity--morning-counter.webp' | asset_url
+            assign photo = 'blko-vm-_lifestyle--vanity--morning-counter.webp' | file_url
         endcase
       elsif product.featured_image != blank
         assign photo = product.featured_image | image_url: width: 1400
@@ -109,7 +109,7 @@ blko-vm-shade-<product>-<n>.webp (n = shade position from 1) when snippets/blko-
                           render 'blko-vm-demo-file', file: shade_file
                         endcapture
                         if shipped == '1'
-                          assign shade_photo = shade_file | asset_url
+                          assign shade_photo = shade_file | file_url
                         endif
                       endif
                     -%}

@@ -12,7 +12,7 @@
       {%- elsif product.featured_image != blank -%}
         {{ product.featured_image | image_url: width: 1229 | image_tag: alt: '', loading: 'eager', widths: '600,900,1229', sizes: '(min-width: 990px) 45vw, 100vw' }}
       {%- elsif section.settings.demo -%}
-        {{ 'blko-vm-_lifestyle--programs--gift-card.webp' | asset_url | image_tag: alt: '', loading: 'eager', width: 1229, height: 1536 }}
+        {{ 'blko-vm-_lifestyle--programs--gift-card.webp' | file_url | image_tag: alt: '', loading: 'eager', width: 1229, height: 1536 }}
       {%- else -%}
         {{ 'product-1' | placeholder_svg_tag: 'blko-vm-p7-gift-placeholder' }}
       {%- endif -%}

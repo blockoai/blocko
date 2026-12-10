@@ -10,7 +10,7 @@
       assign bundled_clip = ''
       # Bundled clips and posters are Velmae demo art: they render only with the section's demo switch on.
       if section.settings.demo and clip == blank and block.settings.approved_video != blank and block.settings.approved_video != 'none'
-        assign bundled_clip = block.settings.approved_video | prepend: 'blko-vm-rail-' | append: '.mp4' | asset_url
+        assign bundled_clip = block.settings.approved_video | prepend: 'blko-vm-rail-' | append: '.mp4' | file_url
       endif
       assign poster = block.settings.poster
       assign product = block.settings.product | default: all_products[block.settings.product_handle]
@@ -61,7 +61,7 @@
             {% if poster != blank %}
               {% assign preview_url = poster | image_url: width: 720 %}
             {% else %}
-              {% assign preview_url = block.settings.approved_video | prepend: 'blko-vm-rail-' | append: '.webp' | asset_url %}
+              {% assign preview_url = block.settings.approved_video | prepend: 'blko-vm-rail-' | append: '.webp' | file_url %}
             {% endif %}
             <video src="{{ bundled_clip }}"{% if preview_url != blank %} poster="{{ preview_url }}"{% endif %} muted loop playsinline preload="none" width="540" height="720" aria-label="{{ product.title | default: 'Product' | escape }} on skin"></video>
             <div class="blko-vm-home-shoppable-video-controls" data-video-controls hidden>
@@ -72,7 +72,7 @@
             {% if poster != blank %}
               {% assign preview_url = poster | image_url: width: 720 %}
             {% elsif approved_poster != blank %}
-              {% assign preview_url = approved_poster | asset_url %}
+              {% assign preview_url = approved_poster | file_url %}
             {% else %}
               {% assign preview_url = clip.preview_image | image_url: width: 720 %}
             {% endif %}
@@ -84,7 +84,7 @@
           {% elsif poster != blank %}
             {{ poster | image_url: width: 780 | image_tag: widths: '360, 540, 780', sizes: '(max-width: 749px) 70vw, 34vw', loading: 'lazy' }}
           {% elsif approved_poster != blank %}
-            <img src="{{ approved_poster | asset_url }}" alt="" width="1229" height="1536" loading="lazy">
+            <img src="{{ approved_poster | file_url }}" alt="" width="1229" height="1536" loading="lazy">
           {% elsif product_still != blank %}
             {{ product_still | image_url: width: 780 | image_tag: widths: '360, 540, 780', sizes: '(max-width: 749px) 70vw, 34vw', loading: 'lazy', alt: '' }}
           {% else %}

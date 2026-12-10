@@ -8,7 +8,7 @@
       {% if section.settings.image != blank %}
         {{ section.settings.image | image_url: width: 760 | image_tag: widths: '380, 760', sizes: '(max-width: 620px) 90vw, 360px', loading: 'lazy', alt: '' }}
       {% elsif section.settings.demo %}
-        <img src="{{ 'blko-vm-_lifestyle--people--daylight-touch-up.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy" data-vm-demo-art>
+        <img src="{{ 'blko-vm-_lifestyle--people--daylight-touch-up.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" data-vm-demo-art>
       {% endif %}
       <div class="blko-vm-popup-copy">
         <h2 class="blko-vm-h2" id="blko-vm-popup-title">{{ section.settings.offer | default: 'Add a signup offer' | escape }}</h2>

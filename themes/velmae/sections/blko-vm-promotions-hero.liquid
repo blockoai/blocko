@@ -34,7 +34,7 @@
         {%- if section.settings.image != blank -%}
           {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '600, 900, 1320, 1800, 2400', sizes: '(min-width: 1400px) 1320px, calc(100vw - 40px)', alt: section.settings.image.alt, data-vm-parallax: '' }}
         {%- else -%}
-          <img src="{{ 'blko-vm-_lifestyle--collection-banners--cheek-and-lip.webp' | asset_url }}" alt="Cheek and lip balm open beside a swipe of its colour" width="1536" height="658" loading="eager" fetchpriority="high" data-vm-parallax>
+          <img src="{{ 'blko-vm-_lifestyle--collection-banners--cheek-and-lip.webp' | file_url }}" alt="Cheek and lip balm open beside a swipe of its colour" width="1536" height="658" loading="eager" fetchpriority="high" data-vm-parallax>
         {%- endif -%}
       </figure>
     {%- endif -%}

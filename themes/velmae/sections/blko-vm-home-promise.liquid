@@ -27,7 +27,7 @@
             {% if photo != blank %}
               {{ photo | image_url: width: 1400 | image_tag: class: 'blko-vm-home-promise-photo', data-promise-photo: forloop.index0, widths: '400, 640, 960, 1200, 1400', sizes: '(max-width: 989px) 100vw, 700px', loading: 'lazy', alt: '' }}
             {% elsif section.settings.demo and forloop.index0 < 3 %}
-              <img class="blko-vm-home-promise-photo" data-promise-photo="{{ forloop.index0 }}" src="{{ demo_images[forloop.index0] | prepend: 'blko-vm-' | append: '.webp' | asset_url }}" alt="" width="1229" height="1536" loading="lazy">
+              <img class="blko-vm-home-promise-photo" data-promise-photo="{{ forloop.index0 }}" src="{{ demo_images[forloop.index0] | prepend: 'blko-vm-' | append: '.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy">
             {% endif %}
           {% endfor %}
         {% endcapture %}

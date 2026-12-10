@@ -76,7 +76,7 @@
               {% if picked_photo != blank %}
                 {{ picked_photo | image_url: width: 560 | image_tag: widths: '160, 320, 560', sizes: '(max-width: 600px) 30vw, 240px', alt: '' }}
               {% elsif section.settings.demo %}
-                {{ demo_photo | asset_url | image_tag: alt: '', width: 210, height: 210 }}
+                {{ demo_photo | file_url | image_tag: alt: '', width: 210, height: 210 }}
               {% else %}
                 <span class="blko-vm-finder-sample" style="--blko-vm-swatch: {{ swatches[forloop.index0] | escape }}" aria-hidden="true"></span>
               {% endif %}

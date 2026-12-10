@@ -6,8 +6,8 @@
       {% if section.settings.image != blank %}
         {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '420, 720, 960, 1200', sizes: '(max-width: 749px) 100vw, 52vw', loading: 'lazy' }}
       {% else %}
-        <img src="{{ 'blko-vm-_lifestyle--textures--serum-dropper.webp' | asset_url }}" alt="A drop of serum at the tip of a glass pipette" width="900" height="1000" loading="lazy">
-        <img class="blko-vm-home-routine-inset" src="{{ 'blko-vm-_lifestyle--textures--balm-finger-swipe.webp' | asset_url }}" alt="Cleansing balm texture on a fingertip" width="320" height="360" loading="lazy">
+        <img src="{{ 'blko-vm-_lifestyle--textures--serum-dropper.webp' | file_url }}" alt="A drop of serum at the tip of a glass pipette" width="900" height="1000" loading="lazy">
+        <img class="blko-vm-home-routine-inset" src="{{ 'blko-vm-_lifestyle--textures--balm-finger-swipe.webp' | file_url }}" alt="Cleansing balm texture on a fingertip" width="320" height="360" loading="lazy">
       {% endif %}
     </div>
     {% endif %}

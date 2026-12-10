@@ -11,7 +11,7 @@
       {%- if gift_card.product.featured_image != blank -%}
         {{ gift_card.product.featured_image | image_url: width: 1000 | image_tag: alt: '', loading: 'eager' }}
       {%- elsif shop.name == 'Velmae' -%}
-        {{ 'blko-vm-_lifestyle--programs--gift-card.webp' | asset_url | image_tag: alt: '', loading: 'eager', data-vm-demo-art: '' }}
+        {{ 'blko-vm-_lifestyle--programs--gift-card.webp' | file_url | image_tag: alt: '', loading: 'eager', data-vm-demo-art: '' }}
       {%- else -%}
         <div class="blko-vm-p7-gift-face-text"><span>{{ settings.logo_text | default: shop.name | escape }}</span><span>Gift card</span></div>
       {%- endif -%}

@@ -50,11 +50,11 @@
         assign fallback = 'packshot'
     endcase
     if slug != blank and approved contains slug
-      echo product.handle | prepend: 'blko-vm-' | append: '--' | append: slug | append: '.webp' | asset_url
+      echo product.handle | prepend: 'blko-vm-' | append: '--' | append: slug | append: '.webp' | file_url
     elsif product.featured_image != blank
       echo product.featured_image | image_url: width: image_width
     elsif fallback != blank
-      echo product.handle | prepend: 'blko-vm-' | append: '--' | append: fallback | append: '.webp' | asset_url
+      echo product.handle | prepend: 'blko-vm-' | append: '--' | append: fallback | append: '.webp' | file_url
     endif
   elsif product.featured_image != blank
     echo product.featured_image | image_url: width: image_width

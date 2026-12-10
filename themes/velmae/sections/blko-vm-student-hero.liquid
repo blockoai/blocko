@@ -49,7 +49,7 @@
           {%- if section.settings.image != blank -%}
             {{ section.settings.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '480, 720, 1000, 1300, 1600', sizes: '(min-width: 990px) 46vw, 100vw', alt: section.settings.image.alt, data-vm-parallax: '' }}
           {%- else -%}
-            <img src="{{ 'blko-vm-_lifestyle--people--getting-ready-side-by-side.webp' | asset_url }}" alt="Two friends at a table trying cheek and lip balm" width="1229" height="1536" loading="eager" fetchpriority="high" data-vm-parallax>
+            <img src="{{ 'blko-vm-_lifestyle--people--getting-ready-side-by-side.webp' | file_url }}" alt="Two friends at a table trying cheek and lip balm" width="1229" height="1536" loading="eager" fetchpriority="high" data-vm-parallax>
           {%- endif -%}
         </figure>
         {%- if section.settings.card_title != blank -%}

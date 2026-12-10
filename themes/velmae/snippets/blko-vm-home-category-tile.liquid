@@ -15,7 +15,7 @@
   <a class="blko-vm-cat-link" href="{{ collection.url }}">
     <span class="blko-vm-cat-media">
       {%- if bundled != blank -%}
-        <img src="{{ bundled | asset_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: {{ pos | default: '50% 50%' }};">
+        <img src="{{ bundled | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: {{ pos | default: '50% 50%' }};">
       {%- elsif photo != blank -%}
         {{ photo | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: '(max-width: 749px) 44vw, 20vw', loading: 'lazy', alt: '' }}
       {%- else -%}

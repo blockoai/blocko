@@ -111,7 +111,7 @@
                 {%- for review in list limit: 8 -%}
                   {%- assign n = forloop.index | append: '' -%}
                   {%- unless demo_shipped contains n -%}{%- continue -%}{%- endunless -%}
-                  {%- assign file = 'blko-vm-ugc-' | append: forloop.index | append: '.webp' | asset_url -%}
+                  {%- assign file = 'blko-vm-ugc-' | append: forloop.index | append: '.webp' | file_url -%}
                   <li data-slot-item><button type="button" class="blko-vm-reviews-photo" data-review-open="{{ forloop.index }}-1" aria-label="Photo from {{ review.name | escape }}"><img data-slot-file="{{ file }}" alt="" width="160" height="200"></button></li>
                 {%- endfor -%}
               </ul>
@@ -216,7 +216,7 @@
                       {%- endfor -%}
                     </ul>
                   {%- elsif demo_photos and demo_shipped contains r_text -%}
-                    {%- assign file = 'blko-vm-ugc-' | append: r | append: '.webp' | asset_url -%}
+                    {%- assign file = 'blko-vm-ugc-' | append: r | append: '.webp' | file_url -%}
                     <blko-vm-demo-slot><template>
                       <ul class="blko-vm-reviews-photos" role="list" data-slot-item>
                         <li><button type="button" class="blko-vm-reviews-photo" data-review-open="{{ r }}-1" aria-label="Open photo from {{ review.name | escape }}"><img data-slot-file="{{ file }}" alt="" width="72" height="90" data-review-photo="{{ r }}-1"></button></li>

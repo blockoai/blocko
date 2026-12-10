@@ -15,7 +15,7 @@
         {% if photo != blank %}
           {{ photo | image_url: width: 1200 | image_tag: widths: '360, 640, 900, 1200', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy' }}
         {% else %}
-          <img src="{{ demo_image | asset_url }}" alt="Tint swatch along the jaw on {{ block.settings.depth | downcase | escape }} skin" width="640" height="800" loading="lazy">
+          <img src="{{ demo_image | file_url }}" alt="Tint swatch along the jaw on {{ block.settings.depth | downcase | escape }} skin" width="640" height="800" loading="lazy">
         {% endif %}
         <figcaption><strong>{{ block.settings.depth | escape }}</strong>{% if block.settings.shade != blank %}<span>{{ block.settings.shade | escape }}</span>{% endif %}</figcaption>
       </figure>

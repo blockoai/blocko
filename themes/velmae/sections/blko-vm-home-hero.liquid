@@ -20,8 +20,8 @@
     <div class="blko-vm-home-hero-media">
       <picture class="blko-vm-home-hero-drift" data-vm-parallax>
         {% if use_demo %}
-          <source media="(max-width: 749px)" srcset="{{ 'blko-vm-_lifestyle--home--campaign-sets-mobile.webp' | asset_url }}">
-          <img class="blko-vm-home-hero-photo" src="{{ 'blko-vm-_lifestyle--home--campaign-sets.webp' | asset_url }}" width="2400" height="1350" alt="{{ section.settings.image_alt | escape }}" fetchpriority="high">
+          <source media="(max-width: 749px)" srcset="{{ 'blko-vm-_lifestyle--home--campaign-sets-mobile.webp' | file_url }}">
+          <img class="blko-vm-home-hero-photo" src="{{ 'blko-vm-_lifestyle--home--campaign-sets.webp' | file_url }}" width="2400" height="1350" alt="{{ section.settings.image_alt | escape }}" fetchpriority="high">
         {% else %}
           {% if section.settings.image_mobile != blank %}<source media="(max-width: 749px)" srcset="{{ mobile | image_url: width: 900 }} 900w, {{ mobile | image_url: width: 1300 }} 1300w" sizes="100vw">{% endif %}
           {{ desktop | image_url: width: 2400 | image_tag: class: 'blko-vm-home-hero-photo', widths: '750, 1100, 1500, 1920, 2400', sizes: '100vw', fetchpriority: 'high', alt: section.settings.image_alt }}

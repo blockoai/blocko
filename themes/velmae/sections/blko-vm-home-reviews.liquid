@@ -45,7 +45,7 @@
       {% if section.settings.image != blank %}
         <figure class="blko-vm-home-reviews-photo" data-vm-reveal="image">{{ section.settings.image | image_url: width: 1400 | image_tag: widths: '480, 720, 1000, 1400', sizes: '(max-width: 749px) 100vw, 42vw', loading: 'lazy', alt: section.settings.image_alt }}</figure>
       {% elsif section.settings.demo %}
-        <figure class="blko-vm-home-reviews-photo" data-vm-reveal="image"><img src="{{ 'blko-vm-_lifestyle--about--natural-light-studio.webp' | asset_url }}" alt="{{ section.settings.image_alt | escape }}" width="1229" height="1536" loading="lazy"></figure>
+        <figure class="blko-vm-home-reviews-photo" data-vm-reveal="image"><img src="{{ 'blko-vm-_lifestyle--about--natural-light-studio.webp' | file_url }}" alt="{{ section.settings.image_alt | escape }}" width="1229" height="1536" loading="lazy"></figure>
       {% endif %}
     </div>
   </section>

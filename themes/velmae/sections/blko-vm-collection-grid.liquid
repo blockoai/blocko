@@ -196,7 +196,7 @@
                         {% if section.settings.finder_image %}
                           <div class="blko-vm-collection-feature-media" data-vm-zoom>{{ section.settings.finder_image | image_url: width: 720 | image_tag: widths: '360,540,720', loading: 'lazy', alt: section.settings.finder_image.alt }}</div>
                         {% elsif section.settings.demo %}
-                          <div class="blko-vm-collection-feature-media" data-vm-zoom><img src="{{ 'blko-vm-_lifestyle--programs--shade-finder.webp' | asset_url }}" width="720" height="900" alt="" loading="lazy"></div>
+                          <div class="blko-vm-collection-feature-media" data-vm-zoom><img src="{{ 'blko-vm-_lifestyle--programs--shade-finder.webp' | file_url }}" width="720" height="900" alt="" loading="lazy"></div>
                         {% endif %}
                         <div>
                           <h2>See your shade in daylight</h2>

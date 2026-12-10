@@ -19,8 +19,8 @@
       endif
     endif
   -%}
-  {% capture before_url %}{% if before != blank %}{{ before | image_url: width: 1400 }}{% elsif section.settings.demo and product.handle == 'soft-cover-concealer' %}{{ 'blko-vm-soft-cover-concealer--arm-swatches.webp' | asset_url }}{% endif %}{% endcapture %}
-  {% capture after_url %}{% if after != blank %}{{ after | image_url: width: 1400 }}{% elsif section.settings.demo and product.handle == 'soft-cover-concealer' %}{{ 'blko-vm-soft-cover-concealer--on-skin.webp' | asset_url }}{% endif %}{% endcapture %}
+  {% capture before_url %}{% if before != blank %}{{ before | image_url: width: 1400 }}{% elsif section.settings.demo and product.handle == 'soft-cover-concealer' %}{{ 'blko-vm-soft-cover-concealer--arm-swatches.webp' | file_url }}{% endif %}{% endcapture %}
+  {% capture after_url %}{% if after != blank %}{{ after | image_url: width: 1400 }}{% elsif section.settings.demo and product.handle == 'soft-cover-concealer' %}{{ 'blko-vm-soft-cover-concealer--on-skin.webp' | file_url }}{% endif %}{% endcapture %}
   {% assign before_url = before_url | strip %}
   {% assign after_url = after_url | strip %}
   {%- liquid
@@ -36,8 +36,8 @@
             render 'blko-vm-demo-file', file: on_file
           endcapture
           if shipped == '11'
-            assign pair_bare = bare_file | asset_url
-            assign pair_on = on_file | asset_url
+            assign pair_bare = bare_file | file_url
+            assign pair_on = on_file | file_url
           endif
       endcase
     endif

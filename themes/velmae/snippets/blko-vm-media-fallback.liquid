@@ -36,7 +36,7 @@
   endif
 -%}
 {%- if image == blank and demo == true -%}
-  <img src="{{ demo_asset | asset_url }}" alt="{{ demo_alt | escape }}" width="{{ demo_width }}" height="{{ demo_height }}" loading="{{ loading }}" fetchpriority="{{ priority }}"{% if parallax %} data-vm-parallax="{{ parallax }}"{% endif %} data-vm-demo-art>
+  <img src="{{ demo_asset | file_url }}" alt="{{ demo_alt | escape }}" width="{{ demo_width }}" height="{{ demo_height }}" loading="{{ loading }}" fetchpriority="{{ priority }}"{% if parallax %} data-vm-parallax="{{ parallax }}"{% endif %} data-vm-demo-art>
 {%- elsif pick != blank -%}
   {%- if parallax -%}
     {{ pick | image_url: width: w | image_tag: loading: loading, fetchpriority: priority, widths: widths, sizes: sizes, alt: pick.alt, data-vm-parallax: parallax }}

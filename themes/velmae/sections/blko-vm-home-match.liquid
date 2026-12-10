@@ -6,7 +6,7 @@
     {% if section.settings.image != blank %}
       {{ section.settings.image | image_url: width: 480 | image_tag: widths: '240, 360, 480', sizes: '160px', loading: 'lazy' }}
     {% elsif section.settings.demo %}
-      <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | asset_url }}" width="320" height="240" alt="Tint swatches on skin" loading="lazy">
+      <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" width="320" height="240" alt="Tint swatches on skin" loading="lazy">
     {% endif %}
     <div>
       <h2 id="Match-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
