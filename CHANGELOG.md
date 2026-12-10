@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10 (03e46f1d1e)
+
+- velmae: Sidekick install rules updated (`themes/velmae/install.md`)
+
 ## 2026-12-10 (91131f7d0f)
 
 - velmae: Sidekick install rules updated (`themes/velmae/install.md`)

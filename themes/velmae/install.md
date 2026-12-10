@@ -100,7 +100,8 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
 - Replace "Velmae" and the shop name with my brand name. Rewrite all visible demo text from my products and
   policies, in my voice, English, no repeated heading, no typed prices (except the step 4 threshold); short headings.
 - Clear every typed `handle`/`product_handle`.
-- Every template, program pages included (hidden or not): no makeup words (shade, tint, concealer, skin tone,
+- Do it without asking: every settings-editable text in every template and section group, program pages included
+  (hidden or not): no makeup words (shade, tint, concealer, skin tone,
   swatch, undertone) unless I sell makeup; rewrite to my niche from my own text. A program I don't run (rewards,
   refill, refer, guarantee, pro, student, partners, events, promotions, recycling): describe it without numbers,
   rates, prices, dates or promises ("Tell us if you'd like ..."), and list it. Never "details to come" filler.
@@ -117,8 +118,8 @@ on the page. No empty picker, no demo handle.
 ## Store objects: menus and pages, one review (step 9)
 
 The merchant approves everything once, in Q1 (step 0): new menus and missing pages only. Nothing new → no Q1. Q1 also announces the
-only clicks: Shopify's "Publish all changes" for this one batch and Publish in Canvas at the end. No other
-question; never stop between objects.
+only click: Shopify's "Publish all changes" for this one batch. Never tell the merchant to click Publish in Canvas:
+it makes the theme live (it is not a draft save; edits are already saved). No other question; never stop between objects.
 
 - Header menu: the live theme's header menu, else `main-menu`. Never edit an existing menu: create `velmae-main` (a
   copy of it plus links to the theme pages).
@@ -137,7 +138,7 @@ question; never stop between objects.
   in Needs my input. No to Q1 → create nothing, list. Never edit an existing page.
   - Core pages, VISIBLE (hidden pages show "page not found" in the theme preview): FAQ, Wishlist, Order tracking,
     Store locator, Legal, Accessibility; Shade finder and Shades ONLY if my products have ≥ 2 shades (a Shade or
-    Colour option). The live theme's menus don't link them, so they are reachable only by URL until publish.
+    Colour option). The live theme's menus don't link them, so they are reachable only by URL while the theme is unpublished.
   - No shades: never create `shade-finder` or `shades` (the theme adds a fixed "Find your shade" link to the
     header, cart and search whenever a `shade-finder` page exists). An existing one → list it in Needs my input.
   - Any other missing page (About, Contact): visible.
@@ -287,8 +288,10 @@ app, turn on no app embed.
 - Preview TARGET_ID at 1440 and 390: all 33 pages. A hidden program page that 404s in preview is "hidden by
   choice" in the QA table, not a failure. A core page that 404s is a failure (not visible, or Publish all changes
   not clicked yet: say which).
-- Use each function once: add to bag (drawer), bundle add, subscribe option, fill the contact form (don't send),
-  tracking form, store list, a search.
+- Interaction QA, required (not just looking): add to bag from a product page (drawer opens, line, qty +/−,
+  remove, shipping bar), cart page, bundle add (all items in the bag), subscription option (shown only with
+  selling plans), contact and tracking forms (fill, don't send), store list, search, wishlist heart, at 1440 and
+  390. Table: function | action | result | pass/fail.
 - Look for: Liquid errors, "Translation missing", placeholders, empty sections, demo strings, off-palette or
   unreadable text, wrong shipping bar, 404 links, broken demo images (Files upload), a messy drawer at 390,
   a packshot cropped in a wide slot (a giant bottle filling the hero or campaign), one line repeated in a section,
@@ -321,7 +324,7 @@ app, turn on no app embed.
 | 9 | menus used and why; menus and pages staged in one Store changes batch; header/footer settings read back; contact email and source |
 | 10 | page, slot, kind (wide/card), image, ratio vs slot, mine or demo (demo → replace with your photo) |
 | 11 | page, template, target, status (created in step 9 visible or hidden, existing: template assigned or listed); product page table |
-| 12 | page × size, issues |
+| 12 | page × size, issues; interaction table (function, action, result, pass/fail); unchecked items named |
 
 ## Checklist (tick each with evidence)
 
