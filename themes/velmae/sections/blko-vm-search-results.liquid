@@ -139,7 +139,7 @@
           <h2 class="blko-vm-h3">Nothing matched “{{ search.terms | escape }}”</h2>
           <p>Check the spelling, try a product name, or use a shorter word.</p>
           <div class="blko-vm-results-empty-actions">
-            {% if finder != blank %}<a class="blko-vm-button" href="{{ finder }}">Find your shade</a>{% endif %}
+            {% if finder != blank and section.settings.finder_label != blank %}<a class="blko-vm-button" href="{{ finder }}">{{ section.settings.finder_label | escape }}</a>{% endif %}
             <a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Browse all products</a>
           </div>
         </div>
@@ -161,7 +161,8 @@
     {"type":"text","id":"popular_title","label":"Popular products heading","default":"Popular right now"},
     {"type":"collection","id":"popular","label":"Popular products collection","info":"Falls back to all products"},
     {"type":"checkbox","id":"demo","label":"Use approved demo imagery","default":false},
-    {"type":"checkbox","id":"reviews_app","label":"Show ratings from your reviews app","info":"Stars appear only on products that have review data.","default":true}
+    {"type":"checkbox","id":"reviews_app","label":"Show ratings from your reviews app","info":"Stars appear only on products that have review data.","default":true},
+    {"type": "text", "id": "finder_label", "label": "No results: finder button label (shown when a finder link or shade-finder page exists)"}
   ],
   "presets":[{"name":"Search 01 - results"}]
 }

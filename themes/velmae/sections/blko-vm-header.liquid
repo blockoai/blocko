@@ -2,7 +2,6 @@
 {{ "blko-vm-header.css" | asset_url | stylesheet_tag }}
 
 {% liquid
-  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
   assign saved = pages['wishlist'].url
   assign logo_light = false
   if section.settings.color_scheme.id == 'espresso' or section.settings.color_scheme.id == 'plum'
@@ -22,7 +21,7 @@
       {% if shop.customer_accounts_enabled %}
         <a class="blko-vm-header-desktop" href="{{ routes.account_url }}" aria-label="Account">{% render 'blko-vm-icon', name: 'account' %}</a>
       {% endif %}
-      {% if saved != blank %}<a class="blko-vm-header-desktop" href="{{ saved }}" aria-label="Saved shades" data-wish-count-label="Saved shades, # items">{% render 'blko-vm-icon', name: 'heart' %}<span class="blko-vm-header-count" data-wish-count aria-hidden="true" hidden></span></a>{% endif %}
+      {% if saved != blank %}<a class="blko-vm-header-desktop" href="{{ saved }}" aria-label="Wishlist" data-wish-count-label="Wishlist, # items">{% render 'blko-vm-icon', name: 'heart' %}<span class="blko-vm-header-count" data-wish-count aria-hidden="true" hidden></span></a>{% endif %}
       <a href="{{ routes.cart_url }}" data-cart-open data-cart-count-label="Bag, # items" aria-label="Bag, {{ cart.item_count }} items"{% if request.page_type == 'cart' %} aria-current="page"{% endif %}>
         {% render 'blko-vm-icon', name: 'bag' %}<span class="blko-vm-header-count" data-cart-count aria-hidden="true">{{ cart.item_count }}</span>
       </a>
@@ -46,7 +45,6 @@
           {% assign link_path = link.url | split: '?' | first %}
           {% assign link_handle = link_path | split: '/' | last %}
           {% if link_handle == 'rewards' and section.settings.rewards_app_link == false %}{% continue %}{% endif %}
-          {% if link_path == finder %}{% continue %}{% endif %}
           <li><a href="{{ link.url }}"{% if link_path contains '/collections/' %} data-vm-menu-trigger="{{ link_handle }}"{% endif %}{% if link.current or request.path == link_path %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
         {% endfor %}
       {% else %}
@@ -82,9 +80,6 @@
           <li><a href="{{ url }}" data-vm-menu-trigger="{{ handle }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label | escape }}</a></li>
         {% endfor %}
       {% endif %}
-      {% if finder != blank %}
-        <li><a href="{{ finder }}"{% if request.path == finder %} aria-current="page"{% endif %}>Find your shade</a></li>
-      {% endif %}
     </ul>
   </nav>
 </header>
@@ -109,12 +104,7 @@
       "type": "link_list",
       "id": "menu",
       "label": "Category row",
-      "info": "Leave empty to use the main menu. Shop all and Find your shade are added automatically."
-    },
-    {
-      "type": "url",
-      "id": "finder_url",
-      "label": "Shade finder link"
+      "info": "Leave empty to use the main menu. Shop all is added automatically; add any other link, such as a finder page, to the menu."
     },
     {
       "type": "checkbox",

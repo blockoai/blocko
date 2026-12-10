@@ -30,7 +30,7 @@
         <ul class="blko-vm-content__chips" data-vm-reveal="stagger">
           {%- if section.settings.tint_link != blank -%}<li><a class="blko-vm-content__chip" href="{{ section.settings.tint_link }}">{{ section.settings.tint_label | escape }}</a></li>{%- endif -%}
           {%- if section.settings.concealer_link != blank -%}<li><a class="blko-vm-content__chip" href="{{ section.settings.concealer_link }}">{{ section.settings.concealer_label | escape }}</a></li>{%- endif -%}
-          {%- if section.settings.finder_link != blank -%}<li><a class="blko-vm-content__chip" href="{{ section.settings.finder_link }}">Find your shade</a></li>{%- endif -%}
+          {%- if section.settings.finder_link != blank -%}<li><a class="blko-vm-content__chip" href="{{ section.settings.finder_link }}">{{ section.settings.finder_label | escape }}</a></li>{%- endif -%}
           <li><a class="blko-vm-content__chip" href="{{ routes.all_products_collection_url }}">Shop everything</a></li>
           <li><a class="blko-vm-content__chip" href="{{ routes.root_url }}">Home page</a></li>
         </ul>
@@ -169,7 +169,8 @@
       "id": "collection",
       "label": "Collection",
       "info": "Leave blank to show products from the whole store. Product blocks take priority."
-    }
+    },
+    {"type": "text", "id": "finder_label", "label": "Finder link label", "default": "Find your match"}
   ],
   "blocks": [
     {

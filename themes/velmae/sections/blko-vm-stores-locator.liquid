@@ -5,8 +5,8 @@
   <div class="blko-vm-container">
     <div class="blko-vm-care-split">
       <header>
-        <h1 class="blko-vm-h1" data-vm-reveal="lines">Find a counter</h1>
-        <p>Try tint and concealer on your skin and compare shades in person.</p>
+        <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
+        <p>{{ section.settings.intro | escape }}</p>
         {% if stores.size > 0 %}
           <a class="blko-vm-button blko-vm-button--outline" href="#vm-counters-{{ section.id }}">Find a location</a>
         {% elsif section.settings.contact_link != blank %}
@@ -19,7 +19,7 @@
     </div>
     <div class="blko-vm-care-band" id="vm-counters-{{ section.id }}">
       {% if stores.size > 0 %}
-        <h2 class="blko-vm-h2" data-vm-reveal="up">Counters and stockists</h2>
+        <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.list_heading | escape }}</h2>
         {% if section.settings.demo_counters %}<p>Example locations shown for this store preview.</p>{% endif %}
         <ul class="blko-vm-care-directory" data-vm-reveal="stagger">
           {% for block in stores %}
@@ -35,16 +35,18 @@
           {% endfor %}
         </ul>
       {% elsif section.blocks.size == 0 %}
-        <h2 class="blko-vm-h2" data-vm-reveal="up">No counters listed</h2>
-        <p>You can still narrow down your options with the online shade finder.</p>
+        <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.empty_heading | escape }}</h2>
+        <p>{{ section.settings.empty_text | escape }}</p>
       {% endif %}
       {% for block in section.blocks %}{% if block.type == '@app' %}{% render block %}{% endif %}{% endfor %}
     </div>
+    {%- if section.settings.tip_heading != blank -%}
     <div class="blko-vm-care-band" data-vm-reveal="up">
-      <h2 class="blko-vm-h2">Before you try a shade</h2>
-      <p>Bring the tint you wear now. Try two shades along your jaw, then check them in daylight.</p>
-      {% if pages['shade-finder'] != blank %}<a class="blko-vm-link" href="{{ pages['shade-finder'].url }}">Compare shades online</a>{% endif %}
+      <h2 class="blko-vm-h2">{{ section.settings.tip_heading | escape }}</h2>
+      <p>{{ section.settings.tip_text | escape }}</p>
+      {% if pages['shade-finder'] != blank and section.settings.tip_link_label != blank %}<a class="blko-vm-link" href="{{ pages['shade-finder'].url }}">{{ section.settings.tip_link_label | escape }}</a>{% endif %}
     </div>
+    {%- endif -%}
   </div>
 </section>
 {% schema %}
@@ -73,7 +75,15 @@
       "id": "demo_counters",
       "label": "Show example directory",
       "default": false
-    }
+    },
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Find a store"},
+    {"type": "text", "id": "intro", "label": "Intro", "default": "See our products in person at a stockist near you."},
+    {"type": "text", "id": "list_heading", "label": "Store list heading", "default": "Stores and stockists"},
+    {"type": "text", "id": "empty_heading", "label": "Heading when no stores are listed", "default": "No stores listed yet"},
+    {"type": "text", "id": "empty_text", "label": "Text when no stores are listed", "default": "Contact us and we'll point you to the nearest one."},
+    {"type": "text", "id": "tip_heading", "label": "Tip heading"},
+    {"type": "text", "id": "tip_text", "label": "Tip text"},
+    {"type": "text", "id": "tip_link_label", "label": "Tip link label (shown when a shade-finder page exists)"}
   ],
   "blocks": [
     {

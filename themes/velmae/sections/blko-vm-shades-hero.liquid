@@ -14,12 +14,12 @@
 <section class="blko-vm-shades-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="VmP6-{{ section.id }}">
   <div class="blko-vm-container blko-vm-shades-scene">
     <div>
-      <h1 id="VmP6-{{ section.id }}" class="blko-vm-display" data-vm-reveal="lines">The shade guide</h1>
-      <p class="blko-vm-lead" data-vm-reveal="up">Chosen on skin, not on a chart. Compare tint and concealer by depth.</p>
+      <h1 id="VmP6-{{ section.id }}" class="blko-vm-display" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
+      <p class="blko-vm-lead" data-vm-reveal="up">{{ section.settings.lead | escape }}</p>
       {% if section.settings.swap != blank %}<p>{{ section.settings.swap | escape }}</p>{% endif %}
-      {% if finder_url != blank %}<a class="blko-vm-button" href="{{ finder_url }}">Find your shade</a>{% endif %}
-      <a class="blko-vm-link" href="#shade-wall">See every shade</a>
-      <p class="blko-vm-shades-hero__jump">Jump to <a class="blko-vm-link" href="#shade-comparison">tint and concealer by depth</a></p>
+      {% if finder_url != blank %}<a class="blko-vm-button" href="{{ finder_url }}">{{ section.settings.finder_label | escape }}</a>{% endif %}
+      <a class="blko-vm-link" href="#shade-wall">{{ section.settings.wall_label | escape }}</a>
+      <p class="blko-vm-shades-hero__jump">Jump to <a class="blko-vm-link" href="#shade-comparison">{{ section.settings.jump_label | escape }}</a></p>
     </div>
     {% if section.settings.image != blank or section.settings.demo or tint.featured_image != blank %}
     <div class="blko-vm-shades-hero__media" data-vm-reveal="image">
@@ -65,7 +65,12 @@
       "id": "demo",
       "label": "Use approved demo imagery",
       "default": false
-    }
+    },
+    {"type": "text", "id": "heading", "label": "Heading", "default": "The guide"},
+    {"type": "text", "id": "lead", "label": "Intro", "default": "Compare the range side by side."},
+    {"type": "text", "id": "finder_label", "label": "Finder button label", "default": "Take the quiz"},
+    {"type": "text", "id": "wall_label", "label": "Range link label", "default": "See the full range"},
+    {"type": "text", "id": "jump_label", "label": "Comparison link label", "default": "the comparison"}
   ],
   "presets": [
     {

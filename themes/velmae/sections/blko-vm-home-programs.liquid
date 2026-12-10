@@ -51,7 +51,7 @@
                 {%- endif -%}
               </span>
               <span class="blko-vm-home-programs-text">
-                <span class="blko-vm-home-programs-name">Find your shade</span>
+                <span class="blko-vm-home-programs-name">{{ section.settings.finder_name | escape }}</span>
                 {%- if section.settings.finder_note != blank %}<span class="blko-vm-home-programs-note">{{ section.settings.finder_note | escape }}</span>{% endif -%}
               </span>
               <span class="blko-vm-home-programs-go" aria-hidden="true">{{ arrow }}</span>
@@ -198,7 +198,8 @@
       "label": "Sample kit card color scheme",
       "default": "espresso",
       "info": "Not shown in the current layout; kept so saved settings stay valid."
-    }
+    },
+    {"type": "text", "id": "finder_name", "label": "Finder card title", "default": "Find your match"}
   ],
   "presets": [
     {

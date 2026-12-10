@@ -150,7 +150,7 @@
               <p>Nothing matches every filter you picked. Remove one, or start again.</p>
               <div class="blko-vm-collection-empty-actions">
                 <a class="blko-vm-button" href="{{ shelf.url | default: routes.all_products_collection_url }}">Reset filters</a>
-                {% if section.settings.finder_url != blank %}<a class="blko-vm-link" href="{{ section.settings.finder_url }}">Find your shade instead</a>{% endif %}
+                {% if section.settings.finder_url != blank %}<a class="blko-vm-link" href="{{ section.settings.finder_url }}">{{ section.settings.finder_empty_label | escape }}</a>{% endif %}
               </div>
             {% else %}
               <p>This collection is empty right now.</p>
@@ -199,8 +199,8 @@
                           <div class="blko-vm-collection-feature-media" data-vm-zoom><img src="{{ 'blko-vm-_lifestyle--programs--shade-finder.webp' | file_url }}" width="720" height="900" alt="" loading="lazy"></div>
                         {% endif %}
                         <div>
-                          <h2>See your shade in daylight</h2>
-                          <a class="blko-vm-button blko-vm-button--outline" href="{{ section.settings.finder_url }}">Open the shade guide</a>
+                          <h2>{{ section.settings.finder_heading | escape }}</h2>
+                          <a class="blko-vm-button blko-vm-button--outline" href="{{ section.settings.finder_url }}">{{ section.settings.finder_button | escape }}</a>
                         </div>
                       </li>
                     {% endif %}
@@ -301,7 +301,10 @@
     {"type":"text","id":"rail_title","label":"Heading","info":"Leave blank to use the collection name."},
     {"type":"header","content":"Text at the end of the page"},
     {"type":"text","id":"seo_title","label":"Heading"},
-    {"type":"richtext","id":"seo_text","label":"Text","info":"Long text is shortened with a Read more link."}
+    {"type":"richtext","id":"seo_text","label":"Text","info":"Long text is shortened with a Read more link."},
+    {"type": "text", "id": "finder_empty_label", "label": "Finder link label (no results)", "default": "Try the finder"},
+    {"type": "text", "id": "finder_heading", "label": "Finder card heading", "default": "Not sure where to start?"},
+    {"type": "text", "id": "finder_button", "label": "Finder card button", "default": "Open the guide"}
   ],
   "blocks":[
     {

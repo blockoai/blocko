@@ -35,7 +35,7 @@
     {% if cart.item_count == 0 %}
       <div class="blko-vm-bag-empty">
         <p>Your bag is empty.</p>
-        {% if finder != blank %}{% render 'blko-vm-button', label: 'Find your shade', url: finder %}{% endif %}
+        {% if finder != blank and section.settings.empty_finder_label != blank %}{% render 'blko-vm-button', label: section.settings.empty_finder_label, url: finder %}{% endif %}
         {% if section.settings.bestsellers != blank %}
           {% render 'blko-vm-button', label: 'Browse bestsellers', url: bestsellers, outline: true %}
         {% else %}
@@ -73,7 +73,7 @@
               {% for item in cart.items %}
                 {% assign line_number = forloop.index %}
                 {% assign shade_option = item.product.options_with_values.first %}
-                {% assign option_name = shade_option.name | downcase %}
+                {% assign option_name = shade_option.name | downcase %}{% assign option_label = shade_option.name | downcase | escape %}
                 {% assign is_gift = false %}
                 {% if item.properties._blko_vm_sample == '1' %}{% assign is_gift = true %}{% endif %}
                 <li class="blko-vm-bag-line" data-bag-line data-key="{{ item.key | escape }}" data-index="{{ line_number }}" data-variant="{{ item.variant_id }}" data-selling-plan="{{ item.selling_plan_allocation.selling_plan.id }}">
@@ -114,8 +114,8 @@
                       {{ item.variant.option1 | escape }}</p>
                       {% unless is_gift %}
                         <details class="blko-vm-bag-shade-edit">
-                          <summary>Change shade</summary>
-                          <label for="BagShade-{{ section.id }}-{{ line_number }}" class="blko-vm-visually-hidden">New shade for {{ item.product.title | escape }}</label>
+                          <summary>Change {{ option_label }}</summary>
+                          <label for="BagShade-{{ section.id }}-{{ line_number }}" class="blko-vm-visually-hidden">New {{ option_label }} for {{ item.product.title | escape }}</label>
                           <select id="BagShade-{{ section.id }}-{{ line_number }}" data-bag-shade>
                             {% for variant in item.product.variants %}
                               {% if variant.option2 == item.variant.option2 and variant.option3 == item.variant.option3 %}
@@ -123,9 +123,9 @@
                               {% endif %}
                             {% endfor %}
                           </select>
-                          <button class="blko-vm-button blko-vm-button--outline" type="button" data-bag-swap>Save shade</button>
+                          <button class="blko-vm-button blko-vm-button--outline" type="button" data-bag-swap>Save {{ option_label }}</button>
                         </details>
-                        <a class="blko-vm-bag-shade-fallback" href="{{ item.url }}">View shades</a>
+                        <a class="blko-vm-bag-shade-fallback" href="{{ item.url }}">View options</a>
                       {% endunless %}
                     {% elsif item.product.has_only_default_variant == false %}
                       <p>{{ item.variant.title | escape }}</p>
@@ -169,7 +169,7 @@
           </form>
           {% assign pairing = section.settings.pairing.first %}
           {% if pairing.available and pairing.requires_selling_plan != true %}
-            <aside class="blko-vm-bag-pairing" aria-label="Add in your shade">
+            <aside class="blko-vm-bag-pairing" aria-label="Add to your bag">
               {% if pairing.featured_image and gift_line.product.id != pairing.id or pairing.featured_image and gift_line == nil %}{{ pairing.featured_image | image_url: width: 240 | image_tag: widths: '104,160,240', sizes: '84px', loading: 'lazy', alt: '' }}{% endif %}
               <div>
                 <h3>{{ pairing.title | escape }}</h3>
@@ -180,7 +180,7 @@
                     <input type="hidden" name="id" value="{{ pairing.selected_or_first_available_variant.id }}">
                   {% else %}
                     <fieldset class="blko-vm-bag-ranges">
-                      <legend class="blko-vm-visually-hidden">Sample shade range</legend>
+                      <legend class="blko-vm-visually-hidden">{{ pairing.options.first | escape }}</legend>
                       {% assign range_count = 0 %}
                       {% for variant in pairing.variants %}
                         {% if variant.available %}
@@ -215,9 +215,9 @@
                         {% if product.has_only_default_variant %}
                           <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
                         {% else %}
-                          <label class="blko-vm-visually-hidden" for="BagRec-{{ section.id }}-{{ forloop.index }}">Shade for {{ product.title | escape }}</label>
+                          <label class="blko-vm-visually-hidden" for="BagRec-{{ section.id }}-{{ forloop.index }}">{{ product.options.first | escape }} for {{ product.title | escape }}</label>
                           <select required name="id" id="BagRec-{{ section.id }}-{{ forloop.index }}">
-                            <option value="">Choose shade</option>
+                            <option value="">Choose {{ product.options.first | downcase | escape }}</option>
                             {% for variant in product.variants %}
                               {% if variant.available %}<option value="{{ variant.id }}">{{ variant.title | escape }}</option>{% endif %}
                             {% endfor %}
@@ -331,7 +331,8 @@
       "type": "text",
       "id": "swap_note",
       "label": "Shade swap terms near checkout"
-    }
+    },
+    {"type": "text", "id": "empty_finder_label", "label": "Empty bag: finder button label (shown when a shade-finder page exists)"}
   ],
   "blocks": [
     {

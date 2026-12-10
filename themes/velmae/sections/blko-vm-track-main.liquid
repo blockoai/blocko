@@ -253,7 +253,7 @@
     <div data-track-view="guest"{% if mode == 'preview' %} hidden{% endif %}>
       <div class="blko-vm-p7-tracking" data-vm-reveal="stagger">
         {%- assign sign_in_label = 'Sign in' -%}
-        <div><h2 class="blko-vm-h3">Track from your account</h2><p>See your order status and find the exact shade you bought.</p>
+        <div><h2 class="blko-vm-h3">Track from your account</h2><p>{{ section.settings.account_text | escape }}</p>
         <div class="blko-vm-p7-tracking__action"><a class="blko-vm-button" href="{{ routes.account_login_url }}"{% if mode == 'preview' %} data-track-switch="account"{% endif %}>{{ sign_in_label | escape }}</a></div></div>
         <div><h2 class="blko-vm-h3">Track from your email</h2><p>If you checked out as a guest, open the tracking link in your shipping confirmation email.</p></div>
       </div>
@@ -293,7 +293,8 @@ document.addEventListener('click', (event) => {
       "id": "color_scheme",
       "label": "Color scheme",
       "default": "porcelain"
-    }
+    },
+    {"type": "text", "id": "account_text", "label": "Account tracking text", "default": "See your order status and everything you ordered."}
   ],
   "blocks": [
     {

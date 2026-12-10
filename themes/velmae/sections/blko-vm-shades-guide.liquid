@@ -22,7 +22,7 @@
       {% if tint != blank and tint.options.first == 'Shade' %}
         <div class="blko-vm-shades-wall__head" data-vm-reveal="up">
           <h2 class="blko-vm-h2">Every {{ tint.title | downcase | escape }} shade</h2>
-          <p>Named by depth, then undertone. Open a shade to see it on skin.</p>
+          <p>{{ section.settings.wall_text | escape }}</p>
         </div>
         <fieldset class="blko-vm-shades-filter">
           <legend class="blko-vm-visually-hidden">Filter shades by depth</legend>
@@ -61,13 +61,13 @@
           {% endfor %}
         </ul>
       {% else %}
-        <h2 class="blko-vm-h2" data-vm-reveal="up">Browse complexion</h2>
-        <p>Explore the store for available shades.</p>
+        <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.empty_heading | escape }}</h2>
+        <p>{{ section.settings.empty_text | escape }}</p>
         <a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Shop available products</a>
       {% endif %}
     </div>
     {% if tint != blank or concealer != blank %}
-    <h2 class="blko-vm-h2" data-vm-reveal="up">Choose your formula</h2>
+    <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.formula_heading | escape }}</h2>
     <div class="blko-vm-shades-formulas" data-vm-reveal="stagger">
       {% for formula in (1..2) %}
         {% if formula == 1 %}{% assign matched_product = tint %}{% else %}{% assign matched_product = concealer %}{% endif %}
@@ -87,10 +87,10 @@
     {% endif %}
 
     <div id="shade-comparison" class="blko-vm-shades-comparison">
-      <h2 class="blko-vm-h2" data-vm-reveal="up">Tint and concealer, depth by depth</h2>
-      <p class="blko-vm-shades-lede">Same depth group, two formulas. Start here if you already wear one of them.</p>
+      <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.compare_heading | escape }}</h2>
+      <p class="blko-vm-shades-lede">{{ section.settings.compare_text | escape }}</p>
       {% if tint == blank and concealer == blank %}
-        <p>Shade options will appear here when they’re available.</p>
+        <p>Options will appear here when they’re available.</p>
       {% else %}
         {% assign depths = 'light,medium,deep' | split: ',' %}
         <div class="blko-vm-shades-depths" data-vm-reveal="stagger">
@@ -148,10 +148,10 @@
     {% endfor %}
     {% if valid_conversions %}
       <details class="blko-vm-shades-converter">
-        <summary>Match my current shade</summary>
+        <summary>{{ section.settings.match_label | escape }}</summary>
         <table>
-          <caption>Compare your current shade with our closest option.</caption>
-          <thead><tr><th scope="col">Your current shade</th><th scope="col">Try this shade</th></tr></thead>
+          <caption>Compare what you use now with our closest option.</caption>
+          <thead><tr><th scope="col">What you use now</th><th scope="col">Try this one</th></tr></thead>
           <tbody>
             {% for block in conversions %}
               {% if block.settings.current != blank and block.settings.match != blank %}
@@ -189,7 +189,7 @@
     {% assign questions = section.blocks | where: 'type', 'faq' %}
     {% if questions.size > 0 %}
       <div class="blko-vm-p6-faq">
-      <h2 class="blko-vm-h2" data-vm-reveal="up">Shade questions</h2>
+      <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.faq_heading | escape }}</h2>
       <div data-vm-reveal="stagger">
         {% for block in section.blocks %}
           {% if block.type == 'faq' and block.settings.question != blank and block.settings.answer != blank %}
@@ -240,7 +240,15 @@
       "type": "image_picker",
       "id": "concealer_skin_image",
       "label": "Concealer on skin"
-    }
+    },
+    {"type": "text", "id": "wall_text", "label": "Range intro", "default": "Open an option to see it up close."},
+    {"type": "text", "id": "empty_heading", "label": "Heading when the range is empty", "default": "Browse the range"},
+    {"type": "text", "id": "empty_text", "label": "Text when the range is empty", "default": "Explore the store for available options."},
+    {"type": "text", "id": "formula_heading", "label": "Product heading", "default": "Choose your product"},
+    {"type": "text", "id": "compare_heading", "label": "Comparison heading", "default": "Side by side"},
+    {"type": "text", "id": "compare_text", "label": "Comparison intro", "default": "Same group, two products. Start here if you already use one of them."},
+    {"type": "text", "id": "match_label", "label": "Match table label", "default": "Match what I use now"},
+    {"type": "text", "id": "faq_heading", "label": "Questions heading", "default": "Questions"}
   ],
   "presets": [
     {

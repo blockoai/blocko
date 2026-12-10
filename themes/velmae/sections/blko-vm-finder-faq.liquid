@@ -25,7 +25,7 @@
       </div>
     {% endif %}
     <div class="blko-vm-finder-test" data-vm-reveal="up">
-      <h2 class="blko-vm-h2">Try it in daylight</h2>
+      <h2 class="blko-vm-h2">{{ section.settings.test_heading | escape }}</h2>
       <ol data-vm-reveal="stagger">
         <li><strong>Start at your jaw.</strong> Place a small stripe of each shade where your face meets your neck.</li>
         <li><strong>Blend the edges.</strong> Leave a little colour in the middle so you can compare undertones.</li>
@@ -63,7 +63,8 @@
       "type": "product",
       "id": "sample",
       "label": "Sample kit"
-    }
+    },
+    {"type": "text", "id": "test_heading", "label": "Steps heading", "default": "How to try it"}
   ],
   "presets": [
     {

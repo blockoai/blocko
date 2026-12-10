@@ -45,11 +45,11 @@
       endfor
     -%}
     <header class="blko-vm-finder-header">
-      <h1 id="VmP6-{{ section.id }}" class="blko-vm-visually-hidden">Find your shade</h1>
+      <h1 id="VmP6-{{ section.id }}" class="blko-vm-visually-hidden">{{ section.settings.heading | escape }}</h1>
     </header>
     <div data-finder-fallback class="blko-vm-finder-fallback">
-      <p>Compare shades by depth in the shade guide, or try a sample at home.</p>
-      <a class="blko-vm-button" href="{{ hub_url }}#shade-wall">Browse the shade guide</a>
+      <p>{{ section.settings.intro | escape }}</p>
+      <a class="blko-vm-button" href="{{ hub_url }}#shade-wall">{{ section.settings.guide_label | escape }}</a>
       {% if sample != blank %}<a class="blko-vm-link" href="{{ sample.url }}">Or try {{ sample.title | downcase | escape }}</a>{% endif %}
     </div>
     <div class="blko-vm-finder-workbench" data-finder-quiz hidden>
@@ -60,7 +60,7 @@
       <div class="blko-vm-finder-meter" aria-hidden="true"><span></span></div>
       <fieldset data-finder-panel="depth">
         <legend tabindex="-1" class="blko-vm-h2">Which is closest to your skin?</legend>
-        <p class="blko-vm-finder-instruction">Compare the photos with your jaw in daylight.</p>
+        <p class="blko-vm-finder-instruction">{{ section.settings.first_hint | escape }}</p>
         <div class="blko-vm-finder-portraits" data-vm-reveal="stagger">
           {% assign depths = 'light,medium,deep' | split: ',' %}
           {% assign labels = 'Fair,Light,Golden light,Light medium,Medium,Rich medium,Tan,Deep,Very deep' | split: ',' %}
@@ -128,7 +128,7 @@
       </fieldset>
       <div data-finder-result hidden>
         <h2 class="blko-vm-h2" tabindex="-1">Your shade shortlist</h2>
-        <p>Swipe a stripe of each along your jaw in daylight. Keep the one that disappears.</p>
+        <p>{{ section.settings.result_hint | escape }}</p>
         <div class="blko-vm-finder-results{% if sample != blank %} blko-vm-finder-results--with-kit{% endif %}">
           {% for index in (1..2) %}
             <article data-finder-card hidden>
@@ -304,7 +304,12 @@
       "type": "image_picker",
       "id": "depth_photo_9",
       "label": "Depth tile 9"
-    }
+    },
+    {"type": "text", "id": "heading", "label": "Heading (screen readers)", "default": "Find your match"},
+    {"type": "text", "id": "intro", "label": "Intro", "default": "Compare options in the guide, or try a sample at home."},
+    {"type": "text", "id": "guide_label", "label": "Guide button label", "default": "Browse the guide"},
+    {"type": "text", "id": "first_hint", "label": "First question hint", "default": "Pick the photo closest to you."},
+    {"type": "text", "id": "result_hint", "label": "Result hint", "default": "Try each one and keep the one you like best."}
   ],
   "presets": [
     {
