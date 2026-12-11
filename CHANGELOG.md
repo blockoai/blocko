@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 (8b01644559)
+
+- seed/: sample products by industry (bath-body, beauty, fashion); the README lists the themes that use each file
+- plugin: new skill blocko-seed-store (add or remove sample products on a new store with 0 products)
+
 ## 2026-12-11 (9355164143)
 
 - velmae: theme updated (276 files, 26 changed or removed); Sidekick install rules updated (`themes/velmae/install.md`)

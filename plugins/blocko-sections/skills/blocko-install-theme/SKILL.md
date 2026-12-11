@@ -16,6 +16,7 @@ Uploads `themes/<theme>/` to a store as an UNPUBLISHED theme, so nothing live ch
 5. Push: `shopify theme push --path themes/<theme> --store <store>.myshopify.com --unpublished --theme "Blocko <theme>"`. Reason: `--unpublished` creates a new theme and never replaces the live one.
 6. Print the preview URL and the Theme Editor URL from the CLI output.
 7. Verify: open the preview, check home, a collection, a product, cart, and a customer page; confirm fonts load and the header/footer groups render; try keyboard navigation on the menu.
+   Empty store: if the store has 0 products and its password page is on, offer `blocko-seed-store` first (sample products for the store's industry, tagged `blocko-demo`, removed in one step). An open store keeps the theme's placeholders.
 8. Tell the user publishing is a separate, deliberate step in Online Store > Themes.
 
 ## Output format

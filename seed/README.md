@@ -1,52 +1,169 @@
-# Blocko sample products
+# Blocko sample data
 
-Sample catalogues for a new Shopify store with no products yet, so the merchant can preview every page of a Blocko
-theme. The install prompt links this guide and names the data file.
+Sample catalogues and store structure (pages, menus, blog) so the merchant can preview every page of a theme. Two
+modes: **full seed** for a new store with no products, **structure only** for a store that has products but lacks
+the pages, menus or blog the theme needs.
+Pick the file by the store's industry, not by theme. Claude Code plugin users: the `blocko-seed-store` skill runs
+these steps.
 
-| Industry | Data | Theme |
+<!-- seed-table: written by tools/seed-export.ts -->
+| Industry | Data | Themes that use it |
 |---|---|---|
+| Bath and body | https://raw.githubusercontent.com/blockoai/blocko/main/seed/bath-body.json | Lather, Balm |
 | Beauty (makeup with shades) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json | Velmae |
-| Bath and body | https://raw.githubusercontent.com/blockoai/blocko/main/seed/bath-body.json | Lather |
+| Fashion (apparel with sizes and colours) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/fashion.json | Linen |
+<!-- /seed-table -->
 
-## When
+No file fits the store: ask the merchant which of these is closest, or add nothing.
 
-- Only when the store has 0 products AND the storefront shows a password page (not launched yet).
-- Only after the merchant said yes to the one question in the install prompt.
-- Store already open with 0 products: create nothing. The theme shows placeholders; say so.
+## When: the three store states
+
+Read these facts first (read only): `productsCount`; password page on (the storefront redirects to `/password`) or
+off; which of the file's `pages`, `menus`, `blog` and `collections` handles already exist; the store's own collections.
+
+| State | Facts | What to do |
+|---|---|---|
+| A. Full | has products, and has the pages and menus the theme needs; or the store is open (no password page) | Seed nothing. Use the store's data. List missing pages, menus or blog under "Needs my input". |
+| B. New | 0 products, password page on | Ask once (B question). Yes: **full seed**. No: create nothing, the theme shows placeholders. |
+| C. Partial | has products, password page on, some of the file's pages, menus or blog missing | Ask once (C question). Yes: **structure only**, missing items only. No: list them under "Needs my input". |
+
+- An open store (no password page) is always A, whatever is missing: never create anything on a live store.
+- 0 products with the store open: A; create nothing, the theme shows placeholders.
+- B question: "Your store has no products yet. Add sample products, pages, menus and a blog for <industry> so you
+  can preview every page? They're tagged blocko-demo or demo- and can be removed in one step."
+- C question: "Add the missing pages, menus and blog for the theme? Tagged demo-, removable in one step."
+- Never add sample products to a store that has products. Never write prices except on sample products (B).
+- Ask at most once per state and write nothing without a yes.
+
+## Modes
+
+- **Full seed (B):** steps 1 to 11 below.
+- **Structure only (C):** steps 1, 2 (article metafield definitions only), 3 (article images only), 7, 8, 9, 10
+  and 11 (checks and report for what this mode made); no products, collections, swatches or prices. Create only the items that are missing. Then:
+  - Menu links to a `collection:<handle>` the file would create point at the merchant's own collection with the
+    closest title or the same tag instead; `product:<handle>` at the merchant's own product of the same type. No
+    match: drop the link; drop a group left empty. `collection:all`, `page:`, `blog:` and `search` stay.
+  - Articles: `custom.related_products` = up to 3 of the merchant's own products that fit the article (same type or
+    tag), else leave it empty. Article images: as in step 3.
+  - Pages, blog and menus are created exactly as in full seed (same handles, templates and `demo-` rules).
+  - Removal is the same one step; it never touches the merchant's products or collections.
 
 ## Rules
 
-- Tag every product `blocko-demo`. Every collection handle starts with `demo-`.
-- Create only products, their variants, images, metafields and the collections below.
-- Never create orders, draft orders, customers, reviews, discounts, selling plans, pages, menus or gift cards.
-  Never change payment, shipping or tax settings. Never send an email or notification.
+- Tag every product and article `blocko-demo`. Handles start with `demo-`, except the ones a theme reads by name;
+  those are listed under `cleanup` in the file, so removal still finds them.
+- Create only what the file lists: products, their variants, media, files for image metafields, metafield
+  definitions and values, collections, and (when listed) `pages`, `menus` and one `blog` with its articles.
+- Never overwrite anything the merchant made: a page, menu or blog whose handle already exists is skipped (menus
+  `main-menu` and `footer`: see step 9). Report what you skipped.
+- Never create orders, draft orders, customers, reviews, ratings, discounts, selling plans or gift cards.
+  Metaobjects: only the colour entries for swatches (step 5), plus any the file lists under `metaobjects`; none today. Never change payment, shipping, tax or store settings. Never send an email or notification.
 - These titles, prices and texts are sample data, not invented claims, and the install prompt's demo-string checks do
-  not apply to them. Still never add ratings or reviews.
+  not apply to them. Still never add ratings or reviews: they belong to the merchant's review app.
+- Never print access tokens or passwords.
+
+## Prices and currency
+
+Prices in the files are in `currency` (USD). Read the store's `shop.currencyCode` and convert every price and
+compare-at price before you create anything:
+
+| Store currency | Rate from USD | Round to |
+|---|---|---|
+| USD | 1 | whole dollar |
+| EUR | 0.9 | whole euro |
+| GBP | 0.8 | whole pound |
+| CAD | 1.4 | whole dollar |
+| AUD | 1.5 | whole dollar |
+| JPY | 150 | 100 yen |
+| INR | 85 | 10 rupees |
+| VND | 25000 | 1,000 dong |
+| Other | your own current rate | a clean local price |
+
+Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above the price after rounding.
 
 ## Steps
 
-1. **Check.** Count products (Admin `productsCount`) = 0 and the password page is on. Otherwise stop.
-2. **Metafield definitions** (product or variant, as listed under Metafields): create the missing ones, type
-   `single_line_text_field` or `multi_line_text_field` as listed. Skip any that exist.
-3. **Products.** For each product: title, description, product type, vendor `Blocko sample`, tags (`blocko-demo` plus
-   the listed tags), options and variants, price and compare-at price per variant, product metafields.
-   - Inventory: track quantity, 20 per variant; the variant marked sold out gets 0 and "continue selling when out of
-     stock" off.
-   - Images: add each URL as product media (`originalSource` = the URL), alt text = the title. A variant with its own
-     image URL uses that image.
-   - Shade swatches: set each Shade option value's swatch colour to the listed hex; if you cannot, write the hex to
-     the variant metafield `custom.shade_hex`.
+1. **Check.** Work out the state (table above) and stop unless it is B (full seed) or C (structure only) and the
+   merchant said yes. Read `shop.name` and `shop.currencyCode`. List existing pages, menus, blogs and collections
+   whose handles the file uses: those are skipped, and removal never deletes them.
+2. **Metafield definitions** (product, variant or article, as listed under `metafields`): create the missing ones with the
+   listed type. `file_reference` ones hold an image; set their validation to images only. Skip any that exist.
+3. **Images.** When `images_ready` is `false`, the image files are not online yet: skip images and image metafields,
+   create everything else, and say in the report that the sample images come later. Otherwise:
+   - Product media: add each URL in `images` and each variant `image` once per product (`originalSource` = the
+     URL, alt text = the title, plus the shade for a variant image). Never add the same URL twice.
+   - Variant image: give the variant the identical file entry (same `originalSource`) so Shopify reuses the media,
+     or link it afterwards with `productVariantsBulkUpdate` (`mediaId`). Never upload it again.
+   - Image metafields (`file_reference`): create a file from the URL (`fileCreate`, content type IMAGE, filename
+     `blocko-demo-<image file name>`), wait until it is READY, then write the file's `MediaImage` id as the value.
+4. **Products.** Handle = the title in lower case with hyphens (`Sheer skin tint` → `sheer-skin-tint`); other entries
+   name products by that handle. For each product: title, description, product type, vendor = the store's `shop.name`, tags
+   (`blocko-demo` plus the listed tags), options and variants, converted price and compare-at price per variant,
+   product and variant metafields.
+   - Variants come in one of two shapes:
+     - `option` + `variants`: one option; each entry is one variant with its option value, and its own `price`,
+       `image`, `hex`, `metafields` or `sold_out` when listed.
+     - `options` (two names, e.g. Size and Colour): one variant for every combination, titled `<first> / <second>`
+       (e.g. `M / Sand`), all at the product price. `sold_out` lists the variants that are sold out.
+       `variant_images` gives the image for every variant with that second-option value.
+     - Neither: one default variant.
+   - Inventory: track quantity, 20 per variant; a sold-out variant gets 0 and "continue selling when out of stock"
+     off.
+   - Description: the listed text as a paragraph, then "How to use" with `custom.how_to_use` when listed.
    - Status Active, published to the Online Store sales channel.
-4. **Collections.** Smart collections, rule "product tag is equal to" the listed tag, with the listed title and
+5. **Swatches.** The Admin API has no field for a swatch colour: a swatch comes from linking the option to the
+   standard colour metafield, one colour entry per value. So, for each option with colours (`hex` on a variant,
+   `swatches` for a second option):
+   - Enable the standard colour definitions once: `standardMetaobjectDefinitionEnable` (type
+     `shopify--color-pattern`) and `standardMetafieldDefinitionEnable` (product `shopify.color-pattern`).
+   - Read the colour entry's fields from that definition, then `metaobjectCreate` one entry per value
+     (handle `blocko-demo-<value in lower case with hyphens>`, name = value, colour field = the hex). Reuse an entry
+     with that handle when it exists.
+   - Create the option linked to that metafield (`productOptionsCreate` with `linkedMetafield`, each value with
+     `linkedMetafieldValue` = the entry id), or link it on the existing option.
+   - Check: query `options { optionValues { name swatch { color } } }`; every value must have the listed colour.
+     If not, write the hex to the variant metafield listed with "only if option swatches cannot be set" (when the
+     file lists one) and say in the report which products show text instead of dots.
+6. **Collections.** Smart collections, rule "product tag is equal to" the listed tag, with the listed title and
    handle; publish to the Online Store.
-5. **Report.** List what you created: products (title, handle, variants, sold-out variant), collections (title,
-   handle). Then print the removal steps below.
+7. **Pages** (`pages`): `pageCreate` with title, handle, body (as a paragraph), `templateSuffix` = `template`
+   (only if the installed theme has `templates/page.<template>.json`, else leave it empty) and published.
+8. **Blog** (`blog`): `blogCreate` with title and handle, then `articleCreate` per article: title, handle, body
+   (blank line = new paragraph), tags + `blocko-demo`, author = the shop name, image from `image` (skip while
+   `images_ready` is `false`), published, metafields (`custom.related_products` = the listed product handles turned
+   into product ids; image metafields as in step 3).
+9. **Menus** (`menus`). Links: `collection:all` = catalog, `collection:<handle>`, `page:<handle>`, `blog:<handle>`,
+   `search`; nested `items` become sub-links (the theme shows them as groups).
+   - `main-menu` and `footer` exist in every store. Replace their links (`menuUpdate`) only while they still hold
+     Shopify's own default links (main menu: Home, Catalog; footer: Search, plus policy links). Otherwise leave them,
+     create `demo-main-menu` / `demo-footer` instead and tell the merchant to pick those in the theme editor (header and
+     footer menu settings).
+   - Every other menu: `menuCreate` with the listed handle, unless that handle exists.
+10. **Verify.** Every created product is ACTIVE and published on the Online Store; every `demo-` collection has
+   `productsCount` > 0; no product has the same media twice; prices are in the store currency; every page and article
+   is published; every menu link opens a page that exists. Fix what fails.
+11. **Report.** List what you created: products (title, handle, variants, sold-out variants, price in store
+   currency), collections (title, handle, product count), pages (handle, template), blog and articles, menus (created,
+   replaced or skipped), swatches set or not, images added or waiting. Then print the removal steps below.
 
 ## Remove all sample data
 
-1. Products: filter by tag `blocko-demo`, select all, Delete products.
-2. Collections: delete every collection whose handle starts with `demo-`.
-3. Optional: delete the metafield definitions this run created if no other product uses them.
+Removal is one step but always shows the list first and waits for a yes. It deletes exactly:
 
-Agents with Admin API: `productDelete` for every product with tag `blocko-demo`, then `collectionDelete` for every
-collection whose handle starts with `demo-`.
+1. Products with tag `blocko-demo`.
+2. Collections, pages, menus and blogs whose handle starts with `demo-` (deleting the blog deletes its articles),
+   plus the handles listed under `cleanup` in the file (`collections`, `pages`, `menus`, `blogs`), only if they still
+   match the file (same title, and for a page the same body, for a menu the same links). A changed or different one
+   may be the merchant's: list it as "kept" and never delete it.
+3. Menus under `cleanup.menus_reset_to_default` (`main-menu`, `footer`): only if the seed replaced their links; put
+   back Shopify's default links (main menu: Home → `/`, Catalog → `/collections/all`; footer: Search → `/search`).
+4. Files whose name starts with `cleanup.files_prefix` (`blocko-demo-`), and colour entries (`shopify--color-pattern`)
+   whose handle starts with it.
+5. Optional: the metafield definitions this run created, if nothing else uses them.
+
+Merchants without an agent: Products → filter tag `blocko-demo` → select all → Delete; then delete the same
+collections, pages, menus and blog by hand (Online Store → Pages, Navigation, Blog posts; Content → Files, Content → Metaobjects → Color).
+
+Agents with Admin API: list everything above with ids, ask "Delete these?", then `productDelete`, `collectionDelete`,
+`pageDelete`, `menuDelete` (or `menuUpdate` back to the defaults), `blogDelete`, `fileDelete`, `metaobjectDelete`
+(colour entries only). Nothing else.

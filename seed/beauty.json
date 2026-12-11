@@ -1,10 +1,10 @@
 {
  "_note": "Blocko sample catalogue: beauty (makeup with shades). Read https://raw.githubusercontent.com/blockoai/blocko/main/seed/README.md first. Sample data only: tag blocko-demo, remove before launch.",
  "industry": "beauty",
- "theme": "velmae",
- "vendor": "Blocko sample",
+ "currency": "USD",
  "tag": "blocko-demo",
  "guide": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/README.md",
+ "images_ready": true,
  "metafields": [
   {
    "key": "custom.tagline",
@@ -27,10 +27,140 @@
    "type": "multi_line_text_field"
   },
   {
-   "key": "custom.shade_hex",
+   "key": "custom.how_to_use",
+   "owner": "product",
+   "type": "multi_line_text_field"
+  },
+  {
+   "key": "custom.merchandising_label",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.browse_badge",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.texture",
+   "owner": "product",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.on_skin",
+   "owner": "product",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.arm_swatches",
+   "owner": "product",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.on_skin",
    "owner": "variant",
-   "type": "single_line_text_field",
-   "note": "only if option swatches cannot be set"
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.arm_swatches",
+   "owner": "variant",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.listing_image",
+   "owner": "article",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.related_products",
+   "owner": "article",
+   "type": "list.product_reference",
+   "note": "product handles in this file"
+  },
+  {
+   "key": "custom.short_description",
+   "owner": "product",
+   "type": "multi_line_text_field",
+   "note": "replaces the description in the buy box"
+  },
+  {
+   "key": "custom.claims",
+   "owner": "product",
+   "type": "list.single_line_text_field",
+   "note": "up to 4 short claims"
+  },
+  {
+   "key": "custom.results",
+   "owner": "product",
+   "type": "json",
+   "note": "{\"source\": text, \"items\": [{\"value\": text, \"text\": text}]}"
+  },
+  {
+   "key": "custom.faq",
+   "owner": "product",
+   "type": "json",
+   "note": "[{\"question\": text, \"answer\": text}]"
+  },
+  {
+   "key": "custom.undertone",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.packaging",
+   "owner": "product",
+   "type": "multi_line_text_field"
+  },
+  {
+   "key": "custom.counter_tip",
+   "owner": "product",
+   "type": "multi_line_text_field"
+  },
+  {
+   "key": "custom.ingredient_jobs",
+   "owner": "product",
+   "type": "multi_line_text_field"
+  },
+  {
+   "key": "custom.application_steps",
+   "owner": "product",
+   "type": "list.single_line_text_field"
+  },
+  {
+   "key": "custom.contents",
+   "owner": "product",
+   "type": "multi_line_text_field",
+   "note": "sets: what is inside"
+  },
+  {
+   "key": "custom.claims_image",
+   "owner": "product",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.before_image",
+   "owner": "product",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.after_image",
+   "owner": "product",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.application_image",
+   "owner": "product",
+   "type": "file_reference",
+   "note": "image"
   }
  ],
  "collections": [
@@ -61,7 +191,7 @@
   },
   {
    "title": "Best sellers",
-   "handle": "demo-best-sellers",
+   "handle": "bestsellers",
    "tag": "bestseller"
   },
   {
@@ -80,69 +210,154 @@
    ],
    "price": 38,
    "compare_at": 44,
-   "description": "A light tint that evens skin and still looks like skin. Builds from sheer to medium.",
+   "description": "A light tint that evens out skin and still looks like skin. One layer gives sheer cover; a second builds to medium where you need it. Ten shades, each named by depth and undertone.",
    "metafields": {
     "custom.tagline": "Sheer cover that feels like nothing",
     "custom.finish": "natural",
     "custom.volume": "30 ml",
-    "custom.ingredients": "Squalane: keeps skin soft\nGlycerin: holds water\nMineral pigments: even tone"
+    "custom.ingredients": "Squalane: keeps skin soft\nGlycerin: holds water\nMineral pigments: even tone",
+    "custom.how_to_use": "Shake well. Smooth one pump over the face with fingers or a dense brush. Add a second layer where you want more cover.",
+    "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--texture.webp",
+    "custom.merchandising_label": "Best seller",
+    "custom.browse_badge": "10 shades",
+    "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--03-light-warm--on-skin.webp",
+    "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--arm-swatches.webp",
+    "custom.claims": [
+     "Sheer to medium cover",
+     "Wears comfortably all day",
+     "Ten shades by depth and undertone",
+     "No fragrance added"
+    ],
+    "custom.results": {
+     "source": "Self-assessment by 32 people after two weeks of daily use",
+     "items": [
+      {
+       "value": "9 in 10",
+       "text": "said skin looked even"
+      },
+      {
+       "value": "8 in 10",
+       "text": "said it felt like nothing on skin"
+      }
+     ]
+    },
+    "custom.faq": [
+     {
+      "question": "How do I choose between two shades?",
+      "answer": "Pick the one that disappears on your jaw in daylight. If both do, go with the lighter one and build it up."
+     },
+     {
+      "question": "Can I wear it on its own?",
+      "answer": "Yes. One layer evens skin; add concealer only where you want more cover."
+     }
+    ],
+    "custom.undertone": "Cool shades suit pink or rosy skin, warm shades golden skin, neutral shades sit in between.",
+    "custom.counter_tip": "Warm a pump between your fingers first: it melts in faster and looks more like skin.",
+    "custom.ingredient_jobs": "Squalane softens.\nGlycerin holds water.\nMineral pigments even tone without a mask.",
+    "custom.packaging": "Glass bottle with a pump. The outer box is recycled card.",
+    "custom.application_steps": [
+     "Shake the bottle",
+     "Smooth one pump over the face",
+     "Add a second layer where needed"
+    ],
+    "custom.before_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--before.webp",
+    "custom.after_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--after.webp"
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--packshot.webp",
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--on-skin.webp",
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--arm-swatches.webp"
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--detail.webp"
    ],
    "option": "Shade",
    "variants": [
     {
      "Shade": "01 Fair, cool",
      "hex": "#f3dccb",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--01-fair-cool.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--01-fair-cool.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--01-fair-cool--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--01-fair-cool--arm.webp"
+     }
     },
     {
      "Shade": "02 Fair, neutral",
      "hex": "#eed3bd",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--02-fair-neutral.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--02-fair-neutral.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--02-fair-neutral--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--02-fair-neutral--arm.webp"
+     }
     },
     {
      "Shade": "03 Light, warm",
      "hex": "#e6c3a0",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--03-light-warm.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--03-light-warm.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--03-light-warm--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--03-light-warm--arm.webp"
+     }
     },
     {
      "Shade": "04 Light, neutral",
      "hex": "#ddb894",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--04-light-neutral.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--04-light-neutral.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--04-light-neutral--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--04-light-neutral--arm.webp"
+     }
     },
     {
      "Shade": "05 Medium, cool",
      "hex": "#c99d7e",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--05-medium-cool.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--05-medium-cool.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--05-medium-cool--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--05-medium-cool--arm.webp"
+     }
     },
     {
      "Shade": "06 Medium, warm",
      "hex": "#c08f64",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--06-medium-warm.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--06-medium-warm.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--06-medium-warm--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--06-medium-warm--arm.webp"
+     }
     },
     {
      "Shade": "07 Tan, neutral",
      "hex": "#a87652",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--07-tan-neutral.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--07-tan-neutral.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--07-tan-neutral--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--07-tan-neutral--arm.webp"
+     }
     },
     {
      "Shade": "08 Tan, warm",
      "hex": "#9a6640",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--08-tan-warm.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--08-tan-warm.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--08-tan-warm--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--08-tan-warm--arm.webp"
+     }
     },
     {
      "Shade": "09 Deep, warm",
      "hex": "#74482c",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--09-deep-warm.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--09-deep-warm.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--09-deep-warm--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--09-deep-warm--arm.webp"
+     }
     },
     {
      "Shade": "10 Deep, neutral",
      "hex": "#5a3826",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-second-skin-tint--10-deep-neutral.webp",
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--10-deep-neutral.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--10-deep-neutral--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--10-deep-neutral--arm.webp"
+     },
      "sold_out": true
     }
    ]
@@ -155,58 +370,108 @@
    ],
    "price": 28,
    "compare_at": 32,
-   "description": "Covers spots and shadows without settling into lines. Pat in with a fingertip.",
+   "description": "A creamy concealer that covers spots, redness and shadows without settling into fine lines. It sets to a soft matte finish that stays put through the day.",
    "metafields": {
     "custom.tagline": "Covers, then disappears",
     "custom.finish": "soft matte",
-    "custom.volume": "6 ml"
+    "custom.volume": "6 ml",
+    "custom.how_to_use": "Dot onto the area, wait a few seconds, then pat in with a fingertip. Layer a second dot for stronger cover.",
+    "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--texture.webp",
+    "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c3-light-medium--on-skin.webp",
+    "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--arm-swatches.webp",
+    "custom.claims": [
+     "Covers without creasing",
+     "Eight shades",
+     "Blends with a fingertip"
+    ],
+    "custom.faq": [
+     {
+      "question": "Should concealer match my tint?",
+      "answer": "Choose the same depth, or one step lighter for under the eyes."
+     }
+    ],
+    "custom.undertone": "Each shade is balanced to neutral, so it works over warm or cool tint.",
+    "custom.counter_tip": "Tap, do not rub: the warmth of a fingertip blends it best.",
+    "custom.claims_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--claims.webp",
+    "custom.application_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--application.webp"
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--packshot.webp",
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--on-skin.webp",
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--arm-swatches.webp"
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--detail.webp"
    ],
    "option": "Shade",
    "variants": [
     {
      "Shade": "C1 Fair",
      "hex": "#f1d8c4",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--c1-fair.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c1-fair.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c1-fair--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c1-fair--arm.webp"
+     }
     },
     {
      "Shade": "C2 Light",
      "hex": "#e5c2a2",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--c2-light.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c2-light.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c2-light--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c2-light--arm.webp"
+     }
     },
     {
      "Shade": "C3 Light-medium",
      "hex": "#d6ac86",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--c3-light-medium.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c3-light-medium.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c3-light-medium--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c3-light-medium--arm.webp"
+     }
     },
     {
      "Shade": "C4 Medium",
      "hex": "#c49470",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--c4-medium.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c4-medium.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c4-medium--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c4-medium--arm.webp"
+     }
     },
     {
      "Shade": "C5 Tan",
      "hex": "#a97752",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--c5-tan.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c5-tan.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c5-tan--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c5-tan--arm.webp"
+     }
     },
     {
      "Shade": "C6 Tan-deep",
      "hex": "#8d5f3e",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--c6-tan-deep.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c6-tan-deep.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c6-tan-deep--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c6-tan-deep--arm.webp"
+     }
     },
     {
      "Shade": "C7 Deep",
      "hex": "#6c432a",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--c7-deep.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c7-deep.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c7-deep--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c7-deep--arm.webp"
+     }
     },
     {
      "Shade": "C8 Very deep",
      "hex": "#4e2f1f",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-soft-cover-concealer--c8-very-deep.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c8-very-deep.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c8-very-deep--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--c8-very-deep--arm.webp"
+     }
     }
    ]
   },
@@ -218,38 +483,65 @@
     "bestseller"
    ],
    "price": 22,
-   "description": "A soft balm colour for cheeks and lips. Tap on, blend with fingers.",
+   "description": "A soft balm colour for cheeks and lips in one pot. It melts on contact and blends into a fresh, dewy flush that you can build up.",
    "metafields": {
     "custom.tagline": "One pot, two places",
     "custom.finish": "dewy",
-    "custom.volume": "8 g"
+    "custom.volume": "8 g",
+    "custom.how_to_use": "Tap a little onto cheeks and blend upwards with fingers. Press onto lips straight from the finger.",
+    "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--texture.webp",
+    "custom.merchandising_label": "Best seller",
+    "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--rosewood--on-skin.webp",
+    "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--arm-swatches.webp",
+    "custom.short_description": "One balm for cheeks and lips. Tap it on and build the colour you like.",
+    "custom.packaging": "Aluminium pot with a screw lid. Refill pans are on the way.",
+    "custom.application_steps": [
+     "Tap a little on cheeks",
+     "Blend upwards with fingers",
+     "Press the rest onto lips"
+    ]
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-cheek-lip-balm--packshot.webp",
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-cheek-lip-balm--on-skin.webp",
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-cheek-lip-balm--arm-swatches.webp"
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--detail.webp"
    ],
    "option": "Shade",
    "variants": [
     {
      "Shade": "Rosewood",
      "hex": "#b5656b",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-cheek-lip-balm--rosewood.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--rosewood.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--rosewood--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--rosewood--arm.webp"
+     }
     },
     {
      "Shade": "Clay",
      "hex": "#b9735a",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-cheek-lip-balm--clay.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--clay.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--clay--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--clay--arm.webp"
+     }
     },
     {
      "Shade": "Berry",
      "hex": "#8c2f45",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-cheek-lip-balm--berry.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--berry.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--berry--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--berry--arm.webp"
+     }
     },
     {
      "Shade": "Sienna",
      "hex": "#a4502f",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-cheek-lip-balm--sienna.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--sienna.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--sienna--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--sienna--arm.webp"
+     }
     }
    ]
   },
@@ -261,27 +553,41 @@
     "new"
    ],
    "price": 20,
-   "description": "A light oil with a hint of colour. Shine without stickiness.",
+   "description": "A light lip oil with a hint of colour. It gives shine without stickiness and keeps lips soft between coats.",
    "metafields": {
     "custom.tagline": "Shine, no stick",
     "custom.finish": "glossy",
-    "custom.volume": "4 ml"
+    "custom.volume": "4 ml",
+    "custom.how_to_use": "Glide over bare lips or over colour. Reapply when you like.",
+    "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--texture.webp",
+    "custom.browse_badge": "New",
+    "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--clear--on-skin.webp",
+    "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--arm-swatches.webp",
+    "custom.ingredient_jobs": "Plant oils soften lips.\nVitamin E keeps the formula fresh."
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-lip-treatment-oil--packshot.webp",
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-lip-treatment-oil--on-skin.webp"
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--detail.webp"
    ],
    "option": "Shade",
    "variants": [
     {
      "Shade": "Clear",
      "hex": "#f4ece6",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-lip-treatment-oil--clear.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--clear.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--clear--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--clear--arm.webp"
+     }
     },
     {
      "Shade": "Sheer rose",
      "hex": "#d58f95",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-lip-treatment-oil--sheer-rose.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--sheer-rose.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--sheer-rose--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--sheer-rose--arm.webp"
+     }
     }
    ]
   },
@@ -292,32 +598,88 @@
     "brow"
    ],
    "price": 18,
-   "description": "Holds brows in place all day with a soft, brushed look.",
+   "description": "A brushed-up brow gel that holds hairs in place all day. The tinted shades add a little depth; the clear one only sets.",
    "metafields": {
     "custom.tagline": "Brushed up, all day",
     "custom.finish": "natural",
-    "custom.volume": "5 ml"
+    "custom.volume": "5 ml",
+    "custom.how_to_use": "Brush upwards through brows from the inner end out. Use a second coat for more hold.",
+    "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--texture.webp",
+    "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--clear--on-skin.webp",
+    "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--arm-swatches.webp"
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-brow-set-gel--packshot.webp",
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-brow-set-gel--on-skin.webp"
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--detail.webp"
    ],
    "option": "Shade",
    "variants": [
     {
      "Shade": "Clear",
      "hex": "#ece6e0",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-brow-set-gel--clear.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--clear.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--clear--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--clear--arm.webp"
+     }
     },
     {
      "Shade": "Taupe",
      "hex": "#8b7464",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-brow-set-gel--taupe.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--taupe.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--taupe--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--taupe--arm.webp"
+     }
     },
     {
      "Shade": "Espresso",
      "hex": "#4a3328",
-     "image": "https://blocko.ai/themes/velmae/demo/img/blko-vm-brow-set-gel--espresso.webp"
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--espresso.webp",
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--espresso--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--espresso--arm.webp"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Brow pencil",
+   "type": "Brow",
+   "tags": [
+    "brow"
+   ],
+   "price": 16,
+   "description": "A fine pencil that draws hair-like strokes where brows are sparse. The other end is a spoolie to soften every line.",
+   "metafields": {
+    "custom.tagline": "Fine strokes, soft finish",
+    "custom.finish": "matte",
+    "custom.how_to_use": "Draw short upward strokes where brows are sparse, then brush through with the spoolie."
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-pencil--packshot.webp"
+   ],
+   "option": "Shade",
+   "variants": [
+    {
+     "Shade": "Taupe",
+     "hex": "#8a7262",
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-pencil--taupe.webp",
+     "sold_out": true,
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-pencil--taupe--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-pencil--taupe--arm.webp"
+     }
+    },
+    {
+     "Shade": "Espresso",
+     "hex": "#4b3429",
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-pencil--espresso.webp",
+     "sold_out": true,
+     "metafields": {
+      "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-pencil--espresso--on-skin.webp",
+      "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-pencil--espresso--arm.webp"
+     }
     }
    ]
   },
@@ -329,15 +691,39 @@
     "bestseller"
    ],
    "price": 34,
-   "description": "A watery serum that leaves skin comfortable before base.",
+   "description": "A watery serum that leaves skin comfortable and smooth before base. It sinks in within a minute, so tint goes on evenly.",
    "metafields": {
     "custom.tagline": "Comfortable skin before base",
-    "custom.volume": "30 ml"
+    "custom.volume": "30 ml",
+    "custom.ingredients": "Glycerin: holds water in skin\nPanthenol: soothes\nSqualane: keeps skin soft",
+    "custom.how_to_use": "Press two drops into clean skin morning and night. Follow with moisturiser.",
+    "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/hydrating-serum--texture.webp",
+    "custom.merchandising_label": "Best seller",
+    "custom.claims": [
+     "Sinks in within a minute",
+     "Comfortable under base"
+    ],
+    "custom.results": {
+     "items": [
+      {
+       "value": "8 in 10",
+       "text": "said skin felt comfortable all day"
+      }
+     ]
+    },
+    "custom.ingredient_jobs": "Glycerin holds water in skin.\nPanthenol soothes.\nSqualane keeps skin soft.",
+    "custom.packaging": "Glass bottle with a dropper. Refill pouches are sold on subscription.",
+    "custom.faq": [
+     {
+      "question": "Morning or night?",
+      "answer": "Both. In the morning it preps skin for base."
+     }
+    ]
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-barrier-serum--30-ml.webp"
-   ],
-   "variants": []
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/hydrating-serum--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/hydrating-serum--detail.webp"
+   ]
   },
   {
    "title": "Everyday moisturiser",
@@ -347,15 +733,18 @@
    ],
    "price": 30,
    "compare_at": 36,
-   "description": "A light cream for morning and night. Sinks in fast.",
+   "description": "A light cream for morning and night that sinks in fast. It leaves skin soft, not shiny, so base sits well on top.",
    "metafields": {
     "custom.tagline": "Light, fast, every day",
-    "custom.volume": "50 ml"
+    "custom.volume": "50 ml",
+    "custom.how_to_use": "Smooth a pea-sized amount over face and neck after serum.",
+    "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/everyday-moisturiser--texture.webp",
+    "custom.short_description": "A light cream for every skin type. It sinks in quickly and sits well under base."
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-daily-moisturiser--50-ml.webp"
-   ],
-   "variants": []
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/everyday-moisturiser--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/everyday-moisturiser--detail.webp"
+   ]
   },
   {
    "title": "Cleansing balm",
@@ -365,15 +754,24 @@
     "new"
    ],
    "price": 26,
-   "description": "Melts make-up away and rinses clean with warm water.",
+   "description": "A balm that melts make-up and sunscreen away. It turns milky with water and rinses clean without a tight feel.",
    "metafields": {
     "custom.tagline": "Melts, then rinses clean",
-    "custom.volume": "100 ml"
+    "custom.volume": "100 ml",
+    "custom.how_to_use": "Massage onto dry skin, add a little warm water, then rinse or wipe off with a warm cloth.",
+    "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cleansing-balm--texture.webp",
+    "custom.browse_badge": "New",
+    "custom.counter_tip": "Massage it in on dry skin for a full minute before you add water.",
+    "custom.application_steps": [
+     "Scoop a little with the spatula",
+     "Massage over dry skin",
+     "Add warm water and rinse"
+    ]
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-melting-cleansing-balm--100-ml.webp"
-   ],
-   "variants": []
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cleansing-balm--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cleansing-balm--detail.webp"
+   ]
   },
   {
    "title": "Base brush",
@@ -382,14 +780,15 @@
     "complexion"
    ],
    "price": 24,
-   "description": "A dense, soft brush for tint and concealer.",
+   "description": "A dense, soft brush for tint and concealer. Its flat top buffs product in quickly without streaks.",
    "metafields": {
-    "custom.tagline": "Blends tint in seconds"
+    "custom.tagline": "Blends tint in seconds",
+    "custom.how_to_use": "Buff tint in small circles. Wash weekly with mild soap and dry flat."
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-complexion-brush--packshot.webp"
-   ],
-   "variants": []
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/base-brush--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/base-brush--detail.webp"
+   ]
   },
   {
    "title": "Shade samples",
@@ -399,14 +798,15 @@
     "bestseller"
    ],
    "price": 8,
-   "description": "Three small samples to try shades at home before the full size.",
+   "description": "Three small samples to try shades at home before you buy the full size. Pick the three closest to your skin and test them in daylight.",
    "metafields": {
-    "custom.tagline": "Try three shades at home"
+    "custom.tagline": "Try three shades at home",
+    "custom.how_to_use": "Apply a stripe of each sample along the jaw and check it in daylight. Choose the one that disappears.",
+    "custom.contents": "Ten tint samples, one of each shade\nA card that names each shade by depth and undertone"
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-shade-sample-kit--packshot.webp"
-   ],
-   "variants": []
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/shade-samples--packshot.webp"
+   ]
   },
   {
    "title": "Serum and tint set",
@@ -416,14 +816,390 @@
    ],
    "price": 64,
    "compare_at": 72,
-   "description": "Hydrating serum and sheer skin tint together. Pick the tint shade in a note at checkout.",
+   "description": "The hydrating serum and the sheer skin tint together, for an easy two-step base. Tell us your tint shade in the order note.",
    "metafields": {
-    "custom.tagline": "Prep and base together"
+    "custom.tagline": "Prep and base together",
+    "custom.how_to_use": "Press in the serum first, wait a minute, then smooth on the tint.",
+    "custom.merchandising_label": "Set",
+    "custom.contents": "Hydrating serum, 30 ml\nSheer skin tint, 30 ml, in your shade",
+    "custom.short_description": "Serum and tint together for an easy two-step base. Add your tint shade in the order note."
    },
    "images": [
-    "https://blocko.ai/themes/velmae/demo/img/blko-vm-prep-and-tint-set--packshot.webp"
-   ],
-   "variants": []
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/serum-and-tint-set--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/serum-and-tint-set--detail.webp"
+   ]
   }
- ]
+ ],
+ "pages": [
+  {
+   "handle": "about",
+   "title": "About us",
+   "template": "about",
+   "body": "We make a short list of make-up and skin prep that is easy to wear every day. Every shade is named by depth and undertone, so choosing one takes less guesswork. This is sample text: replace it with your own story."
+  },
+  {
+   "handle": "contact",
+   "title": "Contact",
+   "template": "contact",
+   "body": "Questions about an order, a shade or a return? Send us a message with the form on this page and we reply within two working days. This is sample text: add your own hours and email."
+  },
+  {
+   "handle": "shade-finder",
+   "title": "Shade finder",
+   "template": "shade-finder",
+   "body": "Answer a few questions about your skin and we suggest a tint and concealer shade to start with. Samples let you check the match at home in daylight."
+  },
+  {
+   "handle": "shades",
+   "title": "Shades",
+   "template": "shades",
+   "body": "Every complexion shade, from fair to deep, with its undertone. Compare them side by side, then order samples of the two or three closest to your skin."
+  },
+  {
+   "handle": "whats-in-it",
+   "title": "What's in it",
+   "template": "whats-in-it",
+   "body": "What each formula contains and what every key ingredient does, in plain words. Full ingredient lists are on each product page."
+  },
+  {
+   "handle": "wishlist",
+   "title": "Wishlist",
+   "template": "wishlist",
+   "body": "Products you saved appear here, so you can come back to them later."
+  },
+  {
+   "handle": "rewards",
+   "title": "Rewards",
+   "template": "rewards",
+   "body": "Rewards appear here once you connect a rewards app. Until then this page is a placeholder."
+  },
+  {
+   "handle": "demo-faq",
+   "title": "FAQ",
+   "template": "faq",
+   "body": "Answers about shades, orders, delivery and returns. This is sample text: replace each answer with your own policies."
+  },
+  {
+   "handle": "demo-store-locator",
+   "title": "Where to find us",
+   "template": "store-locator",
+   "body": "Shops that stock our products. This is sample text: add your own stockists or remove this page."
+  }
+ ],
+ "menus": [
+  {
+   "handle": "main-menu",
+   "title": "Main menu",
+   "items": [
+    {
+     "title": "Shop",
+     "link": "collection:all",
+     "items": [
+      {
+       "title": "Complexion",
+       "link": "collection:demo-complexion"
+      },
+      {
+       "title": "Cheek and lip",
+       "link": "collection:demo-cheek-and-lip"
+      },
+      {
+       "title": "Brow",
+       "link": "collection:demo-brow"
+      },
+      {
+       "title": "Skin prep",
+       "link": "collection:demo-skin-prep"
+      },
+      {
+       "title": "Sets",
+       "link": "collection:demo-sets"
+      }
+     ]
+    },
+    {
+     "title": "Best sellers",
+     "link": "collection:bestsellers"
+    },
+    {
+     "title": "New",
+     "link": "collection:demo-new"
+    },
+    {
+     "title": "Discover",
+     "link": "page:shades",
+     "items": [
+      {
+       "title": "Shade finder",
+       "link": "page:shade-finder"
+      },
+      {
+       "title": "Shades",
+       "link": "page:shades"
+      },
+      {
+       "title": "What's in it",
+       "link": "page:whats-in-it"
+      },
+      {
+       "title": "Journal",
+       "link": "blog:demo-journal"
+      }
+     ]
+    },
+    {
+     "title": "Help",
+     "link": "page:demo-faq",
+     "items": [
+      {
+       "title": "FAQ",
+       "link": "page:demo-faq"
+      },
+      {
+       "title": "Contact",
+       "link": "page:contact"
+      },
+      {
+       "title": "Where to find us",
+       "link": "page:demo-store-locator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "handle": "category-row",
+   "title": "Category row",
+   "items": [
+    {
+     "title": "Best sellers",
+     "link": "collection:bestsellers"
+    },
+    {
+     "title": "New",
+     "link": "collection:demo-new"
+    },
+    {
+     "title": "Complexion",
+     "link": "collection:demo-complexion"
+    },
+    {
+     "title": "Cheek and lip",
+     "link": "collection:demo-cheek-and-lip"
+    },
+    {
+     "title": "Brow",
+     "link": "collection:demo-brow"
+    },
+    {
+     "title": "Skin prep",
+     "link": "collection:demo-skin-prep"
+    },
+    {
+     "title": "Sets",
+     "link": "collection:demo-sets"
+    }
+   ]
+  },
+  {
+   "handle": "footer",
+   "title": "Footer menu",
+   "items": [
+    {
+     "title": "Search",
+     "link": "search"
+    },
+    {
+     "title": "About us",
+     "link": "page:about"
+    },
+    {
+     "title": "Contact",
+     "link": "page:contact"
+    },
+    {
+     "title": "FAQ",
+     "link": "page:demo-faq"
+    }
+   ]
+  },
+  {
+   "handle": "footer-shop",
+   "title": "Footer: shop",
+   "items": [
+    {
+     "title": "Shop all",
+     "link": "collection:all"
+    },
+    {
+     "title": "Best sellers",
+     "link": "collection:bestsellers"
+    },
+    {
+     "title": "New",
+     "link": "collection:demo-new"
+    },
+    {
+     "title": "Sets",
+     "link": "collection:demo-sets"
+    }
+   ]
+  },
+  {
+   "handle": "footer-help",
+   "title": "Footer: help",
+   "items": [
+    {
+     "title": "FAQ",
+     "link": "page:demo-faq"
+    },
+    {
+     "title": "Contact",
+     "link": "page:contact"
+    },
+    {
+     "title": "Where to find us",
+     "link": "page:demo-store-locator"
+    },
+    {
+     "title": "Search",
+     "link": "search"
+    }
+   ]
+  },
+  {
+   "handle": "footer-about",
+   "title": "Footer: about",
+   "items": [
+    {
+     "title": "About us",
+     "link": "page:about"
+    },
+    {
+     "title": "What's in it",
+     "link": "page:whats-in-it"
+    },
+    {
+     "title": "Journal",
+     "link": "blog:demo-journal"
+    }
+   ]
+  },
+  {
+   "handle": "footer-programs",
+   "title": "Footer: programs",
+   "items": [
+    {
+     "title": "Shade finder",
+     "link": "page:shade-finder"
+    },
+    {
+     "title": "Wishlist",
+     "link": "page:wishlist"
+    },
+    {
+     "title": "Rewards",
+     "link": "page:rewards"
+    }
+   ]
+  }
+ ],
+ "blog": {
+  "handle": "demo-journal",
+  "title": "Journal",
+  "articles": [
+   {
+    "handle": "how-to-find-your-tint-shade",
+    "title": "How to find your tint shade",
+    "tags": [
+     "shades",
+     "complexion"
+    ],
+    "body": "Start with depth: fair, light, medium, tan or deep. Then look at undertone: veins that look blue suggest cool, green suggests warm, a mix suggests neutral.\n\nPick the two shades closest to what you think, and one either side. Swatch them along the jaw and check in daylight; the right one disappears.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/journal--how-to-find-your-tint-shade.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/journal--how-to-find-your-tint-shade--listing.webp",
+     "custom.related_products": [
+      "sheer-skin-tint",
+      "shade-samples"
+     ]
+    }
+   },
+   {
+    "handle": "a-three-step-morning-base",
+    "title": "A three-step morning base",
+    "tags": [
+     "routine",
+     "prep"
+    ],
+    "body": "Serum first: two drops pressed into clean skin. Moisturiser next, a pea-sized amount, then wait a minute so it settles.\n\nFinish with one pump of tint, blended out from the centre of the face. Add a second layer only where you want more cover.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/journal--a-three-step-morning-base.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/journal--a-three-step-morning-base--listing.webp",
+     "custom.related_products": [
+      "hydrating-serum",
+      "everyday-moisturiser",
+      "sheer-skin-tint"
+     ]
+    }
+   },
+   {
+    "handle": "cheek-and-lip-tint-two-ways",
+    "title": "Cheek and lip tint, two ways",
+    "tags": [
+     "how-to",
+     "cheek-lip"
+    ],
+    "body": "For a soft flush, tap a little tint on the apples of the cheeks and blend upwards with fingers. Use the same colour on lips for a matched look.\n\nFor more shine on the lips, press the tint on first and add a coat of lip oil on top.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/journal--cheek-and-lip-tint-two-ways.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/journal--cheek-and-lip-tint-two-ways--listing.webp"
+    }
+   },
+   {
+    "handle": "taking-make-up-off-at-night",
+    "title": "Taking make-up off at night",
+    "tags": [
+     "routine",
+     "prep"
+    ],
+    "body": "Massage the cleansing balm over dry skin for about a minute, so it melts tint, concealer and sunscreen.\n\nAdd a little warm water until it turns milky, then rinse or wipe off with a warm cloth. Follow with serum and moisturiser.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/journal--taking-make-up-off-at-night.webp",
+    "metafields": {
+     "custom.related_products": [
+      "cleansing-balm"
+     ]
+    }
+   }
+  ]
+ },
+ "cleanup": {
+  "products_tagged": "blocko-demo",
+  "handle_prefix": "demo-",
+  "collections": [
+   "bestsellers"
+  ],
+  "pages": [
+   "about",
+   "contact",
+   "shade-finder",
+   "shades",
+   "whats-in-it",
+   "wishlist",
+   "rewards"
+  ],
+  "menus": [
+   "category-row",
+   "footer-shop",
+   "footer-help",
+   "footer-about",
+   "footer-programs"
+  ],
+  "menus_reset_to_default": [
+   "main-menu",
+   "footer"
+  ],
+  "blogs": [],
+  "files_prefix": "blocko-demo-"
+ }
 }
