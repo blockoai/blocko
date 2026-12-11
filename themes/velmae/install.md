@@ -131,10 +131,29 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
 - Any rejected save: read the error, fix that value, save again, then read the template back. Never move on with a
   template that did not save.
 
+## New store, 0 products (state B)
+
+Everything below still runs (Q1, menus, pages, copy, QA); only data that does not exist is skipped.
+- Never create products, collections, blogs, articles, discounts or policies. Say once in step 0: "Add your
+  products first for a real preview, or I'll use the theme's placeholders"; go on without waiting.
+- Pickers stay empty (the theme shows Shopify placeholder cards); listed as one line "add products, then pick them",
+  not a failure. Image slots stay empty (text-only panels); one line in Needs my input, not per slot.
+- Copy: brand from Settings › Brand or the shop name; rewrite every visible line in neutral store voice with no
+  product claim (nothing to read yet); never keep makeup copy.
+- `velmae-main` (Q1): Shop all (`/collections/all`), About, FAQ, Contact. Footer column menus (Q1): Shop = Shop all,
+  Search (`/search`); Help = Contact, FAQ, Order tracking; About = About, Store locator, Accessibility; Legal = the
+  Legal page plus each policy that exists (none → Legal page only). Columns with fewer than 3 links are fine.
+- Pages: password page on → Q1 creates the core pages (visible) and program pages (hidden) as usual; never
+  `shade-finder` or `shades` (no shades).
+- QA in state B: a section showing placeholder cards or a tidy text-only panel = pass; product, collection with
+  products, article, blog and sets rows = "N/A, no products / no blog" (open `/products/` and `/collections/all`
+  anyway: empty-state text, no error = pass). Still failures: Liquid error, "Translation missing", broken image,
+  grey box, empty frame with a heading and nothing under it, 404 link, demo string, makeup copy.
+
 ## Pickers (step 8)
 
 Fill every picker (`product`, `only_product`, `products`, `collection`) per Sources › Products, not used elsewhere
-on the page. No empty picker, no demo handle.
+on the page. No empty picker, no demo handle (state B: see New store).
 
 ## Store objects: menus and pages, one review (step 9)
 
@@ -235,7 +254,8 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   if a real discount code or automatic discount for email signups was read in THIS chat; else a neutral offer
   ("New launches and restocks by email"), never an invented percentage. `demo` off.
 - offers (`blko-vm-offers`, cart offer blocks): one `offer` block per real automatic discount or code I have (its
-  title, minimum and code as read); none → the section keeps 0 blocks (shows nothing) and is listed.
+  title, minimum and code as read) and the announcement's `offers_label` "View offers"; none → 0 blocks, `offers_label`
+  empty (no button, nothing shows), listed.
 - notify (`blko-vm-notify`, back-in-stock on sold-out products): `email_bridge` on (the native contact form sends
   the request to me); an `@app` block only if a back-in-stock app is already installed. Listed for me to check.
 - cookie (`blko-vm-cookie`): `enabled` on only when Shopify's own cookie banner is off (Settings › Customer privacy);

@@ -5,10 +5,12 @@
     <div class="blko-vm-promotions-terms__intro" data-vm-reveal="up">
       <h2 class="blko-vm-h2" id="TermsHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
       {%- if section.settings.text != blank -%}<div class="blko-vm-promotions-rte">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if shop.refund_policy != blank or section.settings.contact_url != blank and section.settings.contact_label != blank -%}
       <p class="blko-vm-promotions-terms__links">
         {%- if shop.refund_policy != blank -%}<a class="blko-vm-link" href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | default: 'Refund policy' | escape }}</a>{%- endif -%}
-        {%- if section.settings.contact_url != blank -%}<a class="blko-vm-link" href="{{ section.settings.contact_url }}">{{ section.settings.contact_label | escape }}</a>{%- endif -%}
+        {%- if section.settings.contact_url != blank and section.settings.contact_label != blank -%}<a class="blko-vm-link" href="{{ section.settings.contact_url }}">{{ section.settings.contact_label | escape }}</a>{%- endif -%}
       </p>
+      {%- endif -%}
     </div>
     {%- if section.blocks.size > 0 -%}
       <div class="blko-vm-promotions-terms__list" data-vm-reveal="stagger">

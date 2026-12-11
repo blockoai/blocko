@@ -13,8 +13,43 @@
   if section.settings.show_policies and policy_count > 0
     assign show_cards = true
   endif
-  if link_blocks.size > 0
+  assign link_count = 0
+  for block in link_blocks
+    assign card_url = block.settings.url
+    if card_url contains '/policies/'
+      assign policy_handle = card_url | split: '/policies/' | last | split: '?' | first | split: '#' | first
+      case policy_handle
+        when 'privacy-policy'
+          assign card_url = shop.privacy_policy.url
+        when 'refund-policy'
+          assign card_url = shop.refund_policy.url
+        when 'shipping-policy'
+          assign card_url = shop.shipping_policy.url
+        when 'terms-of-service'
+          assign card_url = shop.terms_of_service.url
+        when 'contact-information'
+          assign card_url = shop.contact_information.url
+        when 'legal-notice'
+          assign card_url = shop.legal_notice.url
+        when 'subscription-policy'
+          assign card_url = shop.subscription_policy.url
+      endcase
+    elsif card_url contains '/pages/'
+      assign page_handle = card_url | split: '/pages/' | last | split: '?' | first | split: '#' | first
+      if pages[page_handle].url == blank
+        assign card_url = ''
+      endif
+    endif
+    if block.settings.title != blank and card_url != blank
+      assign link_count = link_count | plus: 1
+    endif
+  endfor
+  if link_count > 0
     assign show_cards = true
+  endif
+  assign contact_link = section.settings.contact_link
+  if contact_link == blank
+    assign contact_link = pages['contact'].url
   endif
 -%}
 <section class="blko-vm-content blko-vm-content--legal-reading blko-vm-scheme-{{ section.settings.color_scheme.id }}">
@@ -41,13 +76,40 @@
           {%- endfor -%}
         {%- endif -%}
         {%- for block in link_blocks -%}
-          {%- if block.settings.title != blank -%}
+          {%- liquid
+      assign card_url = block.settings.url
+      if card_url contains '/policies/'
+        assign policy_handle = card_url | split: '/policies/' | last | split: '?' | first | split: '#' | first
+        case policy_handle
+          when 'privacy-policy'
+            assign card_url = shop.privacy_policy.url
+          when 'refund-policy'
+            assign card_url = shop.refund_policy.url
+          when 'shipping-policy'
+            assign card_url = shop.shipping_policy.url
+          when 'terms-of-service'
+            assign card_url = shop.terms_of_service.url
+          when 'contact-information'
+            assign card_url = shop.contact_information.url
+          when 'legal-notice'
+            assign card_url = shop.legal_notice.url
+          when 'subscription-policy'
+            assign card_url = shop.subscription_policy.url
+        endcase
+      elsif card_url contains '/pages/'
+        assign page_handle = card_url | split: '/pages/' | last | split: '?' | first | split: '#' | first
+        if pages[page_handle].url == blank
+          assign card_url = ''
+        endif
+      endif
+          -%}
+          {%- if block.settings.title != blank and card_url != blank -%}
             <li {{ block.shopify_attributes }}>
-              {%- if block.settings.url != blank -%}<a class="blko-vm-content__card" href="{{ block.settings.url }}">{%- else -%}<div class="blko-vm-content__card">{%- endif -%}
+              <a class="blko-vm-content__card" href="{{ card_url }}">
                 <span class="blko-vm-content__card-title">{{ block.settings.title | escape }}</span>
                 {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
-                {%- if block.settings.url != blank -%}<span class="blko-vm-content__card-go">Read {% render 'blko-vm-content-icon', name: 'arrow' %}</span>{%- endif -%}
-              {%- if block.settings.url != blank -%}</a>{%- else -%}</div>{%- endif -%}
+                <span class="blko-vm-content__card-go">Read {% render 'blko-vm-content-icon', name: 'arrow' %}</span>
+              </a>
             </li>
           {%- endif -%}
         {%- endfor -%}
@@ -71,7 +133,7 @@
     {% render 'blko-vm-content-help',
       heading: section.settings.help_heading,
       text: section.settings.help_text,
-      contact_link: section.settings.contact_link,
+      contact_link: contact_link,
       faq_link: section.settings.faq_link
     %}
   </div>

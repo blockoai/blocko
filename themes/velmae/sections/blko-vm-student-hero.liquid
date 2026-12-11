@@ -29,12 +29,16 @@
           <div class="blko-vm-student-app" data-app-on>
             {%- for block in app_blocks -%}{% render block %}{%- endfor -%}
           </div>
-        {%- elsif section.settings.verify_url != blank -%}
+        {%- elsif section.settings.verify_url != blank and section.settings.verify_url != '/account/register' -%}
           {% render 'blko-vm-button', label: section.settings.verify_label, url: section.settings.verify_url %}
-        {%- elsif customer -%}
-          {% render 'blko-vm-button', label: section.settings.account_label, url: routes.account_url %}
-        {%- else -%}
-          {% render 'blko-vm-button', label: section.settings.register_label, url: routes.account_register_url %}
+        {%- elsif shop.customer_accounts_enabled -%}
+          {%- if customer -%}
+            {% render 'blko-vm-button', label: section.settings.account_label, url: routes.account_url %}
+          {%- elsif section.settings.verify_url == '/account/register' -%}
+            {% render 'blko-vm-button', label: section.settings.verify_label, url: routes.account_register_url %}
+          {%- else -%}
+            {% render 'blko-vm-button', label: section.settings.register_label, url: routes.account_register_url %}
+          {%- endif -%}
         {%- endif -%}
         {%- if section.settings.secondary_label != blank and section.settings.secondary_url != blank -%}
           <a class="blko-vm-link" href="{{ section.settings.secondary_url }}">{{ section.settings.secondary_label | escape }}</a>

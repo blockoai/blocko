@@ -42,6 +42,8 @@
         {%- assign fallback = collections.all.products | where: 'available' | first | default: collections.all.products.first -%}
         {%- if fallback.featured_image != blank -%}
           {{ fallback.featured_image | image_url: width: 1400 | image_tag: widths: '390, 600, 900, 1200, 1400', sizes: '(min-width: 990px) 46vw, 100vw', class: 'blko-vm-planet-hero__img', alt: fallback.featured_image.alt | default: fallback.title }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'blko-vm-planet-hero__img blko-vm-placeholder' }}
         {%- endif -%}
       {%- endif -%}
     {%- endcapture -%}

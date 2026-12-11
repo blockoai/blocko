@@ -16,14 +16,28 @@
     <h2 class="blko-vm-h2" id="BandTitle-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
     <div class="blko-vm-pp-band__side" data-vm-reveal="up">
       {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
+      {%- liquid
+        assign show_button = false
+        if section.settings.button_label != blank
+          if section.settings.button_link != blank or shop.customer_accounts_enabled
+            assign show_button = true
+          endif
+        endif
+        assign show_link = false
+        if section.settings.link_label != blank and section.settings.link != blank
+          assign show_link = true
+        endif
+      -%}
+      {%- if show_button or show_link -%}
       <div class="blko-vm-pp-band__actions">
-        {% if section.settings.button_label != blank %}
+        {% if show_button %}
           <a class="blko-vm-button blko-vm-pp-band__button" href="{{ section.settings.button_link | default: routes.account_register_url }}">{{ section.settings.button_label | escape }}</a>
         {% endif %}
-        {% if section.settings.link_label != blank and section.settings.link != blank %}
+        {% if show_link %}
           <a class="blko-vm-pp-band__link" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }}</a>
         {% endif %}
       </div>
+      {%- endif -%}
     </div>
   </div>
 </section>

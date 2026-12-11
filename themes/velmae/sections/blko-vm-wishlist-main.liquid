@@ -12,7 +12,7 @@
       <p data-list-status role="status"></p>
       <ul class="blko-vm-saved-grid" role="list" data-list></ul>
       <div class="blko-vm-saved-empty" data-empty hidden>
-        <p>{{ section.settings.empty_text | escape }}</p>
+        {%- if section.settings.empty_text != blank -%}<p>{{ section.settings.empty_text | escape }}</p>{%- endif -%}
         {% render 'blko-vm-button', label: 'Shop all', url: routes.all_products_collection_url %}
       </div>
       <noscript><p>Enable JavaScript to view items saved on this device.</p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Shop all</a></noscript>
@@ -20,7 +20,7 @@
     {%- if section.settings.aside_heading != blank -%}
     <div class="blko-vm-care-band" data-vm-reveal="up">
       <h2 class="blko-vm-h2">{{ section.settings.aside_heading | escape }}</h2>
-      <p>{{ section.settings.aside_text | escape }}</p>
+      {%- if section.settings.aside_text != blank -%}<p>{{ section.settings.aside_text | escape }}</p>{%- endif -%}
       {% if pages['shade-finder'] != blank and section.settings.aside_link_label != blank %}<a class="blko-vm-link" href="{{ pages['shade-finder'].url }}">{{ section.settings.aside_link_label | escape }}</a>{% endif %}
     </div>
     {%- endif -%}

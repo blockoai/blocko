@@ -50,7 +50,7 @@
           </ul>
         {% endif %}
       </div>
-      <div class="blko-vm-footer-links">
+      {% capture footer_cols %}
         {% comment %} Menu columns are blocks (a section with app blocks may hold only one menu setting). With none added, four default columns use the store's own pages. {% endcomment %}
         {% if menu_blocks.size > 0 %}
           {% for block in menu_blocks %}
@@ -84,7 +84,10 @@
             {% endif %}
           {% endfor %}
         {% endif %}
-      </div>
+      {% endcapture %}
+      {% if footer_cols contains '<nav' %}
+        <div class="blko-vm-footer-links">{{ footer_cols }}</div>
+      {% endif %}
       {% if app_blocks.size > 0 %}
         <div class="blko-vm-footer-apps">
           {% for block in app_blocks %}{% render block %}{% endfor %}
@@ -94,16 +97,21 @@
 
     <div class="blko-vm-footer-base">
       <small class="blko-vm-footer-copy">© {{ 'now' | date: '%Y' }} {{ settings.logo_text | default: shop.name | escape }}</small>
-      <nav class="blko-vm-footer-legal" aria-label="Store policies">
-        <ul role="list">
-          {% for policy in shop.policies %}{% if policy != blank %}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{% endif %}{% endfor %}
-          {% if shop.privacy_policy != blank %}
-            <li><a href="{{ shop.privacy_policy.url }}" data-vm-cookie-trigger>Cookie settings</a></li>
-          {% else %}
-            <li><button type="button" data-vm-cookie-trigger hidden>Cookie settings</button></li>
-          {% endif %}
-        </ul>
-      </nav>
+      {% capture legal_links %}{% for policy in shop.policies %}{% if policy != blank %}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{% endif %}{% endfor %}{% endcapture %}
+      {% if legal_links contains '<li' %}
+        <nav class="blko-vm-footer-legal" aria-label="Store policies">
+          <ul role="list">
+            {{ legal_links }}
+            {% if shop.privacy_policy != blank %}
+              <li><a href="{{ shop.privacy_policy.url }}" data-vm-cookie-trigger>Cookie settings</a></li>
+            {% else %}
+              <li><button type="button" data-vm-cookie-trigger hidden>Cookie settings</button></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% else %}
+        <button type="button" data-vm-cookie-trigger hidden>Cookie settings</button>
+      {% endif %}
       {% if localization.available_countries.size > 1 or localization.available_languages.size > 1 %}
         {% form 'localization', id: 'blko-vm-footer-localization', class: 'blko-vm-footer-localization' %}
           {% if localization.available_countries.size > 1 %}

@@ -1,6 +1,7 @@
 {% comment %} Behavior: Velmae native storefront controls. {% endcomment %}
 {{ "blko-vm-offers.css" | asset_url | stylesheet_tag }}
 
+{%- if section.blocks.size > 0 -%}
 <div class="blko-vm-offers blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" popover id="blko-vm-offers-panel" role="region" aria-labelledby="blko-vm-offers-title">
   <div class="blko-vm-offers-head">
     <h2 class="blko-vm-h2" id="blko-vm-offers-title">Current offers</h2>
@@ -20,6 +21,7 @@
     <p>There are no offers listed right now.</p>
   {% endfor %}
 </div>
+{%- endif -%}
 
 {% schema %}
 {

@@ -3,11 +3,25 @@
 {{ 'blko-vm-search-results.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign query = search.terms | url_encode
-  assign kinds = 'all,product,article,page' | split: ','
-  assign labels = 'All,Products,Articles,Pages' | split: ','
   assign current = 'all'
   if search.types.size == 1
     assign current = search.types.first
+  endif
+  # Articles tab only when the store has articles (blog handles the theme uses), or the shopper is already on it.
+  assign article_total = blogs.journal.articles_count | default: 0 | plus: 0
+  assign article_total = blogs.news.articles_count | default: 0 | plus: article_total
+  for hit in search.results
+    if hit.object_type == 'article'
+      assign article_total = article_total | plus: 1
+      break
+    endif
+  endfor
+  if article_total > 0 or current == 'article'
+    assign kinds = 'all,product,article,page' | split: ','
+    assign labels = 'All,Products,Articles,Pages' | split: ','
+  else
+    assign kinds = 'all,product,page' | split: ','
+    assign labels = 'All,Products,Pages' | split: ','
   endif
   assign finder = section.settings.finder_url | default: pages['shade-finder'].url
   assign popular = section.settings.popular.products
@@ -120,7 +134,8 @@
                     <article class="blko-vm-results-entry">
                       <span class="blko-vm-small">{% if item.object_type == 'article' %}Article{% else %}Page{% endif %}</span>
                       <h2><a href="{{ item.url }}">{{ item.title | escape }}</a></h2>
-                      <p>{{ item.excerpt_or_content | default: item.content | strip_html | truncatewords: 26 | escape }}</p>
+                      {%- assign entry_text = item.excerpt_or_content | default: item.content | strip_html | strip | truncatewords: 26 -%}
+                      {%- if entry_text != blank -%}<p>{{ entry_text | escape }}</p>{%- endif -%}
                     </article>
                 {% endcase %}
               </li>

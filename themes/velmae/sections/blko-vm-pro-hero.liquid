@@ -30,7 +30,17 @@
           {%- assign button_url = section.settings.button_url | default: '#apply' -%}
           {% render 'blko-vm-button', label: section.settings.button_label, url: button_url %}
         {%- endif -%}
-        {%- if section.settings.link_label != blank and section.settings.link_url != blank -%}
+        {%- liquid
+          assign show_link = false
+          if section.settings.link_label != blank and section.settings.link_url != blank
+            assign show_link = true
+            assign link_first = section.settings.link_url | slice: 0
+            if link_first == '#' and collections.all.products_count == 0
+              assign show_link = false
+            endif
+          endif
+        -%}
+        {%- if show_link -%}
           <a class="blko-vm-link" href="{{ section.settings.link_url }}">{{ section.settings.link_label | escape }}</a>
         {%- endif -%}
       </div>

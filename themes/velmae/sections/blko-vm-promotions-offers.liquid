@@ -89,7 +89,10 @@
                 assign goal = block.settings.amount | times: 100
                 assign total = cart.total_price | default: 0
                 assign remaining = goal | minus: total
-                assign percent = total | times: 100 | divided_by: goal
+                assign percent = 0
+                if goal > 0
+                  assign percent = total | times: 100 | divided_by: goal
+                endif
                 if percent > 100
                   assign percent = 100
                 endif

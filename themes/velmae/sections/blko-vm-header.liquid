@@ -31,8 +31,9 @@
     <ul class="blko-vm-container" role="list">
       {%- liquid
         # Row source: the Category row menu, else the store's main menu (every store has one), else the store's collections.
+        # A menu handle that no longer exists gives nil, and nil.size is not 0, so test blank as well.
         assign row = section.settings.menu.links
-        if row.size == 0
+        if row == blank or row.size == 0
           assign row = linklists['main-menu'].links
         endif
       -%}

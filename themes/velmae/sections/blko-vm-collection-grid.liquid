@@ -26,7 +26,7 @@
           </nav>
         {% endif %}
         <div class="blko-vm-collection-summary">
-          <p class="blko-vm-collection-count">{{ paginate.items }} {% if paginate.items == 1 %}product{% else %}products{% endif %}</p>
+          {% if paginate.items > 0 %}<p class="blko-vm-collection-count">{{ paginate.items }} {% if paginate.items == 1 %}product{% else %}products{% endif %}</p>{% endif %}
           {% assign filters_active = false %}
           {% for filter in shelf.filters %}
             {% for value in filter.active_values %}
@@ -45,6 +45,8 @@
             <a class="blko-vm-link blko-vm-collection-clear" href="{{ clear_url }}">Clear all</a>
           {% endif %}
         </div>
+        {%- comment -%}No products and no active filter: nothing to sort or filter, so the control stays out.{%- endcomment -%}
+        {% if paginate.items > 0 or filters_active %}
         <blko-vm-collection-filters class="blko-vm-collection-facets{% if shelf.filters.size == 0 %} blko-vm-collection-facets--sort{% endif %}">
           <details>
             <summary>{% if shelf.filters.size > 0 %}Filter and sort{% else %}Sort{% endif %}</summary>
@@ -103,6 +105,7 @@
             </form>
           </details>
         </blko-vm-collection-filters>
+        {% endif %}
       </div>
       <div class="blko-vm-collection-board{% if show_banner %} blko-vm-collection-board--banner{% endif %}">
         <header class="blko-vm-collection-intro">
@@ -154,9 +157,12 @@
               </div>
             {% else %}
               <p>This collection is empty right now.</p>
-              <div class="blko-vm-collection-empty-actions">
-                <a class="blko-vm-button" href="{{ routes.all_products_collection_url }}">Browse all products</a>
-              </div>
+              {%- comment -%}On the all-products shelf the button would point back to this page, so it stays out.{%- endcomment -%}
+              {% unless shelf.handle == 'all' or shelf.url == routes.all_products_collection_url %}
+                <div class="blko-vm-collection-empty-actions">
+                  <a class="blko-vm-button" href="{{ routes.all_products_collection_url }}">Browse all products</a>
+                </div>
+              {% endunless %}
             {% endif %}
           </div>
         {% else %}

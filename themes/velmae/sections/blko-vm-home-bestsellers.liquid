@@ -82,6 +82,26 @@
   {% endfor %}
 {% endcapture %}
 {% assign shelves = shelves | strip %}
+{%- comment -%}A store with no products at all keeps the section: four Shopify placeholder cards, no names, prices, buttons or links.{%- endcomment -%}
+{% if shelves == blank and collections.all.products_count == 0 %}
+  {% capture shelves %}
+    <div id="Shelf-{{ section.id }}-1" class="blko-vm-home-bestsellers-panel blko-vm-home-bestsellers-panel--placeholder" data-panel>
+      <div class="blko-vm-home-bestsellers-grid" data-shelf-track data-vm-reveal="stagger">
+        {% for n in (1..4) %}
+          {% assign placeholder_name = 'product-' | append: n %}
+          <div class="blko-vm-home-bestsellers-item" aria-hidden="true">
+            <div class="blko-vm-card">
+              <div class="blko-vm-card-media">
+                {{ placeholder_name | placeholder_svg_tag: 'blko-vm-card-image blko-vm-card-placeholder' }}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endcapture %}
+  {% assign shelves = shelves | strip %}
+{% endif %}
 {% if shelves != blank %}
 {{ 'blko-vm-home-bestsellers.css' | asset_url | stylesheet_tag }}
 <script type="module" src="{{ 'blko-vm-home-bestsellers.js' | asset_url }}"></script>

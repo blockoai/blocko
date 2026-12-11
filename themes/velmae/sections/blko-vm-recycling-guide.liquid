@@ -3,6 +3,12 @@
 {%- liquid
   assign scheme = section.settings.color_scheme.id | default: 'porcelain'
   assign packs = section.blocks | where: 'type', 'pack'
+  assign real_packs = 0
+  for block in packs
+    if block.settings.product != blank or block.settings.name != blank
+      assign real_packs = real_packs | plus: 1
+    endif
+  endfor
 -%}
 <section class="blko-vm-recycling-guide blko-vm-scheme-{{ scheme }}" aria-labelledby="VmRecycle-{{ section.id }}">
   <div class="blko-vm-container">
@@ -17,17 +23,21 @@
       </div>
     </header>
 
-    {% if packs.size > 0 %}
+    {% if real_packs > 0 %}
       <blko-vm-recycling-picker class="blko-vm-recycling-picker" data-vm-rail-root>
         <div class="blko-vm-recycling-picker__bar">
           <h2 class="blko-vm-recycling-picker__label" id="VmRecyclePick-{{ section.id }}">{{ section.settings.picker_label | escape }}</h2>
+          {%- if real_packs > 1 -%}
           <div class="blko-vm-recycling-picker__arrows">
             <button class="blko-vm-recycling-picker__arrow" type="button" data-vm-rail-prev aria-label="Scroll products back">{% render 'blko-vm-icon', name: 'chevron' %}</button>
             <button class="blko-vm-recycling-picker__arrow" type="button" data-vm-rail-next aria-label="Scroll products forward">{% render 'blko-vm-icon', name: 'chevron' %}</button>
           </div>
+          {%- endif -%}
         </div>
         <div class="blko-vm-recycling-picker__rail" data-vm-rail data-recycle-tabs aria-labelledby="VmRecyclePick-{{ section.id }}" data-vm-reveal="stagger">
+          {%- assign first_tab = true -%}
           {% for block in packs %}
+            {%- if block.settings.product == blank and block.settings.name == blank -%}{%- continue -%}{%- endif -%}
             {%- liquid
               assign item = block.settings.product
               assign name = block.settings.name | default: item.title
@@ -40,15 +50,17 @@
               endcapture
               assign thumb = thumb | strip
             -%}
-            <a class="blko-vm-recycling-tab" href="#VmRecyclePanel-{{ block.id }}" id="VmRecycleTab-{{ block.id }}" data-recycle-tab{% if forloop.first %} aria-current="true"{% endif %} {{ block.shopify_attributes }}>
+            <a class="blko-vm-recycling-tab" href="#VmRecyclePanel-{{ block.id }}" id="VmRecycleTab-{{ block.id }}" data-recycle-tab{% if first_tab %} aria-current="true"{% endif %} {{ block.shopify_attributes }}>
               <span class="blko-vm-recycling-tab__media">{% if thumb != blank %}<img src="{{ thumb | escape }}" alt="" width="240" height="360" loading="lazy">{% endif %}</span>
               <span class="blko-vm-recycling-tab__name">{{ name | escape }}</span>
             </a>
+            {%- assign first_tab = false -%}
           {% endfor %}
         </div>
 
         <div class="blko-vm-recycling-panels">
           {% for block in packs %}
+            {%- if block.settings.product == blank and block.settings.name == blank -%}{%- continue -%}{%- endif -%}
             {%- liquid
               assign item = block.settings.product
               assign name = block.settings.name | default: item.title

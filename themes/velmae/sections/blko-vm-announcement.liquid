@@ -4,7 +4,7 @@
   <aside class="blko-vm-announcement blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}{% if section.settings.band == 'accent' %} blko-vm-announcement--accent{% endif %}" aria-label="Store announcement">
     <div class="blko-vm-container blko-vm-announcement-inner">
       <p>{{ section.settings.message | escape }}</p>
-      <button type="button" popovertarget="blko-vm-offers-panel" class="blko-vm-announcement-link">View offers <span aria-hidden="true">→</span></button>
+      {%- if section.settings.offers_label != blank -%}<button type="button" popovertarget="blko-vm-offers-panel" class="blko-vm-announcement-link">{{ section.settings.offers_label | escape }} <span aria-hidden="true">→</span></button>{%- endif -%}
     </div>
   </aside>
 {% endif %}
@@ -30,8 +30,14 @@
       "id": "band",
       "label": "Band colour",
       "options": [
-        { "value": "accent", "label": "Terracotta (accent pop colour)" },
-        { "value": "scheme", "label": "Color scheme background" }
+        {
+          "value": "accent",
+          "label": "Terracotta (accent pop colour)"
+        },
+        {
+          "value": "scheme",
+          "label": "Color scheme background"
+        }
       ],
       "default": "accent"
     },
@@ -39,6 +45,12 @@
       "type": "text",
       "id": "message",
       "label": "Announcement text"
+    },
+    {
+      "type": "text",
+      "id": "offers_label",
+      "label": "Offers button label",
+      "info": "Opens the offers panel. Leave empty when the Offers section has no offers."
     }
   ],
   "presets": [

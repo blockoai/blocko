@@ -10,7 +10,22 @@
       assign link_count = link_count | plus: 1
     endif
   endfor
+  assign content_count = link_count
+  for block in terms
+    if block.settings.value != blank
+      assign content_count = content_count | plus: 1
+    endif
+  endfor
+  for block in questions
+    if block.settings.question != blank
+      assign content_count = content_count | plus: 1
+    endif
+  endfor
+  if section.settings.help_link != blank
+    assign content_count = content_count | plus: 1
+  endif
 -%}
+{%- if content_count > 0 -%}
 <section class="blko-vm-pp blko-vm-pp-terms blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="TermsTitle-{{ section.id }}">
   <div class="blko-vm-container blko-vm-pp-terms__grid{% if terms.size == 0 %} blko-vm-pp-terms__grid--faq{% endif %}">
     {% if terms.size > 0 %}
@@ -64,6 +79,7 @@
     </div>
   </div>
 </section>
+{%- endif -%}
 {% schema %}
 {
   "name": "Program terms and FAQ",

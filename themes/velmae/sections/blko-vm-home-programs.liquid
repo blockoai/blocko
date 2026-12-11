@@ -85,7 +85,7 @@
                 {%- endif -%}
               </span>
               <span class="blko-vm-home-programs-text">
-                <span class="blko-vm-home-programs-name">Rewards</span>
+                <span class="blko-vm-home-programs-name">{{ section.settings.rewards_title | default: 'Rewards' | escape }}</span>
                 {%- if section.settings.rewards_note != blank %}<span class="blko-vm-home-programs-note">{{ section.settings.rewards_note | escape }}</span>{% endif -%}
               </span>
               <span class="blko-vm-home-programs-go" aria-hidden="true">{{ arrow }}</span>
@@ -128,6 +128,12 @@
       "type": "text",
       "id": "intro",
       "label": "Intro line"
+    },
+    {
+      "type": "text",
+      "id": "rewards_title",
+      "label": "Rewards title",
+      "default": "Rewards"
     },
     {
       "type": "url",
