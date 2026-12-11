@@ -14,7 +14,7 @@
     assign text_only = true
   endif
 %}
-<section class="blko-vm-home-hero blko-vm-scheme-{{ section.settings.color_scheme.id }} blko-vm-home-hero--{{ section.settings.text_colour }}{% if text_only %} blko-vm-home-hero--text{% endif %}" aria-labelledby="Hero-{{ section.id }}">
+<section class="blko-vm-home-hero blko-vm-scheme-{{ section.settings.color_scheme.id }} blko-vm-home-hero--{{ section.settings.text_colour }} blko-vm-home-hero--at-{{ section.settings.text_position | default: 'top-left' }} blko-vm-home-hero--scrim-{{ section.settings.scrim | default: 'none' }} blko-vm-home-hero--btn-{{ section.settings.button_style | default: 'solid' }}{% if text_only %} blko-vm-home-hero--text{% endif %}" aria-labelledby="Hero-{{ section.id }}">
   <div class="blko-vm-home-hero-frame">
     {%- unless text_only -%}
     <div class="blko-vm-home-hero-media">
@@ -24,9 +24,11 @@
           <img class="blko-vm-home-hero-photo" src="{{ 'blko-vm-_lifestyle--home--campaign-sets.webp' | file_url }}" width="2400" height="1350" alt="{{ section.settings.image_alt | escape }}" fetchpriority="high">
         {% else %}
           {% if section.settings.image_mobile != blank %}<source media="(max-width: 749px)" srcset="{{ mobile | image_url: width: 900 }} 900w, {{ mobile | image_url: width: 1300 }} 1300w" sizes="100vw">{% endif %}
-          {{ desktop | image_url: width: 2400 | image_tag: class: 'blko-vm-home-hero-photo', widths: '750, 1100, 1500, 1920, 2400', sizes: '100vw', fetchpriority: 'high', alt: section.settings.image_alt }}
+          {%- capture hero_focal -%}{% if desktop.presentation.focal_point != blank %}object-position: {{ desktop.presentation.focal_point }};{% endif %}{%- endcapture -%}
+          {{ desktop | image_url: width: 2400 | image_tag: class: 'blko-vm-home-hero-photo', widths: '750, 1100, 1500, 1920, 2400', sizes: '100vw', fetchpriority: 'high', alt: section.settings.image_alt, style: hero_focal }}
         {% endif %}
       </picture>
+      {%- if section.settings.scrim != 'none' -%}<span class="blko-vm-home-hero-scrim" aria-hidden="true"></span>{%- endif -%}
     </div>
     {%- endunless -%}
     <div class="blko-vm-home-hero-copy">
@@ -55,6 +57,22 @@
     { "type": "select", "id": "text_colour", "label": "Text over image", "default": "dark", "options": [
       { "value": "dark", "label": "Dark text" },
       { "value": "light", "label": "Light text" }
+    ] },
+    { "type": "select", "id": "text_position", "label": "Text position", "default": "top-left", "info": "Put the text where the photo is calm, away from the product.", "options": [
+      { "value": "top-left", "label": "Top left" },
+      { "value": "bottom-left", "label": "Bottom left" },
+      { "value": "top-right", "label": "Top right" },
+      { "value": "bottom-right", "label": "Bottom right" }
+    ] },
+    { "type": "select", "id": "scrim", "label": "Shade behind text", "default": "none", "info": "A soft gradient from the text side so the heading reads on a busy photo.", "options": [
+      { "value": "none", "label": "None" },
+      { "value": "light", "label": "Light" },
+      { "value": "medium", "label": "Medium" },
+      { "value": "strong", "label": "Strong" }
+    ] },
+    { "type": "select", "id": "button_style", "label": "Button style", "default": "solid", "options": [
+      { "value": "solid", "label": "Solid" },
+      { "value": "outline", "label": "Outline" }
     ] },
     { "type": "checkbox", "id": "demo", "label": "Use bundled demo photo", "default": false }
   ],

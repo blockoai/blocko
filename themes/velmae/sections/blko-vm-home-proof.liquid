@@ -42,7 +42,7 @@
       {% endif %}
     </div>
     <div class="blko-vm-home-proof-stage">
-      <div class="blko-vm-home-proof-tabs" role="group" aria-label="Skin depth" data-depth-tabs hidden></div>
+      <div class="blko-vm-home-proof-tabs" role="group" aria-label="{{ section.settings.tabs_label | default: section.settings.heading | escape }}" data-depth-tabs hidden></div>
       <div class="blko-vm-home-proof-frame" data-vm-reveal="image">{{ comparisons }}</div>
     </div>
   </section>
@@ -52,7 +52,7 @@
 
 {% schema %}
 {
-  "name": "Home jaw test",
+  "name": "Home side-by-side test",
   "enabled_on": {
     "templates": [
       "index"
@@ -69,54 +69,60 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Try it at the jaw"
+      "default": "See it side by side"
     },
     {
       "type": "text",
       "id": "description",
       "label": "Description",
-      "default": "Blend a stripe along the jaw and check it in daylight."
+      "default": "Compare two options before you choose."
     },
     {
       "type": "text",
       "id": "step_1",
       "label": "Step 1",
-      "default": "Swipe two shades side by side along the jaw."
+      "default": "Pick two options to compare."
     },
     {
       "type": "text",
       "id": "step_2",
       "label": "Step 2",
-      "default": "Blend the edges out with a fingertip."
+      "default": "Try them side by side."
     },
     {
       "type": "text",
       "id": "step_3",
       "label": "Step 3",
-      "default": "Check by a window. The shade that disappears is yours."
+      "default": "Keep the one that suits you best."
     },
     {
       "type": "url",
       "id": "link",
       "label": "Button link",
-      "info": "Leave empty to use the page with the handle shade-finder."
+      "info": "Leave empty to use the page with the handle shade-finder. Hidden when neither exists."
     },
     {
       "type": "text",
       "id": "link_label",
       "label": "Button label",
-      "default": "Find your shade"
+      "default": "Help me choose"
     },
     {
       "type": "checkbox",
       "id": "demo",
-      "label": "Show bundled jaw-test examples",
+      "label": "Show bundled demo examples",
       "default": false
+    },
+    {
+      "type": "text",
+      "id": "tabs_label",
+      "label": "Example tabs label for screen readers",
+      "default": "Examples"
     }
   ],
   "presets": [
     {
-      "name": "Home jaw test",
+      "name": "Home side-by-side test",
       "blocks": [
         {
           "type": "depth",
@@ -142,22 +148,22 @@
   "blocks": [
     {
       "type": "depth",
-      "name": "Skin depth",
+      "name": "Example",
       "settings": [
         {
           "type": "text",
           "id": "depth",
-          "label": "Depth"
+          "label": "Tab label"
         },
         {
           "type": "text",
           "id": "shade",
-          "label": "Shade caption"
+          "label": "Caption"
         },
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Jaw-test photograph"
+          "label": "Photo"
         }
       ]
     }

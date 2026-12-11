@@ -3,8 +3,8 @@
   <div class="blko-vm-container">
     <header class="blko-vm-ingredients-header">
       <div class="blko-vm-ingredients-title">
-        <h1 id="VmP6-{{ section.id }}" class="blko-vm-display">What’s in it</h1>
-        <p class="blko-vm-lead">Look up ingredients by product and see what each one does in the formula.</p>
+        <h1 id="VmP6-{{ section.id }}" class="blko-vm-display">{{ section.settings.heading | default: page.title | escape }}</h1>
+        {% if section.settings.lead != blank %}<p class="blko-vm-lead">{{ section.settings.lead | escape }}</p>{% endif %}
       </div>
       {% if section.settings.image != blank %}
         {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '390, 660, 960, 1200', sizes: '(min-width: 780px) 55vw, 100vw' }}
@@ -24,7 +24,7 @@
         {% endif %}
       {% endfor %}
     </div>
-    <h2 class="blko-vm-h2">Look up a product</h2>
+    {% if section.settings.lookup_heading != blank %}<h2 class="blko-vm-h2">{{ section.settings.lookup_heading | escape }}</h2>{% endif %}
     {% assign product_list = section.settings.products | default: collections.all.products %}
     {% assign shown = false %}
     <div class="blko-vm-ingredients-directory">
@@ -88,9 +88,27 @@
       "default": "porcelain"
     },
     {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What’s in it"
+    },
+    {
+      "type": "textarea",
+      "id": "lead",
+      "label": "Introduction",
+      "default": "Look up ingredients by product and see what each one does."
+    },
+    {
+      "type": "text",
+      "id": "lookup_heading",
+      "label": "Product list heading",
+      "default": "Look up a product"
+    },
+    {
       "type": "image_picker",
       "id": "image",
-      "label": "Formula texture photo"
+      "label": "Header photo"
     },
     {
       "type": "checkbox",
@@ -107,13 +125,13 @@
       "type": "text",
       "id": "commitment_title_1",
       "label": "Commitment 1 title",
-      "default": "A job for your skin"
+      "default": "What it is for"
     },
     {
       "type": "text",
       "id": "commitment_1",
       "label": "Commitment 1 description",
-      "default": "See what each base is designed to do for your skin."
+      "default": "See what each product is designed to do."
     },
     {
       "type": "text",
@@ -125,7 +143,7 @@
       "type": "text",
       "id": "commitment_2",
       "label": "Commitment 2 description",
-      "default": "See how each base is meant to look and feel when you wear it."
+      "default": "See how each product is meant to look and feel in use."
     },
     {
       "type": "text",

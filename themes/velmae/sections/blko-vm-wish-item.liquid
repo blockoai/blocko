@@ -1,5 +1,5 @@
 {%- comment -%}
-  One saved item for the Saved shades page (WISH-BUG 07/12). Fetched with the Section Rendering API on the
+  One saved item for the saved items page (WISH-BUG 07/12). Fetched with the Section Rendering API on the
   product URL under routes.root_url: /products/<handle>?section_id=blko-vm-wish-item[&variant=<id>].
   Shopify gives this section the product (and the selected variant) of that URL, so preview themes, markets and
   locales all work, and prices come out in the shopper's currency. A removed product answers 404; a removed
@@ -47,7 +47,7 @@
         <span class="blko-vm-small" role="status" data-cart-status data-error="Could not add this item. Try again."></span>
       </form>
     {%- elsif product.available and buyable == false -%}
-      <a class="blko-vm-button blko-vm-button--outline blko-vm-saved-card__buy" href="{{ product.url }}">Choose shade</a>
+      <a class="blko-vm-button blko-vm-button--outline blko-vm-saved-card__buy" href="{{ product.url }}">{%- if product.options.size == 1 and product.has_only_default_variant == false and product.requires_selling_plan == false -%}Choose {{ product.options.first | downcase | escape }}{%- else -%}Choose options{%- endif -%}</a>
     {%- else -%}
       <span class="blko-vm-button blko-vm-button--outline blko-vm-saved-card__buy" aria-disabled="true">Sold out</span>
     {%- endif -%}

@@ -180,8 +180,8 @@ if (!customElements.get('blko-vm-product')) {
       if (heart && heart.dataset.variant !== id) heart.dataset.variant = id;
 
       this.updateImage('[data-vm-main-image]', variant.image, this.dataset.title + (chip ? ', ' + name : ''));
-      this.updateImage('[data-vm-skin-image]', variant.skin, this.dataset.title + ' on skin');
-      this.updateImage('[data-vm-swatch-image]', variant.swatches, this.dataset.title + ' shade range');
+      this.updateImage('[data-vm-skin-image]', variant.skin, null);
+      this.updateImage('[data-vm-swatch-image]', variant.swatches, null);
       this.querySelector('[data-vm-stock]').textContent = variant.available ? 'In stock' : 'Sold out';
       const sku = this.querySelector('[data-vm-sku]');
       if (sku) { sku.textContent = variant.sku || ''; sku.parentElement.hidden = !variant.sku; }
@@ -342,7 +342,7 @@ if (!customElements.get('blko-vm-product')) {
       const image = this.querySelector(selector);
       if (!image || !src || image.getAttribute('src') === src) return;
       image.src = src;
-      image.alt = alt;
+      if (alt != null) image.alt = alt;
       const index = [...(this.gallery?.querySelectorAll('.blko-vm-product-image img') || [])].indexOf(image);
       const thumb = this.querySelectorAll('[data-vm-thumbs] img')[index];
       if (thumb) thumb.src = src;

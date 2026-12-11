@@ -193,22 +193,55 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
 - Slot kinds. Product and card slots (shelves, product cards, category tiles, bundle tiles, clip product thumbs):
   packshots are fine. Wide and lifestyle slots: hero (desktop 16:9, `image_mobile` 4:5), campaign (16:9, mobile
   4:5), programs (4:3), promise (4:5), reviews (4:5), clip posters (9:16), newsletter and editorial photos.
-- Wide slot source order (take the first that exists, then the next for the next slot):
-  1. images already used in the MAIN theme's sections (hero, slideshow, banner, image with text, collage; read
-     its templates, read only): `shopify://shop_images/...` values are reused as they are;
-  2. my collection images;
-  3. my product media that are not plain packshots (lifestyle, in use, texture, model);
-  4. only then a packshot, with its focal point on the product so the slot never cuts it off.
-  Sources 2–4 are not in Files: copy each picked image into Files once (from its CDN URL, listed as created in
-  step 9's removal list) and pick that file.
+- Kinds of my images (judge each by looking at it): LIFESTYLE = a scene, hands, skin, texture, product in use or a
+  room; PACKSHOT = a product alone on a plain background, a cut-out, a group of packs, a pack back or an ingredient
+  list. Read them from: (a) the MAIN theme's sections, read only: every hero, slideshow slide, banner, image with
+  text, collage, video poster / cover image, and the preview image of every video in a video setting (`video`,
+  `video_url` poster) - these are lifestyle in most stores, reuse each `shopify://shop_images/...` value as it is;
+  (b) my collection images; (c) my product media after the first image of each product (alt images are often
+  lifestyle); (d) the first image of each product (usually a packshot).
+- Wide slots (hero, campaign, programs, promise, reviews, newsletter, popup, editorial): LIFESTYLE only, in this
+  order: (a) the MAIN theme's hero slide 1 goes to my hero, its next slides and banners to campaign and promise,
+  then (b), then (c). A PACKSHOT never goes in a hero or wide slot while any LIFESTYLE image of mine is unused on that
+  page; with no LIFESTYLE image left, the slot stays empty (text-only panel) and is listed, never a packshot.
+- Within the same kind, prefer the larger image (≥ 1800 px wide for hero and campaign) and the closest ratio.
+- Only square (1:1) or portrait images: a square LIFESTYLE image still beats any packshot in a wide slot (the slot
+  crops it; keep the subject in the frame, use its focal point if set), and list "add a 16:9 hero and a 4:5 mobile
+  image" per wide slot in Needs my input. Sources (b)–(d) are not in Files: copy each picked image into Files once
+  (from its CDN URL, listed as created in step 9's removal list) and pick that file.
 - Ratio is a ranking, not a cutoff: for each slot, the closest ratio (|photo w/h ÷ slot w/h − 1|) wins within the
   best source available.
 - One image per slot, never the same image twice on one page. Alt text from the subject. Never hide a section for
   a photo.
 - White text only on a dark or mid-tone photo with no baked-in text; hero text side kept calm (subject away from it).
+- Hero text placement (settings `text_position`, `text_colour`, `scrim`, `button_style`): look at the picked photo
+  and put the text in its calmest corner, never over the product or a face (`top-left`, `bottom-left`, `top-right`,
+  `bottom-right`). Dark area there → `text_colour` light + `scrim` medium (busy photo: strong); light area →
+  `text_colour` dark + `scrim` light. `button_style` solid. Check at 1440: heading and button readable, button text
+  ≥ 4.5:1 on its fill, the text ≥ 4.5:1 on the photo area behind it; fails → next corner, then a stronger scrim,
+  then the next LIFESTYLE image.
+- Popup and newsletter: a portrait LIFESTYLE image (4:5), not one used on the home hero.
 - Shade and "on real faces" rows: my model or swatch photos; none → empty, listed (no shade names as mine).
 - Finder and jaw test: steps from my real shade options, answer → my matching variant; < 2 shades → keep it,
   neutral copy, answers link to all products, listed.
+
+## Overlays (step 7 copy, step 10 images)
+
+`sections/overlay-group.json` holds the overlays; each stays on and is filled, never left on its empty default.
+
+- popup (`blko-vm-popup`, email signup; shows after `delay` s, kept at 12): `offer` = a short headline in my brand
+  voice; `body` = one line on what subscribers get; `button_label` (e.g. "Sign me up"), `decline_label` "No thanks";
+  `confirmation` = one short line; `image` = a portrait LIFESTYLE image (Images). A discount figure (10%, $5) only
+  if a real discount code or automatic discount for email signups was read in THIS chat; else a neutral offer
+  ("New launches and restocks by email"), never an invented percentage. `demo` off.
+- offers (`blko-vm-offers`, cart offer blocks): one `offer` block per real automatic discount or code I have (its
+  title, minimum and code as read); none → the section keeps 0 blocks (shows nothing) and is listed.
+- notify (`blko-vm-notify`, back-in-stock on sold-out products): `email_bridge` on (the native contact form sends
+  the request to me); an `@app` block only if a back-in-stock app is already installed. Listed for me to check.
+- cookie (`blko-vm-cookie`): `enabled` on only when Shopify's own cookie banner is off (Settings › Customer privacy);
+  else off so there are never 2 banners. `app_selector` empty unless a consent app is installed.
+- cart drawer gift and shipping bar: see Copy › Free shipping and Gift milestone.
+- search overlay and quick view: copy only (Copy rules).
 
 ## Pages (33)
 
@@ -224,7 +257,7 @@ as before). No to Q1 → list "set template X". Step 12 opens every page by its 
 |---|---|---|---|
 | 1 | Home | index | — |
 | 2 | Product | product | a product |
-| 3 | Sets | collection.sets | a collection that matches, else list |
+| 3 | Sets | collection.sets | my sets/bundles/kits collection: "assign template `collection.sets` to <collection>" in Q1, staged in step 9; none → list |
 | 4 | Cart | cart | — |
 | 5 | Search | search | — |
 | 6 | Blog | blog | my blog (never created) |
@@ -257,6 +290,22 @@ as before). No to Q1 → list "set template X". Step 12 opens every page by its 
 | 33 | Recycling | page.recycling | page `recycling` (program) |
 
 Never assign `templates/index.demo.json`.
+
+Extra templates (not in the 33 rows; written with the tree, never assigned unless I ask; QA renders them as below):
+
+| Template | What | How QA opens it in the preview |
+|---|---|---|
+| product.prep, product.set | product variants of the product page | `/products/<a product>?view=prep`, `?view=set` |
+| product.gift-card | gift card product page | `/products/<my gift card product>?view=gift-card`; none → "no gift card product" |
+| page.planet | sustainability program page (4 sections off) | `/pages/<any page>?view=planet` |
+| page.whats-in-it | ingredients page | `/pages/<any page>?view=whats-in-it` |
+| page.sitemap | sitemap page | `/pages/<any page>?view=sitemap` |
+| page | default page (my own pages) | each existing page by its URL |
+
+Never rendered by URL in the preview, so "editor-only" in the QA table with this exact way to check:
+password → theme editor `/admin/themes/<TARGET_ID>/editor?template=password`; gift card →
+`/admin/themes/<TARGET_ID>/editor?template=gift_card`; login, register, account with new customer accounts →
+"N/A, new customer accounts" (classic accounts: `/account/login` and `/account/register` in the preview).
 
 ## Product page (step 11)
 
@@ -314,9 +363,19 @@ app, turn on no app embed.
 
 ## QA (step 12)
 
-- QA is never skipped and never offered as a question: the final reply may not be written before the QA tables
-  exist. Minimum, always at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq. Only
-  after those 16 checks, short of time or context → stop there (reduced QA) and name exactly what stayed unchecked.
+- QA is never skipped and never offered as a question: the final reply may not be written before the QA list is
+  complete. Order of the QA list:
+  1. Core pages at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq (16 checks).
+  2. The other 25 pages at 1440 and 390 (product page rows, article, 404, program and shade pages), then the extra
+     templates (Pages › Extra templates) and the editor-only ones listed there.
+  3. Every existing store page on the default template.
+  4. The 21 functions, then the 20 components.
+  5. The template read-back gate.
+- Resumable: when your turn or context runs short, stop at the next item boundary and end the turn with exactly
+  this line, nothing after it: `QA paused at <item>. Reply "continue" and I resume from there.` (`<item>` = the
+  first unchecked item, e.g. "product at 390"). Never a yes/no question, never "Should I run the rest". Keep the
+  tables done so far in that reply. When I reply "continue", resume the list at that item (no re-checks, no new
+  questions); when the list is complete, write the final reply.
 - Preview TARGET_ID at 1440 and 390: all 33 pages. New customer accounts (`/account` opens Shopify's account
   page): login, register and account are "N/A, new customer accounts" in the table, not failures.
   The header shows my `velmae-main` links, not the theme's fallback list of collections; otherwise list it.
@@ -335,12 +394,15 @@ app, turn on no app embed.
   points, rating, price, Add to bag, dispatch and delivery rows, accordion; on the cart page the free-shipping bar,
   bag line, recommendations and summary; on home the product card, bestsellers tabs and email signup; breadcrumb and
   filter bar on the sets collection; discount code and badge on promotions; quiz progress on the shade finder;
-  fields on sign in. Table: component | page | renders | pass/fail.
+  fields on sign in; the overlays: email popup (wait `delay` s on home in the preview, or select the popup section in
+  the theme editor), cookie banner (when on), search
+  overlay, quick view, cart drawer with gift row (when on). Table: component | page | renders | pass/fail.
 - The final reply ends with the fixed merchant click checklist of the prompt (add to bag + drawer quantity and
   remove, bundle add, wishlist heart, contact form without sending), never with a question.
 - Look for: Liquid errors, "Translation missing", placeholders, empty sections, demo strings, off-palette or
   unreadable text, wrong shipping bar, 404 links, any Velmae demo media, a broken image or grey box in an empty slot, a messy drawer at 390,
-  a packshot cropped in a wide slot (a giant bottle filling the hero or campaign), one line repeated in a section,
+  a packshot in the hero or any wide slot while a lifestyle image is unused, hero text over the product or unreadable,
+  an outline button on a photo, the email popup never showing (empty offer), one line repeated in a section,
   "... show here" filler, a footer that is not 4 columns.
   A hidden or empty section (home: all 9 render) is a failure.
 - Gate (hard): read back every template and section group JSON of TARGET_ID and compare with the tree: same section
@@ -368,7 +430,7 @@ app, turn on no app embed.
 | 7 | none of the demo strings visible |
 | 8 | page, section, picker, value |
 | 9 | menus used and why; menus and pages staged in one Store changes batch; header/footer settings read back; contact email and source |
-| 10 | page, slot, kind (wide/card), image, source (live theme, collection, product media, packshot), ratio vs slot; empty slots listed |
+| 10 | image table: slot | image chosen | source (MAIN theme section, collection, product alt image, packshot) | ratio (photo vs slot) | why; hero text position, scrim and contrast; popup image; empty slots listed |
 | 11 | page, template, target, status (created in step 9 visible or hidden, existing: template assigned or listed); product page table |
 | 12 | page × size, issues; render table (function, page, renders, pass/fail); unchecked items named; merchant click checklist |
 

@@ -17,6 +17,16 @@
   if section.settings.promise_heading != blank
     assign show_promise = true
   endif
+  assign page_body = false
+  if section.settings.use_page_content and page.content != blank
+    assign page_body = true
+    assign show_story = false
+    assign show_promise = false
+  endif
+  assign about_heading = section.settings.heading | default: page.title
+  if page_body
+    assign about_heading = page.title
+  endif
 -%}
 <section class="blko-vm-content blko-vm-content--about-editorial blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <div class="blko-vm-content__wrap">
@@ -28,13 +38,16 @@
           <a href="#Try-{{ section.id }}">{{ section.settings.promise_heading | escape }}</a>
         </nav>
         {%- endif -%}
-        <h1 class="blko-vm-display" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
-        <p class="blko-vm-content__lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>
+        <h1 class="blko-vm-display" data-vm-reveal="lines">{{ about_heading | escape }}</h1>
+        {%- if page_body == false and section.settings.intro != blank -%}<p class="blko-vm-content__lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{%- endif -%}
       </header>
       <div class="blko-vm-content__media blko-vm-content__media--portrait" data-vm-reveal="image">
         {% render 'blko-vm-media-fallback', image: section.settings.studio_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--about--natural-light-studio.webp', demo_alt: 'Makeup studio lit by a large window', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1200, widths: '400, 800, 1200', sizes: '(min-width: 760px) 50vw, 100vw', eager: true, parallax: '0.55' %}
       </div>
     </div>
+    {%- if page_body -%}
+    <div class="blko-vm-content__doc"><div class="blko-vm-content__prose" data-vm-reveal="up">{{ page.content }}</div></div>
+    {%- endif -%}
     {%- if show_story -%}
     <div class="blko-vm-content__beats">
       <div class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
@@ -71,6 +84,7 @@
 {
   "name": "About editorial",
   "settings": [
+    {"type": "checkbox", "id": "use_page_content", "label": "Use the page's own content", "default": true, "info": "When the page has body text, show it instead of the story and promise below."},
     {
       "type": "checkbox",
       "id": "demo",

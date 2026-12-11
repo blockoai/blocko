@@ -5,7 +5,7 @@
 <section class="blko-vm-p7 blko-vm-care blko-vm-p7--account-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
 <div class="blko-vm-container">
 <h1 class="blko-vm-h1" data-vm-reveal="lines">Your account</h1>
-<p>Find past orders, revisit your shade and manage your delivery details.</p>{% if customer %}
+{%- if section.settings.intro != blank -%}<p>{{ section.settings.intro | escape }}</p>{%- endif -%}{% if customer %}
     {% assign last_item = nil %}
     {% assign last_shade = '' %}
     {% for past_order in customer.orders %}
@@ -18,6 +18,13 @@
       {% endfor %}
       {% if last_item %}{% break %}{% endif %}
     {% endfor %}
+    {% assign last_option = '' %}
+    {% if last_item %}
+      {% for option_name in last_item.product.options %}
+        {% assign option_key = option_name | strip | downcase %}
+        {% if option_key == 'shade' %}{% assign last_option = option_name | strip | downcase %}{% break %}{% endif %}
+      {% endfor %}
+    {% endif %}
     <div class="blko-vm-care-dashboard" data-vm-reveal="stagger">
       <section class="blko-vm-care-panel">
         <h2 class="blko-vm-h3">Profile</h2>
@@ -25,7 +32,7 @@
         <p class="blko-vm-small">{{ customer.email | escape }}</p>
       </section>
       <section class="blko-vm-care-panel">
-        <h2 class="blko-vm-h3">Last shade ordered</h2>
+        <h2 class="blko-vm-h3">{{ section.settings.last_heading | default: 'Last item ordered' | escape }}</h2>
         {% if last_item %}
           <p class="blko-vm-care-shade-label">
             {% render 'blko-vm-account-swatch', product: last_item.product, shade: last_shade %}
@@ -36,20 +43,20 @@
             <form action="{{ routes.cart_add_url }}" method="post" data-vm-cart-add>
               <input type="hidden" name="id" value="{{ last_item.variant.id }}">
               <input type="hidden" name="quantity" value="1">
-              <button class="blko-vm-button blko-vm-button--outline" type="submit" data-added="Added">Reorder shade</button>
+              <button class="blko-vm-button blko-vm-button--outline" type="submit" data-added="Added">Reorder {{ last_option | escape }}</button>
               <span role="status" data-cart-status data-error="Could not add this item. Try again."></span>
             </form>
           {% elsif last_item.variant and last_item.variant.available == false %}
             <p class="blko-vm-small">Currently unavailable</p>
           {% endif %}
         {% else %}
-          <p class="blko-vm-small">The last shade you bought will appear here.</p>
+          {%- if section.settings.last_empty != blank -%}<p class="blko-vm-small">{{ section.settings.last_empty | escape }}</p>{%- endif -%}
         {% endif %}
       </section>
       <nav class="blko-vm-care-panel" aria-label="Account links">
         <h2 class="blko-vm-h3">Quick links</h2>
         <ul>
-          {% if pages.wishlist != blank %}<li><a class="blko-vm-link" href="{{ pages.wishlist.url }}">Saved shades</a></li>{% endif %}
+          {% if pages.wishlist != blank %}<li><a class="blko-vm-link" href="{{ pages.wishlist.url }}">{{ section.settings.saved_label | default: pages.wishlist.title | escape }}</a></li>{% endif %}
           <li><a class="blko-vm-link" href="{{ routes.account_addresses_url }}">Manage addresses</a></li>
           <li><a class="blko-vm-link" href="{{ routes.account_logout_url }}">Sign out</a></li>
         </ul>
@@ -64,6 +71,13 @@
     <a class="blko-vm-link" href="{{ order.customer_url }}">Order details</a><ul class="blko-vm-p7-lines">
 {% for item in order.line_items %}
   {% capture shade %}{% render 'blko-vm-order-shade', item: item %}{% endcapture %}
+  {% assign shade_option = '' %}
+  {% if shade != blank %}
+    {% for option_name in item.product.options %}
+      {% assign option_key = option_name | strip | downcase %}
+      {% if option_key == 'shade' %}{% assign shade_option = option_key %}{% break %}{% endif %}
+    {% endfor %}
+  {% endif %}
   <li>
     {% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 72, height: 80 }}{% endif %}
     <div>
@@ -75,7 +89,7 @@
       <form action="{{ routes.cart_add_url }}" method="post" data-vm-cart-add>
         <input type="hidden" name="id" value="{{ item.variant.id }}">
         <input type="hidden" name="quantity" value="1">
-        <button type="submit" data-added="Added" class="blko-vm-button blko-vm-button--outline">{% if shade != blank %}Reorder shade {{ shade | escape }}{% else %}Reorder{% endif %}</button>
+        <button type="submit" data-added="Added" class="blko-vm-button blko-vm-button--outline">{% if shade != blank %}Reorder {{ shade_option | escape }} {{ shade | escape }}{% else %}Reorder{% endif %}</button>
         <span role="status" data-cart-status data-error="Could not add this item. Try again."></span>
       </form>
     {% elsif item.variant and item.variant.available == false %}
@@ -105,7 +119,11 @@
       "id": "color_scheme",
       "label": "Color scheme",
       "default": "porcelain"
-    }
+    },
+    { "type": "text", "id": "intro", "label": "Intro", "default": "Find past orders, reorder favourites and manage your delivery details." },
+    { "type": "text", "id": "last_heading", "label": "Last order heading", "default": "Last item ordered" },
+    { "type": "text", "id": "last_empty", "label": "Last order empty text", "default": "Your last order will appear here." },
+    { "type": "text", "id": "saved_label", "label": "Saved items link", "default": "Saved items", "info": "Empty uses the wishlist page title." }
   ]
 }
 {% endschema %}

@@ -33,7 +33,7 @@
               <h3 id="SearchPopular-{{ uid }}">{{ section.settings.popular_heading | escape }}</h3>
               <ul class="blko-vm-search-terms" id="SearchPopularList-{{ uid }}" role="listbox" aria-labelledby="SearchPopular-{{ uid }}">{{ terms }}</ul>
             {% endif %}
-            {% if finder != blank %}<p class="blko-vm-search-finder">Looking for a match? <a class="blko-vm-link" href="{{ finder }}">Find your shade</a></p>{% endif %}
+            {% if finder != blank %}<p class="blko-vm-search-finder">{% if section.settings.finder_prompt != blank %}{{ section.settings.finder_prompt | escape }} {% endif %}<a class="blko-vm-link" href="{{ finder }}">{{ section.settings.finder_label | default: 'Open the finder' | escape }}</a></p>{% endif %}
           </div>
         {% endif %}
         {% if popular_collection != blank and popular_collection.products.size > 0 %}
@@ -102,7 +102,7 @@
             <li role="option" id="SearchAll-{{ uid }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ routes.search_url }}?q={{ terms_url }}&amp;options%5Bprefix%5D=last">Show all results for “{{ predictive_search.terms | escape }}”</a></li>
           </ul>
         {% else %}
-          <p class="blko-vm-search-none" data-search-none>No matches for “{{ predictive_search.terms | escape }}”. Try another word{% if finder != blank %}, or <a class="blko-vm-link" href="{{ finder }}">find your shade</a>{% endif %}.</p>
+          <p class="blko-vm-search-none" data-search-none>No matches for “{{ predictive_search.terms | escape }}”. Try another word{% if finder != blank %}, or <a class="blko-vm-link" href="{{ finder }}">{{ section.settings.finder_label | default: 'Open the finder' | downcase | escape }}</a>{% endif %}.</p>
         {% endif %}
       </div>
     </template>
@@ -113,8 +113,10 @@
   "name": "Search 02 - predictive",
   "settings": [
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
-    { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "Search products and shades" },
-    { "type": "url", "id": "finder_url", "label": "Shade finder" },
+    { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "Search products" },
+    { "type": "url", "id": "finder_url", "label": "Finder link" },
+    { "type": "text", "id": "finder_prompt", "label": "Finder prompt", "default": "Looking for a match?" },
+    { "type": "text", "id": "finder_label", "label": "Finder link label", "default": "Use the product finder" },
     { "type": "text", "id": "popular_heading", "label": "Popular searches heading", "default": "Popular searches" },
     { "type": "collection", "id": "popular_collection", "label": "Products before you type", "info": "Shows up to 4 products from this collection." },
     { "type": "text", "id": "picks_heading", "label": "Products heading", "info": "Defaults to the collection title." }

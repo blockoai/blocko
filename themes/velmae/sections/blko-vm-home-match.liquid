@@ -12,14 +12,14 @@
       <h2 id="Match-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
       <p>{{ section.settings.description | escape }}</p>
     </div>
-    {% render 'blko-vm-button', label: 'Compare shades', url: link, outline: true %}
+    {% if section.settings.button_label != blank %}{% render 'blko-vm-button', label: section.settings.button_label, url: link, outline: true %}{% endif %}
   </div>
 </section>
 {% endif %}
 
 {% schema %}
 {
-  "name": "Home shade match",
+  "name": "Home match",
   "enabled_on": {
     "templates": [
       "index"
@@ -36,23 +36,29 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Match my current shade"
+      "default": "Find your match"
     },
     {
       "type": "text",
       "id": "description",
       "label": "Description",
-      "default": "Start with a shade you already wear."
+      "default": "Start with one you already use."
     },
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Swatches on skin"
+      "label": "Comparison photo"
     },
     {
       "type": "url",
       "id": "link",
-      "label": "Shade comparison page"
+      "label": "Comparison page"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Compare"
     },
     {
       "type": "checkbox",
@@ -63,7 +69,7 @@
   ],
   "presets": [
     {
-      "name": "Home shade match"
+      "name": "Home match"
     }
   ]
 }

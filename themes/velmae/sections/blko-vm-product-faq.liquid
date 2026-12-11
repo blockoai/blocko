@@ -13,7 +13,7 @@
   {% comment %}The undertone and packaging answers join written questions; they never stand alone as a one-question section.{% endcomment %}
   {% assign items = items | strip %}
   {% if items != blank %}
-    {% capture items %}{{ items }}{% if details.undertone.value != blank %}<details><summary>How do I choose my undertone?</summary><div>{{ details.undertone | metafield_tag }}</div></details>{% endif %}{% if details.packaging.value != blank %}<details><summary>How is it packaged?</summary><div>{{ details.packaging | metafield_tag }}</div></details>{% endif %}{% endcapture %}
+    {% capture items %}{{ items }}{% if details.undertone.value != blank and section.settings.undertone_question != blank %}<details><summary>{{ section.settings.undertone_question | escape }}</summary><div>{{ details.undertone | metafield_tag }}</div></details>{% endif %}{% if details.packaging.value != blank %}<details><summary>How is it packaged?</summary><div>{{ details.packaging | metafield_tag }}</div></details>{% endif %}{% endcapture %}
   {% endif %}
   {% assign items = items | strip %}
   {% if items != blank %}
@@ -34,7 +34,8 @@
   "enabled_on": { "templates": ["product"] },
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "Questions" },
-    { "type": "url", "id": "contact_url", "label": "Contact link" }
+    { "type": "url", "id": "contact_url", "label": "Contact link" },
+    { "type": "text", "id": "undertone_question", "label": "Question for the custom.undertone answer", "default": "How do I choose the right one?", "info": "Leave empty to hide that answer." }
   ],
   "blocks": [{
     "type": "faq", "name": "Question",

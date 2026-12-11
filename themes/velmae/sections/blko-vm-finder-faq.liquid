@@ -5,36 +5,62 @@
 -%}
 <section class="blko-vm-finder-faq blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <div class="blko-vm-container">
-    {% if hub_url != blank or sample != blank %}
+    {%- liquid
+      assign show_guide = false
+      if hub_url != blank
+        if section.settings.guide_title != blank or section.settings.guide_text != blank or section.settings.guide_link != blank
+          assign show_guide = true
+        endif
+      endif
+    -%}
+    {% if show_guide or sample != blank %}
       <div class="blko-vm-finder-routes" data-vm-reveal="stagger">
-        <h2 class="blko-vm-h2">Other ways to choose</h2>
-        {% if hub_url != blank %}
+        {% if section.settings.routes_heading != blank %}<h2 class="blko-vm-h2">{{ section.settings.routes_heading | escape }}</h2>{% endif %}
+        {% if show_guide %}
           <a class="blko-vm-finder-route" href="{{ hub_url }}#shade-wall">
-            <strong>See every shade side by side</strong>
-            <span>All tint and concealer shades, sorted by depth.</span>
-            <span class="blko-vm-link" aria-hidden="true">Open the shade guide</span>
+            {% if section.settings.guide_title != blank %}<strong>{{ section.settings.guide_title | escape }}</strong>{% endif %}
+            {% if section.settings.guide_text != blank %}<span>{{ section.settings.guide_text | escape }}</span>{% endif %}
+            {% if section.settings.guide_link != blank %}<span class="blko-vm-link" aria-hidden="true">{{ section.settings.guide_link | escape }}</span>{% endif %}
           </a>
         {% endif %}
         {% if sample != blank %}
           <a class="blko-vm-finder-route" href="{{ sample.url }}">
             <strong>{{ sample.title | escape }}</strong>
-            <span>Try shades at home before a full size. {% render 'blko-vm-price', variant: sample.selected_or_first_available_variant %}</span>
-            <span class="blko-vm-link" aria-hidden="true">Shop the kit</span>
+            <span>{% if section.settings.sample_text != blank %}{{ section.settings.sample_text | escape }} {% endif %}{% render 'blko-vm-price', variant: sample.selected_or_first_available_variant %}</span>
+            {% if section.settings.sample_link != blank %}<span class="blko-vm-link" aria-hidden="true">{{ section.settings.sample_link | escape }}</span>{% endif %}
           </a>
         {% endif %}
       </div>
     {% endif %}
+    {%- liquid
+      assign has_steps = false
+      for i in (1..3)
+        assign t_key = 'step_' | append: i | append: '_title'
+        assign b_key = 'step_' | append: i | append: '_text'
+        if section.settings[t_key] != blank or section.settings[b_key] != blank
+          assign has_steps = true
+        endif
+      endfor
+    -%}
+    {% if has_steps or section.settings.test_heading != blank %}
     <div class="blko-vm-finder-test" data-vm-reveal="up">
-      <h2 class="blko-vm-h2">{{ section.settings.test_heading | escape }}</h2>
+      {% if section.settings.test_heading != blank %}<h2 class="blko-vm-h2">{{ section.settings.test_heading | escape }}</h2>{% endif %}
+      {% if has_steps %}
       <ol data-vm-reveal="stagger">
-        <li><strong>Start at your jaw.</strong> Place a small stripe of each shade where your face meets your neck.</li>
-        <li><strong>Blend the edges.</strong> Leave a little colour in the middle so you can compare undertones.</li>
-        <li><strong>Check near a window.</strong> Start with the shade whose edge is hardest to see.</li>
+        {% for i in (1..3) %}
+          {%- assign t_key = 'step_' | append: i | append: '_title' -%}
+          {%- assign b_key = 'step_' | append: i | append: '_text' -%}
+          {% if section.settings[t_key] != blank or section.settings[b_key] != blank %}
+            <li>{% if section.settings[t_key] != blank %}<strong>{{ section.settings[t_key] | escape }}</strong>{% endif %}{% if section.settings[t_key] != blank and section.settings[b_key] != blank %} {% endif %}{{ section.settings[b_key] | escape }}</li>
+          {% endif %}
+        {% endfor %}
       </ol>
+      {% endif %}
     </div>
+    {% endif %}
     {% if section.blocks.size > 0 %}
     <div class="blko-vm-p6-faq">
-      <h2 class="blko-vm-h2" data-vm-reveal="up">Before you pick</h2>
+      {% if section.settings.faq_heading != blank %}<h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.faq_heading | escape }}</h2>{% endif %}
       <div data-vm-reveal="stagger">
         {% for block in section.blocks %}
           {% if block.type == 'faq' and block.settings.question != blank and block.settings.answer != blank %}
@@ -64,7 +90,20 @@
       "id": "sample",
       "label": "Sample kit"
     },
-    {"type": "text", "id": "test_heading", "label": "Steps heading", "default": "How to try it"}
+    {"type": "text", "id": "routes_heading", "label": "Routes heading", "default": "Other ways to choose"},
+    {"type": "text", "id": "guide_title", "label": "Guide route title", "default": "See every option side by side"},
+    {"type": "text", "id": "guide_text", "label": "Guide route text", "default": "The full range in one place."},
+    {"type": "text", "id": "guide_link", "label": "Guide route link label", "default": "Open the guide"},
+    {"type": "text", "id": "sample_text", "label": "Sample route text", "default": "Try it at home before a full size."},
+    {"type": "text", "id": "sample_link", "label": "Sample route link label", "default": "Shop the sample"},
+    {"type": "text", "id": "test_heading", "label": "Steps heading", "default": "How to try it"},
+    {"type": "text", "id": "step_1_title", "label": "Step 1 title", "default": "Start small."},
+    {"type": "text", "id": "step_1_text", "label": "Step 1 text", "default": "Try a little first and see how it feels."},
+    {"type": "text", "id": "step_2_title", "label": "Step 2 title", "default": "Compare."},
+    {"type": "text", "id": "step_2_text", "label": "Step 2 text", "default": "Put two options side by side to see the difference."},
+    {"type": "text", "id": "step_3_title", "label": "Step 3 title", "default": "Check in daylight."},
+    {"type": "text", "id": "step_3_text", "label": "Step 3 text", "default": "Keep the one you like best."},
+    {"type": "text", "id": "faq_heading", "label": "Questions heading", "default": "Before you pick"}
   ],
   "presets": [
     {
@@ -73,15 +112,15 @@
         {
           "type": "faq",
           "settings": {
-            "question": "What if I’m between shades?",
-            "answer": "<p>Compare both along your jaw in daylight and check which one blends into your neck.</p>"
+            "question": "What if I can't decide between two?",
+            "answer": "<p>Try both side by side and keep the one you reach for first.</p>"
           }
         },
         {
           "type": "faq",
           "settings": {
-            "question": "Where should I test my shade?",
-            "answer": "<p>Blend a small amount along your jaw. Look at it near a window to see how it reads in daylight.</p>"
+            "question": "How should I try it?",
+            "answer": "<p>Start with a small amount and check it in daylight.</p>"
           }
         }
       ]

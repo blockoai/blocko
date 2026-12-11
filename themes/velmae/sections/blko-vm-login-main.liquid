@@ -4,7 +4,7 @@
 
 <section class="blko-vm-p7 blko-vm-care blko-vm-p7--login-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
 <div class="blko-vm-container blko-vm-p7-login-layout">
-<div class="blko-vm-p7-login-copy"><h1 class="blko-vm-h1" data-vm-reveal="lines">Sign in</h1><p class="blko-vm-small">See the shades you ordered and find your order status.</p>{% form 'customer_login', id: 'customer-login' %}
+<div class="blko-vm-p7-login-copy"><h1 class="blko-vm-h1" data-vm-reveal="lines">Sign in</h1>{%- if section.settings.intro != blank -%}<p class="blko-vm-small">{{ section.settings.intro | escape }}</p>{%- endif -%}{% form 'customer_login', id: 'customer-login' %}
 {% if form.errors != blank %}<div class="blko-vm-p7-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
 <label class="blko-vm-p7-field" for="{{ section.id }}-customer-email">Email<input class="blko-vm-input" id="{{ section.id }}-customer-email" name="customer[email]" type="email" autocomplete="email" required></label>{% if form.password_needed %}<label class="blko-vm-p7-field" for="{{ section.id }}-customer-password">Password<input class="blko-vm-input" id="{{ section.id }}-customer-password" name="customer[password]" type="password" autocomplete="current-password" required></label>{% endif %}
 <button class="blko-vm-button" type="submit">Sign in</button>
@@ -29,6 +29,7 @@
       "label": "Color scheme",
       "default": "porcelain"
     },
+    { "type": "text", "id": "intro", "label": "Intro", "default": "See what you ordered and find your order status." },
     { "type": "image_picker", "id": "image", "label": "Image", "info": "Leave empty for a single-column sign-in form." },
     { "type": "checkbox", "id": "demo", "label": "Show demo photo", "default": false, "info": "Theme demo only. Leave off on a real store." }
   ]

@@ -5,6 +5,8 @@
   {% liquid
     assign selected = product.selected_or_first_available_variant
     assign option = product.options_with_values.first.name | downcase
+    assign option_name = product.options_with_values.first.name
+    assign options_label = product.options | join: ' / ' | default: 'Option'
     assign demo = section.settings.demo
     assign is_set = false
     if product.type == 'Set' or option == 'shades'
@@ -144,26 +146,35 @@
             {% for mode in (1..4) %}
               {% liquid
                 assign url = ''
+                assign image_alt = ''
                 case mode
                   when 1
                     assign url = skin_url
-                    assign caption = 'On skin'
+                    assign caption = section.settings.in_use_caption | default: 'In use'
+                    assign image_alt = skin.alt
                   when 2
                     assign url = swatch_url
-                    assign caption = 'Shade range'
+                    if product.has_only_default_variant
+                      assign caption = 'Range'
+                    else
+                      assign caption = option_name | append: ' range'
+                    endif
+                    assign image_alt = swatches.alt
                   when 3
                     assign url = texture_url
                     assign caption = 'Texture'
+                    assign image_alt = texture.alt
                   when 4
                     unless pack_url == primary
                       assign url = pack_url
                     endunless
                     assign caption = 'Product'
+                    assign image_alt = ''
                 endcase
               %}
               {% if url != blank %}
                 <figure class="blko-vm-product-image">
-                  <img src="{{ url }}" alt="{{ product.title | escape }}: {{ caption | downcase }}"{% if mode == 1 %} data-vm-skin-image{% elsif mode == 2 %} data-vm-swatch-image{% endif %} width="900" height="1125" loading="lazy">
+                  <img src="{{ url }}" alt="{% if image_alt != blank %}{{ image_alt | escape }}{% else %}{{ product.title | escape }}: {{ caption | downcase | escape }}{% endif %}"{% if mode == 1 %} data-vm-skin-image{% elsif mode == 2 %} data-vm-swatch-image{% endif %} width="900" height="1125" loading="lazy">
                 </figure>
               {% endif %}
             {% endfor %}
@@ -194,7 +205,7 @@
             <input type="hidden" name="id" value="{{ selected.id }}">
           {% else %}
             <div data-vm-native>
-              <label for="VmVariant-{{ section.id }}">{% if option == 'shades' %}Shade range{% elsif option == 'shade' and product.options.size == 1 %}Shade{% else %}{{ product.options | join: ' / ' | default: 'Option' | escape }}{% endif %}</label>
+              <label for="VmVariant-{{ section.id }}">{{ options_label | escape }}</label>
               <select name="id" id="VmVariant-{{ section.id }}">
                 {% for variant in product.variants %}
                   <option value="{{ variant.id }}" data-options="{{ variant.options | json | escape }}" {% if variant.id == selected.id %}selected{% endif %}>{{ variant.title | escape }} — {{ variant.price | money_without_trailing_zeros }}{% unless variant.available %} (Sold out){% endunless %}</option>
@@ -222,10 +233,10 @@
             <div class="blko-vm-product-picker" data-vm-picker hidden>
               {% assign match_page = section.settings.match_url | default: pages['shade-finder'].url %}
               <div class="blko-vm-product-choice-row">
-                <p class="blko-vm-product-choice"><span class="blko-vm-product-choice-label">Shade:</span> <span data-vm-choice aria-live="polite">{{ shade_label | escape }}</span></p>
-                {% if match_page != blank %}<a class="blko-vm-product-finder" href="{{ match_page }}">Not sure? Find your shade</a>{% endif %}
+                <p class="blko-vm-product-choice"><span class="blko-vm-product-choice-label">{{ option_name | escape }}:</span> <span data-vm-choice aria-live="polite">{{ shade_label | escape }}</span></p>
+                {% if match_page != blank and section.settings.match_label != blank %}<a class="blko-vm-product-finder" href="{{ match_page }}">{{ section.settings.match_label | escape }}</a>{% endif %}
               </div>
-              <div class="blko-vm-product-filters" role="group" aria-label="Shade depth" hidden data-vm-filters>
+              <div class="blko-vm-product-filters" role="group" aria-label="Filter {{ option_name | downcase | escape }}" hidden data-vm-filters>
                 {% assign depths = 'All,Light,Medium,Deep' | split: ',' %}
                 {% for depth in depths %}<button type="button" data-vm-depth="{{ depth | downcase }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ depth }}</button>{% endfor %}
               </div>
@@ -234,7 +245,7 @@
           {% endif %}
           {% if option == 'shades' and product.options.size == 1 %}
             <fieldset data-vm-ranges hidden>
-              <legend>Choose a shade range</legend>
+              <legend>Choose {{ option_name | downcase | escape }}</legend>
               {% for variant in product.variants %}
                 <label class="blko-vm-product-range">
                   <input type="radio" name="vm_range_{{ section.id }}" value="{{ variant.id }}"{% if selected.id == variant.id %} checked{% endif %}>
@@ -278,7 +289,7 @@
             {% assign bundle_image = bundle_image | strip %}
             <a class="blko-vm-product-offer" href="{{ bundle.url }}">
               {% if bundle_image != blank %}<img src="{{ bundle_image }}" alt="" width="64" height="80" loading="lazy">{% endif %}
-              <span><strong>{{ bundle.title | escape }}</strong>{% if section.settings.bundle_note != blank %}<small>{{ section.settings.bundle_note | escape }}</small>{% endif %}<span class="blko-vm-product-offer-cta">{% if bundle.options.first == 'Shade' %}Select shades{% else %}View set{% endif %}, {% render 'blko-vm-price', amount: bundle.price, plain: true %} →</span></span>
+              <span><strong>{{ bundle.title | escape }}</strong>{% if section.settings.bundle_note != blank %}<small>{{ section.settings.bundle_note | escape }}</small>{% endif %}<span class="blko-vm-product-offer-cta">{% if bundle.options.first == 'Shade' %}Select {{ bundle.options.first | downcase | escape }}{% else %}View set{% endif %}, {% render 'blko-vm-price', amount: bundle.price, plain: true %} →</span></span>
             </a>
           {% endif %}
           <button type="submit" class="blko-vm-button blko-vm-product-add" data-vm-add data-added="Added"{% unless selected.available %} disabled{% endunless %}>{{ add_label }}</button>
@@ -476,19 +487,33 @@
     {
       "type": "text",
       "id": "swap_note",
-      "label": "Shade swap terms"
+      "label": "Exchange terms"
     },
     {
       "type": "url",
       "id": "match_url",
-      "label": "Shade finder link",
-      "info": "Shown next to the shade name as \"Not sure? Find your shade\". Defaults to the shade-finder page."
+      "label": "Help choosing link",
+      "info": "Shown next to the chosen option. Defaults to the page with the handle shade-finder."
+    },
+    {
+      "type": "text",
+      "id": "match_label",
+      "label": "Help choosing link label",
+      "default": "Need help choosing?",
+      "info": "Leave empty to hide the link."
+    },
+    {
+      "type": "text",
+      "id": "in_use_caption",
+      "label": "In-use photo caption",
+      "default": "In use",
+      "info": "Alt text for the custom.on_skin photo when the image has none."
     },
     {
       "type": "url",
       "id": "guide_url",
-      "label": "Shade guide link",
-      "info": "Not shown in the buy box; link the guide from the shade finder page."
+      "label": "Guide link",
+      "info": "Not shown in the buy box; link the guide from the help choosing page."
     },
     {
       "type": "checkbox",

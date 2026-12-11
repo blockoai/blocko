@@ -41,6 +41,9 @@
     if product.has_only_default_variant == false and product.variants.size > 1
       assign has_shades = true
     endif
+    assign option_label = product.options | join: ' / ' | default: 'Option'
+    assign worn_label = section.settings.worn_label | default: option_label
+    assign skin_label = section.settings.skin_label | default: 'Type'
   -%}
   <section id="VmProductReviews" class="blko-vm-pdp-section blko-vm-pdp-reviews blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" aria-labelledby="VmReviewsTitle-{{ section.id }}">
     <div class="blko-vm-pdp-wrap">
@@ -121,14 +124,14 @@
             {%- if shade_values.size > 1 or skin_values.size > 1 -%}
               <div class="blko-vm-reviews-filters">
                 {%- if shade_values.size > 1 -%}
-                  <div class="blko-vm-reviews-chips" role="group" aria-label="Filter by shade">
-                    <span class="blko-vm-reviews-chips-label" aria-hidden="true">Shade</span>
+                  <div class="blko-vm-reviews-chips" role="group" aria-label="Filter by {{ option_label | downcase | escape }}">
+                    <span class="blko-vm-reviews-chips-label" aria-hidden="true">{{ option_label | escape }}</span>
                     {%- for value in shade_values -%}<button type="button" class="blko-vm-reviews-chip" data-review-filter="shade" data-value="{{ value | escape }}" aria-pressed="false">{{ value | escape }}</button>{%- endfor -%}
                   </div>
                 {%- endif -%}
                 {%- if skin_values.size > 1 -%}
-                  <div class="blko-vm-reviews-chips" role="group" aria-label="Filter by skin type">
-                    <span class="blko-vm-reviews-chips-label" aria-hidden="true">Skin type</span>
+                  <div class="blko-vm-reviews-chips" role="group" aria-label="Filter by {{ skin_label | downcase | escape }}">
+                    <span class="blko-vm-reviews-chips-label" aria-hidden="true">{{ skin_label | escape }}</span>
                     {%- for value in skin_values -%}<button type="button" class="blko-vm-reviews-chip" data-review-filter="skin" data-value="{{ value | escape }}" aria-pressed="false">{{ value | escape }}</button>{%- endfor -%}
                   </div>
                 {%- endif -%}
@@ -196,8 +199,8 @@
                       {%- if demo_thumb != blank -%}<img class="blko-vm-reviews-thumb" src="{{ demo_thumb }}" alt="" width="48" height="60" loading="lazy">{%- endif -%}
                     {%- endif -%}
                     <dl>
-                      {% if has_worn %}<div><dt>Shade worn</dt><dd>{{ review.shade | escape }}</dd></div>{% elsif has_shades == false %}<div><dt>Reviewing</dt><dd>{{ product.title | escape }}</dd></div>{% endif %}
-                      {% if review.skin != blank %}<div><dt>Skin type</dt><dd>{{ review.skin | escape }}</dd></div>{% endif %}
+                      {% if has_worn %}<div><dt>{{ worn_label | escape }}</dt><dd>{{ review.shade | escape }}</dd></div>{% elsif has_shades == false %}<div><dt>Reviewing</dt><dd>{{ product.title | escape }}</dd></div>{% endif %}
+                      {% if review.skin != blank %}<div><dt>{{ skin_label | escape }}</dt><dd>{{ review.skin | escape }}</dd></div>{% endif %}
                     </dl>
                   </div>
                 </div>
@@ -275,6 +278,8 @@
     { "type": "text", "id": "empty_label", "label": "Write a review button", "default": "Write a review" },
     { "type": "url", "id": "empty_link", "label": "Write a review link", "info": "Your reviews app's form. Without it, the button goes to the app block, or to the contact page with the label below." },
     { "type": "text", "id": "contact_label", "label": "Contact page button", "default": "Share your feedback" },
+    { "type": "text", "id": "worn_label", "label": "Label for the option a reviewer bought", "info": "Leave empty to use the product's option name, such as Size." },
+    { "type": "text", "id": "skin_label", "label": "Reviewer type label", "default": "Type", "info": "Names the reviewer detail in custom.review_list (skin field) and its filter." },
     { "type": "checkbox", "id": "demo", "label": "Show demo customer photos", "default": false, "info": "Demo stores only. Shows blko-vm-ugc-1 to 8 from the theme files once they exist." }
   ],
   "blocks": [{ "type": "@app" }],

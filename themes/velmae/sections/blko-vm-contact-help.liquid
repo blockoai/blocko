@@ -72,7 +72,7 @@
           {%- if section.settings.email != blank -%}<div><dt>Email</dt><dd><a class="blko-vm-link" href="mailto:{{ section.settings.email | escape }}">{{ section.settings.email | escape }}</a></dd></div>{%- endif -%}
           {%- if section.settings.hours != blank -%}<div><dt>Hours</dt><dd>{{ section.settings.hours }}</dd></div>{%- endif -%}
           {%- if section.settings.response != blank -%}<div><dt>Reply time</dt><dd>{{ section.settings.response | escape }}</dd></div>{%- endif -%}
-          {%- if section.settings.finder_link != blank -%}<div><dt>Shade help</dt><dd>Not sure which shade? <a class="blko-vm-link" href="{{ section.settings.finder_link }}">Try the shade finder</a> first, then tell us what it suggested.</dd></div>{%- endif -%}
+          {%- if section.settings.finder_link != blank -%}<div><dt>{{ section.settings.finder_heading | default: 'Help choosing' | escape }}</dt><dd>{%- if section.settings.finder_text != blank -%}{{ section.settings.finder_text | escape }} {% endif -%}<a class="blko-vm-link" href="{{ section.settings.finder_link }}">{{ section.settings.finder_link_label | default: 'Open the finder' | escape }}</a> first, then tell us what it suggested.</dd></div>{%- endif -%}
         </dl>
         {%- for block in section.blocks -%}
           {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
@@ -83,7 +83,7 @@
 </section>
 {% schema %}
 {
-  "name": "Contact and shade help",
+  "name": "Contact and help",
   "settings": [
     { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
     {
@@ -102,7 +102,7 @@
       "type": "textarea",
       "id": "intro",
       "label": "Introduction",
-      "default": "Ask about an order, a return or which shade to try."
+      "default": "Ask about an order, a return or a product."
     },
     {
       "type": "text",
@@ -145,8 +145,11 @@
     {
       "type": "url",
       "id": "finder_link",
-      "label": "Shade finder"
-    }
+      "label": "Finder link"
+    },
+    { "type": "text", "id": "finder_heading", "label": "Finder heading", "default": "Help choosing" },
+    { "type": "text", "id": "finder_text", "label": "Finder text", "default": "Not sure which to pick?" },
+    { "type": "text", "id": "finder_link_label", "label": "Finder link label", "default": "Try the product finder" }
   ],
   "blocks": [
     {
@@ -160,7 +163,7 @@
           "label": "Icon",
           "default": "drop",
           "options": [
-            { "value": "drop", "label": "Shade" },
+            { "value": "drop", "label": "Drop" },
             { "value": "truck", "label": "Delivery" },
             { "value": "swap", "label": "Returns" },
             { "value": "pin", "label": "Location" },
@@ -196,7 +199,7 @@
   ],
   "presets": [
     {
-      "name": "Contact and shade help"
+      "name": "Contact and help"
     }
   ]
 }

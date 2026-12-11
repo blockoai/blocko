@@ -11,10 +11,14 @@
     assign source = collections.all.products
   endif
   assign shade_count = 0
+  assign swap_option = ''
   for item in source limit: 50
     assign first_option = item.options.first | downcase
     if first_option == 'shade' and item.variants.size > 1
       assign shade_count = shade_count | plus: 1
+      if swap_option == blank
+        assign swap_option = item.options.first | strip
+      endif
     endif
   endfor
   assign form_id = 'SwapRequest-' | append: section.id
@@ -79,12 +83,12 @@
                   {% endfor %}
                 {%- endcapture -%}
                 <div class="blko-vm-pp-form__field">
-                  <label class="blko-vm-label" for="{{ form_id }}-have">Shade you have</label>
-                  <select class="blko-vm-input" id="{{ form_id }}-have" name="contact[Shade I have]" required data-swap-shade>{{ shade_options }}</select>
+                  <label class="blko-vm-label" for="{{ form_id }}-have">{{ swap_option | escape }} you have</label>
+                  <select class="blko-vm-input" id="{{ form_id }}-have" name="contact[{{ swap_option | escape }} I have]" required data-swap-shade>{{ shade_options }}</select>
                 </div>
                 <div class="blko-vm-pp-form__field">
-                  <label class="blko-vm-label" for="{{ form_id }}-want">Shade you'd like</label>
-                  <select class="blko-vm-input" id="{{ form_id }}-want" name="contact[Shade I want]" data-swap-shade>
+                  <label class="blko-vm-label" for="{{ form_id }}-want">{{ swap_option | escape }} you'd like</label>
+                  <select class="blko-vm-input" id="{{ form_id }}-want" name="contact[{{ swap_option | escape }} I want]" data-swap-shade>
                     <option value="Not sure, please suggest">Not sure, suggest one</option>
                     {{ shade_options }}
                   </select>
@@ -96,7 +100,7 @@
                 </div>
               {% endif %}
               <fieldset class="blko-vm-pp-form__field blko-vm-pp-form__field--wide blko-vm-guarantee-request__reasons">
-                <legend class="blko-vm-label">How does it look on your jaw?</legend>
+                {%- if section.settings.reasons_label != blank -%}<legend class="blko-vm-label">{{ section.settings.reasons_label | escape }}</legend>{%- endif -%}
                 {% assign reasons = section.settings.reasons | split: ',' %}
                 {% for reason in reasons %}
                   {%- assign reason_value = reason | strip -%}
@@ -128,8 +132,9 @@
     { "type": "text", "id": "item_label", "label": "Product field label", "default": "Product you have" },
     { "type": "text", "id": "request_type", "label": "Request type (sent with the email)", "default": "Swap" },
     { "type": "textarea", "id": "text", "label": "Text" },
-    { "type": "collection", "id": "collection", "label": "Products with shades", "info": "Empty uses all products whose first option is Shade" },
-    { "type": "text", "id": "reasons", "label": "Look options", "info": "Comma separated", "default": "Too light, Too dark, Too pink, Too yellow, Too grey, Something else" },
+    { "type": "collection", "id": "collection", "label": "Products to swap", "info": "Empty uses all products whose first option is Shade" },
+    { "type": "text", "id": "reasons_label", "label": "Reason question", "default": "What isn't right?" },
+    { "type": "text", "id": "reasons", "label": "Reason options", "info": "Comma separated", "default": "Not what I expected, Doesn't suit me, Arrived damaged, Something else" },
     { "type": "text", "id": "submit_label", "label": "Submit label", "default": "Send request" },
     { "type": "text", "id": "form_note", "label": "Note under the button" },
     { "type": "text", "id": "success_heading", "label": "Sent heading", "default": "Request sent" },

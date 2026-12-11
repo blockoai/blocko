@@ -62,3 +62,30 @@ html.vm-motion .blko-vm-home-hero-photo { animation: blko-vm-hero-settle 1800ms 
   .blko-vm-home-hero--text .blko-vm-home-hero-frame { background: var(--color-bg-alt); }
   .blko-vm-home-hero--text .blko-vm-home-hero-copy { gap: 14px; padding: 48px 20px; }
 }
+
+/* RUN4 11/12: text position, scrim from the text side, solid button (readable on any photo). Desktop only; mobile
+   stacks the copy under the photo. */
+.blko-vm-home-hero-scrim { position: absolute; inset: 0; pointer-events: none; --hs: 0; }
+.blko-vm-home-hero--scrim-light .blko-vm-home-hero-scrim { --hs: .35; }
+.blko-vm-home-hero--scrim-medium .blko-vm-home-hero-scrim { --hs: .55; }
+.blko-vm-home-hero--scrim-strong .blko-vm-home-hero-scrim { --hs: .72; }
+.blko-vm-home-hero--light .blko-vm-home-hero-scrim { --hc: 0 0 0; }
+.blko-vm-home-hero--dark .blko-vm-home-hero-scrim { --hc: 255 255 255; }
+.blko-vm-home-hero-scrim { background: linear-gradient(var(--hd, 100deg), rgb(var(--hc) / var(--hs)) 0%, rgb(var(--hc) / calc(var(--hs) * .6)) 38%, rgb(var(--hc) / 0) 68%); }
+.blko-vm-home-hero--at-top-right .blko-vm-home-hero-scrim, .blko-vm-home-hero--at-bottom-right .blko-vm-home-hero-scrim { --hd: 260deg; }
+.blko-vm-home-hero--at-bottom-left .blko-vm-home-hero-scrim { --hd: 20deg; }
+.blko-vm-home-hero--at-bottom-right .blko-vm-home-hero-scrim { --hd: 340deg; }
+@media (min-width: 750px) {
+  .blko-vm-home-hero-frame { display: flex; flex-direction: column; }
+  .blko-vm-home-hero--at-bottom-left .blko-vm-home-hero-frame, .blko-vm-home-hero--at-bottom-right .blko-vm-home-hero-frame { justify-content: flex-end; }
+  .blko-vm-home-hero--at-top-right .blko-vm-home-hero-copy, .blko-vm-home-hero--at-bottom-right .blko-vm-home-hero-copy { align-self: flex-end; }
+}
+@media (max-width: 749px) { .blko-vm-home-hero-scrim { display: none; } }
+.blko-vm-home-hero--btn-solid .blko-vm-home-hero-button { border-color: transparent; }
+.blko-vm-home-hero--btn-solid.blko-vm-home-hero--dark .blko-vm-home-hero-button { background: var(--color-text); color: var(--color-background); }
+.blko-vm-home-hero--btn-solid.blko-vm-home-hero--light .blko-vm-home-hero-button { background: var(--color-card); color: var(--color-text); }
+.blko-vm-home-hero--btn-solid.blko-vm-home-hero--dark .blko-vm-home-hero-button:hover,
+.blko-vm-home-hero--btn-solid.blko-vm-home-hero--light .blko-vm-home-hero-button:hover { opacity: .88; }
+@media (max-width: 749px) {
+  .blko-vm-home-hero--btn-solid.blko-vm-home-hero--light .blko-vm-home-hero-button { background: var(--color-text); color: var(--color-background); }
+}

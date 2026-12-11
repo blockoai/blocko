@@ -22,7 +22,7 @@
 {% if rows > 0 %}
   {{ 'blko-vm-home-programs.css' | asset_url | stylesheet_tag }}
   {%- capture arrow -%}<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 10h12M11 5l5 5-5 5"/></svg>{%- endcapture -%}
-  <section class="blko-vm-home-programs blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if section.settings.heading != blank %} aria-labelledby="Programs-{{ section.id }}"{% else %} aria-label="Shade programmes"{% endif %}>
+  <section class="blko-vm-home-programs blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if section.settings.heading != blank %} aria-labelledby="Programs-{{ section.id }}"{% elsif section.settings.region_label != blank %} aria-label="{{ section.settings.region_label | escape }}"{% endif %}>
     <div class="blko-vm-container blko-vm-home-programs-layout">
       {%- if section.settings.image != blank -%}
         <div class="blko-vm-home-programs-frame" data-vm-reveal="up">
@@ -99,7 +99,7 @@
 
 {% schema %}
 {
-  "name": "Home shade programs",
+  "name": "Home programs",
   "enabled_on": {
     "templates": [
       "index"
@@ -156,19 +156,19 @@
     {
       "type": "url",
       "id": "finder_url",
-      "label": "Shade finder link"
+      "label": "Finder link"
     },
     {
       "type": "image_picker",
       "id": "finder_image",
-      "label": "Shade finder card photo",
+      "label": "Finder card photo",
       "info": "Leave empty for a plain tinted card."
     },
     {
       "type": "text",
       "id": "finder_note",
-      "label": "Shade finder description",
-      "default": "Narrow down your shade before you buy."
+      "label": "Finder description",
+      "default": "Narrow down your choice before you buy."
     },
     {
       "type": "product",
@@ -199,11 +199,12 @@
       "default": "espresso",
       "info": "Not shown in the current layout; kept so saved settings stay valid."
     },
-    {"type": "text", "id": "finder_name", "label": "Finder card title", "default": "Find your match"}
+    {"type": "text", "id": "finder_name", "label": "Finder card title", "default": "Find your match"},
+    {"type": "text", "id": "region_label", "label": "Section name for screen readers", "default": "Ways to start", "info": "Used when the heading is empty."}
   ],
   "presets": [
     {
-      "name": "Home shade programs"
+      "name": "Home programs"
     }
   ]
 }

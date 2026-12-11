@@ -15,20 +15,21 @@
     assign concealer = nil
   endif
 -%}
-<section class="blko-vm-shades-guide blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-label="Shade guide">
+<section class="blko-vm-shades-guide blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if section.settings.region_label != blank %} aria-label="{{ section.settings.region_label | escape }}"{% endif %}>
   <div class="blko-vm-container">
     {% assign swatch_lines = settings.shade_colors | newline_to_br | split: '<br />' %}
     <div class="blko-vm-shades-wall" id="shade-wall">
       {% if tint != blank and tint.options.first == 'Shade' %}
         <div class="blko-vm-shades-wall__head" data-vm-reveal="up">
-          <h2 class="blko-vm-h2">Every {{ tint.title | downcase | escape }} shade</h2>
-          <p>{{ section.settings.wall_text | escape }}</p>
+          {%- assign tint_name = tint.title | downcase | escape -%}
+          {% if section.settings.wall_heading != blank %}<h2 class="blko-vm-h2">{{ section.settings.wall_heading | escape | replace: '[product]', tint_name }}</h2>{% endif %}
+          {% if section.settings.wall_text != blank %}<p>{{ section.settings.wall_text | escape }}</p>{% endif %}
         </div>
         <fieldset class="blko-vm-shades-filter">
-          <legend class="blko-vm-visually-hidden">Filter shades by depth</legend>
+          {% if section.settings.filter_legend != blank %}<legend class="blko-vm-visually-hidden">{{ section.settings.filter_legend | escape }}</legend>{% endif %}
           {% assign filters = 'all,light,medium,deep' | split: ',' %}
           {% for filter in filters %}
-            <label><input type="radio" name="depth-{{ section.id }}" value="{{ filter }}"{% if forloop.first %} checked{% endif %}><span>{% if filter == 'all' %}All shades{% else %}{{ filter | capitalize }}{% endif %}</span></label>
+            <label><input type="radio" name="depth-{{ section.id }}" value="{{ filter }}"{% if forloop.first %} checked{% endif %}>{% assign filter_key = 'group_' | append: filter | append: '_label' %}{% assign filter_name = section.settings[filter_key] %}{% if filter_name == blank %}{% assign filter_name = filter | capitalize %}{% endif %}<span>{{ filter_name | escape }}</span></label>
           {% endfor %}
         </fieldset>
         <ul class="blko-vm-shades-bottles" role="list" data-vm-reveal="stagger">
@@ -90,13 +91,15 @@
       <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.compare_heading | escape }}</h2>
       <p class="blko-vm-shades-lede">{{ section.settings.compare_text | escape }}</p>
       {% if tint == blank and concealer == blank %}
-        <p>Options will appear here when they’re available.</p>
+        {% if section.settings.compare_empty != blank %}<p>{{ section.settings.compare_empty | escape }}</p>{% endif %}
       {% else %}
         {% assign depths = 'light,medium,deep' | split: ',' %}
         <div class="blko-vm-shades-depths" data-vm-reveal="stagger">
           {% for depth in depths %}
             <section>
-              <h3 class="blko-vm-h3">{{ depth | capitalize }}</h3>
+              {% assign depth_key = 'group_' | append: depth | append: '_label' %}
+              {% assign depth_name = section.settings[depth_key] %}{% if depth_name == blank %}{% assign depth_name = depth | capitalize %}{% endif %}
+              <h3 class="blko-vm-h3">{{ depth_name | escape }}</h3>
               <div class="blko-vm-shades-pair">
                 {% for formula in (1..2) %}
                   {% if formula == 1 %}{% assign product = tint %}{% else %}{% assign product = concealer %}{% endif %}
@@ -126,7 +129,7 @@
                             <li>{% if swatch != blank %}<span class="blko-vm-shades-dot" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>{% endif %}<a class="blko-vm-link" href="{{ product.url }}?variant={{ variant.id }}">{{ variant.option1 | escape }}</a>{% unless variant.available %} <span class="blko-vm-small">(sold out)</span>{% endunless %}</li>
                           {% endif %}
                         {% endfor %}
-                        {% unless found %}<li>See <a class="blko-vm-link" href="{{ product.url }}">all shades</a></li>{% endunless %}
+                        {% unless found %}<li><a class="blko-vm-link" href="{{ product.url }}">{{ section.settings.see_all_label | default: product.title | escape }}</a></li>{% endunless %}
                       </ul>
                     </div>
                   {% endif %}
@@ -150,8 +153,8 @@
       <details class="blko-vm-shades-converter">
         <summary>{{ section.settings.match_label | escape }}</summary>
         <table>
-          <caption>Compare what you use now with our closest option.</caption>
-          <thead><tr><th scope="col">What you use now</th><th scope="col">Try this one</th></tr></thead>
+          {% if section.settings.match_caption != blank %}<caption>{{ section.settings.match_caption | escape }}</caption>{% endif %}
+          <thead><tr><th scope="col">{{ section.settings.match_current_label | escape }}</th><th scope="col">{{ section.settings.match_try_label | escape }}</th></tr></thead>
           <tbody>
             {% for block in conversions %}
               {% if block.settings.current != blank and block.settings.match != blank %}
@@ -241,13 +244,25 @@
       "id": "concealer_skin_image",
       "label": "Concealer on skin"
     },
+    {"type": "text", "id": "region_label", "label": "Section name (screen readers)", "default": "Product guide"},
+    {"type": "text", "id": "wall_heading", "label": "Range heading", "default": "Every [product] option", "info": "[product] shows the product name"},
+    {"type": "text", "id": "filter_legend", "label": "Filter name (screen readers)", "default": "Filter by group"},
+    {"type": "text", "id": "group_all_label", "label": "Filter label, all", "default": "All"},
+    {"type": "text", "id": "group_light_label", "label": "Group 1 label", "default": "Light"},
+    {"type": "text", "id": "group_medium_label", "label": "Group 2 label", "default": "Medium"},
+    {"type": "text", "id": "group_deep_label", "label": "Group 3 label", "default": "Rich"},
     {"type": "text", "id": "wall_text", "label": "Range intro", "default": "Open an option to see it up close."},
     {"type": "text", "id": "empty_heading", "label": "Heading when the range is empty", "default": "Browse the range"},
     {"type": "text", "id": "empty_text", "label": "Text when the range is empty", "default": "Explore the store for available options."},
     {"type": "text", "id": "formula_heading", "label": "Product heading", "default": "Choose your product"},
     {"type": "text", "id": "compare_heading", "label": "Comparison heading", "default": "Side by side"},
     {"type": "text", "id": "compare_text", "label": "Comparison intro", "default": "Same group, two products. Start here if you already use one of them."},
+    {"type": "text", "id": "compare_empty", "label": "Comparison text when empty", "default": "Options will appear here when they’re available."},
+    {"type": "text", "id": "see_all_label", "label": "Comparison link when a group is empty", "default": "See all options"},
     {"type": "text", "id": "match_label", "label": "Match table label", "default": "Match what I use now"},
+    {"type": "text", "id": "match_caption", "label": "Match table caption", "default": "Compare what you use now with our closest option."},
+    {"type": "text", "id": "match_current_label", "label": "Match table column 1", "default": "What you use now"},
+    {"type": "text", "id": "match_try_label", "label": "Match table column 2", "default": "Try this one"},
     {"type": "text", "id": "faq_heading", "label": "Questions heading", "default": "Questions"}
   ],
   "presets": [
@@ -257,15 +272,15 @@
         {
           "type": "faq",
           "settings": {
-            "question": "Can I compare tint and concealer at the same depth?",
-            "answer": "<p>Start in the same depth group. Compare the shade names for each formula, then open a shade to see how it looks.</p>"
+            "question": "Can I compare two products?",
+            "answer": "<p>Start in the same group, then open each option to see it up close.</p>"
           }
         },
         {
           "type": "faq",
           "settings": {
-            "question": "Where can I see which shades are available?",
-            "answer": "<p>Open the shade picker on a formula card or choose a shade in the comparison. Sold-out shades are marked.</p>"
+            "question": "Where can I see what's available?",
+            "answer": "<p>Open a product card or choose an option in the comparison. Sold-out options are marked.</p>"
           }
         }
       ]

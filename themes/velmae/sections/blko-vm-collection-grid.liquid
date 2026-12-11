@@ -117,7 +117,7 @@
             <p class="blko-vm-collection-line" data-vm-reveal="up">{{ shelf.description | strip_html | truncatewords: 30 | escape }}</p>
           {% endif %}
           {% if depth.values.size > 0 %}
-            <nav class="blko-vm-collection-depth" aria-label="Shade depth" data-vm-reveal="stagger">
+            <nav class="blko-vm-collection-depth" aria-label="{{ depth.label | escape }}" data-vm-reveal="stagger">
               <span>Shop by depth</span>
               {% assign depths = 'light,medium,deep' | split: ',' %}
               {% for name in depths %}
@@ -290,8 +290,8 @@
     {"type":"range","id":"per_page","label":"Products per page","min":6,"max":30,"step":3,"default":24},
     {"type":"checkbox","id":"demo","label":"Use approved demo imagery","default":false},
     {"type":"checkbox","id":"reviews_app","label":"Show ratings from your reviews app","info":"Stars appear only on products that have review data.","default":true},
-    {"type":"url","id":"finder_url","label":"Shade guide link"},
-    {"type":"image_picker","id":"finder_image","label":"Shade guide image"},
+    {"type":"url","id":"finder_url","label":"Guide link"},
+    {"type":"image_picker","id":"finder_image","label":"Guide image"},
     {"type":"text","id":"offer_title","label":"Current offer title"},
     {"type":"url","id":"offer_url","label":"Current offer link"},
     {"type":"image_picker","id":"offer_image","label":"Current offer image"},

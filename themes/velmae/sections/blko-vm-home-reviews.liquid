@@ -16,7 +16,7 @@
         {% if shade != blank %}
           <span class="blko-vm-home-reviews-shade">
             {% if product != blank %}{% render 'blko-vm-account-swatch', product: product, shade: shade %}{% endif %}
-            <span><span class="blko-vm-visually-hidden">Wears shade </span>{{ shade | escape }}</span>
+            <span>{% if section.settings.variant_prefix != blank %}<span class="blko-vm-visually-hidden">{{ section.settings.variant_prefix | escape }} </span>{% endif %}{{ shade | escape }}</span>
           </span>
         {% endif %}
         {% if block.settings.skin_note != blank %}<span class="blko-vm-home-reviews-skin">{{ block.settings.skin_note | escape }}</span>{% endif %}
@@ -61,7 +61,8 @@
     { "type": "text", "id": "intro", "label": "Intro" },
     { "type": "image_picker", "id": "image", "label": "Photo" },
     { "type": "text", "id": "image_alt", "label": "Photo description" },
-    { "type": "checkbox", "id": "demo", "label": "Use bundled demo photo", "default": false }
+    { "type": "checkbox", "id": "demo", "label": "Use bundled demo photo", "default": false },
+    { "type": "text", "id": "variant_prefix", "label": "Words before the variant (screen readers)", "default": "Chose" }
   ],
   "max_blocks": 6,
   "blocks": [
@@ -75,8 +76,8 @@
         { "type": "product", "id": "product", "label": "Product" },
         { "type": "text", "id": "product_handle", "label": "Fallback product handle" },
         { "type": "text", "id": "product_label", "label": "Short product name for the link" },
-        { "type": "text", "id": "shade", "label": "Shade they wear", "info": "Exact shade name, for example 05 Medium cool. Shows the shade's swatch." },
-        { "type": "text", "id": "skin_note", "label": "Skin note", "info": "In the customer's words, for example Medium skin, cool undertone." },
+        { "type": "text", "id": "shade", "label": "Variant they chose", "info": "Exact variant name. Shows its swatch when the product has one." },
+        { "type": "text", "id": "skin_note", "label": "Customer note", "info": "In the customer's words, a short detail about them." },
         { "type": "range", "id": "rating", "label": "Stars", "min": 0, "max": 5, "step": 1, "default": 5, "info": "0 hides the stars." }
       ]
     },

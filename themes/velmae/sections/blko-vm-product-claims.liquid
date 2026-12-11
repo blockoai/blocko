@@ -90,7 +90,7 @@ blko-vm-shade-<product>-<n>.webp (n = shade position from 1) when snippets/blko-
             {% if photo != blank %}<div class="blko-vm-pdp-claims-photo"><img src="{{ photo }}" alt="{{ photo_alt | escape }}" width="1120" height="1120" loading="lazy" data-shade-photo data-default-src="{{ photo }}" data-default-alt="{{ photo_alt | escape }}"></div>{% endif %}
             {% if show_shades %}
               <div class="blko-vm-pdp-swatch-bar">
-                <div class="blko-vm-pdp-swatches" role="radiogroup" aria-label="{{ section.settings.shades_label | escape }}">
+                <div class="blko-vm-pdp-swatches" role="radiogroup" aria-label="{{ section.settings.shades_label | default: shade_option.name | escape }}">
                   {% for value in shade_option.values %}
                     {%- liquid
                       assign shade = value.name | default: value
@@ -137,8 +137,8 @@ blko-vm-shade-<product>-<n>.webp (n = shade position from 1) when snippets/blko-
   "settings": [
     { "type": "checkbox", "id": "demo", "label": "Use approved demo photos", "default": false },
     { "type": "text", "id": "label", "label": "Heading for screen readers", "info": "Not shown on the page. Defaults to the product title." },
-    { "type": "checkbox", "id": "show_shades", "label": "Show shade swatches under the photo", "default": true, "info": "For products whose only option is Shade. A swatch picks that shade in the buy box; the photo changes to the variant metafield custom.on_skin when set." },
-    { "type": "text", "id": "shades_label", "label": "Shade range label for screen readers", "default": "Shades" },
+    { "type": "checkbox", "id": "show_shades", "label": "Show option swatches under the photo", "default": true, "info": "Only for products whose only option is Shade. A swatch picks it in the buy box." },
+    { "type": "text", "id": "shades_label", "label": "Swatch group label for screen readers", "info": "Leave empty to use the product's option name." },
     { "type": "image_picker", "id": "image", "label": "Photo", "info": "Product metafields custom.claims_image, then custom.arm_swatches, take priority." },
     { "type": "text", "id": "results_source", "label": "Results source line", "info": "Say who was asked and how, for example the size and length of a consumer study. Shown under result lines." }
   ],

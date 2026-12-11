@@ -50,7 +50,7 @@
     <div data-finder-fallback class="blko-vm-finder-fallback">
       <p>{{ section.settings.intro | escape }}</p>
       <a class="blko-vm-button" href="{{ hub_url }}#shade-wall">{{ section.settings.guide_label | escape }}</a>
-      {% if sample != blank %}<a class="blko-vm-link" href="{{ sample.url }}">Or try {{ sample.title | downcase | escape }}</a>{% endif %}
+      {% if sample != blank and section.settings.sample_link_label != blank %}{% assign sample_name = sample.title | downcase | escape %}<a class="blko-vm-link" href="{{ sample.url }}">{{ section.settings.sample_link_label | escape | replace: '[product]', sample_name }}</a>{% endif %}
     </div>
     <div class="blko-vm-finder-workbench" data-finder-quiz hidden>
       <div class="blko-vm-finder-progress">
@@ -59,20 +59,21 @@
       </div>
       <div class="blko-vm-finder-meter" aria-hidden="true"><span></span></div>
       <fieldset data-finder-panel="depth">
-        <legend tabindex="-1" class="blko-vm-h2">Which is closest to your skin?</legend>
-        <p class="blko-vm-finder-instruction">{{ section.settings.first_hint | escape }}</p>
+        <legend tabindex="-1" class="blko-vm-h2">{{ section.settings.q1_heading | escape }}</legend>
+        {% if section.settings.first_hint != blank %}<p class="blko-vm-finder-instruction">{{ section.settings.first_hint | escape }}</p>{% endif %}
         <div class="blko-vm-finder-portraits" data-vm-reveal="stagger">
           {% assign depths = 'light,medium,deep' | split: ',' %}
-          {% assign labels = 'Fair,Light,Golden light,Light medium,Medium,Rich medium,Tan,Deep,Very deep' | split: ',' %}
+          {% assign labels = section.settings.q1_labels | split: ',' %}
           {% assign swatches = tone_light | append: tone_medium | append: tone_deep | split: ',' %}
-          {% for label in labels %}
+          {% for tile in (1..9) %}
+            {% assign label = labels[forloop.index0] | strip %}
             {% assign depth_index = forloop.index0 | divided_by: 3 | floor %}
             {% assign depth = depths[depth_index] %}
             {% assign photo_setting = 'depth_photo_' | append: forloop.index %}
             {% assign fallback_setting = depth | append: '_photo' %}
             {% assign picked_photo = section.settings[photo_setting] | default: section.settings[fallback_setting] %}
             {% assign demo_photo = 'blko-vm-finder-depth-' | append: forloop.index | append: '.webp' %}
-            <button type="button" class="blko-vm-finder-tile" data-finder-answer="{{ depth }}" data-finder-depth-index="{{ forloop.index0 }}" aria-label="{{ label }}">
+            <button type="button" class="blko-vm-finder-tile" data-finder-answer="{{ depth }}" data-finder-depth-index="{{ forloop.index0 }}"{% if label != blank %} aria-label="{{ label | escape }}"{% endif %}>
               {% if picked_photo != blank %}
                 {{ picked_photo | image_url: width: 560 | image_tag: widths: '160, 320, 560', sizes: '(max-width: 600px) 30vw, 240px', alt: '' }}
               {% elsif section.settings.demo %}
@@ -85,50 +86,51 @@
         </div>
       </fieldset>
       <fieldset data-finder-panel="undertone" hidden>
-        <legend tabindex="-1" class="blko-vm-h2">Let’s narrow it down</legend>
-        <p class="blko-vm-finder-instruction">Which undertone looks closest to your bare skin?</p>
+        <legend tabindex="-1" class="blko-vm-h2">{{ section.settings.q2_heading | escape }}</legend>
+        {% if section.settings.q2_hint != blank %}<p class="blko-vm-finder-instruction">{{ section.settings.q2_hint | escape }}</p>{% endif %}
         <div class="blko-vm-finder-refine">
           {% assign undertones = 'cool,cool-neutral,neutral,warm-neutral,warm' | split: ',' %}
-          {% assign labels = 'Rosy,Rosy neutral,Neutral,Golden neutral,Golden' | split: ',' %}
+          {% assign labels = section.settings.q2_labels | split: ',' %}
           {% for tone in undertones %}
-            <button type="button" class="blko-vm-finder-tile" data-finder-answer="{{ tone }}" data-finder-refine-index="{{ forloop.index0 }}" aria-label="{{ labels[forloop.index0] }}">
+            {% assign label = labels[forloop.index0] | strip %}
+            <button type="button" class="blko-vm-finder-tile" data-finder-answer="{{ tone }}" data-finder-refine-index="{{ forloop.index0 }}"{% if label != blank %} aria-label="{{ label | escape }}"{% endif %}>
               <span class="blko-vm-finder-sample" aria-hidden="true"></span>
-              <span class="blko-vm-finder-tone-label">{{ labels[forloop.index0] }}</span>
+              {% if label != blank %}<span class="blko-vm-finder-tone-label">{{ label | escape }}</span>{% endif %}
             </button>
           {% endfor %}
         </div>
-        <button type="button" class="blko-vm-finder-back blko-vm-link" data-finder-answer="">I’m not sure</button>
+        {% if section.settings.not_sure_label != blank %}<button type="button" class="blko-vm-finder-back blko-vm-link" data-finder-answer="">{{ section.settings.not_sure_label | escape }}</button>{% endif %}
       </fieldset>
       <fieldset data-finder-panel="sun" hidden>
-        <legend tabindex="-1" class="blko-vm-h2">How does your skin change in the sun?</legend>
+        <legend tabindex="-1" class="blko-vm-h2">{{ section.settings.q3_heading | escape }}</legend>
         <div class="blko-vm-finder-options">
-          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="lighter">It stays about the same</button>
-          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="deeper">It gets a little deeper</button>
-          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="deeper">It gets much deeper</button>
-          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="">I’m not sure</button>
+          {% if section.settings.q3_option_1 != blank %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="lighter">{{ section.settings.q3_option_1 | escape }}</button>{% endif %}
+          {% if section.settings.q3_option_2 != blank %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="deeper">{{ section.settings.q3_option_2 | escape }}</button>{% endif %}
+          {% if section.settings.q3_option_3 != blank %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="deeper">{{ section.settings.q3_option_3 | escape }}</button>{% endif %}
+          {% if section.settings.not_sure_label != blank %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="">{{ section.settings.not_sure_label | escape }}</button>{% endif %}
         </div>
       </fieldset>
       <fieldset data-finder-panel="finish" hidden>
-        <legend tabindex="-1" class="blko-vm-h2">How do you like your base to wear?</legend>
+        <legend tabindex="-1" class="blko-vm-h2">{{ section.settings.q4_heading | escape }}</legend>
         <div class="blko-vm-finder-options">
-          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="tint">Sheer, with a soft sheen</button>
-          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="concealer">Soft coverage where I want it</button>
-          <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="">I’m open to either</button>
+          {% if section.settings.q4_option_1 != blank %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="tint">{{ section.settings.q4_option_1 | escape }}</button>{% endif %}
+          {% if section.settings.q4_option_2 != blank %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="concealer">{{ section.settings.q4_option_2 | escape }}</button>{% endif %}
+          {% if section.settings.q4_option_3 != blank %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-answer="">{{ section.settings.q4_option_3 | escape }}</button>{% endif %}
         </div>
       </fieldset>
 
       <fieldset data-finder-panel="current" hidden>
-        <legend tabindex="-1" class="blko-vm-h2">Already wear one of our shades?</legend>
-        <p>Choose a shade you know fits. You can skip this step.</p>
-        <label for="VmCurrent-{{ section.id }}">Current shade</label>
+        <legend tabindex="-1" class="blko-vm-h2">{{ section.settings.q5_heading | escape }}</legend>
+        {% if section.settings.q5_text != blank %}<p>{{ section.settings.q5_text | escape }}</p>{% endif %}
+        <label for="VmCurrent-{{ section.id }}">{{ section.settings.q5_label | escape }}</label>
         <select class="blko-vm-input" id="VmCurrent-{{ section.id }}" data-finder-current>
           <option value="">Skip this question</option>
         </select>
-        <button type="button" class="blko-vm-button" data-finder-next>See my shades</button>
+        <button type="button" class="blko-vm-button" data-finder-next>{{ section.settings.results_button | escape }}</button>
       </fieldset>
       <div data-finder-result hidden>
-        <h2 class="blko-vm-h2" tabindex="-1">Your shade shortlist</h2>
-        <p>{{ section.settings.result_hint | escape }}</p>
+        <h2 class="blko-vm-h2" tabindex="-1">{{ section.settings.result_heading | escape }}</h2>
+        {% if section.settings.result_hint != blank %}<p>{{ section.settings.result_hint | escape }}</p>{% endif %}
         <div class="blko-vm-finder-results{% if sample != blank %} blko-vm-finder-results--with-kit{% endif %}">
           {% for index in (1..2) %}
             <article data-finder-card hidden>
@@ -136,15 +138,15 @@
               <div class="blko-vm-finder-card-copy">
                 <p class="blko-vm-finder-result-label">
                   <span data-finder-swatch hidden aria-hidden="true"></span>
-                  {% if index == 1 %}Start here{% else %}Also try{% endif %}
+                  {% if index == 1 %}{{ section.settings.result_first_label | escape }}{% else %}{{ section.settings.result_second_label | escape }}{% endif %}
                 </p>
                 <h3 class="blko-vm-h3" data-finder-name></h3>
-                <a class="blko-vm-link" data-finder-link>View shade details</a>
+                {% if section.settings.details_label != blank %}<a class="blko-vm-link" data-finder-link>{{ section.settings.details_label | escape }}</a>{% else %}<a class="blko-vm-link" data-finder-link hidden></a>{% endif %}
                 <form action="{{ routes.cart_add_url | default: '/cart/add' }}" method="post" data-vm-cart-add>
                   <input type="hidden" name="id">
                   <input type="hidden" name="quantity" value="1">
                   <button type="submit" class="blko-vm-button" data-added="Added"></button>
-                  <p role="status" data-cart-status data-error="This shade couldn’t be added. Please try again."></p>
+                  <p role="status" data-cart-status data-error="{{ section.settings.add_error | escape }}"></p>
                 </form>
               </div>
             </article>
@@ -155,10 +157,10 @@
             <article>
               {% if kit_image != blank %}<img src="{{ kit_image | escape }}" width="420" height="420" alt="" loading="lazy">{% endif %}
               <div class="blko-vm-finder-card-copy">
-                <p>Compare at home</p>
+                {% if section.settings.kit_label != blank %}<p>{{ section.settings.kit_label | escape }}</p>{% endif %}
                 <h3 class="blko-vm-h3">{{ sample.title | escape }}</h3>
                 {% render 'blko-vm-price', variant: sample.selected_or_first_available_variant %}
-                <a class="blko-vm-button blko-vm-button--outline" href="{{ sample.url }}">Try the sample kit</a>
+                {% if section.settings.kit_button != blank %}<a class="blko-vm-button blko-vm-button--outline" href="{{ sample.url }}">{{ section.settings.kit_button | escape }}</a>{% endif %}
               </div>
             </article>
           {% endif %}
@@ -168,7 +170,7 @@
           <button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-restart>Start again</button>
           {% for block in section.blocks %}
             {% if block.type == '@app' %}
-              <details><summary>Save by email (optional)</summary>{% render block %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-skip-email>Skip</button></details>
+              <details><summary>{{ section.settings.email_label | escape }}</summary>{% render block %}<button type="button" class="blko-vm-button blko-vm-button--outline" data-finder-skip-email>Skip</button></details>
             {% endif %}
           {% endfor %}
         </div>
@@ -309,7 +311,34 @@
     {"type": "text", "id": "intro", "label": "Intro", "default": "Compare options in the guide, or try a sample at home."},
     {"type": "text", "id": "guide_label", "label": "Guide button label", "default": "Browse the guide"},
     {"type": "text", "id": "first_hint", "label": "First question hint", "default": "Pick the photo closest to you."},
-    {"type": "text", "id": "result_hint", "label": "Result hint", "default": "Try each one and keep the one you like best."}
+    {"type": "text", "id": "sample_link_label", "label": "Sample link", "default": "Or try [product]", "info": "[product] shows the sample product name"},
+    {"type": "text", "id": "q1_heading", "label": "Question 1", "default": "Which is closest to you?"},
+    {"type": "text", "id": "q1_labels", "label": "Question 1 tile names (9, comma separated)", "default": "Lightest, Very light, Light, Light medium, Medium, Medium rich, Rich, Very rich, Richest"},
+    {"type": "text", "id": "q2_heading", "label": "Question 2", "default": "Let’s narrow it down"},
+    {"type": "text", "id": "q2_hint", "label": "Question 2 hint", "default": "Which looks closest to what you want?"},
+    {"type": "text", "id": "q2_labels", "label": "Question 2 answers (5, comma separated)", "default": "Cool, Cool neutral, Neutral, Warm neutral, Warm"},
+    {"type": "text", "id": "not_sure_label", "label": "Not sure answer", "default": "I’m not sure"},
+    {"type": "text", "id": "q3_heading", "label": "Question 3", "default": "How do your needs change through the year?"},
+    {"type": "text", "id": "q3_option_1", "label": "Question 3 answer 1", "default": "They stay about the same"},
+    {"type": "text", "id": "q3_option_2", "label": "Question 3 answer 2", "default": "They change a little"},
+    {"type": "text", "id": "q3_option_3", "label": "Question 3 answer 3", "default": "They change a lot"},
+    {"type": "text", "id": "q4_heading", "label": "Question 4", "default": "What do you prefer?"},
+    {"type": "text", "id": "q4_option_1", "label": "Question 4 answer, first product", "default": "Something light"},
+    {"type": "text", "id": "q4_option_2", "label": "Question 4 answer, second product", "default": "Something richer"},
+    {"type": "text", "id": "q4_option_3", "label": "Question 4 answer, either", "default": "I’m open to either"},
+    {"type": "text", "id": "q5_heading", "label": "Question 5", "default": "Already use one of ours?"},
+    {"type": "text", "id": "q5_text", "label": "Question 5 text", "default": "Choose one you know you like. You can skip this step."},
+    {"type": "text", "id": "q5_label", "label": "Question 5 field label", "default": "What you use now"},
+    {"type": "text", "id": "results_button", "label": "Results button", "default": "See my picks"},
+    {"type": "text", "id": "result_heading", "label": "Result heading", "default": "Your shortlist"},
+    {"type": "text", "id": "result_hint", "label": "Result hint", "default": "Try each one and keep the one you like best."},
+    {"type": "text", "id": "result_first_label", "label": "First result label", "default": "Start here"},
+    {"type": "text", "id": "result_second_label", "label": "Second result label", "default": "Also try"},
+    {"type": "text", "id": "details_label", "label": "Result details link", "default": "View details"},
+    {"type": "text", "id": "add_error", "label": "Add to bag error", "default": "This item couldn’t be added. Please try again."},
+    {"type": "text", "id": "kit_label", "label": "Sample card label", "default": "Compare at home"},
+    {"type": "text", "id": "kit_button", "label": "Sample card button", "default": "Try the sample"},
+    {"type": "text", "id": "email_label", "label": "Save by email label", "default": "Save by email (optional)"}
   ],
   "presets": [
     {

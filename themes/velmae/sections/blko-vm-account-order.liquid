@@ -9,6 +9,13 @@
     {% if order.order_status_url != blank %}<a class="blko-vm-link" href="{{ order.order_status_url }}">View shipping status</a>{% endif %}<h2 class="blko-vm-h2 blko-vm-care-band" data-vm-reveal="up">In this order</h2><ul class="blko-vm-p7-lines" data-vm-reveal="stagger">
 {% for item in order.line_items %}
   {% capture shade %}{% render 'blko-vm-order-shade', item: item %}{% endcapture %}
+  {% assign shade_option = '' %}
+  {% if shade != blank %}
+    {% for option_name in item.product.options %}
+      {% assign option_key = option_name | strip | downcase %}
+      {% if option_key == 'shade' %}{% assign shade_option = option_key %}{% break %}{% endif %}
+    {% endfor %}
+  {% endif %}
   <li>
     {% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 72, height: 80, data-store-media: '' }}{% endif %}
     <div>
@@ -20,7 +27,7 @@
       <form action="{{ routes.cart_add_url }}" method="post" data-vm-cart-add>
         <input type="hidden" name="id" value="{{ item.variant.id }}">
         <input type="hidden" name="quantity" value="1">
-        <button type="submit" data-added="Added" class="blko-vm-button blko-vm-button--outline">{% if shade != blank %}Reorder shade {{ shade | escape }}{% else %}Reorder{% endif %}</button>
+        <button type="submit" data-added="Added" class="blko-vm-button blko-vm-button--outline">{% if shade != blank %}Reorder {{ shade_option | escape }} {{ shade | escape }}{% else %}Reorder{% endif %}</button>
         <span role="status" data-cart-status data-error="Could not add this item. Try again."></span>
       </form>
     {% elsif item.variant and item.variant.available == false %}

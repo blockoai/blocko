@@ -21,9 +21,11 @@
             <label for="blko-vm-popup-email">Email address</label>
             <input class="blko-vm-input" id="blko-vm-popup-email" name="contact[email]" type="email" value="{{ form.email | escape }}" autocomplete="email" required {% if form.errors %}aria-invalid="true" aria-describedby="blko-vm-popup-error"{% endif %}>
             {% if form.errors %}<div id="blko-vm-popup-error" role="alert" data-vm-popup-result>{{ form.errors | default_errors }}</div>{% endif %}
-            {% render 'blko-vm-button', label: 'Sign up', type: 'submit' %}
+            {%- assign popup_button = section.settings.button_label | default: 'Sign up' -%}
+            {% render 'blko-vm-button', label: popup_button, type: 'submit' %}
           {% endif %}
         {% endform %}
+        {%- if section.settings.decline_label != blank -%}<form method="dialog" class="blko-vm-popup-decline"><button type="submit">{{ section.settings.decline_label | escape }}</button></form>{%- endif -%}
       </div>
     </dialog>
   </blko-vm-popup>
@@ -60,6 +62,8 @@
       "id": "confirmation",
       "label": "Confirmation instructions"
     },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Sign up" },
+    { "type": "text", "id": "decline_label", "label": "Decline link", "default": "No thanks", "info": "Closes the popup. Leave empty to hide." },
     {
       "type": "image_picker",
       "id": "image",

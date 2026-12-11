@@ -90,13 +90,13 @@
         </div>
         {%- if gift_left == 0 and gift_line == nil -%}
           <form data-bag-action="gift" data-gift-minimum="{{ gift_goal }}" hidden>
-            {%- unless gift_product.has_only_default_variant -%}<label for="BagGift-{{ section_id }}">Sample shade</label>{%- endunless -%}
+            {%- unless gift_product.has_only_default_variant -%}<label for="BagGift-{{ section_id }}">{{ gift_product.options.first | escape }}</label>{%- endunless -%}
             <div class="blko-vm-bag-control-row">
               {%- if gift_product.has_only_default_variant -%}
                 <input type="hidden" id="BagGift-{{ section_id }}" name="variant" value="{{ gift_product.selected_or_first_available_variant.id }}">
               {%- else -%}
                 <select required id="BagGift-{{ section_id }}" name="variant">
-                  <option value="">Choose a shade</option>
+                  <option value="">Choose {{ gift_product.options.first | downcase | escape }}</option>
                   {%- for variant in gift_product.variants -%}
                     {%- if variant.available -%}<option value="{{ variant.id }}">{{ variant.title | escape }}</option>{%- endif -%}
                   {%- endfor -%}
