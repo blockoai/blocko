@@ -23,6 +23,7 @@ before step 0. Theme files: GitHub `blockoai/blocko/themes/velmae` only (if anot
   snippets and templates. `install.md` (this file) and `README.md` are not theme files: never write them. Text files and 5 small binaries (3 `.png` logos,
   2 `.woff2` fonts, 96 KB). Write every one exactly; delete every file in the theme that is not in the tree
   (AGENTS.md, DESIGN.md, blocks/, config/styles.css, assets/styles.min.css…). Sections 0 after writing → STOP.
+- The seed's images (`seed/img/beauty`, state B after my yes) are sample product media, not demo media: allowed.
 - No Velmae demo media on my store, ever: never upload `media/velmae` (photos, clips, posters, swatches) to Files
   and never point a setting at one. Media slots take my own media (Images) or stay empty, listed.
 
@@ -138,9 +139,37 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
 
 ## New store, 0 products (state B)
 
-Everything below still runs (Q1, menus, pages, copy, QA); only data that does not exist is skipped.
-- Never create products, collections, blogs, articles, discounts or policies. Say once in step 0: "Add your
-  products first for a real preview, or I'll use the theme's placeholders"; go on without waiting.
+State B = 0 products AND the password page on. Products exist (state A or C) or the store is open → never mention,
+offer or run sample data; C only lists what is missing.
+
+Sample data (seed). Guide: https://raw.githubusercontent.com/blockoai/blocko/main/seed/README.md, data:
+https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json (read both whole).
+- Q1 starts with the README's B question (beauty): "Your store has no products yet. Add sample beauty products,
+  collections, pages, menus and a blog so you can preview every page? Tagged blocko-demo / demo-, removable in one
+  step." The rest of Q1 lists only the theme menus and pages the seed does not make (below). One yes covers both.
+- Yes → right after Q1, before step 3: follow the README in full on beauty.json (Rules, Prices and currency, Steps
+  1–11: metafield definitions, images and files, products with variants, inventory and prices, swatches, smart
+  collections, pages, blog and articles, menus, verify, report). Page templates: the README sets `templateSuffix`
+  for templates in the Velmae tree (Pages table), even before step 3 writes them. Read back the counts (products,
+  variants, collections, pages, articles, menus) and post them, then install the theme on that data as state A:
+  pickers, shades, collections and articles from the seeded data; shade-finder and shades pages are fine; makeup
+  copy is fine.
+- Never seed: orders, draft orders, customers, discounts, reviews or ratings, selling plans, gift cards, policies,
+  payment, shipping or tax settings. In QA these rows are "N/A, not seeded": reviews and ratings, rewards points,
+  account orders and order tracking, subscribe-and-save, gift card, discounts and offers.
+- No duplicates: the seed makes pages `about`, `contact`, `shade-finder`, `shades`, `whats-in-it`, `wishlist`,
+  `rewards`, `demo-faq` (template faq), `demo-store-locator` (template store-locator); menus `category-row`,
+  `footer-shop`, `footer-help`, `footer-about`, `footer-programs` (+ `main-menu`/`footer` while still Shopify's
+  defaults, else `demo-main-menu`/`demo-footer`); collections `demo-*`, `bestsellers`, `demo-new`. Then point the
+  header menu at `category-row` and the footer column blocks at `footer-shop`, `footer-help`, `footer-about`,
+  `footer-programs` (heading Programs for the 4th): no `velmae-main` or `velmae-footer-*`. Q1 and step 9 create only
+  the Pages-table pages the seed did not (order tracking, legal, accessibility, program pages hidden).
+- Final reply: the README's "Remove all sample data" steps, printed (run only if I ask later).
+- No to the seed (or seed failed) → the placeholder path below.
+
+Placeholder path (no seed). Everything still runs (Q1, menus, pages, copy, QA); only data that does not exist is
+skipped.
+- Never create products, collections, blogs, articles, discounts or policies.
 - Pickers stay empty (the theme shows Shopify placeholder cards); listed as one line "add products, then pick them",
   not a failure. Image slots stay empty (text-only panels); one line in Needs my input, not per slot.
 - Copy: brand from Settings › Brand or the shop name; rewrite every visible line in neutral store voice with no

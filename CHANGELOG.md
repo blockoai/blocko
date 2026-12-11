@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 (3f13df1d10)
+
+- velmae: Sidekick install rules updated (`themes/velmae/install.md`)
+
 ## 2026-12-11 (8b01644559)
 
 - seed/: sample products by industry (bath-body, beauty, fashion); the README lists the themes that use each file
