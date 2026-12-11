@@ -6,20 +6,36 @@
 {% for block in products %}
   {% if block.settings.product != blank %}{% assign products_count = products_count | plus: 1 %}{% endif %}
 {% endfor %}
+{%- liquid
+  # Sample art (11/12): hero art when no image and demo off; two sample cards when product blocks exist but the
+  # store has no products yet (or in the editor). A store with products keeps its honest browse link.
+  assign refill_hero_sample = false
+  if section.settings.hero_image == blank and section.settings.demo_imagery != true and settings.show_sample_media != false
+    assign refill_hero_sample = true
+  endif
+  assign refill_sample_cards = false
+  if products.size > 0 and products_count == 0
+    if collections.all.products_count == 0 or request.design_mode
+      assign refill_sample_cards = true
+    endif
+  endif
+-%}
 <section class="blko-vm-p7 blko-vm-care blko-vm-refill-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <div class="blko-vm-container">
-    <header class="blko-vm-care-refill-hero{% if section.settings.hero_image != blank or section.settings.demo_imagery %} blko-vm-care-split{% endif %}">
+    <header class="blko-vm-care-refill-hero{% if section.settings.hero_image != blank or section.settings.demo_imagery or refill_hero_sample %} blko-vm-care-split{% endif %}">
       <div>
       <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
       {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
       {% if products_count > 0 %}<a class="blko-vm-button blko-vm-button--outline" href="#vm-refill-products-{{ section.id }}">{{ section.settings.button_label | escape }}</a>{% endif %}
       </div>
-      {% if section.settings.hero_image != blank or section.settings.demo_imagery %}
+      {% if section.settings.hero_image != blank or section.settings.demo_imagery or refill_hero_sample %}
         <figure class="blko-vm-care-photo blko-vm-care-refill-photo" data-vm-reveal="image">
           {% if section.settings.hero_image != blank %}
             {{ section.settings.hero_image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(min-width: 721px) 48vw, 100vw', fetchpriority: 'high' }}
-          {% else %}
+          {% elsif section.settings.demo_imagery %}
             <img src="{{ 'blko-vm-prep-and-tint-set--packshot.webp' | file_url }}" alt="Barrier serum and Daily moisturiser alongside Second skin tint" width="1024" height="1536" fetchpriority="high">
+          {% else %}
+            {% render 'blko-vm-sample', id: 'refill', sizes: '(min-width: 721px) 48vw, 100vw', eager: true %}
           {% endif %}
         </figure>
       {% endif %}
@@ -45,6 +61,10 @@
                   <a href="{{ product.url }}" aria-label="{{ product.title | escape }}" data-vm-reveal="image">
                     {{ product.featured_image | image_url: width: 960 | image_tag: widths: '360, 540, 720, 960', sizes: '(min-width: 721px) 45vw, 100vw', loading: 'lazy' }}
                   </a>
+                {% else %}
+                  <a href="{{ product.url }}" aria-label="{{ product.title | escape }}" data-vm-reveal="image">
+                    {% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 721px) 45vw, 100vw', placeholder: 'product-1' %}
+                  </a>
                 {% endif %}
                 <div>
                   <h3 class="blko-vm-h3">{{ product.title | escape }}</h3>
@@ -54,6 +74,24 @@
                 </div>
               </li>
             {% endif %}
+          {% endfor %}
+        </ul>
+        {% if section.settings.browse_label != blank %}<p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">{{ section.settings.browse_label | escape }}</a></p>{% endif %}
+      </div>
+    {% elsif refill_sample_cards %}
+      <div class="blko-vm-care-band">
+        {% if section.settings.products_heading != blank %}<h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.products_heading | escape }}</h2>{% endif %}
+        <ul class="blko-vm-care-grid" data-vm-reveal="stagger">
+          {% for n in (1..2) %}
+            {% if n == 1 %}{% assign refill_art = 'product-portrait' %}{% else %}{% assign refill_art = 'product-alt' %}{% endif %}
+            <li class="blko-vm-care-product blko-vm-care-product--sample">
+              <a href="{{ routes.all_products_collection_url }}" tabindex="-1" aria-hidden="true" data-vm-reveal="image">{% render 'blko-vm-sample', id: refill_art, sizes: '(min-width: 721px) 45vw, 100vw', placeholder: 'product-1' %}</a>
+              <div>
+                <h3 class="blko-vm-h3">{{ 'velmae.sample.product_title' | t }}</h3>
+                <p>{{ 0 | money }}</p>
+                <span class="blko-vm-visually-hidden">{{ 'velmae.sample.label' | t }}</span>
+              </div>
+            </li>
           {% endfor %}
         </ul>
         {% if section.settings.browse_label != blank %}<p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">{{ section.settings.browse_label | escape }}</a></p>{% endif %}

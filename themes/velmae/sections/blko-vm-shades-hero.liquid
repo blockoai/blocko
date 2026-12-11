@@ -22,7 +22,7 @@
       {% if section.settings.wall_label != blank %}<a class="blko-vm-link" href="#shade-wall">{{ section.settings.wall_label | escape }}</a>{% endif %}
       {% if section.settings.jump_label != blank %}<p class="blko-vm-shades-hero__jump">{% if section.settings.jump_prefix != blank %}{{ section.settings.jump_prefix | escape }} {% endif %}<a class="blko-vm-link" href="#shade-comparison">{{ section.settings.jump_label | escape }}</a></p>{% endif %}
     </div>
-    {% if section.settings.image != blank or section.settings.demo or tint.featured_image != blank %}
+    {% if section.settings.image != blank or section.settings.demo or tint.featured_image != blank or settings.show_sample_media != false %}
     <div class="blko-vm-shades-hero__media" data-vm-reveal="image">
     {% assign hero_image = section.settings.image | default: tint.featured_image %}
     {% if section.settings.image != blank %}
@@ -31,6 +31,9 @@
       <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" width="1200" height="900" fetchpriority="high" data-vm-parallax="0.7" alt="Tint swatches across three skin depths">
     {% elsif hero_image != blank %}
       {{ hero_image | image_url: width: 960 | image_tag: widths: '390, 660, 960', loading: 'eager', sizes: '(min-width: 780px) 60vw, 100vw' }}
+    {% else %}
+      {%- comment -%} Sample art (11/12): smear discs, light to deep, in the same frame. {%- endcomment -%}
+      {% render 'blko-vm-sample', id: 'texture', sizes: '(min-width: 780px) 60vw, 100vw', eager: true %}
     {% endif %}
     </div>
     {% endif %}

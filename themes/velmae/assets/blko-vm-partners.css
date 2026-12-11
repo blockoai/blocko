@@ -88,6 +88,9 @@ html.vm-motion .blko-vm-partners-steps[data-ready] .blko-vm-partners-step__panel
 .blko-vm-partners-kit__shot:hover img { scale: 1.04; }
 .blko-vm-partners-kit__name { font-size: 14px; color: var(--color-text-muted); }
 .blko-vm-partners-kit__copy { grid-column: 9 / -1; display: grid; gap: var(--blko-vm-space-4); }
+@media (min-width: 990px) {
+  .blko-vm-partners-kit__grid:not(:has(.blko-vm-partners-kit__shots)) .blko-vm-partners-kit__copy { grid-column: 1 / span 8; }
+}
 .blko-vm-partners-kit__copy h2 { margin: 0; }
 .blko-vm-partners-kit__list { margin: var(--blko-vm-space-3) 0 0; padding: 0; list-style: none; }
 .blko-vm-partners-kit__list li { display: grid; gap: 2px; padding-block: var(--blko-vm-space-3); }

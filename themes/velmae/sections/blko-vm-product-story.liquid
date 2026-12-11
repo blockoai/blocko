@@ -1,4 +1,23 @@
 {% comment %}PDPSIMPLE 07/12: the full list is one accordion row (the ingredients page link sits inside it); photos fill their frame without parallax. Redesign 04/12: ingredients panel (list left, texture right), then how to use (video or photo left, titled steps right). Photos follow reports/photo-map.md: merchant media first, packshots in the demo. P7 HOWTO 07/12: the how-to video has a play/pause button and plays only on screen (poster only with reduced motion); with the demo switch on, the four demo products use bundled clips blko-vm-howto--<handle>.mp4/.webp.{% endcomment %}
+{%- comment -%} Theme editor only: a sample ingredients panel while the product has nothing to show here (or there is no product); never on the storefront, never a real ingredient list. {%- endcomment -%}
+{%- capture story_sample -%}
+  {%- if request.design_mode -%}
+    {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+    <section class="blko-vm-pdp-section blko-vm-pdp-ingredients" aria-labelledby="VmIngredients-{{ section.id }}">
+      <div class="blko-vm-pdp-wrap">
+        <div class="blko-vm-pdp-panel">
+          <div class="blko-vm-pdp-copy">
+            <h2 id="VmIngredients-{{ section.id }}" class="blko-vm-pdp-heading">{{ section.settings.ingredients_heading | escape }}</h2>
+            <ul class="blko-vm-pdp-list blko-vm-pdp-list--key">
+              {%- for n in (1..3) -%}<li><strong>{{ 'velmae.sample.ingredient' | t }}</strong><span>{{ 'velmae.sample.ingredient_role' | t }}</span></li>{%- endfor -%}
+            </ul>
+          </div>
+          <div class="blko-vm-pdp-media">{% render 'blko-vm-sample', id: 'ingredients' %}</div>
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+{%- endcapture -%}
 {% if product != blank %}
   {%- liquid
     assign details = product.metafields.custom
@@ -44,10 +63,21 @@
       assign has_use = true
     endif
   -%}
-  {% capture photo_texture %}{% if texture_image != blank %}{{ texture_image | image_url: width: 1200 }}{% elsif texture_asset != blank %}{{ texture_asset | prepend: 'blko-vm-_lifestyle--' | append: '.webp' | file_url }}{% endif %}{% endcapture %}
-  {% capture photo_use %}{% if use_image != blank %}{{ use_image | image_url: width: 1200 }}{% elsif demo and product.handle == 'second-skin-tint' %}{{ 'blko-vm-complexion-brush--packshot.webp' | file_url }}{% elsif demo and product.handle == 'barrier-serum' or demo and product.handle == 'prep-and-tint-set' %}{% render 'blko-vm-variant-image', product: product, demo: true, width: 1200 %}{% endif %}{% endcapture %}
+  {% capture photo_texture %}{% if texture_image != blank %}{{ texture_image | image_url: width: 1200 }}{% elsif texture_asset != blank %}{{ texture_asset | prepend: 'blko-vm-_lifestyle--' | append: '.webp' | file_url }}{% elsif settings.show_sample_media != false %}{{ 'blko-vm-sample-ingredients.webp' | asset_url }}{% endif %}{% endcapture %}
+  {% capture photo_use %}{% if use_image != blank %}{{ use_image | image_url: width: 1200 }}{% elsif demo and product.handle == 'second-skin-tint' %}{{ 'blko-vm-complexion-brush--packshot.webp' | file_url }}{% elsif demo and product.handle == 'barrier-serum' or demo and product.handle == 'prep-and-tint-set' %}{% render 'blko-vm-variant-image', product: product, demo: true, width: 1200 %}{% elsif settings.show_sample_media != false %}{{ 'blko-vm-sample-lifestyle-portrait.webp' | asset_url }}{% endif %}{% endcapture %}
   {% assign photo_texture = photo_texture | strip %}
   {% assign photo_use = photo_use | strip %}
+  {%- liquid
+    # Blocko sample art (no merchant, metafield or demo photo) stays decorative: empty alt, marked data-vm-sample.
+    assign texture_sample = false
+    if photo_texture contains '/blko-vm-sample-'
+      assign texture_sample = true
+    endif
+    assign use_sample = false
+    if photo_use contains '/blko-vm-sample-'
+      assign use_sample = true
+    endif
+  -%}
   {% if has_ingredients or has_use %}
     {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
     {% if has_ingredients %}
@@ -75,7 +105,7 @@
                 <details class="blko-vm-pdp-full"><summary>Full ingredient list</summary><div>{{ details.ingredients | metafield_tag }}{% if pages['whats-in-it'] != blank %}<p><a class="blko-vm-pdp-full-more" href="{{ pages['whats-in-it'].url }}">How we choose ingredients</a></p>{% endif %}</div></details>
               {% endif %}
             </div>
-            {% if photo_texture != blank %}<div class="blko-vm-pdp-media" data-vm-reveal="image"><img src="{{ photo_texture }}" alt="{{ product.title | escape }}" width="960" height="1080" loading="lazy"></div>{% endif %}
+            {% if photo_texture != blank %}<div class="blko-vm-pdp-media" data-vm-reveal="image"><img src="{{ photo_texture }}" alt="{% unless texture_sample %}{{ product.title | escape }}{% endunless %}" width="960" height="1080" loading="lazy"{% if texture_sample %} data-vm-sample{% endif %}></div>{% endif %}
           </div>
         </div>
       </section>
@@ -98,7 +128,7 @@
               </button>
             </blko-vm-howto-video>
           {% elsif photo_use != blank %}
-            <div class="blko-vm-pdp-media" data-vm-reveal="image"><img src="{{ photo_use }}" alt="{{ product.title | escape }}" width="960" height="1080" loading="lazy"></div>
+            <div class="blko-vm-pdp-media" data-vm-reveal="image"><img src="{{ photo_use }}" alt="{% unless use_sample %}{{ product.title | escape }}{% endunless %}" width="960" height="1080" loading="lazy"{% if use_sample %} data-vm-sample{% endif %}></div>
           {% endif %}
           <div class="blko-vm-pdp-copy">
             <h2 id="VmUse-{{ section.id }}" class="blko-vm-pdp-heading" data-vm-reveal="lines">{{ section.settings.use_heading | escape }}</h2>
@@ -122,7 +152,11 @@
         </div>
       </section>
     {% endif %}
+  {% else %}
+    {{ story_sample }}
   {% endif %}
+{% else %}
+  {{ story_sample }}
 {% endif %}
 {% schema %}
 {

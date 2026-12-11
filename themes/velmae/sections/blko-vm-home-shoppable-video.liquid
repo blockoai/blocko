@@ -88,7 +88,7 @@
           {% elsif product_still != blank %}
             {{ product_still | image_url: width: 780 | image_tag: widths: '360, 540, 780', sizes: '(max-width: 749px) 70vw, 34vw', loading: 'lazy', alt: '' }}
           {% else %}
-            {{ 'product-1' | placeholder_svg_tag: 'blko-vm-home-shoppable-video-placeholder' }}
+            {%- render 'blko-vm-sample', id: 'video-poster', class: 'blko-vm-home-shoppable-video-placeholder', sizes: '(max-width: 749px) 70vw, 34vw', placeholder: 'product-1' -%}
           {% endif %}
           <button type="button" class="blko-vm-home-shoppable-video-select" data-clip-select aria-label="{{ 'velmae.show_clip' | t: title: product.title | escape }}" hidden><span aria-hidden="true">▶</span></button>
         </div>
@@ -140,9 +140,41 @@
     assign clips = clips | replace: token, pos
   %}
 {% endfor %}
+{%- comment -%}
+  SAMPLE 11/12: no clip blocks yet on a store with no products (or in the theme editor): three static sample stills
+  with a neutral product line (sample title, zero price). No video, no play/select/add buttons, no section script.
+{%- endcomment -%}
+{% assign sample_mode = false %}
+{% if clips == blank and apps.size == 0 and section.blocks.size == 0 and settings.show_sample_media != false %}
+  {% if collections.all.products_count == 0 or request.design_mode %}
+    {% assign sample_mode = true %}
+    {% capture clips %}
+      {% assign sample_stills = 'video-poster,lifestyle-portrait,face-portrait' | split: ',' %}
+      {% assign sample_thumbs = 'product-square,product-set,texture' | split: ',' %}
+      {% for n in (1..3) %}
+        {% assign still_id = sample_stills[forloop.index0] %}
+        {% assign thumb_id = sample_thumbs[forloop.index0] %}
+        <article class="blko-vm-home-shoppable-video-card blko-vm-home-shoppable-video-card--sample" aria-hidden="true">
+          <div class="blko-vm-home-shoppable-video-media" data-still>
+            {%- render 'blko-vm-sample', id: still_id, sizes: '(max-width: 749px) 74vw, 30vw', placeholder: 'product-1' -%}
+          </div>
+          <div class="blko-vm-home-shoppable-video-product">
+            <div class="blko-vm-home-shoppable-video-product-link">
+              {%- render 'blko-vm-sample', id: thumb_id, sizes: '48px', placeholder: 'product-1' -%}
+              <span><strong>{{ 'velmae.sample.product_title' | t }}</strong>
+                <span>{{ 0 | money }}</span>
+              </span>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    {% endcapture %}
+    {% assign clips = clips | strip %}
+  {% endif %}
+{% endif %}
 {% if clips != blank or apps.size > 0 %}
   {{ 'blko-vm-home-shoppable-video.css' | asset_url | stylesheet_tag }}
-  <script type="module" src="{{ 'blko-vm-home-shoppable-video.js' | asset_url }}"></script>
+  {% unless sample_mode %}<script type="module" src="{{ 'blko-vm-home-shoppable-video.js' | asset_url }}"></script>{% endunless %}
   <blko-vm-home-shoppable-video class="blko-vm-home-shoppable-video blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if clip_count > 1 %} data-flow data-flow-still{% endif %} data-label-play="{{ 'velmae.play_video' | t | escape }}" data-label-pause="{{ 'velmae.pause_video' | t | escape }}" data-label-mute="{{ 'velmae.mute_video' | t | escape }}" data-label-unmute="{{ 'velmae.unmute_video' | t | escape }}" data-label-showing="{{ 'velmae.showing_clip' | t: title: '[title]', index: '[index]', count: '[count]' | escape }}">
     <div class="blko-vm-home-shoppable-video-inner">
       <div class="blko-vm-home-shoppable-video-head" data-vm-reveal="up">

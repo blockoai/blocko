@@ -1,0 +1,30 @@
+{%- doc -%}
+  Sample product card for a store with no products (or the theme editor): Blocko sample art, "Product title" and a
+  zero price, laid out on the product card grid so nothing shifts when real products arrive. No link to a product,
+  no button, heart, rating, badge or stock line: it never pretends to sell anything.
+  @param {number} [n] - Position in the grid; odd and even alternate the two sample packs
+  @param {string} [title] - Title text, default the locale sample product title
+  @param {string} [id] - Sample image id override
+{%- enddoc -%}
+{%- liquid
+  assign pos = n | default: 1 | modulo: 2
+  assign art = id
+  if art == blank
+    if pos == 1
+      assign art = 'product-portrait'
+    else
+      assign art = 'product-alt'
+    endif
+  endif
+  assign label = title
+  if label == blank
+    assign label = 'velmae.sample.product_title' | t
+  endif
+-%}
+<div class="blko-vm-card blko-vm-card--sample">
+  <div class="blko-vm-card-media">
+    <a href="{{ routes.all_products_collection_url }}" tabindex="-1" aria-hidden="true">{% render 'blko-vm-sample', id: art, class: 'blko-vm-card-image', placeholder: 'product-1' %}</a>
+  </div>
+  <h3 class="blko-vm-card-name">{{ label | escape }}</h3>
+  <div data-card-price><span class="blko-vm-price">{{ 0 | money }}</span></div>
+</div>

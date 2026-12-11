@@ -42,19 +42,32 @@
 {%- endcapture -%}
 <section class="blko-vm-p7 blko-vm-p7--rewards-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <div class="blko-vm-p7-rewards-hero">
-    {% if section.settings.hero_image or section.settings.hero_tile_2 or section.settings.hero_tile_3 or section.settings.hero_tile_4 or section.settings.demo %}
+    {%- liquid
+      # Sample art (11/12): no hero tiles and demo off → four porcelain sample tiles (decoration only, no points or values).
+      assign hero_sample = false
+      unless section.settings.hero_image or section.settings.hero_tile_2 or section.settings.hero_tile_3 or section.settings.hero_tile_4 or section.settings.demo
+        if settings.show_sample_media != false
+          assign hero_sample = true
+        endif
+      endunless
+    -%}
+    {% if section.settings.hero_image or section.settings.hero_tile_2 or section.settings.hero_tile_3 or section.settings.hero_tile_4 or section.settings.demo or hero_sample %}
       <div class="blko-vm-p7-rewards-photo" data-vm-reveal="stagger">
         {% assign demo_photos = 'blko-vm-prep-and-tint-set--packshot.webp,blko-vm-lip-treatment-oil--on-skin.webp,blko-vm-brow-set-gel--on-skin.webp,blko-vm-travel-prep-kit--packshot.webp' | split: ',' %}
+        {% assign sample_tiles = 'product-set,texture,face-portrait,product-square' | split: ',' %}
         {% for demo_photo in demo_photos %}
           {% assign tile_key = 'hero_tile_' | append: forloop.index %}
           {% assign tile = section.settings[tile_key] %}
           {% if forloop.first %}{% assign tile = section.settings.hero_image %}{% endif %}
-          {% if tile != blank or section.settings.demo %}
+          {% if tile != blank or section.settings.demo or hero_sample %}
             <div data-vm-zoom>
               {% if tile != blank %}
                 {{ tile | image_url: width: 640 | image_tag: widths: '240, 420, 640', sizes: '(max-width: 720px) 40vw, 22vw', alt: '' }}
-              {% else %}
+              {% elsif section.settings.demo %}
                 {{ demo_photo | file_url | image_tag: alt: '', width: 540, height: 540 }}
+              {% else %}
+                {% assign sample_tile = sample_tiles[forloop.index0] %}
+                {% render 'blko-vm-sample', id: sample_tile, sizes: '(max-width: 720px) 40vw, 22vw', eager: forloop.first %}
               {% endif %}
             </div>
           {% endif %}
@@ -125,12 +138,14 @@
             {%- endif -%}
           {%- endif -%}
         </div>
-        {% if section.settings.steps_image or section.settings.demo %}
+        {% if section.settings.steps_image or section.settings.demo or settings.show_sample_media != false %}
           <div class="blko-vm-p7-steps-image" data-vm-reveal="image">
             {% if section.settings.steps_image %}
               {{ section.settings.steps_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400, 800, 1200', sizes: '(min-width: 721px) 50vw, 100vw', data-vm-parallax: '0.5' }}
-            {% else %}
+            {% elsif section.settings.demo %}
               {{ 'blko-vm-_lifestyle--programs--rewards.webp' | file_url | image_tag: alt: '', loading: 'lazy', width: 800, height: 800, data-vm-parallax: '0.5' }}
+            {% else %}
+              {% render 'blko-vm-sample', id: 'lifestyle-landscape', sizes: '(min-width: 721px) 50vw, 100vw', parallax: '0.5' %}
             {% endif %}
           </div>
         {% endif %}
@@ -250,6 +265,8 @@
                     {{ block.settings.image | image_url: width: 720 | image_tag: loading: 'lazy', alt: reward_title, widths: '360, 540, 720', sizes: '(min-width: 721px) 25vw, 70vw' }}
                   {% elsif item.featured_image %}
                     {{ item.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', alt: reward_title, widths: '360, 540, 720', sizes: '(min-width: 721px) 25vw, 70vw' }}
+                  {% else %}
+                    {% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 721px) 25vw, 70vw', placeholder: 'product-1' %}
                   {% endif %}
                 </div>
                 <h3>{% if item.url != blank %}<a href="{{ item.url }}">{{ reward_title | escape }}</a>{% else %}{{ reward_title | escape }}{% endif %}</h3>
@@ -266,10 +283,20 @@
     {% endif %}
 
     {% if referral != blank %}
-      <div class="blko-vm-p7-rewards-group blko-vm-p7-referral{% if section.settings.referral_image %} has-photo{% endif %}" {{ referral.shopify_attributes }}>
-        {% if section.settings.referral_image %}
+      {%- liquid
+        assign referral_photo = false
+        if section.settings.referral_image or settings.show_sample_media != false
+          assign referral_photo = true
+        endif
+      -%}
+      <div class="blko-vm-p7-rewards-group blko-vm-p7-referral{% if referral_photo %} has-photo{% endif %}" {{ referral.shopify_attributes }}>
+        {% if referral_photo %}
           <div class="blko-vm-p7-referral-photo" data-vm-reveal="image">
-            {{ section.settings.referral_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400, 720, 1200', sizes: '(min-width: 721px) 45vw, 100vw' }}
+            {% if section.settings.referral_image %}
+              {{ section.settings.referral_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400, 720, 1200', sizes: '(min-width: 721px) 45vw, 100vw' }}
+            {% else %}
+              {% render 'blko-vm-sample', id: 'lifestyle-portrait', sizes: '(min-width: 721px) 45vw, 100vw' %}
+            {% endif %}
           </div>
         {% endif %}
         <div class="blko-vm-p7-referral-copy" data-vm-reveal="up">

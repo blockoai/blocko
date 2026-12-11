@@ -47,6 +47,28 @@
   {%- endcapture -%}
   {%- assign tiles = tiles | strip -%}
 {%- endif -%}
+{%- comment -%}
+  SAMPLE 11/12: a store with no products (or the theme editor) still shows the row, so the merchant can see and set it
+  up: one sample tile per category block (five when there are none), rotating five different Blocko sample images,
+  named by the block label or the neutral sample name, linking to the catalogue. No product counts.
+{%- endcomment -%}
+{%- if tiles == blank and settings.show_sample_media != false -%}
+  {%- if collections.all.products_count == 0 or request.design_mode -%}
+    {%- assign sample_ids = 'collection,product-set,texture,ingredients,product-alt' | split: ',' -%}
+    {%- assign sample_total = section.blocks.size | at_most: 5 -%}
+    {%- if sample_total == 0 %}{% assign sample_total = 5 %}{% endif -%}
+    {%- capture tiles -%}
+      {%- for i in (1..sample_total) -%}
+        {%- assign idx = i | minus: 1 -%}
+        {%- assign block = section.blocks[idx] -%}
+        {%- assign sample_label = block.settings.label | default: '' -%}
+        {%- if sample_label == blank %}{% assign sample_label = 'velmae.sample.collection_title' | t %}{% endif -%}
+        {%- render 'blko-vm-home-category-tile', label: sample_label, sample: sample_ids[idx], url: routes.all_products_collection_url, attrs: block.shopify_attributes -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- assign tiles = tiles | strip -%}
+  {%- endif -%}
+{%- endif -%}
 {%- if tiles != blank -%}
 {%- assign tile_count = tiles | split: ' data-cat ' | size | minus: 1 -%}
 <section class="blko-vm-home-categories blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if section.settings.heading != blank %} aria-labelledby="Categories-{{ section.id }}"{% else %} aria-label="Shop by category"{% endif %}>

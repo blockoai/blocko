@@ -22,18 +22,46 @@
         {% assign lead = blog.articles.first %}
         {% assign cover = section.settings.cover | default: lead.metafields.custom.listing_image.value | default: lead.image %}
         <a class="blko-vm-content__lead" href="{{ lead.url }}">
-          {% if cover != blank %}
-            <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
+          <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
+            {%- if cover != blank -%}
               {{ cover | image_url: width: 1440 | image_tag: widths: '480, 800, 1100, 1440', sizes: '(min-width: 760px) 57vw, 100vw', fetchpriority: 'high', alt: cover.alt }}
-            </span>
-          {% endif %}
+            {%- else -%}
+              {%- render 'blko-vm-sample', id: 'article', eager: true, sizes: '(min-width: 760px) 57vw, 100vw' -%}
+            {%- endif -%}
+          </span>
           <div data-vm-reveal="up">
             <h2 class="blko-vm-h2">{{ lead.title | escape }}</h2>
-            <p>{{ lead.excerpt_or_content | strip_html | truncatewords: 30 | escape }}</p>
+            {%- assign lead_excerpt = lead.excerpt_or_content | strip_html | truncatewords: 30 -%}
+            {% if lead_excerpt != blank %}<p>{{ lead_excerpt | escape }}</p>{% endif %}
             <span class="blko-vm-content__more">Read the guide <span aria-hidden="true">→</span></span>
           </div>
         </a>
         {% assign offset = 1 %}
+      {% elsif paginate.current_page == 1 and current_tags == blank and blog.articles.size == 0 %}
+        {%- comment -%} Empty blog: a sample lead and two sample cards in the real frames, not links, no dates or authors. {%- endcomment -%}
+        {% assign sample_blog = true %}
+        <div class="blko-vm-content__lead blko-vm-content__lead--sample">
+          <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
+            {%- render 'blko-vm-sample', id: 'article', eager: true, sizes: '(min-width: 760px) 57vw, 100vw' -%}
+          </span>
+          <div data-vm-reveal="up">
+            <h2 class="blko-vm-h2">{{ 'velmae.sample.article_title' | t }}</h2>
+            <p>{{ 'velmae.sample.article_excerpt' | t }}</p>
+          </div>
+        </div>
+        <ul class="blko-vm-content__articles" data-vm-reveal="stagger">
+          {% for i in (1..2) %}
+            <li>
+              <div class="blko-vm-content__article-card blko-vm-content__article-card--sample">
+                <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
+                  {%- render 'blko-vm-sample', id: 'article', sizes: '(min-width: 1050px) 32vw, (min-width: 760px) 48vw, 100vw' -%}
+                </span>
+                <h2 class="blko-vm-content__h3">{{ 'velmae.sample.article_title' | t }}</h2>
+                <p>{{ 'velmae.sample.article_excerpt' | t }}</p>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
       {% endif %}
       {% if blog.articles.size > offset %}
         <ul class="blko-vm-content__articles" data-vm-reveal="stagger">
@@ -41,19 +69,22 @@
             <li>
               <a class="blko-vm-content__article-card" href="{{ item.url }}">
                 {% assign listing_image = item.metafields.custom.listing_image.value | default: item.image %}
-                {% if listing_image != blank %}
-                  <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
+                <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
+                  {%- if listing_image != blank -%}
                     {{ listing_image | image_url: width: 880 | image_tag: widths: '360, 560, 880', sizes: '(min-width: 1050px) 32vw, (min-width: 760px) 48vw, 100vw', loading: 'lazy', alt: listing_image.alt }}
-                  </span>
-                {% endif %}
+                  {%- else -%}
+                    {%- render 'blko-vm-sample', id: 'article', sizes: '(min-width: 1050px) 32vw, (min-width: 760px) 48vw, 100vw' -%}
+                  {%- endif -%}
+                </span>
                 {% if item.tags.first != blank %}<span class="blko-vm-content__label">{{ item.tags.first | escape }}</span>{% endif %}
                 <h2 class="blko-vm-content__h3">{{ item.title | escape }}</h2>
-                <p>{{ item.excerpt_or_content | strip_html | truncatewords: 22 | escape }}</p>
+                {%- assign item_excerpt = item.excerpt_or_content | strip_html | truncatewords: 22 -%}
+                {% if item_excerpt != blank %}<p>{{ item_excerpt | escape }}</p>{% endif %}
               </a>
             </li>
           {% endfor %}
         </ul>
-      {% elsif offset == 0 %}
+      {% elsif offset == 0 and sample_blog != true %}
         <div class="blko-vm-content__empty" data-vm-reveal="up">
           <h2 class="blko-vm-h2">No stories here yet</h2>
           {% if current_tags != blank %}<a class="blko-vm-link" href="{{ blog.url }}">Browse all articles</a>

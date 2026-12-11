@@ -450,3 +450,7 @@ a.blko-vm-rating:hover .blko-vm-rating-count { text-decoration-thickness: 2px; }
 
 /* Shopify placeholder when a photo slot has no merchant image, no demo art and no store product (P0 PHOTO 04/12) */
 .blko-vm-media-placeholder { display: block; width: 100%; height: 100%; background: var(--color-card); fill: var(--color-text-muted); }
+
+/* Blocko sample art (porcelain prototypes) in empty slots: fills its frame like a photo. */
+.blko-vm-theme img[data-vm-sample] { object-fit: cover; background: var(--color-card); }
+.blko-vm-theme .blko-vm-card--sample .blko-vm-card-media a { display: block; cursor: default; }

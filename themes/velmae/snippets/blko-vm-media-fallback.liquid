@@ -1,6 +1,7 @@
 {%- doc -%}
   One photo slot with a safe fallback order (P0 PHOTO 04/12):
-  merchant image > bundled demo art (only when demo is on) > a store product image > Shopify placeholder.
+  merchant image > bundled demo art (only when demo is on) > a store product image > Blocko sample art (`sample` id)
+  > Shopify placeholder.
   The bundled art shows the demo brand on its packaging, so it never renders on a merchant store unless demo is on.
   @param {image} [image] - Merchant image_picker value
   @param {boolean} [demo] - Section demo switch
@@ -10,6 +11,7 @@
   @param {number} demo_height - Bundled art height
   @param {number} [product_index] - Which store product to borrow a photo from (0-based)
   @param {string} [placeholder] - placeholder_svg_tag name, default lifestyle-1
+  @param {string} [sample] - Blocko sample image id (snippet blko-vm-sample), default lifestyle-portrait
   @param {number} [width] - Largest rendered width
   @param {string} [widths] - Responsive widths
   @param {string} [sizes] - sizes attribute
@@ -44,5 +46,6 @@
     {{ pick | image_url: width: w | image_tag: loading: loading, fetchpriority: priority, widths: widths, sizes: sizes, alt: pick.alt }}
   {%- endif -%}
 {%- else -%}
-  {{ placeholder | default: 'lifestyle-1' | placeholder_svg_tag: 'blko-vm-media-placeholder' }}
+  {%- assign sample_id = sample | default: 'lifestyle-portrait' -%}
+  {%- render 'blko-vm-sample', id: sample_id, eager: eager, sizes: sizes, parallax: parallax, placeholder: placeholder -%}
 {%- endif -%}

@@ -30,6 +30,16 @@
     assign concealer = nil
   endif
   assign hub_url = pages.shades.url | default: routes.all_products_collection_url
+  # 11/12: the quiz only runs on a product with a Shade option. Without one the page shows the fallback, so the
+  # heading must be visible there (no sample quiz: shades and results would be claims).
+  assign finder_live = false
+  assign tint_option = tint.options.first | downcase
+  assign concealer_option = concealer.options.first | downcase
+  if tint != blank and tint_option == 'shade'
+    assign finder_live = true
+  elsif concealer != blank and concealer_option == 'shade'
+    assign finder_live = true
+  endif
 -%}
 <script type="module" src="{{ 'blko-vm-finder-quiz.js' | asset_url }}"></script>
 <blko-vm-finder-quiz class="blko-vm-finder-quiz blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="VmP6-{{ section.id }}">
@@ -58,7 +68,7 @@
       endfor
     -%}
     <header class="blko-vm-finder-header">
-      <h1 id="VmP6-{{ section.id }}" class="blko-vm-visually-hidden">{{ section.settings.heading | escape }}</h1>
+      <h1 id="VmP6-{{ section.id }}" class="{% if finder_live %}blko-vm-visually-hidden{% else %}blko-vm-h1 blko-vm-finder-title{% endif %}">{{ section.settings.heading | escape }}</h1>
     </header>
     <div data-finder-fallback class="blko-vm-finder-fallback">
       <p>{{ section.settings.intro | escape }}</p>

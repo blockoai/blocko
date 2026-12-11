@@ -29,11 +29,13 @@
       </header>
       {%- if section.settings.show_image -%}
         <div class="blko-vm-content__media" data-vm-reveal="image">
-          {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--people--laughing-in-sun.webp', demo_alt: 'A person laughing in warm afternoon light', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1100, widths: '400, 700, 1100', sizes: '(min-width: 760px) 34vw, 100vw', eager: true %}
+          {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--people--laughing-in-sun.webp', demo_alt: 'A person laughing in warm afternoon light', demo_width: 1229, demo_height: 1536, product_index: 0, sample: 'lifestyle-portrait', width: 1100, widths: '400, 700, 1100', sizes: '(min-width: 760px) 34vw, 100vw', eager: true %}
         </div>
       {%- endif -%}
     </div>
 
+    {%- assign faq_contact = section.settings.contact_link | default: pages.contact.url -%}
+    {%- assign faq_tracking = section.settings.tracking_link | default: pages['order-tracking'].url -%}
     <blko-vm-faq class="blko-vm-content__faq">
       <nav class="blko-vm-content__faq-topics" aria-label="Help topics" data-faq-topics data-vm-reveal="up">
         <ol>
@@ -67,7 +69,7 @@
         <div class="blko-vm-content__empty" data-faq-empty hidden>
           <h2 class="blko-vm-content__h3">No answers match that search</h2>
           <p>Try a shorter word, or write to us and we will answer directly.</p>
-          {%- if section.settings.contact_link != blank -%}<a class="blko-vm-button" href="{{ section.settings.contact_link }}">Contact us</a>{%- endif -%}
+          {%- if faq_contact != blank -%}<a class="blko-vm-button" href="{{ faq_contact }}">Contact us</a>{%- endif -%}
         </div>
         {%- for block in section.blocks -%}
           {%- if block.type == '@app' -%}<div class="blko-vm-content__shelf">{% render block %}</div>{%- endif -%}
@@ -78,9 +80,9 @@
     {% render 'blko-vm-content-help',
       heading: section.settings.help_heading,
       text: section.settings.help_text,
-      contact_link: section.settings.contact_link,
+      contact_link: faq_contact,
       finder_link: section.settings.finder_link,
-      tracking_link: section.settings.tracking_link
+      tracking_link: faq_tracking
     %}
   </div>
 </section>

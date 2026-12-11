@@ -43,13 +43,13 @@
         {%- if page_body -%}<div class="blko-vm-content__prose blko-vm-content__about-body" data-vm-reveal="up">{{ page.content }}</div>{%- endif -%}
       </header>
       <div class="blko-vm-content__media blko-vm-content__media--portrait" data-vm-reveal="image">
-        {% render 'blko-vm-media-fallback', image: section.settings.studio_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--about--natural-light-studio.webp', demo_alt: 'Makeup studio lit by a large window', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1200, widths: '400, 800, 1200', sizes: '(min-width: 760px) 50vw, 100vw', eager: true, parallax: '0.55' %}
+        {% render 'blko-vm-media-fallback', image: section.settings.studio_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--about--natural-light-studio.webp', demo_alt: 'Makeup studio lit by a large window', demo_width: 1229, demo_height: 1536, product_index: 0, sample: 'lifestyle-portrait', width: 1200, widths: '400, 800, 1200', sizes: '(min-width: 760px) 50vw, 100vw', eager: true, parallax: '0.55' %}
       </div>
     </div>
     {%- if show_story -%}
     <div class="blko-vm-content__beats">
       <div class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
-        {% render 'blko-vm-media-fallback', image: section.settings.lab_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--about--small-colour-lab.webp', demo_alt: 'Makeup shades arranged on a colour lab workbench', demo_width: 1536, demo_height: 864, product_index: 1, width: 1200, widths: '400, 800, 1200', sizes: '(min-width: 760px) 55vw, 100vw' %}
+        {% render 'blko-vm-media-fallback', image: section.settings.lab_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--about--small-colour-lab.webp', demo_alt: 'Makeup shades arranged on a colour lab workbench', demo_width: 1536, demo_height: 864, product_index: 1, sample: 'lifestyle-landscape', width: 1200, widths: '400, 800, 1200', sizes: '(min-width: 760px) 55vw, 100vw' %}
       </div>
       <div>
         <h2 class="blko-vm-h2" id="Counter-{{ section.id }}" data-vm-reveal="up">{{ section.settings.story_heading | escape }}</h2>
@@ -70,10 +70,12 @@
         <h2 class="blko-vm-h2" id="Try-{{ section.id }}">{{ section.settings.promise_heading | escape }}</h2>
         {% if section.settings.promise != blank %}<div class="blko-vm-content__rte">{{ section.settings.promise }}</div>{% endif %}
       </div>
-      <div class="blko-vm-content__actions">
+      {%- capture promise_actions -%}
         {% if main_link != blank and section.settings.sample_label != blank %}<a class="blko-vm-button" href="{{ main_link }}">{{ section.settings.sample_label | escape }}</a>{% endif %}
         {% if second_link != blank and section.settings.swap_label != blank %}<a class="blko-vm-button blko-vm-button--outline" href="{{ second_link }}">{{ section.settings.swap_label | escape }}</a>{% endif %}
-      </div>
+      {%- endcapture -%}
+      {%- assign promise_actions = promise_actions | strip -%}
+      {%- if promise_actions != blank -%}<div class="blko-vm-content__actions">{{ promise_actions }}</div>{%- endif -%}
     </div>
     {%- endif -%}
   </div>

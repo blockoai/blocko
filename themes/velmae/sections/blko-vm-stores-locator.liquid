@@ -6,7 +6,7 @@
     <div class="blko-vm-care-split">
       <header>
         <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
-        <p>{{ section.settings.intro | escape }}</p>
+        {% if section.settings.intro != blank %}<p>{{ section.settings.intro | escape }}</p>{% endif %}
         {% if stores.size > 0 %}
           <a class="blko-vm-button blko-vm-button--outline" href="#vm-counters-{{ section.id }}">Find a location</a>
         {% elsif section.settings.contact_link != blank %}
@@ -14,7 +14,7 @@
         {% endif %}
       </header>
       <figure class="blko-vm-care-photo" data-vm-reveal="image">
-        {% render 'blko-vm-media-fallback', image: section.settings.intro_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--limestone-vanity.webp', demo_alt: 'Complexion products on a limestone vanity', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1200, widths: '400, 640, 900, 1200', sizes: '(min-width: 721px) 45vw, 100vw', eager: true, parallax: '' %}
+        {% render 'blko-vm-media-fallback', image: section.settings.intro_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--limestone-vanity.webp', demo_alt: 'Complexion products on a limestone vanity', demo_width: 1229, demo_height: 1536, product_index: 0, sample: 'map', width: 1200, widths: '400, 640, 900, 1200', sizes: '(min-width: 721px) 45vw, 100vw', eager: true, parallax: '' %}
       </figure>
     </div>
     <div class="blko-vm-care-band" id="vm-counters-{{ section.id }}">
@@ -36,7 +36,7 @@
         </ul>
       {% elsif section.blocks.size == 0 %}
         <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.empty_heading | escape }}</h2>
-        <p>{{ section.settings.empty_text | escape }}</p>
+        {% if section.settings.empty_text != blank %}<p>{{ section.settings.empty_text | escape }}</p>{% endif %}
       {% endif %}
       {% for block in section.blocks %}{% if block.type == '@app' %}{% render block %}{% endif %}{% endfor %}
     </div>

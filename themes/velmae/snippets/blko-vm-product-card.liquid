@@ -71,7 +71,7 @@
         {% if image != blank %}
           <img class="blko-vm-card-image" src="{{ image | escape }}" alt="{{ item.featured_image.alt | default: title | escape }}" width="720" height="1080" loading="lazy" data-card-image{% if item.featured_image != blank %} onerror="this.onerror=null;this.src='{{ item.featured_image | image_url: width: 720 }}'"{% endif %}>
         {% else %}
-          {{ 'product-1' | placeholder_svg_tag: 'blko-vm-card-image blko-vm-card-placeholder' }}
+          {% render 'blko-vm-sample', id: 'product-portrait', class: 'blko-vm-card-image blko-vm-card-placeholder', placeholder: 'product-1' %}
 
         {% endif %}
         {%- liquid

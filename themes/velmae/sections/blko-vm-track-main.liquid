@@ -60,17 +60,18 @@
           assign shipped_label = t_part
         endif
       elsif mode == 'preview'
-        assign latest_name = '#1064'
+        # Editor preview: neutral placeholders only (no name, dates, carrier or tracking number).
+        assign latest_name = '#1003'
         assign latest_url = routes.account_url
         assign latest_cancelled = false
-        assign placed = 'December 3, 2026'
-        assign placed_short = 'Dec 3'
-        assign shipped_short = 'Dec 4'
-        assign step = 3
+        assign placed = ''
+        assign placed_short = ''
+        assign shipped_short = ''
+        assign step = 2
         assign shipped_label = t_shipped
         assign track_url = '#'
-        assign track_company = 'UPS'
-        assign track_number = '1Z84A0E20391'
+        assign track_company = ''
+        assign track_number = ''
       endif
       assign status_label = 'Ordered'
       if step == 2
@@ -91,7 +92,7 @@
           if mode == 'live'
             assign first_name = customer.first_name
           else
-            assign first_name = 'Maya'
+            assign first_name = ''
           endif
         -%}
         <h2 class="blko-vm-h3">{% if first_name != blank %}Hi {{ first_name | escape }}{% else %}Your orders{% endif %}</h2>
@@ -102,10 +103,10 @@
           <div class="blko-vm-track-latest__main">
             <p class="blko-vm-track-latest__status">{{ status_label }}</p>
             <h3 class="blko-vm-h2" id="{{ section.id }}-latest">Order {{ latest_name | escape }}</h3>
-            <p class="blko-vm-small">Placed {{ placed | escape }}</p>
+            {% if placed != blank %}<p class="blko-vm-small">Placed {{ placed | escape }}</p>{% endif %}
             {% unless latest_cancelled %}
               <ol class="blko-vm-track-timeline" aria-label="Delivery progress">
-                <li class="is-done"{% if step == 1 %} aria-current="step"{% endif %}><span>Ordered</span><span class="blko-vm-small">{{ placed_short }}</span></li>
+                <li class="is-done"{% if step == 1 %} aria-current="step"{% endif %}><span>Ordered</span>{% if placed_short != blank %}<span class="blko-vm-small">{{ placed_short }}</span>{% endif %}</li>
                 <li{% if step >= 2 %} class="is-done"{% endif %}{% if step == 2 %} aria-current="step"{% endif %}><span>{{ shipped_label }}</span>{% if step >= 2 and shipped_short != blank %}<span class="blko-vm-small">{{ shipped_short }}</span>{% endif %}</li>
                 <li{% if step >= 3 %} class="is-done"{% endif %}{% if step == 3 %} aria-current="step"{% endif %}><span>Out for delivery</span>{% if step == 3 %}<span class="blko-vm-small">Today</span>{% endif %}</li>
                 <li{% if step >= 4 %} class="is-done"{% endif %}{% if step == 4 %} aria-current="step"{% endif %}><span>Delivered</span></li>
@@ -129,19 +130,17 @@
                 {% for item in latest.line_items limit: 6 %}
                   {%- assign shade = item.variant_title | default: item.variant.title -%}
                   <li>
-                    <span class="blko-vm-track-lines__photo">{% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 64, height: 76 }}{% else %}{{ 'product-1' | placeholder_svg_tag }}{% endif %}</span>
+                    <span class="blko-vm-track-lines__photo">{% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 64, height: 76 }}{% else %}{% render 'blko-vm-sample', id: 'product-square', sizes: '64px', placeholder: 'product-1' %}{% endif %}</span>
                     <span><a class="blko-vm-track-lines__title" href="{{ item.url }}">{{ item.product.title | default: item.title | escape }}</a>{% if shade != blank and shade != 'Default Title' %}<span class="blko-vm-p7-shade">{{ shade | escape }}</span>{% endif %}</span>
                     <span class="blko-vm-small">Qty {{ item.quantity | escape }}</span>
                   </li>
                 {% endfor %}
                 {% if latest.line_items.size > 6 %}{% assign more_n = latest.line_items.size | minus: 6 %}<li class="blko-vm-small">{{ more_n | escape }} more</li>{% endif %}
               {% else %}
-                {%- assign demo_lines = 'Second skin tint|04 Light neutral,Soft cover concealer|C3 Light medium,Brow set gel|Taupe' | split: ',' -%}
-                {% for row in demo_lines %}
-                  {%- assign cell = row | split: '|' -%}
+                {% for i in (1..2) %}
                   <li>
-                    <span class="blko-vm-track-lines__photo">{{ 'product-1' | placeholder_svg_tag }}</span>
-                    <span><a class="blko-vm-track-lines__title" href="{{ routes.all_products_collection_url }}">{{ cell[0] }}</a><span class="blko-vm-p7-shade">{{ cell[1] }}</span></span>
+                    <span class="blko-vm-track-lines__photo">{% render 'blko-vm-sample', id: 'product-square', sizes: '64px', placeholder: 'product-1' %}</span>
+                    <span><span class="blko-vm-track-lines__title">{{ 'velmae.sample.product_title' | t }}</span><span class="blko-vm-p7-shade">{{ 'velmae.sample.shade_name' | t }}</span></span>
                     <span class="blko-vm-small">Qty 1</span>
                   </li>
                 {% endfor %}
@@ -192,7 +191,7 @@
                   </div>
                   <ul class="blko-vm-track-order__items" aria-label="Items">
                     {% for item in order.line_items limit: 4 %}
-                      <li>{% if item.image %}{{ item.image | image_url: width: 144 | image_tag: alt: item.title, loading: 'lazy', width: 56, height: 64 }}{% else %}{{ 'product-1' | placeholder_svg_tag }}<span class="blko-vm-visually-hidden">{{ item.title | escape }}</span>{% endif %}</li>
+                      <li>{% if item.image %}{{ item.image | image_url: width: 144 | image_tag: alt: item.title, loading: 'lazy', width: 56, height: 64 }}{% else %}{% render 'blko-vm-sample', id: 'product-square', sizes: '56px', placeholder: 'product-1' %}<span class="blko-vm-visually-hidden">{{ item.title | escape }}</span>{% endif %}</li>
                     {% endfor %}
                     {% if order.line_items.size > 4 %}<li class="blko-vm-track-order__more">+{{ order.line_items.size | minus: 4 }}</li>{% endif %}
                   </ul>
@@ -213,17 +212,17 @@
                 </li>
               {% endfor %}
             {% else %}
-              {%- assign demo_orders = '#1057|November 28, 2026|2|' | append: t_part | append: ';#992|October 17, 2026|4|' | append: t_shipped | split: ';' -%}
+              {%- assign demo_orders = '#1002||2|' | append: t_part | append: ';#1001||4|' | append: t_shipped | split: ';' -%}
               {% for row in demo_orders %}
                 {%- assign cell = row | split: '|' -%}
                 {%- assign o_step = cell[2] | plus: 0 -%}
                 <li class="blko-vm-track-order">
                   <div class="blko-vm-track-order__head">
                     <h3>Order {{ cell[0] | escape }}</h3>
-                    <span class="blko-vm-small">{{ cell[1] }}</span>
+                    {% if cell[1] != blank %}<span class="blko-vm-small">{{ cell[1] }}</span>{% endif %}
                   </div>
                   <ul class="blko-vm-track-order__items" aria-label="Items">
-                    <li>{{ 'product-1' | placeholder_svg_tag }}</li>
+                    <li>{% render 'blko-vm-sample', id: 'product-square', sizes: '56px', placeholder: 'product-1' %}</li>
                   </ul>
                   <ol class="blko-vm-track-steps" aria-label="Delivery progress">
                     <li class="is-done">Ordered</li>

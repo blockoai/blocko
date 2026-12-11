@@ -37,7 +37,7 @@
       </div>
       {%- if section.settings.show_image -%}
         <div class="blko-vm-content__media blko-vm-content__media--portrait" data-vm-reveal="image" data-vm-pan>
-          {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--oak-vanity.webp', demo_alt: 'A bottle of skin tint and a cheek balm on an oak vanity in morning light', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1200, widths: '480, 800, 1200', sizes: '(min-width: 760px) 42vw, 100vw', eager: true %}
+          {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--oak-vanity.webp', demo_alt: 'A bottle of skin tint and a cheek balm on an oak vanity in morning light', demo_width: 1229, demo_height: 1536, product_index: 0, sample: 'lifestyle-portrait', width: 1200, widths: '480, 800, 1200', sizes: '(min-width: 760px) 42vw, 100vw', eager: true %}
         </div>
       {%- endif -%}
     </div>
@@ -66,6 +66,18 @@
                 <div>{% render 'blko-vm-product-card', product: item, id: card_id %}</div>
               {%- endfor -%}
             {%- endif -%}
+          </div>
+        </div>
+      {%- elsif collections.all.products_count == 0 or request.design_mode -%}
+        {%- comment -%} Empty store: four sample cards under a neutral heading (no "popular" claim, no shop link to an empty catalogue). {%- endcomment -%}
+        <div class="blko-vm-content__shelf">
+          <div class="blko-vm-content__shelf-head" data-vm-reveal="up">
+            <div><h2 class="blko-vm-h2">{{ 'velmae.sample.products_heading' | t }}</h2></div>
+          </div>
+          <div class="blko-vm-content__products" data-vm-reveal="stagger" data-vm-delay="1">
+            {%- for i in (1..4) -%}
+              <div>{% render 'blko-vm-sample-card', n: forloop.index %}</div>
+            {%- endfor -%}
           </div>
         </div>
       {%- endif -%}

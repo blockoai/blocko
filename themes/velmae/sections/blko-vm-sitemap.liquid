@@ -81,10 +81,10 @@
                 <li>
                   <a href="{{ collection.url }}">
                     <span class="blko-vm-sitemap__thumb">
-                      {% if cover != blank %}{{ cover | image_url: width: 160 | image_tag: width: 80, height: 80, loading: 'lazy', alt: '' }}{% endif %}
+                      {% if cover != blank %}{{ cover | image_url: width: 160 | image_tag: width: 80, height: 80, loading: 'lazy', alt: '' }}{% else %}{% render 'blko-vm-sample', id: 'collection', sizes: '56px', placeholder: 'collection-1' %}{% endif %}
                     </span>
                     <span class="blko-vm-sitemap__collection-name">{{ collection.title | escape }}</span>
-                    <span class="blko-vm-small">{{ collection.all_products_count }} {% if collection.all_products_count == 1 %}product{% else %}products{% endif %}</span>
+                    {% if collection.all_products_count > 0 %}<span class="blko-vm-small">{{ collection.all_products_count }} {% if collection.all_products_count == 1 %}product{% else %}products{% endif %}</span>{% endif %}
                   </a>
                 </li>
               {% endfor %}
@@ -151,17 +151,19 @@
           </ul>
         </section>
 
-        {% if section.settings.help_text != blank %}
+        {%- capture help_actions -%}
+          {% if section.settings.help_label != blank and section.settings.help_url != blank %}
+            {% render 'blko-vm-button', label: section.settings.help_label, url: section.settings.help_url %}
+          {% endif %}
+          {% if section.settings.help_label_2 != blank and section.settings.help_url_2 != blank %}
+            {% render 'blko-vm-button', label: section.settings.help_label_2, url: section.settings.help_url_2, outline: true %}
+          {% endif %}
+        {%- endcapture -%}
+        {%- assign help_actions = help_actions | strip -%}
+        {% if section.settings.help_text != blank and help_actions != blank %}
           <aside class="blko-vm-sitemap__help" data-vm-reveal="up">
             <p class="blko-vm-h3">{{ section.settings.help_text | escape }}</p>
-            <div class="blko-vm-sitemap__help-actions">
-              {% if section.settings.help_label != blank and section.settings.help_url != blank %}
-                {% render 'blko-vm-button', label: section.settings.help_label, url: section.settings.help_url %}
-              {% endif %}
-              {% if section.settings.help_label_2 != blank and section.settings.help_url_2 != blank %}
-                {% render 'blko-vm-button', label: section.settings.help_label_2, url: section.settings.help_url_2, outline: true %}
-              {% endif %}
-            </div>
+            <div class="blko-vm-sitemap__help-actions">{{ help_actions }}</div>
           </aside>
         {% endif %}
       </div>

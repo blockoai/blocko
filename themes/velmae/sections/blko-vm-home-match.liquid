@@ -1,12 +1,21 @@
 {{ 'blko-vm-home-match.css' | asset_url | stylesheet_tag }}
 {% assign link = section.settings.link | default: pages['shade-match'].url | default: pages['shades'].url %}
+{% liquid
+  # SAMPLE 11/12: no photo and demo off: Blocko sample texture art in the same frame.
+  assign use_sample = false
+  if section.settings.image == blank and section.settings.demo != true and settings.show_sample_media != false
+    assign use_sample = true
+  endif
+%}
 {% if link != blank %}
 <section class="blko-vm-home-match blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Match-{{ section.id }}">
-  <div class="blko-vm-container blko-vm-home-match-inner{% if section.settings.image != blank or section.settings.demo %} blko-vm-home-match-inner--photo{% endif %}">
+  <div class="blko-vm-container blko-vm-home-match-inner{% if section.settings.image != blank or section.settings.demo or use_sample %} blko-vm-home-match-inner--photo{% endif %}">
     {% if section.settings.image != blank %}
       {{ section.settings.image | image_url: width: 480 | image_tag: widths: '240, 360, 480', sizes: '160px', loading: 'lazy' }}
     {% elsif section.settings.demo %}
       <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" width="320" height="240" alt="Tint swatches on skin" loading="lazy">
+    {% elsif use_sample %}
+      {% render 'blko-vm-sample', id: 'texture', sizes: '(max-width: 749px) 104px, 216px' %}
     {% endif %}
     <div>
       <h2 id="Match-{{ section.id }}">{{ section.settings.heading | escape }}</h2>

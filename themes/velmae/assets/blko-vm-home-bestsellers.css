@@ -99,3 +99,7 @@
 }
 /* Phones: three rows of two is enough; the rest is one tap away under "Shop all". */
 @media (max-width: 749px) { .blko-vm-home-bestsellers-layout:not(.blko-vm-home-bestsellers-layout--offer) .blko-vm-home-bestsellers-item:nth-child(n + 7) { display: none; } }
+
+/* SAMPLE 11/12: sample cards (empty store) sit in the same 4:5 rounded frame as a real card. */
+.blko-vm-home-bestsellers-grid .blko-vm-card--sample .blko-vm-card-media { display: block; position: relative; overflow: hidden; border-radius: var(--blko-vm-radius-image, 8px); background: var(--color-card); }
+.blko-vm-home-bestsellers-grid .blko-vm-card--sample .blko-vm-card-media a { display: block; }

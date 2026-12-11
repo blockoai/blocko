@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 (1225be8c7f)
+
+- velmae: theme updated (300 files, 115 changed or removed); Sidekick install rules updated (`themes/velmae/install.md`)
+
 ## 2026-12-11 (3464b85132)
 
 - seed/: sample data refreshed (bath-body, beauty, fashion); plugin skill blocko-seed-store updated

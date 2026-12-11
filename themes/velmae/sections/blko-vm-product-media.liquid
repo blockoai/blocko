@@ -31,6 +31,16 @@
   <section class="blko-vm-pdp-section blko-vm-pdp-strip blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}" aria-label="{{ product.title | escape }} photos">
     <div class="blko-vm-pdp-wrap blko-vm-pdp-strip-grid" data-count="{{ shown }}" data-vm-reveal="image">{{ figures }}</div>
   </section>
+{%- elsif product == blank and request.design_mode -%}
+  {%- comment -%} Theme editor with no product to preview: three sample tiles in the same row; never on the storefront. {%- endcomment -%}
+  {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+  <section class="blko-vm-pdp-section blko-vm-pdp-strip blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}">
+    <div class="blko-vm-pdp-wrap blko-vm-pdp-strip-grid" data-count="3">
+      <figure class="blko-vm-pdp-strip-item">{% render 'blko-vm-sample', id: 'lifestyle-portrait' %}</figure>
+      <figure class="blko-vm-pdp-strip-item">{% render 'blko-vm-sample', id: 'texture' %}</figure>
+      <figure class="blko-vm-pdp-strip-item">{% render 'blko-vm-sample', id: 'face-portrait' %}</figure>
+    </div>
+  </section>
 {%- endif -%}
 {% schema %}
 {

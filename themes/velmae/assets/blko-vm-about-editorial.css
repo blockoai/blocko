@@ -204,6 +204,7 @@ a.blko-vm-content__card:hover .blko-vm-content__card-go svg { translate: 3px 0; 
 .blko-vm-content__gate-art img { width: 100%; height: 100%; object-fit: cover; }
 .blko-vm-content__gate-art--photo { display: block; padding: 0; }
 .blko-vm-content__gate-art--photo img { display: block; height: 100%; }
+.blko-vm-content__gate:not(:has(.blko-vm-content__gate-art)) { grid-template-columns: minmax(0, 1fr); }
 
 /* ---------- Blog ---------- */
 .blko-vm-content__blog-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; margin-block-end: clamp(32px, 4vw, 48px); }

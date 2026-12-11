@@ -33,6 +33,11 @@
       {% for product in list limit: shown %}
         {% assign card_id = section.id | append: '-' | append: forloop.index %}
         {% render 'blko-vm-product-card', product: product, id: card_id, demo: section.settings.demo %}
+      {% else %}
+        {%- comment -%} Sample art (11/12): no products in the store yet → two sample cards so the grid never sits empty. {%- endcomment -%}
+        {% if settings.show_sample_media != false %}
+          {% for n in (1..2) %}{% render 'blko-vm-sample-card', n: n %}{% endfor %}
+        {% endif %}
       {% endfor %}
     </div>
   </div>

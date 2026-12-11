@@ -10,7 +10,7 @@
       {%- if product.featured_image -%}
         {{ product.featured_image | image_url: width: 240 | image_tag: widths: '120,240', sizes: '120px', loading: 'lazy', alt: '' }}
       {%- else -%}
-        {{ 'product-1' | placeholder_svg_tag: 'blko-vm-search-placeholder' }}
+        {% render 'blko-vm-sample', id: 'product-square', placeholder: 'product-1' %}
       {%- endif -%}
     </span>
     <span class="blko-vm-search-card-text">

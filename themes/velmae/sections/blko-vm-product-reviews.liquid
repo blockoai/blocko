@@ -12,6 +12,9 @@
     if section.blocks.size > 0 or list_size > 0 or count > 0 or section.settings.show_empty
       assign show = true
     endif
+  elsif request.design_mode and section.settings.show_empty
+    # Theme editor with no product to preview: the same honest empty state (no stars, no counts).
+    assign show = true
   endif
   assign page_size = section.settings.page_size | default: 4
 -%}

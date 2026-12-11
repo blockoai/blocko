@@ -4,12 +4,20 @@
   if section.settings.image != blank or section.settings.demo
     assign has_image = true
   endif
+  # Sample art (11/12): no image and demo off → the wide porcelain hero (calm left side for copy).
+  assign hero_sample = false
+  if has_image == false and settings.show_sample_media != false
+    assign hero_sample = true
+    assign has_image = true
+  endif
 -%}
 <section class="blko-vm-partners-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}{% if has_image %} blko-vm-partners-hero--image{% endif %}" aria-labelledby="PartnersHeading-{{ section.id }}">
   {%- if has_image -%}
     <figure class="blko-vm-partners-hero__media" data-vm-reveal="image" data-vm-pan>
       {%- if section.settings.image != blank -%}
         {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '750, 1100, 1500, 1900, 2400', sizes: '100vw', alt: section.settings.image.alt }}
+      {%- elsif hero_sample -%}
+        {% render 'blko-vm-sample', id: 'hero-wide', sizes: '100vw', eager: true %}
       {%- else -%}
         <img src="{{ 'blko-vm-_lifestyle--collection-banners--skin-prep.webp' | file_url }}" alt="Serum, moisturiser and cleansing balm on a stone tray in warm light" width="1536" height="658" loading="eager" fetchpriority="high">
       {%- endif -%}

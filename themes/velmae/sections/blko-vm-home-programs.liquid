@@ -63,6 +63,9 @@
                   {{ section.settings.finder_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- elsif section.settings.demo -%}
                   <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 42%;">
+                {%- elsif settings.show_sample_media != false -%}
+                  {%- comment -%} SAMPLE 11/12: the compact row's thumb shows Blocko sample art instead of an empty span. {%- endcomment -%}
+                  {%- render 'blko-vm-sample', id: 'texture', sizes: '72px' -%}
                 {%- endif -%}
               </span>
               <span class="blko-vm-home-programs-text">
@@ -81,6 +84,8 @@
                   <img src="{{ 'blko-vm-_lifestyle--programs--sample-kit.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 62%;">
                 {%- elsif kit.featured_image != blank -%}
                   {{ kit.featured_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
+                {%- elsif settings.show_sample_media != false -%}
+                  {%- render 'blko-vm-sample', id: 'product-square', sizes: '72px' -%}
                 {%- endif -%}
               </span>
               <span class="blko-vm-home-programs-text">

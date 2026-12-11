@@ -23,6 +23,7 @@ before step 0. Theme files: GitHub `blockoai/blocko/themes/velmae` only (if anot
   snippets and templates. `install.md` (this file) and `README.md` are not theme files: never write them. Text files and 5 small binaries (3 `.png` logos,
   2 `.woff2` fonts, 96 KB). Write every one exactly; delete every file in the theme that is not in the tree
   (AGENTS.md, DESIGN.md, blocks/, config/styles.css, assets/styles.min.css…). Sections 0 after writing → STOP.
+- Empty image slots show the theme's own sample art (porcelain prototypes, theme setting "Show sample images in empty slots", on). Leave it on; never upload or copy the sample files. In QA a slot still on sample art is not a failure: list it in Needs my input as "<page> <section>: add your photo".
 - The seed's images (`seed/img/beauty`, state B after my yes) are sample product media, not demo media: allowed.
 - No Velmae demo media on my store, ever: never upload `media/velmae` (photos, clips, posters, swatches) to Files
   and never point a setting at one. Media slots take my own media (Images) or stay empty, listed.
@@ -388,7 +389,7 @@ each piece: my data, else the setting-only default below, else keep it on and li
 
 | Piece | Reads | No data → |
 |---|---|---|
-| Variant / shade picker | ≥ 2 variants | one variant: none needed, not a failure; a `Shade` option shows round swatches (linked colour metafield, else theme `shade_colors`) and All/Light/Medium/Deep chips when shade names carry depth words (fair, light, medium, tan, deep): after the seed, read back both on the skin tint |
+| Variant / shade picker | ≥ 2 variants | one variant: none needed, not a failure; a `Shade` option shows round swatches (linked colour metafield, else theme `shade_colors`) and All/Light/Medium/Deep chips when shade names carry depth words (fair, light, medium, tan, deep): after the seed, read back both on the skin tint; no swatches → the seed's swatch step needs the product category (with a Color attribute) and colour entries with `color_taxonomy_reference` + `pattern_taxonomy_reference` (seed README step 5) |
 | Claims (benefit rows) | `custom.claims`, `custom.results`, else `claim` / `result` blocks | per product (`only_product`, my top products first): 3 `claim` blocks taken from that product's description, within the 8-block limit (2 products × 3 + 2 `every_product` lines from my brand text); more products → list "add claims metafields"; no result without a source |
 | Ingredients, how to use (story) | `custom.ingredients`, `ingredient_jobs`, how-to steps, else `ingredient` / `step` blocks | per product (`only_product`): `ingredient` blocks for the key ingredients and `step` blocks for the how-to that its description names; none → listed |
 | Swatched and blended (compare) | before/after metafields or section images | shade products only; else listed, no made-up pair |

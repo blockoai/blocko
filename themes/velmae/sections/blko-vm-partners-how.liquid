@@ -41,6 +41,8 @@
                   <figure class="blko-vm-partners-step__media">{{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 600, 900', sizes: '(min-width: 990px) 40vw, 90vw', alt: block.settings.image.alt }}</figure>
                 {%- elsif block.settings.demo_image != blank and section.settings.demo -%}
                   <figure class="blko-vm-partners-step__media"><img src="{{ block.settings.demo_image | file_url }}" alt="" width="1229" height="1536" loading="lazy"></figure>
+                {%- elsif settings.show_sample_media != false -%}
+                  <figure class="blko-vm-partners-step__media">{% render 'blko-vm-sample', id: 'lifestyle-landscape', sizes: '(min-width: 990px) 40vw, 90vw' %}</figure>
                 {%- endif -%}
               </div>
             </li>

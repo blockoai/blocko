@@ -15,13 +15,15 @@
         {% if article.published_at != blank %}<time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%B %d, %Y' }}</time>{% endif %}
       </div>
     </header>
-    {% if article.image != blank %}
-      <div class="blko-vm-content__article-hero">
-        <div class="blko-vm-content__media" data-vm-reveal="image">
+    <div class="blko-vm-content__article-hero">
+      <div class="blko-vm-content__media" data-vm-reveal="image">
+        {%- if article.image != blank -%}
           {{ article.image | image_url: width: 1800 | image_tag: widths: '480, 900, 1200, 1800', sizes: '94vw', fetchpriority: 'high', alt: article.image.alt, data-vm-parallax: '0.55' }}
-        </div>
+        {%- else -%}
+          {%- render 'blko-vm-sample', id: 'article', eager: true, sizes: '94vw', parallax: '0.55' -%}
+        {%- endif -%}
       </div>
-    {% endif %}
+    </div>
     <blko-vm-contents class="blko-vm-content__doc" data-prefix="Article-{{ section.id }}">
       <nav class="blko-vm-content__toc" aria-label="In this guide" data-reading-nav hidden>
         <details open><summary>In this guide</summary><ol></ol></details>
@@ -46,6 +48,11 @@
       {% endif %}
     {% endcapture %}
     {% assign product_cards = product_cards | strip %}
+    {% if product_cards == blank and products.size > 0 %}
+      {% if collections.all.products_count == 0 or request.design_mode %}
+        {% capture product_cards %}{% for block in products limit: 4 %}<div {{ block.shopify_attributes }}>{% render 'blko-vm-sample-card', n: forloop.index %}</div>{% endfor %}{% endcapture %}
+      {% endif %}
+    {% endif %}
     {% if product_cards != blank %}
       <div class="blko-vm-content__shelf">
         <div class="blko-vm-content__shelf-head" data-vm-reveal="up"><h2 class="blko-vm-h2">In this guide</h2></div>

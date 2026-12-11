@@ -59,6 +59,18 @@
         {%- endfor -%}
       </ul>
     </section>
+  {%- elsif section.settings.show_popular and collections.all.products_count == 0 or section.settings.show_popular and request.design_mode -%}
+    {%- comment -%}Empty store or the editor: four sample cards under a neutral heading (never "popular"), no links or ratings.{%- endcomment -%}
+    <section class="blko-vm-results-popular blko-vm-results-popular--sample" aria-labelledby="Popular-{{ section.id }}">
+      <h2 id="Popular-{{ section.id }}" class="blko-vm-h2" data-vm-reveal="lines">{{ 'velmae.sample.products_heading' | t }}</h2>
+      <ul class="blko-vm-results-grid" role="list">
+        {%- for i in (1..4) -%}
+          <li class="blko-vm-collection-item" data-vm-reveal="up">
+            <div class="blko-vm-collection-card">{% render 'blko-vm-sample-card', n: forloop.index %}</div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </section>
   {%- endif -%}
 {%- endcapture -%}
 <section class="blko-vm-results blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Results-{{ section.id }}">

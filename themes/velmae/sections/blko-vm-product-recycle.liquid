@@ -9,11 +9,11 @@
   {% assign steps = steps | strip %}
   {% if steps != blank %}
     {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
-    {% capture photo %}{% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1200 }}{% endif %}{% endcapture %}
+    {% capture photo %}{% if section.settings.image != blank %}{{ section.settings.image | image_url: width: 1200 }}{% elsif settings.show_sample_media != false %}{{ 'blko-vm-sample-refill.webp' | asset_url }}{% endif %}{% endcapture %}
     {% assign photo = photo | strip %}
     <section class="blko-vm-pdp-section blko-vm-pdp-recycle" aria-labelledby="VmRecycle-{{ section.id }}">
       <div class="blko-vm-pdp-wrap blko-vm-pdp-split{% if photo == blank %} blko-vm-pdp-split--text{% endif %}">
-        {% if photo != blank %}<div class="blko-vm-pdp-media" data-vm-reveal="image"><img src="{{ photo }}" alt="" width="960" height="1080" loading="lazy"></div>{% endif %}
+        {% if photo != blank %}<div class="blko-vm-pdp-media" data-vm-reveal="image"><img src="{{ photo }}" alt="" width="960" height="1080" loading="lazy"{% if section.settings.image == blank %} data-vm-sample{% endif %}></div>{% endif %}
         <div class="blko-vm-pdp-copy">
           <h2 id="VmRecycle-{{ section.id }}" class="blko-vm-pdp-heading" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h2>
           <ol class="blko-vm-pdp-steps" data-vm-reveal="stagger">{{ steps }}</ol>

@@ -48,8 +48,12 @@
         assign products = catalog
         assign label = 'velmae.shop_all' | t
       endif
-      if products == blank and request.design_mode != true
-        continue
+      # SAMPLE 11/12: a store with no products skips the shelves in the editor too, so the editor and the storefront
+      # both show the sample panel below.
+      if products == blank
+        if request.design_mode != true or collections.all.products_count == 0
+          continue
+        endif
       endif
       assign available = products | where: 'available'
       assign sold_out = products | where: 'available', false
@@ -82,19 +86,19 @@
   {% endfor %}
 {% endcapture %}
 {% assign shelves = shelves | strip %}
-{%- comment -%}A store with no products at all keeps the section: four Shopify placeholder cards, no names, prices, buttons or links.{%- endcomment -%}
+{%- comment -%}
+  A store with no products at all keeps the section: four Blocko sample cards (sample art, "Product title", a zero
+  price), no product links, buttons, ratings or badges, and a neutral heading instead of a popularity claim.
+{%- endcomment -%}
+{% assign sample_mode = false %}
 {% if shelves == blank and collections.all.products_count == 0 %}
+  {% assign sample_mode = true %}
   {% capture shelves %}
     <div id="Shelf-{{ section.id }}-1" class="blko-vm-home-bestsellers-panel blko-vm-home-bestsellers-panel--placeholder" data-panel>
       <div class="blko-vm-home-bestsellers-grid" data-shelf-track data-vm-reveal="stagger">
         {% for n in (1..4) %}
-          {% assign placeholder_name = 'product-' | append: n %}
           <div class="blko-vm-home-bestsellers-item" aria-hidden="true">
-            <div class="blko-vm-card">
-              <div class="blko-vm-card-media">
-                {{ placeholder_name | placeholder_svg_tag: 'blko-vm-card-image blko-vm-card-placeholder' }}
-              </div>
-            </div>
+            {% render 'blko-vm-sample-card', n: n %}
           </div>
         {% endfor %}
       </div>
@@ -104,11 +108,11 @@
 {% endif %}
 {% if shelves != blank %}
 {{ 'blko-vm-home-bestsellers.css' | asset_url | stylesheet_tag }}
-<script type="module" src="{{ 'blko-vm-home-bestsellers.js' | asset_url }}"></script>
+{% unless sample_mode %}<script type="module" src="{{ 'blko-vm-home-bestsellers.js' | asset_url }}"></script>{% endunless %}
 <blko-vm-home-bestsellers class="blko-vm-home-bestsellers blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <div class="blko-vm-home-bestsellers-inner">
     <div class="blko-vm-home-bestsellers-head">
-      <h2 class="blko-vm-home-bestsellers-title" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
+      <h2 class="blko-vm-home-bestsellers-title" data-vm-reveal="up">{% if sample_mode %}{{ 'velmae.sample.products_heading' | t }}{% else %}{{ section.settings.heading | escape }}{% endif %}</h2>
       <div class="blko-vm-home-bestsellers-nav">
         <div class="blko-vm-home-bestsellers-tabs" data-tabs aria-label="{{ 'velmae.product_collections' | t | escape }}" hidden>{{ tabs }}</div>
         <a class="blko-vm-home-bestsellers-all" href="{{ routes.all_products_collection_url }}">{{ 'velmae.shop_all' | t }} <span aria-hidden="true">→</span></a>

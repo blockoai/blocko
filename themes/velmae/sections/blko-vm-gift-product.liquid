@@ -14,7 +14,7 @@
       {%- elsif section.settings.demo -%}
         {{ 'blko-vm-_lifestyle--programs--gift-card.webp' | file_url | image_tag: alt: '', loading: 'eager', width: 1229, height: 1536 }}
       {%- else -%}
-        {{ 'product-1' | placeholder_svg_tag: 'blko-vm-p7-gift-placeholder' }}
+        {%- render 'blko-vm-sample', id: 'gift-card', class: 'blko-vm-p7-gift-placeholder', eager: true, sizes: '(min-width: 990px) 45vw, 100vw', placeholder: 'product-1' -%}
       {%- endif -%}
     </div>
     <div class="blko-vm-p7-gift-copy"><h1 class="blko-vm-h1">{{ product.title | escape }}</h1>
@@ -52,7 +52,13 @@
   <span role="status" data-cart-status data-error="Could not add this item. Try again."></span>
 {% endform %}
 </blko-vm-gift-recipient></div>
-    {% else %}<h1 class="blko-vm-h1">Gift card</h1><p>Gift cards are currently unavailable.</p>{% endif %}
+    {% else %}
+      {%- comment -%} Editor preview with no gift card product, or a non-gift product: the sample card face beside the honest "unavailable" copy. {%- endcomment -%}
+      {%- if settings.show_sample_media != false -%}
+        <div class="blko-vm-p7-gift-face">{% render 'blko-vm-sample', id: 'gift-card', eager: true, sizes: '(min-width: 990px) 45vw, 100vw' %}</div>
+      {%- endif -%}
+      <div class="blko-vm-p7-gift-copy"><h1 class="blko-vm-h1">Gift card</h1><p>Gift cards are currently unavailable.</p></div>
+    {% endif %}
 </div>
 </section>
 {% schema %}

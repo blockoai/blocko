@@ -2,6 +2,24 @@
 Photos come from the merchant's photo blocks or a photo/UGC app block; the section ships empty and renders nothing until one is added.
 With the demo switch on, a photo block can name a demo photo number N, which loads blko-vm-ugc-N.webp from the theme assets;
 each demo photo shows only once its file loads. VELMAE-FIX 09/12: only files listed in snippets/blko-vm-demo-file are named, so a missing one is never requested.{% endcomment %}
+{%- comment -%} Theme editor only: four sample tiles with no caption while there is no photo to show; never on the storefront, never captioned as worn. {%- endcomment -%}
+{%- capture worn_sample -%}
+  {%- if request.design_mode -%}
+    {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+    <section class="blko-vm-pdp-section blko-vm-pdp-worn" aria-labelledby="VmWorn-{{ section.id }}">
+      <div class="blko-vm-pdp-wrap">
+        <div class="blko-vm-pdp-worn-head">
+          <h2 id="VmWorn-{{ section.id }}" class="blko-vm-pdp-heading">{{ section.settings.heading | escape }}</h2>
+        </div>
+        <ul class="blko-vm-pdp-worn-grid" role="list">
+          {%- for n in (1..4) -%}
+            <li class="blko-vm-pdp-worn-item"><figure>{% render 'blko-vm-sample', id: 'face-portrait', class: 'blko-vm-pdp-worn-photo' %}</figure></li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </section>
+  {%- endif -%}
+{%- endcapture -%}
 {% if product != blank %}
   {%- liquid
     assign demo = section.settings.demo
@@ -88,7 +106,11 @@ each demo photo shows only once its file loads. VELMAE-FIX 09/12: only files lis
     {% else %}
       {{ worn_markup }}
     {% endif %}
+  {% else %}
+    {{ worn_sample }}
   {% endif %}
+{% else %}
+  {{ worn_sample }}
 {% endif %}
 {% schema %}
 {

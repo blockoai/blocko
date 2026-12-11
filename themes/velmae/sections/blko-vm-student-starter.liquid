@@ -42,6 +42,21 @@
     </ul>
   </div>
 </section>
+{%- elsif collections.all.products_count == 0 and settings.show_sample_media != false -%}
+{%- comment -%} Sample art (11/12): a store with no products shows three sample cards and no price maths. {%- endcomment -%}
+<section class="blko-vm-student-starter blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="StarterHeading-{{ section.id }}">
+  <div class="blko-vm-container blko-vm-student-starter__grid">
+    <div class="blko-vm-student-starter__summary" data-vm-reveal="up">
+      <h2 class="blko-vm-h2" id="StarterHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<div class="blko-vm-student-rte">{{ section.settings.text }}</div>{%- endif -%}
+    </div>
+    <ul class="blko-vm-student-starter__cards blko-vm-student-starter__cards--3" role="list" data-vm-reveal="stagger">
+      {%- for n in (1..3) -%}
+        <li>{% render 'blko-vm-sample-card', n: n %}</li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
 {%- elsif request.design_mode -%}
 <section class="blko-vm-student-starter blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <div class="blko-vm-container"><p class="blko-vm-student-empty">Pick up to three products for the starter kit. This section stays hidden on the live store until you do.</p></div>

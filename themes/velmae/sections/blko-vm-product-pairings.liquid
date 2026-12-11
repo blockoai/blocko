@@ -22,6 +22,15 @@
       {%- if count == section.settings.limit -%}{%- break -%}{%- endif -%}
     {%- endif -%}
   {%- endfor -%}
+  {%- comment -%} Theme editor with no product to preview: sample cards so the merchant sees the shelf; never on the storefront. {%- endcomment -%}
+  {%- if count == 0 and product == blank and request.design_mode -%}
+    {%- assign remote = false -%}
+    {%- assign sample_count = section.settings.limit | at_most: 4 -%}
+    {%- for n in (1..sample_count) -%}
+      {%- render 'blko-vm-sample-card', n: n -%}
+      {%- assign count = count | plus: 1 -%}
+    {%- endfor -%}
+  {%- endif -%}
 {%- endcapture -%}
 {%- if count > 0 or remote and product != blank -%}
   {{ 'blko-vm-product-pairings.css' | asset_url | stylesheet_tag }}

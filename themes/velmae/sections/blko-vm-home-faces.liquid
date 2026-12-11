@@ -16,6 +16,21 @@
   {% endfor %}
 {% endcapture %}
 {% assign photos = photos | strip %}
+{%- comment -%}
+  SAMPLE 11/12: photo blocks with no picture on a store with no products (or in the theme editor) show Blocko sample
+  still lifes, three different ones, with no captions or names, so they never read as real customer photos.
+{%- endcomment -%}
+{% if photos == blank and apps.size == 0 and section.settings.demo != true and people.size > 0 and settings.show_sample_media != false %}
+  {% if collections.all.products_count == 0 or request.design_mode %}
+    {% assign sample_ids = 'lifestyle-portrait,face-portrait,product-set' | split: ',' %}
+    {% capture photos %}
+      {% for block in people limit: 3 %}
+        <figure {{ block.shopify_attributes }}>{% render 'blko-vm-sample', id: sample_ids[forloop.index0], sizes: '(max-width: 749px) 50vw, 33vw' %}</figure>
+      {% endfor %}
+    {% endcapture %}
+    {% assign photos = photos | strip %}
+  {% endif %}
+{% endif %}
 {% if apps.size > 0 or photos != blank or section.settings.demo %}
 <section class="blko-vm-home-faces blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if apps.size > 0 %} data-app-on{% endif %} aria-labelledby="Faces-{{ section.id }}">
   <div class="blko-vm-container">

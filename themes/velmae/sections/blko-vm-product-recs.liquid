@@ -42,8 +42,27 @@
       {%- endfor -%}
     {%- endif -%}
   {%- endif -%}
+  {%- comment -%} Theme editor with nothing to recommend (no product, or a store with no other products): sample cards, never on the storefront. {%- endcomment -%}
+  {%- assign sample = false -%}
+  {%- if shown == 0 and request.design_mode -%}
+    {%- assign sample = true -%}
+    {%- assign sample_count = limit | at_most: 4 -%}
+    {%- for n in (1..sample_count) -%}
+      {%- render 'blko-vm-sample-card', n: n -%}
+      {%- assign shown = shown | plus: 1 -%}
+    {%- endfor -%}
+  {%- endif -%}
 {%- endcapture -%}
-{%- if shown > 0 -%}
+{%- if sample -%}
+  {{ 'blko-vm-product-pairings.css' | asset_url | stylesheet_tag }}
+  {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
+  <section class="blko-vm-product-shelf blko-vm-product-recs blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}">
+    <div class="blko-vm-product-shelf-inner">
+      <h2>{{ section.settings.heading | escape }}</h2>
+      <div class="blko-vm-product-shelf-grid">{{ cards }}</div>
+    </div>
+  </section>
+{%- elsif shown > 0 -%}
   {{ 'blko-vm-product-pairings.css' | asset_url | stylesheet_tag }}
   {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
   <script type="module" src="{{ 'blko-vm-product-pairings.js' | asset_url }}"></script>

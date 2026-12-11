@@ -9,6 +9,12 @@
       assign real_packs = real_packs | plus: 1
     endif
   endfor
+  # Sample art (11/12): a store with no products shows one sample pack (art and a neutral name only; Velmae's part
+  # data is never shown for products the merchant doesn't sell).
+  assign pack_sample = false
+  if real_packs == 0 and collections.all.products_count == 0 and settings.show_sample_media != false
+    assign pack_sample = true
+  endif
 -%}
 <section class="blko-vm-recycling-guide blko-vm-scheme-{{ scheme }}" aria-labelledby="VmRecycle-{{ section.id }}">
   <div class="blko-vm-container">
@@ -51,7 +57,7 @@
               assign thumb = thumb | strip
             -%}
             <a class="blko-vm-recycling-tab" href="#VmRecyclePanel-{{ block.id }}" id="VmRecycleTab-{{ block.id }}" data-recycle-tab{% if first_tab %} aria-current="true"{% endif %} {{ block.shopify_attributes }}>
-              <span class="blko-vm-recycling-tab__media">{% if thumb != blank %}<img src="{{ thumb | escape }}" alt="" width="240" height="360" loading="lazy">{% endif %}</span>
+              <span class="blko-vm-recycling-tab__media">{% if thumb != blank %}<img src="{{ thumb | escape }}" alt="" width="240" height="360" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', id: 'product-square', sizes: '120px' %}{% endif %}</span>
               <span class="blko-vm-recycling-tab__name">{{ name | escape }}</span>
             </a>
             {%- assign first_tab = false -%}
@@ -76,7 +82,7 @@
             -%}
             <article class="blko-vm-recycling-panel" id="VmRecyclePanel-{{ block.id }}" data-recycle-panel aria-labelledby="VmRecyclePanelTitle-{{ block.id }}">
               <figure class="blko-vm-recycling-panel__media">
-                {% if photo != blank %}<img src="{{ photo | escape }}" alt="{{ name | append: ' ' | append: section.settings.photo_alt | strip | escape }}" width="1024" height="1536" loading="lazy">{% endif %}
+                {% if photo != blank %}<img src="{{ photo | escape }}" alt="{{ name | append: ' ' | append: section.settings.photo_alt | strip | escape }}" width="1024" height="1536" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 990px) 40vw, 100vw' %}{% endif %}
               </figure>
               <div class="blko-vm-recycling-panel__body">
                 <h3 class="blko-vm-h3" id="VmRecyclePanelTitle-{{ block.id }}">{{ name | escape }}</h3>
@@ -114,6 +120,28 @@
               </div>
             </article>
           {% endfor %}
+        </div>
+      </blko-vm-recycling-picker>
+    {% elsif pack_sample %}
+      <blko-vm-recycling-picker class="blko-vm-recycling-picker blko-vm-recycling-picker--sample" data-vm-rail-root>
+        <div class="blko-vm-recycling-picker__bar">
+          <h2 class="blko-vm-recycling-picker__label" id="VmRecyclePick-{{ section.id }}">{{ section.settings.picker_label | escape }}</h2>
+        </div>
+        <div class="blko-vm-recycling-picker__rail" data-vm-rail data-recycle-tabs aria-labelledby="VmRecyclePick-{{ section.id }}" data-vm-reveal="stagger">
+          <a class="blko-vm-recycling-tab" href="#VmRecyclePanel-{{ section.id }}-sample" id="VmRecycleTab-{{ section.id }}-sample" data-recycle-tab aria-current="true">
+            <span class="blko-vm-recycling-tab__media">{% render 'blko-vm-sample', id: 'product-square', sizes: '120px' %}</span>
+            <span class="blko-vm-recycling-tab__name">{{ 'velmae.sample.product_title' | t }}</span>
+          </a>
+        </div>
+        <div class="blko-vm-recycling-panels">
+          <article class="blko-vm-recycling-panel" id="VmRecyclePanel-{{ section.id }}-sample" data-recycle-panel aria-labelledby="VmRecyclePanelTitle-{{ section.id }}-sample">
+            <figure class="blko-vm-recycling-panel__media">{% render 'blko-vm-sample', id: 'refill-portrait', sizes: '(min-width: 990px) 40vw, 100vw' %}</figure>
+            <div class="blko-vm-recycling-panel__body">
+              <h3 class="blko-vm-h3" id="VmRecyclePanelTitle-{{ section.id }}-sample">{{ 'velmae.sample.product_title' | t }}</h3>
+              <p class="blko-vm-recycling-panel__summary">{{ 'velmae.sample.description' | t }}</p>
+              <p class="blko-vm-visually-hidden">{{ 'velmae.sample.label' | t }}</p>
+            </div>
+          </article>
         </div>
       </blko-vm-recycling-picker>
     {% elsif request.design_mode %}

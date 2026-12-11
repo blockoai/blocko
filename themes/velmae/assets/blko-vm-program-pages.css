@@ -86,7 +86,8 @@
 .blko-vm-pp-tile { scroll-snap-align: start; }
 .blko-vm-pp-tile__link { display: grid; gap: var(--blko-vm-space-2); padding: var(--blko-vm-space-3) var(--blko-vm-space-3) var(--blko-vm-space-5); border-radius: var(--blko-vm-radius-card, 14px); background: var(--pp-raised); color: inherit; text-decoration: none; }
 .blko-vm-pp-tile__media { position: relative; display: block; overflow: hidden; margin-block-end: var(--blko-vm-space-3); border-radius: var(--blko-vm-radius-image, 10px); background: var(--pp-ground); }
-.blko-vm-pp-tile__media img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 60%; }
+.blko-vm-pp-tile__media img,
+.blko-vm-pp-tile__media svg { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 60%; }
 .blko-vm-pp-tile__alt { position: absolute; inset: 0; height: 100%; opacity: 0; }
 .blko-vm-pp-tile__name { font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
 .blko-vm-pp-tile__link:hover .blko-vm-pp-tile__name { text-decoration: underline; text-underline-offset: .2em; }
@@ -163,7 +164,8 @@
 .blko-vm-events__meta { font-weight: 500; }
 .blko-vm-events__place { color: var(--pp-ink); }
 .blko-vm-events__thumb { width: 132px; overflow: hidden; border-radius: var(--blko-vm-radius-image, 10px); }
-.blko-vm-events__thumb img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.blko-vm-events__thumb img,
+.blko-vm-events__thumb svg { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .blko-vm-events__action { display: grid; justify-items: end; gap: var(--blko-vm-space-3); }
 .blko-vm-events__action .blko-vm-button { width: 100%; }
 .blko-vm-events__status { color: var(--pp-muted); }
@@ -218,7 +220,8 @@
 .blko-vm-guarantee-hero__swap { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--blko-vm-space-4); padding: var(--blko-vm-space-6); border-radius: var(--blko-vm-radius-card, 14px); background: var(--pp-sand); }
 .blko-vm-guarantee-hero__bottle { display: grid; gap: var(--blko-vm-space-3); }
 .blko-vm-guarantee-hero__img { overflow: hidden; border-radius: var(--blko-vm-radius-image, 10px); background: var(--pp-raised); }
-.blko-vm-guarantee-hero__img img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 58%; }
+.blko-vm-guarantee-hero__img img,
+.blko-vm-guarantee-hero__img svg { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 58%; }
 .blko-vm-guarantee-hero__bottle figcaption { font-size: 15px; font-weight: 500; }
 .blko-vm-guarantee-hero__bottle--from figcaption { color: var(--pp-muted); }
 .blko-vm-guarantee-hero__bottle--from .blko-vm-guarantee-hero__img { opacity: .72; }

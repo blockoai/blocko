@@ -5,6 +5,12 @@
   if section.settings.image != blank or section.settings.demo
     assign has_image = true
   endif
+  # Sample art (11/12): no image and demo off → a porcelain still life in the same 4:5 frame (never the offer).
+  assign hero_sample = false
+  if has_image == false and settings.show_sample_media != false
+    assign hero_sample = true
+    assign has_image = true
+  endif
 -%}
 <section class="blko-vm-student-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}{% unless has_image %} blko-vm-student-hero--text{% endunless %}" aria-labelledby="StudentHeading-{{ section.id }}">
   <div class="blko-vm-container blko-vm-student-hero__grid">
@@ -52,6 +58,8 @@
         <figure class="blko-vm-student-hero__media" data-vm-reveal="image">
           {%- if section.settings.image != blank -%}
             {{ section.settings.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '480, 720, 1000, 1300, 1600', sizes: '(min-width: 990px) 46vw, 100vw', alt: section.settings.image.alt, data-vm-parallax: '' }}
+          {%- elsif hero_sample -%}
+            {% render 'blko-vm-sample', id: 'lifestyle-portrait', sizes: '(min-width: 990px) 46vw, 100vw', eager: true, parallax: '' %}
           {%- else -%}
             <img src="{{ 'blko-vm-_lifestyle--people--getting-ready-side-by-side.webp' | file_url }}" alt="Two friends at a table trying cheek and lip balm" width="1229" height="1536" loading="eager" fetchpriority="high" data-vm-parallax>
           {%- endif -%}

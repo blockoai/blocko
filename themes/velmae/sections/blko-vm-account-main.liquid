@@ -79,7 +79,7 @@
     {% endfor %}
   {% endif %}
   <li>
-    {% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 72, height: 80 }}{% endif %}
+    {% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 72, height: 80 }}{% else %}{% render 'blko-vm-sample', id: 'product-square', class: 'blko-vm-p7-line-sample', sizes: '72px', placeholder: 'product-1' %}{% endif %}
     <div>
       {% if item.url != blank %}<a class="blko-vm-link" href="{{ item.url }}">{{ item.title | escape }}</a>{% else %}{{ item.title | escape }}{% endif %}
       {% if shade != blank %}<span class="blko-vm-p7-shade">{{ shade | escape }}</span>{% endif %}

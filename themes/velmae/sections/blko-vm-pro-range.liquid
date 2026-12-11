@@ -20,7 +20,7 @@
                 {%- if src != blank -%}
                   <img src="{{ src | strip | escape }}" alt="" width="360" height="540" loading="lazy">
                 {%- else -%}
-                  {{ 'product-1' | placeholder_svg_tag }}
+                  {% render 'blko-vm-sample', id: 'product-portrait', sizes: '120px', placeholder: 'product-1' %}
                 {%- endif -%}
               </span>
               <span class="blko-vm-pro-range__name">{{ variant.title | escape }}</span>
@@ -40,6 +40,35 @@
       {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
     </div>
     {{ rows }}
+  </div>
+</section>
+{%- elsif section.blocks.size > 0 and settings.show_sample_media != false and collections.all.products_count == 0 -%}
+{%- comment -%} Sample art (11/12): a store with no products shows one sample row in the same frames, no count and no stock line. {%- endcomment -%}
+<section class="blko-vm-pro-range blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}"{% if section.settings.heading != blank %} aria-labelledby="RangeHeading-{{ section.id }}"{% endif %}>
+  <div class="blko-vm-container">
+    <div class="blko-vm-pro-range__head" data-vm-reveal="up">
+      {%- if section.settings.heading != blank -%}<h2 class="blko-vm-h2" id="RangeHeading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+    </div>
+    <article class="blko-vm-pro-range__row blko-vm-pro-range__row--sample" aria-labelledby="RangeSample-{{ section.id }}">
+      <span class="blko-vm-pro-rule" data-vm-reveal="draw" aria-hidden="true"></span>
+      <div class="blko-vm-pro-range__label" data-vm-reveal="up">
+        <h3 class="blko-vm-h3" id="RangeSample-{{ section.id }}">{{ 'velmae.sample.product_title' | t }}</h3>
+        <p class="blko-vm-visually-hidden">{{ 'velmae.sample.label' | t }}</p>
+      </div>
+      <ul class="blko-vm-pro-range__strip" role="list" data-vm-reveal="stagger">
+        {%- assign range_art = 'texture,product-portrait,product-alt' | split: ',' -%}
+        {%- for n in (1..6) -%}
+          {%- assign art_index = forloop.index0 | modulo: 3 -%}
+          <li>
+            <span class="blko-vm-pro-range__swatch">
+              <span class="blko-vm-pro-range__frame">{% render 'blko-vm-sample', id: range_art[art_index], sizes: '120px', placeholder: 'product-1' %}</span>
+              <span class="blko-vm-pro-range__name">{{ 'velmae.sample.shade_name' | t }}</span>
+            </span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </article>
   </div>
 </section>
 {%- elsif request.design_mode -%}

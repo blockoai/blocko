@@ -23,14 +23,14 @@
     <div class="blko-vm-guarantee-hero__swap" data-vm-reveal="stagger">
       <figure class="blko-vm-guarantee-hero__bottle blko-vm-guarantee-hero__bottle--from">
         <div class="blko-vm-guarantee-hero__img">
-          {% render 'blko-vm-media-fallback', image: section.settings.image_from, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--04-light-neutral.webp', demo_alt: 'Second skin tint in shade 04', demo_width: 1024, demo_height: 1536, product_index: 0, placeholder: 'product-1', width: 800, widths: '360, 560, 800', sizes: '(min-width: 990px) 20vw, 42vw', eager: true %}
+          {% render 'blko-vm-media-fallback', image: section.settings.image_from, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--04-light-neutral.webp', demo_alt: 'Second skin tint in shade 04', demo_width: 1024, demo_height: 1536, product_index: 0, placeholder: 'product-1', sample: 'product-portrait', width: 800, widths: '360, 560, 800', sizes: '(min-width: 990px) 20vw, 42vw', eager: true %}
         </div>
         {% if section.settings.label_from != blank %}<figcaption>{{ section.settings.label_from | escape }}</figcaption>{% endif %}
       </figure>
       <span class="blko-vm-guarantee-hero__arrow" aria-hidden="true">{% render 'blko-vm-icon', name: 'swap' %}</span>
       <figure class="blko-vm-guarantee-hero__bottle blko-vm-guarantee-hero__bottle--to">
         <div class="blko-vm-guarantee-hero__img">
-          {% render 'blko-vm-media-fallback', image: section.settings.image_to, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--06-medium-warm.webp', demo_alt: 'Second skin tint in shade 06', demo_width: 1024, demo_height: 1536, product_index: 1, placeholder: 'product-2', width: 800, widths: '360, 560, 800', sizes: '(min-width: 990px) 20vw, 42vw', eager: true %}
+          {% render 'blko-vm-media-fallback', image: section.settings.image_to, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--06-medium-warm.webp', demo_alt: 'Second skin tint in shade 06', demo_width: 1024, demo_height: 1536, product_index: 1, placeholder: 'product-2', sample: 'product-alt', width: 800, widths: '360, 560, 800', sizes: '(min-width: 990px) 20vw, 42vw', eager: true %}
         </div>
         {% if section.settings.label_to != blank %}<figcaption>{{ section.settings.label_to | escape }}</figcaption>{% endif %}
       </figure>

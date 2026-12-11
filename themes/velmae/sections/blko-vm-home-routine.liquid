@@ -1,10 +1,30 @@
 {{ 'blko-vm-home-routine.css' | asset_url | stylesheet_tag }}
+{% liquid
+  # SAMPLE 11/12: no photo and demo off: Blocko sample ingredients art in the same 1:1 frame. Steps with no product show
+  # a sample product line (sample title, zero price) only on a store with no products or in the theme editor.
+  assign samples_on = true
+  if settings.show_sample_media == false
+    assign samples_on = false
+  endif
+  assign use_sample = false
+  if section.settings.image == blank and section.settings.demo != true and samples_on
+    assign use_sample = true
+  endif
+  assign sample_steps = false
+  if samples_on
+    if collections.all.products_count == 0 or request.design_mode
+      assign sample_steps = true
+    endif
+  endif
+%}
 <section class="blko-vm-home-routine blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Routine-{{ section.id }}">
-  <div class="blko-vm-container blko-vm-home-routine-layout{% if section.settings.image == blank and section.settings.demo == false %} blko-vm-home-routine-layout--text{% endif %}">
-    {% if section.settings.image != blank or section.settings.demo %}
+  <div class="blko-vm-container blko-vm-home-routine-layout{% if section.settings.image == blank and section.settings.demo == false and use_sample == false %} blko-vm-home-routine-layout--text{% endif %}">
+    {% if section.settings.image != blank or section.settings.demo or use_sample %}
     <div class="blko-vm-home-routine-still" data-vm-reveal="image">
       {% if section.settings.image != blank %}
         {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '420, 720, 960, 1200', sizes: '(max-width: 749px) 100vw, 52vw', loading: 'lazy' }}
+      {% elsif use_sample %}
+        {% render 'blko-vm-sample', id: 'ingredients', sizes: '(max-width: 749px) 100vw, 44vw' %}
       {% else %}
         <img src="{{ 'blko-vm-_lifestyle--textures--serum-dropper.webp' | file_url }}" alt="A drop of serum at the tip of a glass pipette" width="900" height="1000" loading="lazy">
         <img class="blko-vm-home-routine-inset" src="{{ 'blko-vm-_lifestyle--textures--balm-finger-swipe.webp' | file_url }}" alt="Cleansing balm texture on a fingertip" width="320" height="360" loading="lazy">
@@ -23,10 +43,16 @@
               <p>{{ block.settings.description | escape }}</p>
               {% if step_product != blank and step_product.title != blank %}
                 <p class="blko-vm-home-routine-product">{{ step_product.title | escape }}{% if step_product.available %} <span>{{ step_product.price | money }}</span>{% else %} <span>Sold out</span>{% endif %}</p>
+              {% elsif sample_steps %}
+                <p class="blko-vm-home-routine-product">{{ 'velmae.sample.product_title' | t }} <span>{{ 0 | money }}</span></p>
               {% endif %}
             </div>
             {% if link != blank and step_product.featured_image != blank %}
               <a class="blko-vm-home-routine-thumb" href="{{ link }}" tabindex="-1" aria-hidden="true">{{ step_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', width: 80, height: 100 }}</a>
+            {% elsif link != blank and samples_on %}
+              <a class="blko-vm-home-routine-thumb" href="{{ link }}" tabindex="-1" aria-hidden="true">{% render 'blko-vm-sample', id: 'product-square', sizes: '64px' %}</a>
+            {% elsif step_product == blank and sample_steps %}
+              <span class="blko-vm-home-routine-thumb" aria-hidden="true">{% render 'blko-vm-sample', id: 'product-square', sizes: '64px' %}</span>
             {% endif %}
           </li>
         {% endfor %}

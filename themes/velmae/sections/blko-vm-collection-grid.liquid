@@ -146,7 +146,26 @@
             </div>
           </div>
         {% endif %}
-        {% if shelf.products.size == 0 %}
+        {%- liquid
+          assign show_samples = false
+          if shelf.products.size == 0 and filters_active == false
+            if collections.all.products_count == 0
+              assign show_samples = true
+            elsif request.design_mode and collection == blank
+              assign show_samples = true
+            endif
+          endif
+        -%}
+        {% if show_samples %}
+          {%- comment -%}Empty store (or the editor with no collection): sample cards on the real grid, no links, ratings or badges.{%- endcomment -%}
+          <ul class="blko-vm-collection-grid blko-vm-collection-grid--sample" role="list">
+            {% for i in (1..8) %}
+              <li class="blko-vm-collection-item" data-vm-reveal="up">
+                <div class="blko-vm-collection-card">{% render 'blko-vm-sample-card', n: forloop.index %}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% elsif shelf.products.size == 0 %}
           <div class="blko-vm-collection-empty" data-vm-reveal="up">
             <h2 class="blko-vm-h3">No products found</h2>
             {% if filters_active %}

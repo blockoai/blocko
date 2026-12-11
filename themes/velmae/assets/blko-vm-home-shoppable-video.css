@@ -98,3 +98,7 @@ html.vm-motion .blko-vm-home-shoppable-video-card:nth-child(3n) .blko-vm-home-sh
   html.vm-motion .blko-vm-home-shoppable-video-media > img { animation: none; }
 }
 .blko-vm-home-shoppable-video-placeholder { background: var(--color-card); fill: color-mix(in srgb, var(--color-text) 30%, transparent); }
+/* SAMPLE 11/12: static sample stills (empty store) keep the 3:4 frame; the still holds, no footage drift. */
+html.vm-motion .blko-vm-home-shoppable-video-card--sample .blko-vm-home-shoppable-video-media > img { animation: none; }
+.blko-vm-home-shoppable-video-card--sample .blko-vm-home-shoppable-video-product { grid-template-columns: minmax(0, 1fr); }
+.blko-vm-home-shoppable-video-card--sample .blko-vm-home-shoppable-video-product-link > svg { flex: 0 0 auto; width: 48px; height: 60px; border-radius: 4px; background: var(--color-card); }

@@ -84,6 +84,8 @@
                 <div class="blko-vm-events__thumb">
                   {{ block.settings.image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240, 360, 480', sizes: '160px', alt: block.settings.image.alt }}
                 </div>
+              {% elsif settings.show_sample_media != false %}
+                <div class="blko-vm-events__thumb">{% render 'blko-vm-sample', id: 'lifestyle-portrait', sizes: '160px' %}</div>
               {% endif %}
               <div class="blko-vm-events__action">
                 {% if full %}

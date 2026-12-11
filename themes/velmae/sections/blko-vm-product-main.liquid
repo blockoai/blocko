@@ -53,6 +53,10 @@
       endcase
     endif
     assign pack = product.featured_image
+    assign sample_url = ''
+    unless settings.show_sample_media == false
+      assign sample_url = 'blko-vm-sample-product-portrait.webp' | asset_url
+    endunless
   %}
   {% capture primary %}{% render 'blko-vm-variant-image', product: product, variant: selected, demo: demo, width: 1440 %}{% endcapture %}
   {% capture pack_url %}{% render 'blko-vm-variant-image', product: product, demo: demo, width: 1200 %}{% endcapture %}
@@ -125,7 +129,7 @@
       assign show_bundle = true
     endif
   -%}
-  <blko-vm-product class="blko-vm-product blko-vm-scheme-{{ section.settings.color_scheme.id }}" data-handle="{{ handle | escape }}" data-id="{{ product.id }}" data-url="{{ product.url }}" data-title="{{ product.title | escape }}" data-image="{{ pack_url | escape }}">
+  <blko-vm-product class="blko-vm-product blko-vm-scheme-{{ section.settings.color_scheme.id }}" data-handle="{{ handle | escape }}" data-id="{{ product.id }}" data-url="{{ product.url }}" data-title="{{ product.title | escape }}" data-image="{{ pack_url | default: sample_url | escape }}">
     <div class="blko-vm-product-grid">
       <div class="blko-vm-product-media" data-vm-reveal="image">
         <div class="blko-vm-product-thumbs" data-vm-thumbs-wrap hidden>
@@ -139,8 +143,9 @@
               <figure class="blko-vm-product-image blko-vm-product-image--hero">
                 <img src="{{ primary }}" alt="{{ product.title | escape }}{% unless product.has_only_default_variant %}, {{ selected.title | escape }}{% endunless %}" width="900" height="1125" fetchpriority="high" data-vm-main-image>
               </figure>
-            {% elsif product.media.size == 0 %}
-              <figure class="blko-vm-product-image blko-vm-product-image--hero blko-vm-product-image--placeholder">{{ 'product-1' | placeholder_svg_tag: 'blko-vm-product-placeholder' }}</figure>
+            {% elsif primary == blank %}
+              {%- comment -%} No photo (no media, or video/3D only): Blocko sample art in the same 4:5 frame. {%- endcomment -%}
+              <figure class="blko-vm-product-image blko-vm-product-image--hero blko-vm-product-image--placeholder">{% render 'blko-vm-sample', id: 'product-portrait', class: 'blko-vm-product-placeholder', alt: product.title, eager: true, placeholder: 'product-1' %}</figure>
             {% endif %}
             {{ set_photos }}
             {% for mode in (1..4) %}
@@ -288,7 +293,7 @@
             {% capture bundle_image %}{% render 'blko-vm-variant-image', product: bundle, demo: demo, width: 240 %}{% endcapture %}
             {% assign bundle_image = bundle_image | strip %}
             <a class="blko-vm-product-offer" href="{{ bundle.url }}">
-              {% if bundle_image != blank %}<img src="{{ bundle_image }}" alt="" width="64" height="80" loading="lazy">{% endif %}
+              {% if bundle_image != blank %}<img src="{{ bundle_image }}" alt="" width="64" height="80" loading="lazy">{% else %}{% render 'blko-vm-sample', id: 'product-set', placeholder: 'product-1' %}{% endif %}
               <span><strong>{{ bundle.title | escape }}</strong>{% if section.settings.bundle_note != blank %}<small>{{ section.settings.bundle_note | escape }}</small>{% endif %}<span class="blko-vm-product-offer-cta">{% if bundle.options.first == 'Shade' %}Select {{ bundle.options.first | downcase | escape }}{% else %}View set{% endif %}, {% render 'blko-vm-price', amount: bundle.price, plain: true %} →</span></span>
             </a>
           {% endif %}
@@ -462,7 +467,7 @@
     <div class="blko-vm-product-sticky" data-vm-sticky data-shown="false">
       <div class="blko-vm-product-sticky-inner">
         <span class="blko-vm-product-sticky-item">
-          {% if pack_url != blank %}<img src="{{ pack_url }}" alt="" width="48" height="60" loading="lazy">{% endif %}
+          {% if pack_url != blank %}<img src="{{ pack_url }}" alt="" width="48" height="60" loading="lazy">{% else %}{% render 'blko-vm-sample', id: 'product-square', placeholder: 'product-1' %}{% endif %}
           <span class="blko-vm-product-sticky-name">{{ product.title | escape }}</span>
         </span>
         <span class="blko-vm-product-sticky-shade">
@@ -474,13 +479,40 @@
       </div>
     </div>
     <dialog class="blko-vm-product-zoom" data-vm-lightbox aria-label="{{ product.title | escape }} images">
-      <div class="blko-vm-product-zoom-stage"><img src="{{ primary }}" alt="" width="900" height="1080" loading="lazy" data-vm-zoom-image></div>
+      {% assign zoom_src = primary | default: sample_url %}<div class="blko-vm-product-zoom-stage"><img{% if zoom_src != blank %} src="{{ zoom_src }}"{% endif %} alt="" width="900" height="1080" loading="lazy" data-vm-zoom-image></div>
       <button type="button" class="blko-vm-product-zoom-close" data-vm-zoom-close aria-label="Close images">{% render 'blko-vm-icon', name: 'close' %}</button>
       <button type="button" class="blko-vm-product-zoom-nav" data-vm-zoom-step="-1" aria-label="Previous image">{% render 'blko-vm-icon', name: 'chevron' %}</button>
       <button type="button" class="blko-vm-product-zoom-nav" data-vm-zoom-step="1" aria-label="Next image">{% render 'blko-vm-icon', name: 'chevron' %}</button>
       <p class="blko-vm-product-zoom-count" data-vm-zoom-count aria-live="polite"></p>
     </dialog>
   </blko-vm-product>
+{% elsif request.design_mode %}
+  {%- comment -%}
+    Theme editor with no product to preview (a store with no products): a static sample buy box, the way Shopify
+    themes show one. No form, no rating, stock, points, shades or badges; the button is disabled.
+  {%- endcomment -%}
+  {{ 'blko-vm-product-main.css' | asset_url | stylesheet_tag }}
+  <div class="blko-vm-product blko-vm-product--sample blko-vm-scheme-{{ section.settings.color_scheme.id }}">
+    <div class="blko-vm-product-grid">
+      <div class="blko-vm-product-media">
+        <div class="blko-vm-product-stage">
+          <div class="blko-vm-product-gallery">
+            <figure class="blko-vm-product-image blko-vm-product-image--hero blko-vm-product-image--placeholder">{% render 'blko-vm-sample', id: 'product-portrait', class: 'blko-vm-product-placeholder', eager: true, placeholder: 'product-1' %}</figure>
+          </div>
+        </div>
+      </div>
+      <div class="blko-vm-product-buy">
+        <div class="blko-vm-product-title">
+          <h1>{{ 'velmae.sample.product_title' | t }}</h1>
+        </div>
+        <div class="blko-vm-product-price"><span class="blko-vm-price">{{ 0 | money }}</span></div>
+        <button type="button" class="blko-vm-button blko-vm-product-add" disabled>{{ 'velmae.add_plain' | t }}</button>
+        <div class="blko-vm-product-details">
+          <details open><summary>Description</summary><p>{{ 'velmae.sample.description' | t }}</p></details>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endif %}
 
 {% schema %}

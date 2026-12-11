@@ -9,9 +9,16 @@
   assign link = section.settings.link | default: routes.all_products_collection_url
   # No photo (and no demo art): a compact text panel, in the editor too, so the editor shows what the store will show
   # (P2B HERO 07/12: the editor-only placeholder kept the full photo height and read as an empty beige block).
+  # SAMPLE 11/12: an empty store shows the Blocko sample hero (wide on desktop, a recomposed portrait on mobile) in
+  # the same frame a photo would use. Only when samples are turned off does it fall back to the compact text panel.
   assign text_only = false
+  assign use_sample = false
   if desktop == blank and use_demo == false
-    assign text_only = true
+    if settings.show_sample_media == false
+      assign text_only = true
+    else
+      assign use_sample = true
+    endif
   endif
 %}
 <section class="blko-vm-home-hero blko-vm-scheme-{{ section.settings.color_scheme.id }} blko-vm-home-hero--{{ section.settings.text_colour }} blko-vm-home-hero--at-{{ section.settings.text_position | default: 'top-left' }} blko-vm-home-hero--scrim-{{ section.settings.scrim | default: 'none' }} blko-vm-home-hero--btn-{{ section.settings.button_style | default: 'solid' }}{% if text_only %} blko-vm-home-hero--text{% endif %}" aria-labelledby="Hero-{{ section.id }}">
@@ -22,6 +29,13 @@
         {% if use_demo %}
           <source media="(max-width: 749px)" srcset="{{ 'blko-vm-_lifestyle--home--campaign-sets-mobile.webp' | file_url }}">
           <img class="blko-vm-home-hero-photo" src="{{ 'blko-vm-_lifestyle--home--campaign-sets.webp' | file_url }}" width="2400" height="1350" alt="{{ section.settings.image_alt | escape }}" fetchpriority="high">
+        {% elsif use_sample %}
+          {%- if section.settings.image_mobile != blank -%}
+            <source media="(max-width: 749px)" srcset="{{ section.settings.image_mobile | image_url: width: 900 }} 900w, {{ section.settings.image_mobile | image_url: width: 1300 }} 1300w" sizes="100vw">
+          {%- else -%}
+            <source media="(max-width: 749px)" srcset="{{ 'blko-vm-sample-hero-portrait.webp' | asset_url }}" width="1200" height="1500">
+          {%- endif -%}
+          {% render 'blko-vm-sample', id: 'hero-wide', class: 'blko-vm-home-hero-photo', eager: true, sizes: '100vw' %}
         {% else %}
           {% if section.settings.image_mobile != blank %}<source media="(max-width: 749px)" srcset="{{ mobile | image_url: width: 900 }} 900w, {{ mobile | image_url: width: 1300 }} 1300w" sizes="100vw">{% endif %}
           {%- capture hero_focal -%}{% if desktop.presentation.focal_point != blank %}object-position: {{ desktop.presentation.focal_point }};{% endif %}{%- endcapture -%}

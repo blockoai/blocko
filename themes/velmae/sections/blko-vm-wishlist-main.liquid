@@ -7,7 +7,7 @@
 <section class="blko-vm-p7 blko-vm-care blko-vm-p7--wishlist-main blko-vm-scheme-{{ section.settings.color_scheme.id }}">
 <div class="blko-vm-container">
 <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
-<p>{{ section.settings.intro | escape }}</p>
+{%- if section.settings.intro != blank -%}<p>{{ section.settings.intro | escape }}</p>{%- endif -%}
     {% if app_blocks.size == 0 %}<blko-vm-wishlist-page data-root="{{ routes.root_url | escape }}">
       <p data-list-status role="status"></p>
       <ul class="blko-vm-saved-grid" role="list" data-list></ul>

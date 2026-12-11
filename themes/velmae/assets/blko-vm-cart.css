@@ -87,7 +87,7 @@
 }
 .blko-vm-bag-gift[hidden] { display: none; }
 .blko-vm-bag-gift p, .blko-vm-bag-pairing p { margin-top: .35rem; }
-.blko-vm-bag-pairing:has(img) {
+.blko-vm-bag-pairing:has(img, > .blko-vm-bag-thumb) {
   grid-template-columns: 5.25rem minmax(0, 1fr);
   align-items: center;
 }
@@ -472,8 +472,16 @@
 .blko-vm-bag--drawer .blko-vm-bag-items { padding-bottom: 1.5rem; mask-image: linear-gradient(to bottom, currentColor calc(100% - 1.5rem), transparent); }
 @media (max-width: 480px) {
   .blko-vm-bag--drawer .blko-vm-bag-pairing { grid-template-columns: minmax(0, 1fr); }
-  .blko-vm-bag--drawer .blko-vm-bag-pairing > img { display: none; }
+  .blko-vm-bag--drawer .blko-vm-bag-pairing > :is(img, .blko-vm-bag-thumb) { display: none; }
   .blko-vm-bag--drawer .blko-vm-bag-pairing h3 { display: inline; margin-inline-end: .5rem; }
   .blko-vm-bag--drawer .blko-vm-bag-pairing > div > .blko-vm-price { display: inline; }
   .blko-vm-bag--drawer .blko-vm-bag-pairing form { margin-top: .5rem; flex-wrap: nowrap; }
 }
+
+/* Sample art (empty store): thumbs keep the real image frame; the svg fallback (samples off) gets the same box. */
+svg.blko-vm-bag-thumb { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--color-card); border-radius: var(--blko-vm-radius-image); }
+.blko-vm-bag-image svg.blko-vm-bag-thumb, .blko-vm-bag-pairing > svg.blko-vm-bag-thumb { aspect-ratio: 4 / 5; }
+.blko-vm-bag--page .blko-vm-bag-recommendations svg.blko-vm-bag-thumb { aspect-ratio: 4 / 5; }
+.blko-vm-bag-empty-art { flex-basis: 100%; }
+.blko-vm-bag-empty-art img { display: block; width: 6rem; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--blko-vm-radius-image); }
+.blko-vm-bag--drawer .blko-vm-bag-empty-art img { width: 5rem; }

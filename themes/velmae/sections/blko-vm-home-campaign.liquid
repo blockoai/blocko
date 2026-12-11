@@ -15,9 +15,17 @@
     assign focal = '66% 55%'
     assign focal_mobile = '84% 50%'
   endif
+  # SAMPLE 11/12: a store with no products and no campaign photo shows the Blocko sample campaign scene (its own art,
+  # never the hero's), wide on desktop and a recomposed portrait on mobile, instead of hiding the section.
+  assign use_sample = false
+  if main == blank and section.settings.demo != true and collections.all.products_count == 0 and settings.show_sample_media != false
+    assign use_sample = true
+    assign focal = '62% 50%'
+    assign focal_mobile = 'center'
+  endif
 %}
 {%- comment -%} DIGENT 07/12: a full-screen banner needs a real campaign photo. Without one (and demo off) the section hides on the storefront; a cropped product packshot at 100svh looks broken. The editor still shows it. {%- endcomment -%}
-{%- unless main == blank and section.settings.demo == false and request.design_mode == false -%}
+{%- unless main == blank and section.settings.demo == false and request.design_mode == false and use_sample == false -%}
 {{ 'blko-vm-home-campaign.css' | asset_url | stylesheet_tag }}
 {%- comment -%} Full-screen photo feature: one photo, full viewport width and 100svh; copy sits on the calm side of the photo with a soft tonal fade, no panel. Below 750px the copy moves under the photo. Photo: merchant image > store product image > Shopify placeholder; bundled art only with the demo switch on. {%- endcomment -%}
 <section class="blko-vm-home-campaign blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Campaign-{{ section.id }}">
@@ -27,7 +35,12 @@
         {%- if mobile != blank and desktop != blank -%}
           <source media="(max-width: 749px)" srcset="{{ mobile | image_url: width: 900 }} 900w, {{ mobile | image_url: width: 1300 }} 1300w" sizes="100vw">
         {%- endif -%}
-        {% render 'blko-vm-media-fallback', image: main, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--home--hero.webp', demo_alt: section.settings.image_alt, demo_width: 1536, demo_height: 864, width: 2400, widths: '750, 1100, 1500, 1800, 2400', sizes: '100vw', placeholder: 'lifestyle-2' %}
+        {%- if use_sample -%}
+          <source media="(max-width: 749px)" srcset="{{ 'blko-vm-sample-campaign-portrait.webp' | asset_url }}" width="1200" height="1500">
+          {% render 'blko-vm-sample', id: 'campaign-wide', sizes: '100vw', placeholder: 'lifestyle-2' %}
+        {%- else -%}
+          {% render 'blko-vm-media-fallback', image: main, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--home--hero.webp', demo_alt: section.settings.image_alt, demo_width: 1536, demo_height: 864, width: 2400, widths: '750, 1100, 1500, 1800, 2400', sizes: '100vw', placeholder: 'lifestyle-2', sample: 'campaign-wide' %}
+        {%- endif -%}
       </picture>
     </div>
     <div class="blko-vm-home-campaign-copy">

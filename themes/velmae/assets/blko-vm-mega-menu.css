@@ -11,7 +11,7 @@
 @keyframes blko-vm-mega-in { from { opacity: 0; transform: translateY(-6px); } }
 .blko-vm-mega-grid { display: grid; grid-template-columns: 216px repeat(2, minmax(0, 220px)); gap: 48px; align-items: start; padding-block: 24px 32px; }
 .blko-vm-mega-image { display: block; aspect-ratio: 1; overflow: clip; border-radius: var(--blko-vm-radius-image); background: var(--color-card); }
-.blko-vm-mega-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.blko-vm-mega-image :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
 .blko-vm-mega-heading { margin: 0 0 8px; font: 500 14px/1.4 var(--blko-vm-font-body); letter-spacing: 0; color: var(--color-text-muted); }
 .blko-vm-mega ul { margin: 0; padding: 0; list-style: none; }
 .blko-vm-mega-col a {

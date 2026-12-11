@@ -74,7 +74,7 @@
         </header>
         <div class="blko-vm-bag-gift-item">
           <div class="blko-vm-bag-gift-media">
-            {%- if gift_product.featured_image -%}{{ gift_product.featured_image | image_url: width: 200 | image_tag: widths: '96,144,200', sizes: '64px', loading: 'lazy', alt: '' }}{%- endif -%}
+            {%- if gift_product.featured_image -%}{{ gift_product.featured_image | image_url: width: 200 | image_tag: widths: '96,144,200', sizes: '64px', loading: 'lazy', alt: '' }}{%- else -%}{% render 'blko-vm-sample', id: 'product-square', class: 'blko-vm-bag-thumb', sizes: '64px', placeholder: 'product-1' %}{%- endif -%}
             {%- if gift_left > 0 -%}<svg class="blko-vm-bag-gift-lock" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>{%- endif -%}
           </div>
           <div>

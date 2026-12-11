@@ -40,17 +40,19 @@
       </blko-vm-contents>
     {%- endif -%}
 
-    {%- if section.settings.contact_link != blank or section.settings.email != blank -%}
+    {%- assign report_link = section.settings.contact_link | default: pages.contact.url -%}
+    {%- assign report_email = section.settings.email | default: shop.email -%}
+    {%- if report_link != blank or report_email != blank -%}
       <div class="blko-vm-content__help blko-vm-scheme-sand" data-vm-reveal="settle">
         <div>
           <h2 class="blko-vm-h2">{{ section.settings.report_heading | escape }}</h2>
           {%- if section.settings.report_text != blank -%}<p>{{ section.settings.report_text | escape }}</p>{%- endif -%}
-          {%- if section.settings.contact_link != blank -%}
-            <div class="blko-vm-content__actions"><a class="blko-vm-button" href="{{ section.settings.contact_link }}">Report a problem</a></div>
+          {%- if report_link != blank -%}
+            <div class="blko-vm-content__actions"><a class="blko-vm-button" href="{{ report_link }}">Report a problem</a></div>
           {%- endif -%}
         </div>
         <dl class="blko-vm-content__facts">
-          {%- if section.settings.email != blank -%}<div><dt>Email</dt><dd><a class="blko-vm-link" href="mailto:{{ section.settings.email | escape }}">{{ section.settings.email | escape }}</a></dd></div>{%- endif -%}
+          {%- if report_email != blank -%}<div><dt>Email</dt><dd><a class="blko-vm-link" href="mailto:{{ report_email | escape }}">{{ report_email | escape }}</a></dd></div>{%- endif -%}
           {%- if section.settings.response != blank -%}<div><dt>Reply time</dt><dd>{{ section.settings.response | escape }}</dd></div>{%- endif -%}
           <div><dt>Tell us</dt><dd>The page address, what you were trying to do and the device or assistive technology you use.</dd></div>
         </dl>

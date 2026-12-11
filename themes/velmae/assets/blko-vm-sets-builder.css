@@ -8,8 +8,9 @@
 .blko-vm-sets-image { display: block; width: 100%; height: 100%; object-fit: cover; min-height: 360px; }
 .blko-vm-sets-buy { padding: clamp(20px, 5vw, 72px); align-self: center; min-width: 0; }
 .blko-vm-sets-frame { min-width: 0; overflow: clip; }
-.blko-vm-sets-frame:not(:has(img)) { display: none; }
-.blko-vm-sets-frame:not(:has(img)) + .blko-vm-sets-buy { grid-column: 1 / -1; }
+.blko-vm-sets-frame:not(:has(img, svg)) { display: none; }
+.blko-vm-sets-frame:not(:has(img, svg)) + .blko-vm-sets-buy { grid-column: 1 / -1; }
+svg.blko-vm-sets-image { background: var(--color-card); }
 .blko-vm-sets-buy h2 { margin: 0 0 14px; }
 .blko-vm-sets-buy .blko-vm-card { background: transparent; padding: 0; max-width: 440px; }
 .blko-vm-sets-buy .blko-vm-card-media { display: none; }

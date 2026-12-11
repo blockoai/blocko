@@ -5,6 +5,26 @@
   if section.settings.image != blank or section.settings.demo
     assign has_image = true
   endif
+  # Sample art (11/12): no image and demo off → a porcelain still life in the same 4:5 frame.
+  assign hero_sample = false
+  if has_image == false and settings.show_sample_media != false
+    assign hero_sample = true
+    assign has_image = true
+  endif
+  # A fact about the range (e.g. a shade count) is a false claim on a store with no products: those facts wait.
+  assign store_empty = false
+  if collections.all.products_count == 0
+    assign store_empty = true
+  endif
+  assign fact_count = 0
+  for block in facts
+    if block.settings.value != blank
+      if store_empty and block.settings.needs_products != false
+        continue
+      endif
+      assign fact_count = fact_count | plus: 1
+    endif
+  endfor
 -%}
 <section class="blko-vm-pro-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}{% unless has_image %} blko-vm-pro-hero--text{% endunless %}" aria-labelledby="ProHeading-{{ section.id }}">
   <div class="blko-vm-container blko-vm-pro-hero__grid">
@@ -12,6 +32,8 @@
       <figure class="blko-vm-pro-hero__media" data-vm-reveal="image">
         {%- if section.settings.image != blank -%}
           {{ section.settings.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '480, 720, 1000, 1300, 1600', sizes: '(min-width: 990px) 42vw, 100vw', alt: section.settings.image.alt, data-vm-parallax: '' }}
+        {%- elsif hero_sample -%}
+          {% render 'blko-vm-sample', id: 'lifestyle-portrait', sizes: '(min-width: 990px) 42vw, 100vw', eager: true, parallax: '' %}
         {%- else -%}
           <img src="{{ 'blko-vm-_lifestyle--people--holding-glass-bottle.webp' | file_url }}" alt="A man holding a bottle of second skin tint up to the light" width="1229" height="1536" loading="eager" fetchpriority="high" data-vm-parallax>
         {%- endif -%}
@@ -44,9 +66,10 @@
           <a class="blko-vm-link" href="{{ section.settings.link_url }}">{{ section.settings.link_label | escape }}</a>
         {%- endif -%}
       </div>
-      {%- if facts.size > 0 -%}
+      {%- if fact_count > 0 -%}
         <dl class="blko-vm-pro-facts" data-vm-reveal="stagger">
           {%- for block in facts -%}
+            {%- if store_empty and block.settings.needs_products != false -%}{%- continue -%}{%- endif -%}
             {%- if block.settings.value != blank -%}
               <div {{ block.shopify_attributes }}>
                 <dt>{{ block.settings.label | escape }}</dt>
@@ -79,7 +102,8 @@
   "blocks": [
     { "type": "fact", "name": "Fact", "limit": 4, "settings": [
       { "type": "text", "id": "value", "label": "Value", "info": "Only state what the program really offers." },
-      { "type": "text", "id": "label", "label": "Label" }
+      { "type": "text", "id": "label", "label": "Label" },
+      { "type": "checkbox", "id": "needs_products", "label": "Hide while the store has no products", "default": true, "info": "Turn off for a fact that doesn't depend on your products." }
     ] }
   ],
   "presets": [{ "name": "Pro program opening" }]

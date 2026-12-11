@@ -3,6 +3,13 @@
   assign items = section.blocks | where: 'type', 'item'
   assign products = section.settings.products
   assign anchor = section.settings.anchor | default: section.id | handleize
+  # Sample art (11/12): no products picked and a store with no products (or the editor) → three sample shots.
+  assign kit_sample = false
+  if products.size == 0 and settings.show_sample_media != false
+    if collections.all.products_count == 0 or request.design_mode
+      assign kit_sample = true
+    endif
+  endif
 -%}
 {%- if items.size > 0 or products.size > 0 -%}
 <section class="blko-vm-partners-kit blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="KitHeading-{{ section.id }}">
@@ -17,10 +24,22 @@
                 {%- if src != blank -%}
                   <img src="{{ src | strip | escape }}" alt="" width="900" height="1125" loading="lazy">
                 {%- else -%}
-                  {{ 'product-1' | placeholder_svg_tag }}
+                  {% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 990px) 25vw, 50vw', placeholder: 'product-1' %}
                 {%- endif -%}
               </span>
               <span class="blko-vm-partners-kit__name">{{ item.title | escape }}</span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- elsif kit_sample -%}
+      <ul class="blko-vm-partners-kit__shots blko-vm-partners-kit__shots--3" role="list">
+        {%- assign kit_art = 'product-set,product-portrait,product-alt' | split: ',' -%}
+        {%- for art in kit_art -%}
+          <li data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 }}">
+            <a class="blko-vm-partners-kit__shot" href="{{ routes.all_products_collection_url }}">
+              <span class="blko-vm-partners-kit__frame">{% render 'blko-vm-sample', id: art, sizes: '(min-width: 990px) 25vw, 50vw', placeholder: 'product-1' %}</span>
+              <span class="blko-vm-partners-kit__name">{{ 'velmae.sample.product_title' | t }}</span>
             </a>
           </li>
         {%- endfor -%}

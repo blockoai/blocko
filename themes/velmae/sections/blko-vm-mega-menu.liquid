@@ -1,6 +1,5 @@
 {% comment %} Behavior: mega-menu-03 hover intent, disclosure, dismissal and focus. One panel per collection in the header row. {% endcomment %}
 {{ "blko-vm-mega-menu.css" | asset_url | stylesheet_tag }}
-<script type="module" src="{{ "blko-vm-mega-menu.js" | asset_url }}"></script>
 
 {% liquid
   assign handles = 'all,bestsellers,new,sets' | split: ','
@@ -33,6 +32,7 @@
   assign all_list = 'all' | split: ','
   assign picks = picks | concat: all_list
   assign finder = section.settings.tile_url
+  assign panel_count = 0
 %}
 <blko-vm-mega class="blko-vm-mega blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}">
   {% for handle in handles %}
@@ -60,11 +60,14 @@
         assign picture = favourites.first.featured_image
       endif
     %}
+    {% assign panel_count = panel_count | plus: 1 %}
     <div class="blko-vm-mega-panel" id="blko-vm-mega-{{ handle }}" data-vm-mega-panel="{{ handle }}" role="region" aria-label="{{ title | escape }}" hidden>
       <div class="blko-vm-container blko-vm-mega-grid">
         <a class="blko-vm-mega-image" href="{{ shelf.url | default: routes.all_products_collection_url }}" tabindex="-1" aria-hidden="true">
           {% if picture != blank %}
             {{ picture | image_url: width: 440 | image_tag: widths: '220, 440', sizes: '220px', loading: 'lazy', alt: '' }}
+          {% else %}
+            {% render 'blko-vm-sample', id: 'collection', sizes: '220px', placeholder: 'collection-1' %}
           {% endif %}
         </a>
         <div class="blko-vm-mega-col">
@@ -101,6 +104,8 @@
     </div>
   {% endfor %}
 </blko-vm-mega>
+{%- comment -%}0 KB JS when no panel renders (empty store, or no collection links in the header row).{%- endcomment -%}
+{% if panel_count > 0 %}<script type="module" src="{{ "blko-vm-mega-menu.js" | asset_url }}"></script>{% endif %}
 
 {% schema %}
 {

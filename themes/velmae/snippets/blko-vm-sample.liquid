@@ -1,0 +1,96 @@
+{%- doc -%}
+  Blocko sample image (porcelain prototypes) for a slot with no merchant image, no demo art and no store photo,
+  the way Shopify themes show placeholders. Neutral art with no text, people or claims. The theme setting
+  show_sample_media turns samples off (then the plain Shopify placeholder svg shows).
+  @param {string} id - Sample id without prefix, e.g. product-portrait, hero-wide, texture
+  @param {string} [class] - Class for the img
+  @param {string} [alt] - Alt text; blank keeps the image decorative
+  @param {boolean} [eager] - Load eagerly with high priority (first screen)
+  @param {string} [sizes] - sizes attribute
+  @param {string} [parallax] - Value for data-vm-parallax
+  @param {string} [placeholder] - placeholder_svg_tag name used when samples are off, default lifestyle-1
+{%- enddoc -%}
+{%- liquid
+  assign sample_w = 1200
+  assign sample_h = 1500
+  case id
+    when 'article'
+      assign sample_w = 1800
+      assign sample_h = 1200
+    when 'campaign-portrait'
+      assign sample_w = 1200
+      assign sample_h = 1500
+    when 'campaign-wide'
+      assign sample_w = 2400
+      assign sample_h = 1350
+    when 'collection'
+      assign sample_w = 1200
+      assign sample_h = 1500
+    when 'empty-bag'
+      assign sample_w = 800
+      assign sample_h = 800
+    when 'face-portrait'
+      assign sample_w = 1200
+      assign sample_h = 1200
+    when 'gift-card'
+      assign sample_w = 1600
+      assign sample_h = 1000
+    when 'hero-portrait'
+      assign sample_w = 1200
+      assign sample_h = 1500
+    when 'hero-wide'
+      assign sample_w = 2400
+      assign sample_h = 1350
+    when 'ingredients'
+      assign sample_w = 1200
+      assign sample_h = 1200
+    when 'lifestyle-landscape'
+      assign sample_w = 1600
+      assign sample_h = 1200
+    when 'lifestyle-portrait'
+      assign sample_w = 1200
+      assign sample_h = 1500
+    when 'map'
+      assign sample_w = 1600
+      assign sample_h = 1200
+    when 'product-alt'
+      assign sample_w = 1200
+      assign sample_h = 1800
+    when 'product-portrait'
+      assign sample_w = 1200
+      assign sample_h = 1800
+    when 'product-set'
+      assign sample_w = 1200
+      assign sample_h = 1500
+    when 'product-square'
+      assign sample_w = 800
+      assign sample_h = 800
+    when 'refill-portrait'
+      assign sample_w = 1200
+      assign sample_h = 1500
+    when 'refill'
+      assign sample_w = 1600
+      assign sample_h = 1200
+    when 'texture-wide'
+      assign sample_w = 2400
+      assign sample_h = 1000
+    when 'texture'
+      assign sample_w = 1200
+      assign sample_h = 1200
+    when 'video-poster'
+      assign sample_w = 1080
+      assign sample_h = 1920
+  endcase
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if eager
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+  assign svg_class = class | default: 'blko-vm-media-placeholder'
+-%}
+{%- if settings.show_sample_media == false -%}
+  {{ placeholder | default: 'lifestyle-1' | placeholder_svg_tag: svg_class }}
+{%- else -%}
+  <img{% if class != blank %} class="{{ class }}"{% endif %} src="{{ 'blko-vm-sample-' | append: id | append: '.webp' | asset_url }}" alt="{{ alt | escape }}" width="{{ sample_w }}" height="{{ sample_h }}" loading="{{ loading }}" fetchpriority="{{ priority }}"{% if sizes != blank %} sizes="{{ sizes }}"{% endif %}{% if parallax %} data-vm-parallax="{{ parallax }}"{% endif %} data-vm-sample>
+{%- endif -%}

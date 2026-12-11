@@ -63,7 +63,7 @@
             <li data-depth="{{ shade_depth }}">
               <a href="{{ tint.url }}?variant={{ variant.id }}" class="blko-vm-shades-bottle{% unless variant.available %} is-sold-out{% endunless %}">
                 <span class="blko-vm-shades-bottle__media">
-                  {% if bottle != blank %}<img src="{{ bottle | escape }}" alt="" width="480" height="480" loading="lazy">{% endif %}
+                  {% if bottle != blank %}<img src="{{ bottle | escape }}" alt="" width="480" height="480" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 901px) 18vw, 45vw' %}{% endif %}
                 </span>
                 <span class="blko-vm-shades-bottle__name">
                   {% if swatch != blank %}<span class="blko-vm-shades-dot" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>{% endif %}
@@ -77,6 +77,59 @@
       {% else %}
         <h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.empty_heading | escape }}</h2>
         <p>{{ section.settings.empty_text | escape }}</p>
+        {%- liquid
+          # Sample art (11/12): a store with no products (or the editor) shows a sample wall: up to 10 names and dots
+          # from the theme's shade colours over porcelain sample art. No stock line, links or counts.
+          assign wall_sample = false
+          if settings.show_sample_media != false
+            if collections.all.products_count == 0 or request.design_mode
+              assign wall_sample = true
+            endif
+          endif
+        -%}
+        {% if wall_sample %}
+          <ul class="blko-vm-shades-bottles blko-vm-shades-bottles--sample" role="list" data-vm-reveal="stagger">
+            {% assign sample_shown = 0 %}
+            {% for line in swatch_lines %}
+              {% if sample_shown >= 10 %}{% break %}{% endif %}
+              {% assign pair = line | split: '=' %}
+              {% if pair.size != 2 %}{% continue %}{% endif %}
+              {% assign sample_name = pair.first | strip %}
+              {% assign sample_swatch = pair.last | strip %}
+              {% if sample_name == blank %}{% continue %}{% endif %}
+              {% assign sample_shown = sample_shown | plus: 1 %}
+              {% assign sample_art = sample_shown | modulo: 2 %}
+              {% assign sample_number = sample_name | split: ' ' | first %}
+              {% assign sample_words = sample_name | remove_first: sample_number | strip %}
+              <li>
+                <span class="blko-vm-shades-bottle">
+                  <span class="blko-vm-shades-bottle__media">
+                    {% if sample_art == 1 %}
+                      {% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 901px) 18vw, 45vw' %}
+                    {% else %}
+                      {% render 'blko-vm-sample', id: 'product-alt', sizes: '(min-width: 901px) 18vw, 45vw' %}
+                    {% endif %}
+                  </span>
+                  <span class="blko-vm-shades-bottle__name">
+                    {% if sample_swatch != blank %}<span class="blko-vm-shades-dot" style="--blko-vm-swatch: {{ sample_swatch | escape }}" aria-hidden="true"></span>{% endif %}
+                    <span><strong>{{ sample_number | escape }}</strong> {{ sample_words | escape }}</span>
+                  </span>
+                </span>
+              </li>
+            {% endfor %}
+            {% if sample_shown == 0 %}
+              {% for n in (1..5) %}
+                <li>
+                  <span class="blko-vm-shades-bottle">
+                    <span class="blko-vm-shades-bottle__media">{% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 901px) 18vw, 45vw' %}</span>
+                    <span class="blko-vm-shades-bottle__name"><span>{{ 'velmae.sample.shade_name' | t }}</span></span>
+                  </span>
+                </li>
+              {% endfor %}
+            {% endif %}
+          </ul>
+          <p class="blko-vm-visually-hidden">{{ 'velmae.sample.label' | t }}</p>
+        {% endif %}
         <a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Shop available products</a>
       {% endif %}
     </div>

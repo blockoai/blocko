@@ -65,15 +65,18 @@
       <aside class="blko-vm-content__contact-aside" data-vm-reveal="up">
         {%- if section.settings.show_image -%}
           <div class="blko-vm-content__media" data-vm-reveal="image">
-            {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--morning-counter.webp', demo_alt: 'Tint, mascara and a balm on a sunlit counter with a mirror', demo_width: 1536, demo_height: 864, product_index: 1, width: 1000, widths: '400, 700, 1000', sizes: '(min-width: 760px) 40vw, 100vw' %}
+            {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--vanity--morning-counter.webp', demo_alt: 'Tint, mascara and a balm on a sunlit counter with a mirror', demo_width: 1536, demo_height: 864, product_index: 1, sample: 'lifestyle-landscape', width: 1000, widths: '400, 700, 1000', sizes: '(min-width: 760px) 40vw, 100vw' %}
           </div>
         {%- endif -%}
-        <dl class="blko-vm-content__facts">
-          {%- if section.settings.email != blank -%}<div><dt>Email</dt><dd><a class="blko-vm-link" href="mailto:{{ section.settings.email | escape }}">{{ section.settings.email | escape }}</a></dd></div>{%- endif -%}
+        {%- assign contact_email = section.settings.email | default: shop.email -%}
+        {%- capture contact_facts -%}
+          {%- if contact_email != blank -%}<div><dt>Email</dt><dd><a class="blko-vm-link" href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a></dd></div>{%- endif -%}
           {%- if section.settings.hours != blank -%}<div><dt>Hours</dt><dd>{{ section.settings.hours }}</dd></div>{%- endif -%}
           {%- if section.settings.response != blank -%}<div><dt>Reply time</dt><dd>{{ section.settings.response | escape }}</dd></div>{%- endif -%}
           {%- if section.settings.finder_link != blank -%}<div><dt>{{ section.settings.finder_heading | default: 'Help choosing' | escape }}</dt><dd>{%- if section.settings.finder_text != blank -%}{{ section.settings.finder_text | escape }} {% endif -%}<a class="blko-vm-link" href="{{ section.settings.finder_link }}">{{ section.settings.finder_link_label | default: 'Open the finder' | escape }}</a> first, then tell us what it suggested.</dd></div>{%- endif -%}
-        </dl>
+        {%- endcapture -%}
+        {%- assign contact_facts = contact_facts | strip -%}
+        {%- if contact_facts != blank -%}<dl class="blko-vm-content__facts">{{ contact_facts }}</dl>{%- endif -%}
         {%- for block in section.blocks -%}
           {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
         {%- endfor -%}

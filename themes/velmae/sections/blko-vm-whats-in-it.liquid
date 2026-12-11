@@ -10,6 +10,8 @@
         {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '390, 660, 960, 1200', sizes: '(min-width: 780px) 55vw, 100vw' }}
       {% elsif section.settings.demo %}
         <img src="{{ 'blko-vm-_lifestyle--textures--tint-drop-on-glass.webp' | file_url }}" alt="A drop of skin tint spread on glass" width="900" height="750">
+      {% elsif settings.show_sample_media != false %}
+        {% render 'blko-vm-sample', id: 'texture-wide', eager: true, sizes: '(min-width: 780px) 55vw, 100vw' %}
       {% endif %}
     </header>
     <div class="blko-vm-ingredients-commitments">
@@ -40,7 +42,7 @@
           <article {{ detail.shopify_attributes }}>
             {% capture source %}{% render 'blko-vm-variant-image', product: product, demo: section.settings.demo, width: 360 %}{% endcapture %}
             {% assign source = source | strip %}
-            {% if source != blank %}<img src="{{ source | escape }}" width="360" height="360" alt="" loading="lazy">{% endif %}
+            {% if source != blank %}<img src="{{ source | escape }}" width="360" height="360" alt="" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', id: 'product-square', sizes: '(min-width: 780px) 16vw, 34vw' %}{% endif %}
             <div>
               <h3 class="blko-vm-h3"><a class="blko-vm-link" href="{{ product.url }}">{{ product.title | escape }}</a></h3>
               {% if product.metafields.custom.tagline.value != blank %}
@@ -73,6 +75,22 @@
           </article>
         {% endif %}
       {% endfor %}
+      {% if shown == false and product_list.size == 0 %}
+        {%- comment -%} Store with no products: two sample rows in the real row frame, not links, no claims. {%- endcomment -%}
+        {% assign shown = true %}
+        {% for i in (1..2) %}
+          <article class="blko-vm-ingredients-sample">
+            {% render 'blko-vm-sample', id: 'product-square', sizes: '(min-width: 780px) 16vw, 34vw', placeholder: 'product-1' %}
+            <div>
+              <h3 class="blko-vm-h3">{{ 'velmae.sample.product_title' | t }}</h3>
+              <dl>
+                <dt>{{ 'velmae.sample.ingredient' | t }}</dt>
+                <dd>{{ 'velmae.sample.ingredient_role' | t }}</dd>
+              </dl>
+            </div>
+          </article>
+        {% endfor %}
+      {% endif %}
       {% unless shown %}<p>Check the product packaging for ingredient information.</p>{% endunless %}
     </div>
   </div>

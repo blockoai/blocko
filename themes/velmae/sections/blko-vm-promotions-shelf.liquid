@@ -36,8 +36,21 @@
     endfor
   endcapture
   assign anchor = section.settings.anchor | default: section.id | handleize
+  # Sample art (11/12): a store with no products shows four sample cards (never on a reduced-only shelf: that heading
+  # would promise savings). A store with products keeps the shelf hidden when nothing matches.
+  assign shelf_sample = false
+  if shown == 0 and section.settings.reduced_only != true and settings.show_sample_media != false and collections.all.products_count == 0
+    assign shelf_sample = true
+    capture cards
+      for n in (1..4)
+        echo '<li class="blko-vm-promotions-rail__item">'
+        render 'blko-vm-sample-card', n: n
+        echo '</li>'
+      endfor
+    endcapture
+  endif
 -%}
-{%- if shown > 0 -%}
+{%- if shown > 0 or shelf_sample -%}
 <section class="blko-vm-promotions-shelf blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="{{ anchor }}" aria-labelledby="ShelfHeading-{{ section.id }}">
   <div class="blko-vm-container blko-vm-promotions-shelf__inner" data-vm-rail-root>
     <div class="blko-vm-promotions-shelf__head" data-vm-reveal="up">

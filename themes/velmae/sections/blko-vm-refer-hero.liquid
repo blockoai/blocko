@@ -75,10 +75,10 @@
 
     <div class="blko-vm-refer-hero__media">
       <figure class="blko-vm-refer-hero__main" data-vm-reveal="image" data-vm-zoom>
-        {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-shade-sample-kit--packshot.webp', demo_alt: 'Shade sample kit with three tint bottles in their box', demo_width: 1024, demo_height: 1536, product_index: 0, placeholder: 'product-1', width: 1400, widths: '480, 720, 1000, 1400', sizes: '(min-width: 990px) 44vw, 100vw', eager: true %}
+        {% render 'blko-vm-media-fallback', image: section.settings.image, demo: section.settings.demo, demo_asset: 'blko-vm-shade-sample-kit--packshot.webp', demo_alt: 'Shade sample kit with three tint bottles in their box', demo_width: 1024, demo_height: 1536, product_index: 0, placeholder: 'product-1', sample: 'product-set', width: 1400, widths: '480, 720, 1000, 1400', sizes: '(min-width: 990px) 44vw, 100vw', eager: true %}
       </figure>
       <figure class="blko-vm-refer-hero__inset" data-vm-parallax>
-        {% render 'blko-vm-media-fallback', image: section.settings.image_2, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--packshot.webp', demo_alt: 'Second skin tint bottle with its cap off', demo_width: 1024, demo_height: 1536, product_index: 1, placeholder: 'product-2', width: 600, widths: '300, 450, 600', sizes: '(min-width: 990px) 16vw, 36vw' %}
+        {% render 'blko-vm-media-fallback', image: section.settings.image_2, demo: section.settings.demo, demo_asset: 'blko-vm-second-skin-tint--packshot.webp', demo_alt: 'Second skin tint bottle with its cap off', demo_width: 1024, demo_height: 1536, product_index: 1, placeholder: 'product-2', sample: 'product-alt', width: 600, widths: '300, 450, 600', sizes: '(min-width: 990px) 16vw, 36vw' %}
         {% if section.settings.inset_caption != blank %}<figcaption class="blko-vm-small">{{ section.settings.inset_caption | escape }}</figcaption>{% endif %}
       </figure>
     </div>
