@@ -69,7 +69,7 @@
     <div class="blko-vm-card-media">
       <a href="{{ item.url }}" aria-label="{{ title | escape }}" data-card-media>
         {% if image != blank %}
-          <img class="blko-vm-card-image" src="{{ image | escape }}" alt="{{ item.featured_image.alt | default: title | escape }}" width="720" height="1080" loading="lazy" data-card-image>
+          <img class="blko-vm-card-image" src="{{ image | escape }}" alt="{{ item.featured_image.alt | default: title | escape }}" width="720" height="1080" loading="lazy" data-card-image{% if item.featured_image != blank %} onerror="this.onerror=null;this.src='{{ item.featured_image | image_url: width: 720 }}'"{% endif %}>
         {% else %}
           {{ 'product-1' | placeholder_svg_tag: 'blko-vm-card-image blko-vm-card-placeholder' }}
 

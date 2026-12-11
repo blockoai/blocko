@@ -3,7 +3,10 @@
 <script src="{{ 'blko-vm-faq-search.js' | asset_url }}" type="module"></script>
 {%- liquid
   assign topics = 'Shade,Swap,Shipping,Prep,Account' | split: ','
-  assign topic_labels = 'Finding your shade,Returns and exchanges,Orders and shipping,Using the products,Account and rewards' | split: ','
+  capture topic_labels
+    echo section.settings.topic_1 | append: '|' | append: section.settings.topic_2 | append: '|' | append: section.settings.topic_3 | append: '|' | append: section.settings.topic_4 | append: '|' | append: section.settings.topic_5
+  endcapture
+  assign topic_labels = topic_labels | split: '|'
   assign questions = section.blocks | where: 'type', 'question'
 -%}
 <section class="blko-vm-content blko-vm-content--faq-search blko-vm-scheme-{{ section.settings.color_scheme.id }}">
@@ -85,6 +88,11 @@
 {
   "name": "Help and FAQ",
   "settings": [
+    { "type": "text", "id": "topic_1", "label": "Topic 1 label", "default": "Choosing a product" },
+    { "type": "text", "id": "topic_2", "label": "Topic 2 label", "default": "Returns and exchanges" },
+    { "type": "text", "id": "topic_3", "label": "Topic 3 label", "default": "Orders and shipping" },
+    { "type": "text", "id": "topic_4", "label": "Topic 4 label", "default": "Using the products" },
+    { "type": "text", "id": "topic_5", "label": "Topic 5 label", "default": "Account and rewards" },
     { "type": "checkbox", "id": "demo", "label": "Show demo photos", "default": false, "info": "Theme demo only. Leave off on a real store: empty photo slots use your products or a placeholder." },
     {
       "type": "color_scheme",
@@ -158,7 +166,7 @@
           "label": "Topic",
           "default": "Shade",
           "options": [
-            { "value": "Shade", "label": "Finding your shade" },
+            { "value": "Shade", "label": "Topic 1" },
             { "value": "Swap", "label": "Returns and exchanges" },
             { "value": "Shipping", "label": "Orders and shipping" },
             { "value": "Prep", "label": "Using the products" },

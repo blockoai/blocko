@@ -38,7 +38,7 @@
           {% endif %}
           {% render 'blko-vm-product-card', product: set_product, id: card_id, demo: section.settings.demo %}
           {% if section.settings.finder_url %}
-            <a class="blko-vm-link" href="{{ section.settings.finder_url }}">Find a shade for your gift</a>
+            <a class="blko-vm-link" href="{{ section.settings.finder_url }}">{{ section.settings.finder_label | default: 'Find the right one' | escape }}</a>
           {% endif %}
         </div>
       </div>
@@ -52,7 +52,8 @@
     {"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"porcelain"},
     {"type":"product","id":"set_product","label":"Featured set"},
     {"type":"link_list","id":"set_types","label":"Set types menu"},
-    {"type":"text","id":"heading","label":"Builder heading","default":"Build your prep and tint"},
+    {"type":"text","id":"heading","label":"Builder heading","default":"Build your set"},
+    {"type":"text","id":"finder_label","label":"Finder link label","default":"Find the right one"},
     {"type":"richtext","id":"contents","label":"What is included"},
     {"type":"image_picker","id":"image","label":"Set lifestyle image"},
     {"type":"url","id":"finder_url","label":"Shade finder"},

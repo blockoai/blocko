@@ -113,10 +113,11 @@ label.blko-vm-product-option, .blko-vm-product-option--plan > label { display:gr
 .blko-vm-product-terms { margin-top:12px; font-size:14px; }
 .blko-vm-product-terms:not(:has(shopify-payment-terms)) { display:none; }
 .blko-vm-product-trust { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:10px; font-size:14px; }
-.blko-vm-product-trust li { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.blko-vm-product-trust li { display:flex; align-items:flex-start; gap:10px; line-height:1.45; }
+.blko-vm-product-trust li > :not(.blko-vm-icon):not(.blko-vm-product-dot) { min-width:0; }
 .blko-vm-product-trust a { color:inherit; text-decoration:none; text-underline-offset:4px; }
-.blko-vm-product-trust .blko-vm-icon { width:18px; height:18px; color:var(--color-text-muted); }
-.blko-vm-product-dot { width:8px; height:8px; margin-inline:5px; border-radius:50%; background:var(--color-success); }
+.blko-vm-product-trust .blko-vm-icon { flex:none; width:18px; height:18px; margin-top:1px; color:var(--color-text-muted); }
+.blko-vm-product-dot { flex:none; width:8px; height:8px; margin:6px 5px 0; border-radius:50%; background:var(--color-success); }
 .blko-vm-product-dot[data-available="false"] { background:var(--color-error); }
 .blko-vm-product-dispatch { color:var(--color-text-muted); }
 

@@ -3,7 +3,7 @@
 <script type="module" src="{{ "blko-vm-mega-menu.js" | asset_url }}"></script>
 
 {% liquid
-  assign handles = 'all,bestsellers,new,complexion,cheek-and-lip,brow,skin-prep,sets' | split: ','
+  assign handles = 'all,bestsellers,new,sets' | split: ','
   assign extra = '' | split: ','
   if linklists['main-menu'].links.size > 0
     assign extra = extra | concat: linklists['main-menu'].links
@@ -32,7 +32,7 @@
   assign picks = picks | concat: own_list | uniq
   assign all_list = 'all' | split: ','
   assign picks = picks | concat: all_list
-  assign finder = section.settings.tile_url | default: pages['shade-finder'].url
+  assign finder = section.settings.tile_url
 %}
 <blko-vm-mega class="blko-vm-mega blko-vm-scheme-{{ section.settings.color_scheme.id | default: 'porcelain' }}">
   {% for handle in handles %}
@@ -93,7 +93,7 @@
                   <li><a href="{{ collections[pick].url }}">{{ collections[pick].title | escape }}</a></li>
                 {% endif %}
               {% endfor %}
-              {% if finder != blank %}<li><a href="{{ finder }}">{{ section.settings.tile_title | default: 'Find your shade' | escape }}</a></li>{% endif %}
+              {% if finder != blank and section.settings.tile_title != blank %}<li><a href="{{ finder }}">{{ section.settings.tile_title | escape }}</a></li>{% endif %}
             {% endfor %}
           </ul>
         </nav>
@@ -152,13 +152,13 @@
     {
       "type": "text",
       "id": "tile_title",
-      "label": "Shade finder link label",
-      "default": "Find your shade"
+      "label": "Extra link label"
     },
     {
       "type": "url",
       "id": "tile_url",
-      "label": "Shade finder link"
+      "label": "Extra link",
+      "info": "Optional. Shown under the collections only when a label is set."
     }
   ],
   "presets": [

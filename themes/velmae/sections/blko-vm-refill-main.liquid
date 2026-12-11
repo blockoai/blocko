@@ -10,9 +10,9 @@
   <div class="blko-vm-container">
     <header class="blko-vm-care-refill-hero{% if section.settings.hero_image != blank or section.settings.demo_imagery %} blko-vm-care-split{% endif %}">
       <div>
-      <h1 class="blko-vm-h1" data-vm-reveal="lines">Restock your skin prep</h1>
-      <p>Replace the serum or moisturiser you reach for before tint.</p>
-      {% if products_count > 0 %}<a class="blko-vm-button blko-vm-button--outline" href="#vm-refill-products-{{ section.id }}">Browse skin prep</a>{% endif %}
+      <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | escape }}</h1>
+      {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
+      {% if products_count > 0 %}<a class="blko-vm-button blko-vm-button--outline" href="#vm-refill-products-{{ section.id }}">{{ section.settings.button_label | escape }}</a>{% endif %}
       </div>
       {% if section.settings.hero_image != blank or section.settings.demo_imagery %}
         <figure class="blko-vm-care-photo blko-vm-care-refill-photo" data-vm-reveal="image">
@@ -79,6 +79,9 @@
   "name": "Refill guide",
   "settings": [
     {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Restock your favourites"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Replace the products you use every day."},
+    {"type": "text", "id": "button_label", "label": "Button label", "default": "Browse products"},
     {"type": "image_picker", "id": "hero_image", "label": "Hero image"},
     {"type": "checkbox", "id": "demo_imagery", "label": "Use demo imagery", "default": false}
   ],

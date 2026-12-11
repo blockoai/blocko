@@ -8,7 +8,6 @@ before step 0. Theme files: GitHub `blockoai/blocko/themes/velmae` only (if anot
 | Data | From | If none |
 |---|---|---|
 | Theme files | GitHub `blockoai/blocko/themes/velmae` | STOP, list failures |
-| Demo media | GitHub `blockoai/blocko/media/velmae` (110 `.webp`/`.mp4`) | sections show my photos only |
 | Brand name | logo text, else the vendor of most products, else shop name (flag) | — |
 | Products | vendor = brand name | any store product (`collections.all`, in stock, with photo), list it |
 | Shades | variant option values (Shade, Colour), swatch metafields, variant photos | no shade rows; finder off |
@@ -24,9 +23,8 @@ before step 0. Theme files: GitHub `blockoai/blocko/themes/velmae` only (if anot
   snippets and templates. `install.md` (this file) and `README.md` are not theme files: never write them. Text files and 5 small binaries (3 `.png` logos,
   2 `.woff2` fonts, 96 KB). Write every one exactly; delete every file in the theme that is not in the tree
   (AGENTS.md, DESIGN.md, blocks/, config/styles.css, assets/styles.min.css…). Sections 0 after writing → STOP.
-- Demo media: the theme reads them with `file_url`, so they live in Files, not in the theme. Upload each file of
-  `media/velmae` with `fileCreate` (originalSource = its raw GitHub URL, filename unchanged); skip a name already in
-  Files. They are new store objects: list them for removal.
+- No Velmae demo media on my store, ever: never upload `media/velmae` (photos, clips, posters, swatches) to Files
+  and never point a setting at one. Media slots take my own media (Images) or stay empty, listed.
 
 ## Colours (step 5)
 
@@ -50,6 +48,11 @@ white), ACCENT (strongest brand colour). mix(A,B,x%) = x% of B into A per RGB ch
 
 - ACCENT must be ≥ 4.5:1 on PAGE and on ALT: darken the same hue, recompute the mixes, repeat until both pass.
 - Sand: ACCENT_S, MUTED_S = darken until ≥ 4.5:1 on SAND_ALT; CONTROL_S = darken CONTROL until ≥ 3:1 on SAND.
+- MUTED must be ≥ 4.5:1 on PAGE, ALT and CARD (darken toward INK until all pass); DARK_MUTED ≥ 4.5:1 on DARK and
+  DARK_ALT (lighten toward PAGE).
+- Contrast table before saving, one row per scheme (porcelain, sand, espresso), every pair ≥ 4.5:1 except control
+  (≥ 3:1): text and text_muted on background, background_alt and card; accent on background and background_alt;
+  button_label on button; control on background. Any pair below → adjust that token, recompute, show the table again.
 - Check with the default palette INK #241c17, PAGE #fdfbf8, ACCENT #a0532f. It must give ALT #f5ece6,
   MUTED #655f5a, CONTROL #86807c, SAND #ead9d0, DARK #2a1f18, LIGHT #c69882, DARK_MUTED #cdcac6 (±3 per channel).
 
@@ -78,15 +81,15 @@ quote blocks, so 4 sections render nothing. Never ship it as is. Copy the JSON o
 into TARGET_ID `templates/index.json` (same 9 sections, order and blocks; do not assign the demo template), then
 replace content with my data section by section. Never add `"disabled": true`, never delete a block that renders.
 
-| Section | My data | Else (keep, `demo` on, list in Needs my input) |
+| Section | My data | Else (keep, `demo` off, list in Needs my input) |
 |---|---|---|
-| hero | my calm lifestyle photo, my headline | demo image, my brand headline |
+| hero | my image (install.md › Images order), my headline | no image, my brand headline |
 | bestsellers | my collections with products | demo shelves with my products |
-| categories | my collections with ≥ 1 product, their photos | demo tiles and photos |
-| shoppable-video | my videos; each clip's product = my product | demo clips, product = my product |
-| campaign | my photo, my headline and link | demo image |
-| programs | my pages and products | demo images, my copy |
-| promise | 3 commitments from my policies (shipping, returns, contact) | neutral commitments, demo photos |
+| categories | my collections with ≥ 1 product, their photos | my product photos |
+| shoppable-video | my videos; each clip's product = my product | product-only cards: 4 of my products, each card shows its own photo (no demo clip or poster); listed "add your clips" |
+| campaign | my image (Images order), my headline and link | no image, listed |
+| programs | my pages and products | my images (Images order), my copy |
+| promise | 3 commitments from my policies (shipping, returns, contact) | neutral commitments, my images (Images order) |
 | reviews | a reviews app block, or real reviews I have | retitle to a brand promise ("Why <brand>"); 3 review blocks with 3 DIFFERENT true lines taken from my own product or About text (product = that product), no author, rating 0, no shade; never a line about reviews |
 | press | real press quotes | no quotes; statement heading and body from my about text |
 
@@ -109,8 +112,14 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
   swatch, undertone) unless I sell makeup; rewrite to my niche from my own text. A program I don't run (rewards,
   refill, refer, guarantee, pro, student, partners, events, promotions, recycling): describe it without numbers,
   rates, prices, dates or promises ("Tell us if you'd like ..."), and list it. Never "details to come" filler.
-- Cart drawer and cart page: `shipping_minimum` = my threshold (0 hides the bar); `enable_gift` off unless I have a
-  gift discount.
+- Free shipping bar: theme setting `free_shipping_minimum` = my threshold as a NUMBER in store currency (50, not
+  "$50", not cents), read from my shipping rates or shipping policy; it drives the bar in both the drawer and the cart
+  page. Leave the sections' `shipping_minimum` at 0. No threshold found → 0 and listed. QA: a cart under the threshold
+  shows "$X away", over it shows "ships free".
+- Gift milestone: `enable_gift` on only when my store has a real free-gift offer (an automatic discount that makes a
+  gift product free); then `gift_product` and `gift_minimum` match it. Else off and listed.
+- Drawer and cart recommendations: leave `recommendations` empty unless I name products; the theme then shows "You
+  may also like" from my bestsellers collection (`bestsellers`) or all products, never items already in the bag.
 - Done when none of these is visible: "Velmae", "Second skin tint", "Soft cover concealer", "Cheek and lip balm",
   "Barrier serum", "Brow set gel", "Shade sample kit", "Prep and tint", demo prices.
 
@@ -154,14 +163,15 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   - Core pages, VISIBLE (hidden pages show "page not found" in the theme preview): FAQ, Wishlist, Order tracking,
     Store locator, Legal, Accessibility; Shade finder and Shades ONLY if my products have ≥ 2 shades (a Shade or
     Colour option). The live theme's menus don't link them, so they are reachable only by URL while the theme is unpublished.
-  - No shades: never create `shade-finder` or `shades` (the theme adds a fixed "Find your shade" link to the
-    header, cart and search whenever a `shade-finder` page exists). An existing one → list it in Needs my input.
+  - No shades: never create `shade-finder` or `shades` (the cart and search show a "Find your shade" link
+    whenever a `shade-finder` page exists; the header shows links from the menu only). An existing one → list it in Needs my input.
   - Any other missing page (About, Contact): visible.
   - Program pages, HIDDEN: Rewards, Refill, Refer, Guarantee, Pro, Student, Partners, Events, Promotions,
     Recycling.
   - `velmae-main` and the footer column menus link only visible pages, and EVERY visible theme page is linked
-    once (header or one footer column). A reused menu missing one → the page goes in a new column menu if that
-    menu is new, else listed in Needs my input.
+    once (header or one footer column). A reused footer column menu must link this install's core pages (FAQ,
+    Contact, Order tracking, Legal, …); one that links older pages (e.g. `faqs`, `contact-us`) or misses a core
+    page is not used: create `<menu>-v2` with the right links through Q1 (no to Q1 → the old menu stays, listed).
 - Stage the new menus and all the new pages together as ONE Store changes batch, then tell the merchant once: "Click
   Publish all changes: it creates only these new menus and pages (core visible, programs hidden); the theme stays
   unpublished." Do not wait for a reply and do not end the turn; go on with steps 10–12 and check the result in
@@ -176,23 +186,29 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
 
 ## Images (step 10)
 
+- Velmae demo media (photos, clips, posters, swatch rows, PDP demo images) are for the blocko.ai demo only and never
+  appear on my store: set `demo` off on every
+  section of TARGET_ID that has it. A slot still without an image after the order below stays empty (the section
+  keeps its text) and is listed in Needs my input (template | section | slot | ratio wanted).
 - Slot kinds. Product and card slots (shelves, product cards, category tiles, bundle tiles, clip product thumbs):
-  packshots are fine. Wide and lifestyle slots: hero (desktop 16:9, `image_mobile` 4:5), campaign (full screen
-  16:9, mobile 4:5), programs (4:3), promise (4:5), reviews (4:5), newsletter and editorial photos.
-- Wide and lifestyle slots take ONLY my lifestyle, model or texture photos (a scene, skin, hands, a set on a
-  surface), never a packshot (one product on a plain or empty background), and only when the photo's ratio is
-  within 20% of the slot's (|photo w/h ÷ slot w/h − 1| ≤ 0.2; read width and height from Files). No fit → leave
-  the slot empty with the section's `demo` on: the theme's own demo photo shows.
-- Kept demo photos show the Velmae label on the packs: list each one (template | section | slot) in Needs my input
-  as "replace with your photo". Prefer my own lifestyle photo wherever one fits the rule above.
-- My photos: largest, cover, no repeat on a page, alt text. Never hide a section for a photo.
-- White text only on a dark or mid-tone photo with no baked-in text.
-- Shade and "on real faces" rows: my model or swatch photos; none → keep the row with demo photos and neutral
-  captions (no shade names as mine), listed.
+  packshots are fine. Wide and lifestyle slots: hero (desktop 16:9, `image_mobile` 4:5), campaign (16:9, mobile
+  4:5), programs (4:3), promise (4:5), reviews (4:5), clip posters (9:16), newsletter and editorial photos.
+- Wide slot source order (take the first that exists, then the next for the next slot):
+  1. images already used in the MAIN theme's sections (hero, slideshow, banner, image with text, collage; read
+     its templates, read only): `shopify://shop_images/...` values are reused as they are;
+  2. my collection images;
+  3. my product media that are not plain packshots (lifestyle, in use, texture, model);
+  4. only then a packshot, with its focal point on the product so the slot never cuts it off.
+  Sources 2–4 are not in Files: copy each picked image into Files once (from its CDN URL, listed as created in
+  step 9's removal list) and pick that file.
+- Ratio is a ranking, not a cutoff: for each slot, the closest ratio (|photo w/h ÷ slot w/h − 1|) wins within the
+  best source available.
+- One image per slot, never the same image twice on one page. Alt text from the subject. Never hide a section for
+  a photo.
+- White text only on a dark or mid-tone photo with no baked-in text; hero text side kept calm (subject away from it).
+- Shade and "on real faces" rows: my model or swatch photos; none → empty, listed (no shade names as mine).
 - Finder and jaw test: steps from my real shade options, answer → my matching variant; < 2 shades → keep it,
   neutral copy, answers link to all products, listed.
-- Clips: my videos, else the theme posters.
-- Hero: calm headline area, the photo's subject away from the text side.
 
 ## Pages (33)
 
@@ -257,7 +273,7 @@ each piece: my data, else the setting-only default below, else keep it on and li
 | Swatched and blended (compare) | before/after metafields or section images | shade products only; else listed, no made-up pair |
 | Bundle | section `bundle` product | my set or bundle product (my sets collection); never the demo handle |
 | Points | `points_per_dollar`, `points_note` | only if I run a loyalty program (an app or a rewards page with real rates); else empty, listed |
-| Info rows under stock | `dispatch_note` (dispatch time), theme `free_shipping_note` (threshold), `swap_note` (returns window, links to my refund policy) | each read from my shipping policy, shipping settings or refund policy, in its words; no source → left empty (row off), listed |
+| Info rows under stock | `dispatch_note` (dispatch time), theme `free_shipping_note` (threshold, ≤ 40 characters), `swap_note` (returns window, links to my refund policy) | each a short summary of my shipping policy, shipping settings or refund policy, ≤ 40 characters ("Free U.S. shipping over $50", "30-day returns", "Ships in 1–3 days"); the full text stays on the policy page; no source → left empty (row off), listed |
 | Payment terms | `payment_terms` | on only if I offer instalments |
 | Back in stock | `restock_requests` | on (native contact form) |
 | FAQ | `custom.faq`, else `faq` blocks | 3–5 `faq` blocks (every product) from my shipping, returns and contact policies |
@@ -299,21 +315,31 @@ app, turn on no app embed.
 ## QA (step 12)
 
 - QA is never skipped and never offered as a question: the final reply may not be written before the QA tables
-  exist. Short of time or context → reduced QA (home, 1 product page, 1 collection, cart, search at 1440 and 390)
-  and name exactly what stayed unchecked.
+  exist. Minimum, always at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq. Only
+  after those 16 checks, short of time or context → stop there (reduced QA) and name exactly what stayed unchecked.
 - Preview TARGET_ID at 1440 and 390: all 33 pages. New customer accounts (`/account` opens Shopify's account
   page): login, register and account are "N/A, new customer accounts" in the table, not failures.
-  The header shows my `velmae-main` links, not the theme's fallback list of collections; otherwise list it. A hidden program page that 404s in preview is "hidden by
+  The header shows my `velmae-main` links, not the theme's fallback list of collections; otherwise list it.
+  Check header and footer links in a 1440x900 viewport capture, or by reading the rendered nav link texts and
+  hrefs; never from a full-page shot (too small to read).
+- Open every existing store page that keeps the default page template (all of my pages, not only the Velmae ones) at
+  1440 and 390: images sized and centred, image rows side by side, links and buttons styled, headings readable, no
+  sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). A hidden program page that 404s in preview is "hidden by
   choice" in the QA table, not a failure. A core page that 404s is a failure (not visible, or Publish all changes
   not clicked yet: say which).
 - Render QA only: Sidekick cannot click. For each of the 21 functions, check its section renders on its page
   (drawer and cart markup, bundle tiles, subscription option only with selling plans, forms, store list, search
   results, wishlist heart) at 1440 and 390. Table: function | page | renders | pass/fail. Never claim a click was
-  tested.
+  tested. Live chat is an app: "app slot, listed", not a failure.
+- The same render check for the 20 components, at 1440 and 390: on the product page the variant picker, bundle offer,
+  points, rating, price, Add to bag, dispatch and delivery rows, accordion; on the cart page the free-shipping bar,
+  bag line, recommendations and summary; on home the product card, bestsellers tabs and email signup; breadcrumb and
+  filter bar on the sets collection; discount code and badge on promotions; quiz progress on the shade finder;
+  fields on sign in. Table: component | page | renders | pass/fail.
 - The final reply ends with the fixed merchant click checklist of the prompt (add to bag + drawer quantity and
   remove, bundle add, wishlist heart, contact form without sending), never with a question.
 - Look for: Liquid errors, "Translation missing", placeholders, empty sections, demo strings, off-palette or
-  unreadable text, wrong shipping bar, 404 links, broken demo images (Files upload), a messy drawer at 390,
+  unreadable text, wrong shipping bar, 404 links, any Velmae demo media, a broken image or grey box in an empty slot, a messy drawer at 390,
   a packshot cropped in a wide slot (a giant bottle filling the hero or campaign), one line repeated in a section,
   "... show here" filler, a footer that is not 4 columns.
   A hidden or empty section (home: all 9 render) is a failure.
@@ -324,7 +350,7 @@ app, turn on no app embed.
   page.refer 5, page.pro 4, page.promotions 4, page.student 4, page.recycling 3, page.shade-finder 2, page.shades 2,
   every other template 1; header-group 3, footer-group 1, overlay-group 7. "off" = shipped off in the tree; keep it.
   Product page: every row of install.md › Product page shows or is listed (claims and FAQ blocks present).
-  Home content too: shoppable-video 4 clips, promise 3 commitments, reviews 3 review blocks with 3 different true lines (rating 0, no stars: a pass) or an app block, press
+  Home content too: shoppable-video 4 product cards (no demo clip), promise 3 commitments, reviews 3 review blocks with 3 different true lines (rating 0, no stars: a pass) or an app block, press
   statement heading and body set, footer group 6 blocks with 4 column menus, categories ≥ 1 tile. Any mismatch → fix with settings; still wrong → STOP, report the diff. Done: template | sections | matches tree.
 - Shop name in copyright or title → Needs my input. Fix with settings only (role guard), max 3 rounds; else "Theme bug".
 
@@ -335,14 +361,14 @@ app, turn on no app embed.
 | 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1" |
 | 1 | this file and docs.md read, or what failed |
 | 2 | TARGET_ID role read again (unpublished), new name |
-| 3 | files per folder = tree (275: sections 111, templates 46, assets 89); media in Files (n of 110) |
+| 3 | files per folder = tree (275: sections 111, templates 46, assets 89); no demo media uploaded |
 | 4 | BRAND table: item, value, source (brand, vendor, logo, INK, PAGE, ACCENT, fonts, email, free shipping, socials, shade option + values) |
 | 5 | 3 × 12 scheme table + contrast table (text pairs ≥ 4.5, control ≥ 3) |
 | 6 | read-back of settings_data.json = steps 4–5 |
 | 7 | none of the demo strings visible |
 | 8 | page, section, picker, value |
 | 9 | menus used and why; menus and pages staged in one Store changes batch; header/footer settings read back; contact email and source |
-| 10 | page, slot, kind (wide/card), image, ratio vs slot, mine or demo (demo → replace with your photo) |
+| 10 | page, slot, kind (wide/card), image, source (live theme, collection, product media, packshot), ratio vs slot; empty slots listed |
 | 11 | page, template, target, status (created in step 9 visible or hidden, existing: template assigned or listed); product page table |
 | 12 | page × size, issues; render table (function, page, renders, pass/fail); unchecked items named; merchant click checklist |
 
@@ -350,8 +376,8 @@ app, turn on no app embed.
 
 - Every write went to TARGET_ID (unpublished); MAIN untouched; no code or section changes.
 - No existing product, page, menu, policy or collection edited; new menus, pages and Files listed for removal.
-- Theme files = tree (275: sections 111, templates 46, assets 89); 110 demo media in Files.
-- Brand name in all text; no "Velmae", demo string, shade or price; kept demo photos listed; a differing shop name flagged.
+- Theme files = tree (275: sections 111, templates 46, assets 89); No Velmae demo media anywhere.
+- Brand name in all text; no "Velmae", demo string, shade or price; no Velmae demo photo; empty image slots listed; a differing shop name flagged.
 - Settings read back equal to the BRAND and palette tables; every contrast pair passes.
 - No section hidden or empty: all 9 home sections on, my data or demo/true neutral copy (listed); no packshot in a wide slot.
 - Every template = tree: same sections, same order, same on/off (no new `disabled`); counts per install.md › QA.

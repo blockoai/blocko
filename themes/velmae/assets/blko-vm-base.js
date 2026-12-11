@@ -51,7 +51,7 @@ define('blko-vm-store', class extends HTMLElement {
       if (node.hasAttribute('data-hide-empty')) node.hidden = count === 0;
     });
     this.querySelectorAll('[data-cart-count-label]').forEach(node => {
-      node.setAttribute('aria-label', node.dataset.cartCountLabel.replace('#', count));
+      node.setAttribute('aria-label', node.dataset.cartCountLabel.replace('#', count).replace(count === 1 ? ' items' : '\u0000', ' item'));
     });
   }
 
@@ -386,7 +386,7 @@ function paintWishCount() {
     badge.hidden = count === 0;
     const link = badge.closest('a');
     const label = link?.dataset.wishCountLabel;
-    if (label) link.setAttribute('aria-label', count ? label.replace('#', count) : label.replace(/,.*$/, ''));
+    if (label) link.setAttribute('aria-label', count ? label.replace('#', count).replace(count === 1 ? ' items' : '\u0000', ' item') : label.replace(/,.*$/, ''));
   }
 }
 document.addEventListener('blko:wishlist', paintWishCount);

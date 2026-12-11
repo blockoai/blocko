@@ -47,7 +47,7 @@
               </div>
             {% else %}
               {% if form.errors %}<div class="blko-vm-status" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
-              <input type="hidden" name="contact[Request]" value="Shade swap">
+              <input type="hidden" name="contact[Request]" value="{{ section.settings.request_type | escape }}">
               <div class="blko-vm-pp-form__field">
                 <label class="blko-vm-label" for="{{ form_id }}-email">Email used for the order</label>
                 <input class="blko-vm-input" id="{{ form_id }}-email" type="email" name="contact[email]" autocomplete="email" spellcheck="false" required{% if customer %} value="{{ customer.email | escape }}"{% endif %}>
@@ -91,8 +91,8 @@
                 </div>
               {% else %}
                 <div class="blko-vm-pp-form__field blko-vm-pp-form__field--wide">
-                  <label class="blko-vm-label" for="{{ form_id }}-item">Product and shade you have</label>
-                  <input class="blko-vm-input" id="{{ form_id }}-item" type="text" name="contact[Product and shade]" required>
+                  <label class="blko-vm-label" for="{{ form_id }}-item">{{ section.settings.item_label | escape }}</label>
+                  <input class="blko-vm-input" id="{{ form_id }}-item" type="text" name="contact[{{ section.settings.item_label | escape }}]" required>
                 </div>
               {% endif %}
               <fieldset class="blko-vm-pp-form__field blko-vm-pp-form__field--wide blko-vm-guarantee-request__reasons">
@@ -125,6 +125,8 @@
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
     { "type": "paragraph", "content": "Add your returns app block to handle requests there. Without one, requests arrive as contact form emails." },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Start a request" },
+    { "type": "text", "id": "item_label", "label": "Product field label", "default": "Product you have" },
+    { "type": "text", "id": "request_type", "label": "Request type (sent with the email)", "default": "Swap" },
     { "type": "textarea", "id": "text", "label": "Text" },
     { "type": "collection", "id": "collection", "label": "Products with shades", "info": "Empty uses all products whose first option is Shade" },
     { "type": "text", "id": "reasons", "label": "Look options", "info": "Comma separated", "default": "Too light, Too dark, Too pink, Too yellow, Too grey, Something else" },

@@ -4,7 +4,24 @@
 {% liquid
   assign gift_product = section.settings.gift_product
   assign gift_goal = section.settings.gift_minimum | times: 100
-  assign shipping_goal = section.settings.shipping_minimum | times: 100
+  assign shipping_min = section.settings.shipping_minimum | default: 0
+  if shipping_min == 0
+    assign shipping_min = settings.free_shipping_minimum | default: 0
+  endif
+  assign shipping_goal = shipping_min | times: 100
+  assign in_cart = ''
+  for item in cart.items
+    assign in_cart = in_cart | append: ',' | append: item.product_id | append: ','
+  endfor
+  assign recs = section.settings.recommendations
+  assign recs_auto = false
+  if recs == blank
+    assign recs = section.settings.bestsellers.products
+    if recs == blank or recs.size == 0
+      assign recs = collections.all.products
+    endif
+    assign recs_auto = true
+  endif
   assign eligible_total = cart.items_subtotal_price
   assign gift_line = nil
   for item in cart.items
@@ -198,11 +215,18 @@
               </div>
             </aside>
           {% endif %}
-          {% if section.settings.recommendations != blank %}
+          {% if recs != blank and recs.size > 0 %}
             <section class="blko-vm-bag-recommendations" aria-labelledby="BagPairs-{{ section.id }}">
-              <h3 id="BagPairs-{{ section.id }}">Pairs with</h3>
+              <h3 id="BagPairs-{{ section.id }}">{% if recs_auto %}You may also like{% else %}Pairs with{% endif %}</h3>
               <ul>
-                {% for product in section.settings.recommendations limit: 3 %}
+                {% assign rec_n = 0 %}{% for product in recs %}
+                  {%- liquid
+                    assign pid = ',' | append: product.id | append: ','
+                    if in_cart contains pid or product.available == false or rec_n >= 2
+                      continue
+                    endif
+                    assign rec_n = rec_n | plus: 1
+                  -%}
                   <li>
                     <a href="{{ product.url }}">
                       {% if product.featured_image %}{{ product.featured_image | image_url: width: 280 | image_tag: widths: '120,180,280', sizes: '140px', loading: 'lazy', alt: '' }}{% endif %}
@@ -289,7 +313,7 @@
       "id": "shipping_minimum",
       "label": "Free shipping minimum",
       "default": 0,
-      "info": "Amount in the active storefront currency. Use 0 to hide. Match your shipping rules."
+      "info": "Store currency (50 = $50). 0 uses Theme settings > Free shipping minimum."
     },
     {
       "type": "product",

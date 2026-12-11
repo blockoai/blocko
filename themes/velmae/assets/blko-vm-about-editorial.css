@@ -53,6 +53,35 @@
 .blko-vm-content__prose :where(th, td) { padding: 10px 14px 10px 0; border-block-end: 1px solid var(--color-border); text-align: start; vertical-align: top; }
 .blko-vm-content__prose blockquote { margin: 1.6em 0; padding: 4px 0 4px 20px; border-inline-start: 2px solid var(--color-accent); font-size: 1.1em; }
 .blko-vm-content__prose hr { border: 0; border-block-start: 1px solid var(--color-border); margin-block: 2em; }
+/* Merchant page HTML written for another theme (old grids, rows of images, button links): keep it readable. */
+.blko-vm-content__prose :where(h1) { margin-block: 1.6em .6em; font-size: calc(30px * var(--blko-vm-type-scale, 1)); line-height: 1.2; font-weight: 500; }
+.blko-vm-content__prose :where(h4, h5, h6) { margin-block: 1.4em .4em; font-size: calc(17px * var(--blko-vm-type-scale, 1)); font-weight: 600; text-transform: none; letter-spacing: normal; }
+.blko-vm-content__prose :where(img) { display: block; width: auto; max-width: min(100%, 560px); margin-inline: auto; }
+.blko-vm-content__prose :where([style*="width"], [width]) { max-width: 100% !important; }
+.blko-vm-content__prose :where(iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
+.blko-vm-content__prose :where(p, div, figure, span):has(> img ~ img, > a ~ a > img, > a > img ~ img, > figure ~ figure) {
+  display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: flex-start; margin-block: 1.4em;
+}
+.blko-vm-content__prose :where(p, div, figure, span):has(> img ~ img, > a ~ a > img, > a > img ~ img, > figure ~ figure) > * { flex: 1 1 200px; max-width: 320px; margin: 0; }
+.blko-vm-content__prose :where(p, div, figure, span):has(> img ~ img, > a ~ a > img, > a > img ~ img, > figure ~ figure) img { width: 100% !important; max-width: 100%; }
+.blko-vm-content__prose :where([class*="grid"], [class*="row-"], [class~="row"], [class*="columns"], [class*="flex"], [style*="display: flex"], [style*="display:flex"], [style*="display: grid"], [style*="display:grid"]) {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 20px; width: auto !important; margin-block: 1.4em;
+}
+.blko-vm-content__prose :where([class*="grid"], [class*="row-"], [class~="row"], [class*="columns"], [class*="flex"], [style*="display: flex"], [style*="display:flex"], [style*="display: grid"], [style*="display:grid"]) > * { width: auto !important; max-width: none !important; margin: 0 !important; float: none !important; }
+.blko-vm-content__prose :where([class*="grid"], [class*="row-"], [class~="row"], [class*="columns"], [style*="display: flex"], [style*="display:flex"]) img { width: 100% !important; max-width: 100%; }
+.blko-vm-content__prose table:has(img) { display: block; overflow: visible; border: 0; }
+.blko-vm-content__prose table:has(img) :where(tbody, thead) { display: block; }
+.blko-vm-content__prose table:has(img) tr { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.blko-vm-content__prose table:has(img) :where(td, th) { flex: 1 1 200px; max-width: 320px; padding: 0; border: 0; text-align: center; }
+.blko-vm-content__prose table:has(img) img { width: 100% !important; max-width: 100%; }
+.blko-vm-content__prose :where(td, th) img { margin-inline: auto; }
+.blko-vm-content__prose :where(a.button, a.btn, a[class*="button"], a[class*="btn"], button) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; border: 1px solid currentColor;
+  border-radius: var(--vm-c-button-radius, 999px); color: var(--color-text); background: transparent; font: inherit; font-size: 15px;
+  text-transform: none; letter-spacing: normal; text-decoration: none;
+}
+.blko-vm-content__prose :where(a.button, a.btn, a[class*="button"], a[class*="btn"]):is(:hover, :focus-visible) { background: var(--color-text); color: var(--color-background); }
+.blko-vm-content__prose :where(p, li, a, span, h2, h3, h4, h5, h6)[style*="uppercase"] { text-transform: none !important; }
 .blko-vm-content__updated { margin-block: 0 28px !important; font-size: 14px; color: var(--color-text-muted); }
 
 /* Cards: policy hub, related links, routes */

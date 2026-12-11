@@ -52,7 +52,7 @@
                 when 'online'
                   assign kind = 'Online'
                 else
-                  assign kind = 'Shade session'
+                  assign kind = section.settings.session_label
               endcase
               assign full = false
               if block.settings.status == 'full'
@@ -198,6 +198,7 @@
 {
   "name": "Events list",
   "settings": [
+    { "type": "text", "id": "session_label", "label": "Session type name", "default": "Session" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "porcelain" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Upcoming" },
     { "type": "text", "id": "book_label", "label": "Book button", "default": "Book a spot" },
@@ -226,7 +227,7 @@
         { "type": "text", "id": "date", "label": "Date", "info": "YYYY-MM-DD. Past dates move to Past events" },
         { "type": "text", "id": "time", "label": "Time" },
         { "type": "select", "id": "kind", "label": "Type", "default": "session", "options": [
-          { "value": "session", "label": "Shade session" },
+          { "value": "session", "label": "Session" },
           { "value": "class", "label": "Small class" },
           { "value": "popup", "label": "Pop-up counter" },
           { "value": "online", "label": "Online" }
