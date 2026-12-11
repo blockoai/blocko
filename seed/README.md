@@ -86,7 +86,7 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
 1. **Check.** Work out the state (table above) and stop unless it is B (full seed) or C (structure only) and the
    merchant said yes. Read `shop.name` and `shop.currencyCode`. List existing pages, menus, blogs and collections
    whose handles the file uses: those are skipped, and removal never deletes them.
-2. **Metafield definitions** (product, variant or article, as listed under `metafields`): create the missing ones with the
+2. **Metafield definitions** (product, variant, collection or article, as listed under `metafields`): create the missing ones with the
    listed type. `file_reference` ones hold an image; set their validation to images only. Skip any that exist.
 3. **Images.** When `images_ready` is `false`, the image files are not online yet: skip images and image metafields,
    create everything else, and say in the report that the sample images come later. Otherwise:
@@ -110,6 +110,9 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
    - Inventory: track quantity, 20 per variant; a sold-out variant gets 0 and "continue selling when out of stock"
      off.
    - Description: the listed text as a paragraph, then "How to use" with `custom.how_to_use` when listed.
+   - Ratings: `reviews.rating` and `reviews.rating_count` are sample ratings, written only on these sample products
+     (they go when the products are removed). Never add or change a rating on a merchant's own product: real
+     ratings come from their reviews app.
    - Status Active, published to the Online Store sales channel.
 5. **Swatches.** The Admin API has no field for a swatch colour: a swatch comes from linking the option to the
    standard colour metafield, one colour entry per value. So, for each option with colours (`hex` on a variant,
@@ -121,11 +124,15 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
      with that handle when it exists.
    - Create the option linked to that metafield (`productOptionsCreate` with `linkedMetafield`, each value with
      `linkedMetafieldValue` = the entry id), or link it on the existing option.
+   - Keep option name `Shade` and the shade names as listed: themes group the dots by the depth word in the name
+     (Fair, Light, Medium, Tan, Deep) for the tone filters.
    - Check: query `options { optionValues { name swatch { color } } }`; every value must have the listed colour.
      If not, write the hex to the variant metafield listed with "only if option swatches cannot be set" (when the
      file lists one) and say in the report which products show text instead of dots.
 6. **Collections.** Smart collections, rule "product tag is equal to" the listed tag, with the listed title and
-   handle; publish to the Online Store.
+   handle; collection image = the URL in `image` (a 16:9 banner); metafield `custom.mobile_image` = the 4:5 version
+   (an image metafield, as in step 3); publish to the Online Store. These banners are made for the theme's wide
+   slots (hero, campaign, collection header): the desktop one 16:9, the mobile one 4:5.
 7. **Pages** (`pages`): `pageCreate` with title, handle, body (as a paragraph), `templateSuffix` = `template`
    (only if the installed theme has `templates/page.<template>.json`, else leave it empty) and published.
 8. **Blog** (`blog`): `blogCreate` with title and handle, then `articleCreate` per article: title, handle, body

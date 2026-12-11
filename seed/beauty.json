@@ -161,43 +161,93 @@
    "owner": "product",
    "type": "file_reference",
    "note": "image"
+  },
+  {
+   "key": "custom.mobile_image",
+   "owner": "collection",
+   "type": "file_reference",
+   "note": "4:5 version of the collection image, for phone-size banners"
+  },
+  {
+   "key": "reviews.rating",
+   "owner": "product",
+   "type": "rating",
+   "validations": {
+    "scale_min": "1.0",
+    "scale_max": "5.0"
+   },
+   "note": "Sample rating on a sample product (removed with it). Never on a merchant's own product: real ratings come from their reviews app."
+  },
+  {
+   "key": "reviews.rating_count",
+   "owner": "product",
+   "type": "number_integer",
+   "note": "Sample rating on a sample product (removed with it). Never on a merchant's own product: real ratings come from their reviews app."
   }
  ],
  "collections": [
   {
    "title": "Complexion",
    "handle": "demo-complexion",
-   "tag": "complexion"
+   "tag": "complexion",
+   "image": "img:collection--demo-complexion",
+   "metafields": {
+    "custom.mobile_image": "img:collection--demo-complexion--mobile"
+   }
   },
   {
    "title": "Cheek and lip",
    "handle": "demo-cheek-and-lip",
-   "tag": "cheek-lip"
+   "tag": "cheek-lip",
+   "image": "img:collection--demo-cheek-and-lip",
+   "metafields": {
+    "custom.mobile_image": "img:collection--demo-cheek-and-lip--mobile"
+   }
   },
   {
    "title": "Brow",
    "handle": "demo-brow",
-   "tag": "brow"
+   "tag": "brow",
+   "image": "img:collection--demo-brow",
+   "metafields": {
+    "custom.mobile_image": "img:collection--demo-brow--mobile"
+   }
   },
   {
    "title": "Skin prep",
    "handle": "demo-skin-prep",
-   "tag": "prep"
+   "tag": "prep",
+   "image": "img:collection--demo-skin-prep",
+   "metafields": {
+    "custom.mobile_image": "img:collection--demo-skin-prep--mobile"
+   }
   },
   {
    "title": "Sets",
    "handle": "demo-sets",
-   "tag": "set"
+   "tag": "set",
+   "image": "img:collection--demo-sets",
+   "metafields": {
+    "custom.mobile_image": "img:collection--demo-sets--mobile"
+   }
   },
   {
    "title": "Best sellers",
    "handle": "bestsellers",
-   "tag": "bestseller"
+   "tag": "bestseller",
+   "image": "img:collection--bestsellers",
+   "metafields": {
+    "custom.mobile_image": "img:collection--bestsellers--mobile"
+   }
   },
   {
    "title": "New",
    "handle": "demo-new",
-   "tag": "new"
+   "tag": "new",
+   "image": "img:collection--demo-new",
+   "metafields": {
+    "custom.mobile_image": "img:collection--demo-new--mobile"
+   }
   }
  ],
  "products": [
@@ -261,7 +311,9 @@
      "Add a second layer where needed"
     ],
     "custom.before_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--before.webp",
-    "custom.after_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--after.webp"
+    "custom.after_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--after.webp",
+    "reviews.rating": 4.7,
+    "reviews.rating_count": 128
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/sheer-skin-tint--packshot.webp",
@@ -393,7 +445,9 @@
     "custom.undertone": "Each shade is balanced to neutral, so it works over warm or cool tint.",
     "custom.counter_tip": "Tap, do not rub: the warmth of a fingertip blends it best.",
     "custom.claims_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--claims.webp",
-    "custom.application_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--application.webp"
+    "custom.application_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--application.webp",
+    "reviews.rating": 4.5,
+    "reviews.rating_count": 64
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/creamy-concealer--packshot.webp",
@@ -499,7 +553,9 @@
      "Tap a little on cheeks",
      "Blend upwards with fingers",
      "Press the rest onto lips"
-    ]
+    ],
+    "reviews.rating": 4.8,
+    "reviews.rating_count": 41
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cheek-and-lip-tint--packshot.webp",
@@ -563,7 +619,9 @@
     "custom.browse_badge": "New",
     "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--clear--on-skin.webp",
     "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--arm-swatches.webp",
-    "custom.ingredient_jobs": "Plant oils soften lips.\nVitamin E keeps the formula fresh."
+    "custom.ingredient_jobs": "Plant oils soften lips.\nVitamin E keeps the formula fresh.",
+    "reviews.rating": 4.3,
+    "reviews.rating_count": 27
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/glossy-lip-oil--packshot.webp",
@@ -606,7 +664,9 @@
     "custom.how_to_use": "Brush upwards through brows from the inner end out. Use a second coat for more hold.",
     "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--texture.webp",
     "custom.on_skin": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--clear--on-skin.webp",
-    "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--arm-swatches.webp"
+    "custom.arm_swatches": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--arm-swatches.webp",
+    "reviews.rating": 4.6,
+    "reviews.rating_count": 53
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-gel--packshot.webp",
@@ -654,7 +714,9 @@
    "metafields": {
     "custom.tagline": "Fine strokes, soft finish",
     "custom.finish": "matte",
-    "custom.how_to_use": "Draw short upward strokes where brows are sparse, then brush through with the spoolie."
+    "custom.how_to_use": "Draw short upward strokes where brows are sparse, then brush through with the spoolie.",
+    "reviews.rating": 4.4,
+    "reviews.rating_count": 19
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/brow-pencil--packshot.webp"
@@ -718,7 +780,9 @@
       "question": "Morning or night?",
       "answer": "Both. In the morning it preps skin for base."
      }
-    ]
+    ],
+    "reviews.rating": 4.4,
+    "reviews.rating_count": 22
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/hydrating-serum--packshot.webp",
@@ -739,7 +803,9 @@
     "custom.volume": "50 ml",
     "custom.how_to_use": "Smooth a pea-sized amount over face and neck after serum.",
     "custom.texture": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/everyday-moisturiser--texture.webp",
-    "custom.short_description": "A light cream for every skin type. It sinks in quickly and sits well under base."
+    "custom.short_description": "A light cream for every skin type. It sinks in quickly and sits well under base.",
+    "reviews.rating": 4.2,
+    "reviews.rating_count": 9
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/everyday-moisturiser--packshot.webp",
@@ -766,7 +832,9 @@
      "Scoop a little with the spatula",
      "Massage over dry skin",
      "Add warm water and rinse"
-    ]
+    ],
+    "reviews.rating": 4.6,
+    "reviews.rating_count": 35
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/cleansing-balm--packshot.webp",
@@ -783,7 +851,9 @@
    "description": "A dense, soft brush for tint and concealer. Its flat top buffs product in quickly without streaks.",
    "metafields": {
     "custom.tagline": "Blends tint in seconds",
-    "custom.how_to_use": "Buff tint in small circles. Wash weekly with mild soap and dry flat."
+    "custom.how_to_use": "Buff tint in small circles. Wash weekly with mild soap and dry flat.",
+    "reviews.rating": 4.5,
+    "reviews.rating_count": 14
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/base-brush--packshot.webp",
@@ -802,7 +872,9 @@
    "metafields": {
     "custom.tagline": "Try three shades at home",
     "custom.how_to_use": "Apply a stripe of each sample along the jaw and check it in daylight. Choose the one that disappears.",
-    "custom.contents": "Ten tint samples, one of each shade\nA card that names each shade by depth and undertone"
+    "custom.contents": "Ten tint samples, one of each shade\nA card that names each shade by depth and undertone",
+    "reviews.rating": 5,
+    "reviews.rating_count": 1
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/shade-samples--packshot.webp"
@@ -822,7 +894,9 @@
     "custom.how_to_use": "Press in the serum first, wait a minute, then smooth on the tint.",
     "custom.merchandising_label": "Set",
     "custom.contents": "Hydrating serum, 30 ml\nSheer skin tint, 30 ml, in your shade",
-    "custom.short_description": "Serum and tint together for an easy two-step base. Add your tint shade in the order note."
+    "custom.short_description": "Serum and tint together for an easy two-step base. Add your tint shade in the order note.",
+    "reviews.rating": 4.7,
+    "reviews.rating_count": 12
    },
    "images": [
     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/beauty/serum-and-tint-set--packshot.webp",

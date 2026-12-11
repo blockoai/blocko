@@ -64,7 +64,7 @@ Sources (read them, do not copy their content into the chat):
      `linkedMetafield` and each value's `linkedMetafieldValue`. Then query
      `options { optionValues { name swatch { color } } }` and compare. If it fails, use the README fallback and list
      the products that show text instead of dots.
-   - Collections: `collectionCreate` with the listed title and handle, `ruleSet: { appliedDisjunctively: false, rules: [{ column: TAG, relation: EQUALS, condition: <tag> }] }`.
+   - Collections: `collectionCreate(collection: { title, handle, image: { src: <image URL>, altText: <title> }, metafields: [custom.mobile_image], sources: [{ source: { title, targetType: PRODUCTS, inclusion: { matchType: ALL, conditions: [{ productTag: { relation: TAGGED_WITH, values: [<tag>], matchType: ANY } }] } } }] })` (Admin API 2026-10; the old `input`/`ruleSet` form is deprecated). The mobile image is a file, as for other image metafields.
    - Publish every product and collection: `publishablePublish(id, input: [{ publicationId }])`.
    - Pages: `pageCreate(page: { title, handle, body, templateSuffix, isPublished: true })`; `templateSuffix` only if the
      theme has that page template (`theme.files(filenames: ["templates/page.<t>.json"])`). Skip a handle that exists.
