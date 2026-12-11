@@ -88,6 +88,8 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
    whose handles the file uses: those are skipped, and removal never deletes them.
 2. **Metafield definitions** (product, variant, collection or article, as listed under `metafields`): create the missing ones with the
    listed type. `file_reference` ones hold an image; set their validation to images only. Skip any that exist.
+   `reviews.rating` and `reviews.rating_count` are Shopify standard definitions: turn them on with
+   `standardMetafieldDefinitionEnable` (owner PRODUCT, namespace `reviews`), never `metafieldDefinitionCreate`.
 3. **Images.** When `images_ready` is `false`, the image files are not online yet: skip images and image metafields,
    create everything else, and say in the report that the sample images come later. Otherwise:
    - Product media: add each URL in `images` and each variant `image` once per product (`originalSource` = the
@@ -99,7 +101,8 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
 4. **Products.** Handle = the title in lower case with hyphens (`Sheer skin tint` → `sheer-skin-tint`); other entries
    name products by that handle. For each product: title, description, product type, vendor = the store's `shop.name`, tags
    (`blocko-demo` plus the listed tags), options and variants, converted price and compare-at price per variant,
-   product and variant metafields.
+   product and variant metafields, and `category` when listed (`gid://shopify/TaxonomyCategory/<category>`: colour
+   swatches only work on a category that has a Color attribute).
    - Variants come in one of two shapes:
      - `option` + `variants`: one option; each entry is one variant with its option value, and its own `price`,
        `image`, `hex`, `metafields` or `sold_out` when listed.
@@ -109,8 +112,12 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
      - Neither: one default variant.
    - Inventory: track quantity, 20 per variant; a sold-out variant gets 0 and "continue selling when out of stock"
      off.
-   - Description: the listed text as a paragraph, then "How to use" with `custom.how_to_use` when listed.
-   - Ratings: `reviews.rating` and `reviews.rating_count` are sample ratings, written only on these sample products
+   - Description: the listed text as a paragraph, then, when `custom.how_to_use` is listed,
+     `<h3>How to use</h3><p>…</p>` with that text (a heading, so themes that show `custom.how_to_use` in its own tab
+     can leave it out of the description).
+   - Ratings: write `reviews.rating` as type `rating`, value `{"value":"4.7","scale_min":"1.0","scale_max":"5.0"}`
+     (a plain 4.7 draws no stars), and `reviews.rating_count` as `number_integer`.
+     `reviews.rating` and `reviews.rating_count` are sample ratings, written only on these sample products
      (they go when the products are removed). Never add or change a rating on a merchant's own product: real
      ratings come from their reviews app.
    - Status Active, published to the Online Store sales channel.
