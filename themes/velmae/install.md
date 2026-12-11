@@ -12,10 +12,10 @@ before step 0. Theme files: GitHub `blockoai/blocko/themes/velmae` only (if anot
 | Brand name | logo text, else the vendor of most products, else shop name (flag) | — |
 | Products | vendor = brand name | any store product (`collections.all`, in stock, with photo), list it |
 | Shades | variant option values (Shade, Colour), swatch metafields, variant photos | no shade rows; finder off |
-| Logo | Settings › Brand, then Files ("logo") | text logo |
-| Colours | Brand, then product photos (PAGE = backdrop, INK = darkest pack colour, ACCENT = main pack colour) | default palette |
-| Fonts | Settings › Brand only | keep theme fonts |
-| Free shipping | shipping policy, FAQ, announcement | 0 |
+| Logo | Settings › Brand, then the live theme's logo setting (read only), then Files ("logo") | text logo |
+| Colours | Brand, then the live theme's colour scheme (read only: background = PAGE, text = INK, accent = ACCENT), then product photos (PAGE = backdrop, INK = darkest pack colour, ACCENT = main pack colour) | default palette |
+| Fonts | Settings › Brand only (never copy the live theme's fonts) | keep theme fonts |
+| Free shipping | shipping policy, the live theme's free-shipping text, FAQ, announcement | 0 |
 | Contact email | contact page or policies (brand domain) | leave it out; never the owner's email |
 
 ## Files (step 3)
@@ -99,7 +99,11 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
 
 - Replace "Velmae" and the shop name with my brand name. Rewrite all visible demo text from my products and
   policies, in my voice, English, no repeated heading, no typed prices (except the step 4 threshold); short headings.
-- Clear every typed `handle`/`product_handle`.
+- Typed handle fields: a demo product handle → my product's handle (Pickers); a collection handle (shelf tabs,
+  category tiles) → my real collection with ≥ 1 product. No demo handle stays; none empty where a slot shows.
+- Visible demo text also comes from section defaults that are not in the template JSON. Open each page in the
+  preview and save an explicit value for every demo line you see, in this order: home, product, collection, cart
+  and drawer, core pages, program pages. Text written in the theme code (no setting) → "Theme bug", listed.
 - Do it without asking: every settings-editable text in every template and section group, program pages included
   (hidden or not): no makeup words (shade, tint, concealer, skin tone,
   swatch, undertone) unless I sell makeup; rewrite to my niche from my own text. A program I don't run (rewards,
@@ -109,6 +113,14 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
   gift discount.
 - Done when none of these is visible: "Velmae", "Second skin tint", "Soft cover concealer", "Cheek and lip balm",
   "Barrier serum", "Brow set gel", "Shade sample kit", "Prep and tint", demo prices.
+
+## Saving JSON (every step)
+
+- Range and number settings are saved as numbers (`0`, not `"0"`).
+- Block limits per section: `claim` 8, `result` 8, `ingredient` 18, story `step` 12, recycle `step` 5. More
+  blocks than the limit → the WHOLE template is rejected.
+- Any rejected save: read the error, fix that value, save again, then read the template back. Never move on with a
+  template that did not save.
 
 ## Pickers (step 8)
 
@@ -121,8 +133,11 @@ The merchant approves everything once, in Q1 (step 0): new menus and missing pag
 only click: Shopify's "Publish all changes" for this one batch. Never tell the merchant to click Publish in Canvas:
 it makes the theme live (it is not a draft save; edits are already saved). No other question; never stop between objects.
 
-- Header menu: the live theme's header menu, else `main-menu`. Never edit an existing menu: create `velmae-main` (a
-  copy of it plus links to the theme pages).
+- Header menu `velmae-main` is a CATEGORY nav like the demo: Shop all, Bestsellers and New (if those collections
+  exist), then my 3–5 main product collections (≥ 1 product each), then Sets (if a set or kit collection exists).
+  Pages go in the footer columns, not here. Never edit an existing menu. A reused `velmae-main` that is generic (no
+  collection links, e.g. Home, Catalog, About, FAQ, Contact) is not used: create `velmae-main-v2` in that pattern
+  through Q1 (no to Q1 → the generic menu stays, listed).
 - Footer: the theme's footer has 4 column blocks (Shop, Help, About, 4th column) plus 2 commitment blocks; each
   column reads its OWN flat menu and nested links do not render, so ONE footer menu gives one long column. Create 4
   flat menus, 3–7 links each, from the live footer menus, the visible theme pages and my policies:
@@ -237,12 +252,13 @@ each piece: my data, else the setting-only default below, else keep it on and li
 | Piece | Reads | No data → |
 |---|---|---|
 | Variant / shade picker | ≥ 2 variants | one variant: none needed, not a failure |
-| Claims | `custom.claims`, `custom.results`, else `claim` / `result` blocks | 3 `claim` blocks (every product) with true lines from my product or brand text; no result without a source |
-| Ingredients, how to use (story) | `custom.ingredients`, `ingredient_jobs`, how-to steps, else `ingredient` / `step` blocks | `step` blocks from my own how-to text; ingredients only from my text; none → listed |
+| Claims (benefit rows) | `custom.claims`, `custom.results`, else `claim` / `result` blocks | per product (`only_product`, my top products first): 3 `claim` blocks taken from that product's description, within the 8-block limit (2 products × 3 + 2 `every_product` lines from my brand text); more products → list "add claims metafields"; no result without a source |
+| Ingredients, how to use (story) | `custom.ingredients`, `ingredient_jobs`, how-to steps, else `ingredient` / `step` blocks | per product (`only_product`): `ingredient` blocks for the key ingredients and `step` blocks for the how-to that its description names; none → listed |
 | Swatched and blended (compare) | before/after metafields or section images | shade products only; else listed, no made-up pair |
 | Bundle | section `bundle` product | my set or bundle product (my sets collection); never the demo handle |
-| Points | `points_per_dollar` | 0 unless I run points; listed |
-| Dispatch / ETA, payment terms | `dispatch_note`, `payment_terms` | from my shipping policy; payment terms only if I offer them |
+| Points | `points_per_dollar`, `points_note` | only if I run a loyalty program (an app or a rewards page with real rates); else empty, listed |
+| Info rows under stock | `dispatch_note` (dispatch time), theme `free_shipping_note` (threshold), `swap_note` (returns window, links to my refund policy) | each read from my shipping policy, shipping settings or refund policy, in its words; no source → left empty (row off), listed |
+| Payment terms | `payment_terms` | on only if I offer instalments |
 | Back in stock | `restock_requests` | on (native contact form) |
 | FAQ | `custom.faq`, else `faq` blocks | 3–5 `faq` blocks (every product) from my shipping, returns and contact policies |
 | Recycle steps | `step` blocks | from my sustainability text; else listed |
@@ -285,13 +301,17 @@ app, turn on no app embed.
 - QA is never skipped and never offered as a question: the final reply may not be written before the QA tables
   exist. Short of time or context → reduced QA (home, 1 product page, 1 collection, cart, search at 1440 and 390)
   and name exactly what stayed unchecked.
-- Preview TARGET_ID at 1440 and 390: all 33 pages. A hidden program page that 404s in preview is "hidden by
+- Preview TARGET_ID at 1440 and 390: all 33 pages. New customer accounts (`/account` opens Shopify's account
+  page): login, register and account are "N/A, new customer accounts" in the table, not failures.
+  The header shows my `velmae-main` links, not the theme's fallback list of collections; otherwise list it. A hidden program page that 404s in preview is "hidden by
   choice" in the QA table, not a failure. A core page that 404s is a failure (not visible, or Publish all changes
   not clicked yet: say which).
-- Interaction QA, required (not just looking): add to bag from a product page (drawer opens, line, qty +/−,
-  remove, shipping bar), cart page, bundle add (all items in the bag), subscription option (shown only with
-  selling plans), contact and tracking forms (fill, don't send), store list, search, wishlist heart, at 1440 and
-  390. Table: function | action | result | pass/fail.
+- Render QA only: Sidekick cannot click. For each of the 21 functions, check its section renders on its page
+  (drawer and cart markup, bundle tiles, subscription option only with selling plans, forms, store list, search
+  results, wishlist heart) at 1440 and 390. Table: function | page | renders | pass/fail. Never claim a click was
+  tested.
+- The final reply ends with the fixed merchant click checklist of the prompt (add to bag + drawer quantity and
+  remove, bundle add, wishlist heart, contact form without sending), never with a question.
 - Look for: Liquid errors, "Translation missing", placeholders, empty sections, demo strings, off-palette or
   unreadable text, wrong shipping bar, 404 links, broken demo images (Files upload), a messy drawer at 390,
   a packshot cropped in a wide slot (a giant bottle filling the hero or campaign), one line repeated in a section,
@@ -324,7 +344,7 @@ app, turn on no app embed.
 | 9 | menus used and why; menus and pages staged in one Store changes batch; header/footer settings read back; contact email and source |
 | 10 | page, slot, kind (wide/card), image, ratio vs slot, mine or demo (demo → replace with your photo) |
 | 11 | page, template, target, status (created in step 9 visible or hidden, existing: template assigned or listed); product page table |
-| 12 | page × size, issues; interaction table (function, action, result, pass/fail); unchecked items named |
+| 12 | page × size, issues; render table (function, page, renders, pass/fail); unchecked items named; merchant click checklist |
 
 ## Checklist (tick each with evidence)
 
@@ -335,4 +355,4 @@ app, turn on no app embed.
 - Settings read back equal to the BRAND and palette tables; every contrast pair passes.
 - No section hidden or empty: all 9 home sections on, my data or demo/true neutral copy (listed); no packshot in a wide slot.
 - Every template = tree: same sections, same order, same on/off (no new `disabled`); counts per install.md › QA.
-- All 33 pages and 21 functions checked at 1440 and 390.
+- All 33 pages and 21 functions render-checked at 1440 and 390; clicks left to my checklist.
