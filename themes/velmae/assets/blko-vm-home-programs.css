@@ -43,11 +43,26 @@
 .blko-vm-home-programs-row:is(:hover, :focus-visible) .blko-vm-home-programs-go { background: var(--color-text); color: var(--color-background); }
 .blko-vm-home-programs-row:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
 
+/* Compact stack (some card has no photo): rows size to their text, photos shrink to a thumb, no reserved image height. */
+.blko-vm-home-programs-list--compact { flex: 0 0 auto; grid-template-rows: none; align-content: start; }
+.blko-vm-home-programs-list--compact .blko-vm-home-programs-row.blko-vm-home-programs-row { grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center; min-height: 0; padding: 16px 20px; color: var(--color-text); }
+.blko-vm-home-programs-list--compact .blko-vm-home-programs-media { position: static; z-index: auto; width: 72px; aspect-ratio: 1; overflow: hidden; border-radius: calc(var(--blko-vm-radius-image, 8px) * .75); }
+.blko-vm-home-programs-list--compact .blko-vm-home-programs-media:empty { display: none; }
+.blko-vm-home-programs-list--compact .blko-vm-home-programs-row.blko-vm-home-programs-row:not(:has(.blko-vm-home-programs-media img)) { grid-template-columns: minmax(0, 1fr) 44px; }
+.blko-vm-home-programs-list--compact .blko-vm-home-programs-media::after { content: none; }
+.blko-vm-home-programs-list--compact .blko-vm-home-programs-text { max-width: none; }
+.blko-vm-home-programs-list--compact .blko-vm-home-programs-name { font-size: clamp(22px, 1.8vw, 26px); }
+.blko-vm-home-programs-list--compact .blko-vm-home-programs-note { color: var(--color-text-muted); font-size: 15px; }
+.blko-vm-home-programs-list--compact.blko-vm-home-programs-list .blko-vm-home-programs-row .blko-vm-home-programs-go { background: var(--color-background); }
+
 @media (max-width: 899px) {
   .blko-vm-home-programs-layout { grid-template-columns: minmax(0, 1fr); }
   .blko-vm-home-programs-frame { min-height: 0; aspect-ratio: 4 / 3; }
   .blko-vm-home-programs-list { grid-template-rows: none; }
   .blko-vm-home-programs-row { min-height: 168px; padding: 20px; gap: 16px; }
+  .blko-vm-home-programs-list--compact .blko-vm-home-programs-row.blko-vm-home-programs-row { min-height: 0; padding: 14px 16px; gap: 14px; }
+  .blko-vm-home-programs-list--compact .blko-vm-home-programs-media { width: 56px; }
+  .blko-vm-home-programs-list--compact .blko-vm-home-programs-name { font-size: 22px; }
   .blko-vm-home-programs-text { max-width: none; }
   /* On phones the text wraps and climbs higher, so the dense part of the scrim reaches further up. */
   .blko-vm-home-programs-media:has(img)::after {

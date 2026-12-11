@@ -284,6 +284,10 @@ a:hover .blko-vm-content__more svg { translate: 4px 0; }
 .blko-vm-content--about-editorial { padding-block-start: clamp(24px, 3vw, 48px); }
 .blko-vm-content__about-open { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
 .blko-vm-content__about-open .blko-vm-content__media { max-height: min(780px, 82vh); }
+/* Page body (About page content): the text starts right under the title, no reserved gap; the column tops align. */
+.blko-vm-content__about-open--body { align-items: start; }
+.blko-vm-content__about-open--body .blko-vm-content__mast { margin-block-end: 0; }
+.blko-vm-content__about-body { margin-block-start: clamp(16px, 2vw, 24px); }
 .blko-vm-content__about-open .blko-vm-display { font-size: max(44px, calc(clamp(48px, 5vw, 76px) * var(--blko-vm-type-scale, 1))); }
 .blko-vm-content__line { margin-block-start: clamp(64px, 8vw, 128px); padding-block: clamp(64px, 9vw, 144px); }
 .blko-vm-content__line blockquote { max-width: 18ch; margin: 0 auto; text-align: center; }

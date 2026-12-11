@@ -2,10 +2,11 @@
 {%- liquid
   assign tint = section.settings.tint | default: all_products['second-skin-tint']
   if tint == blank
+    assign tint_count = 0
     for candidate in collections.all.products
-      if candidate.options.first == 'Shade' and candidate.available
+      if candidate.options.first == 'Shade' and candidate.available and candidate.variants.size > tint_count
         assign tint = candidate
-        break
+        assign tint_count = candidate.variants.size
       endif
     endfor
   endif

@@ -107,7 +107,7 @@
     {% if item.metafields.custom.tagline.value != blank %}<p class="blko-vm-small">{{ item.metafields.custom.tagline.value | escape }}</p>{% endif %}
     {%- if settings.card_show_rating and reviews_app != false -%}
       {%- capture rating_html %}{% render 'blko-vm-rating', product: item, reviews_app: reviews_app %}{% endcapture -%}
-      {%- comment -%} Alignment contract: a card without reviews keeps the rating row's height, so titles line up across the row. {%- endcomment -%}
+      {%- comment -%} Alignment contract: a card without reviews keeps an empty rating row; CSS collapses it when no card in the section has stars. {%- endcomment -%}
       {%- if rating_html != blank %}{{ rating_html }}{% else %}<span class="blko-vm-rating blko-vm-rating--empty" aria-hidden="true"></span>{% endif -%}
     {%- endif %}
     <div data-card-price>{% render 'blko-vm-price', variant: variant %}</div>

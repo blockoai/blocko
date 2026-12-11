@@ -378,9 +378,39 @@
           {% elsif is_set and product.description != blank %}
             <details open><summary>What’s in the set</summary>{{ product.description }}</details>
           {% endif %}
+          {%- liquid
+            # The Description tab never repeats another tab: a body heading (<h2>-<h6>, or a paragraph that opens in bold)
+            # that matches How to use or Ingredients (when the product has that metafield) is dropped with the text under it.
+            assign description = product.description
+            if details.how_to_use.value != blank or details.ingredients.value != blank
+              assign desc_openers = '<h|<p><strong>|<p><b>' | split: '|'
+              assign desc_closers = '</h|</strong>|</b>' | split: '|'
+              for opener in desc_openers
+                assign closer = desc_closers[forloop.index0]
+                assign desc_parts = description | split: opener
+                assign kept = desc_parts.first
+                for part in desc_parts offset: 1
+                  assign head = part | split: closer | first | downcase
+                  assign repeat = false
+                  if details.how_to_use.value != blank
+                    if head contains 'how to use' or head contains 'how to apply' or head contains 'directions'
+                      assign repeat = true
+                    endif
+                  endif
+                  if details.ingredients.value != blank and head contains 'ingredient'
+                    assign repeat = true
+                  endif
+                  unless repeat
+                    assign kept = kept | append: opener | append: part
+                  endunless
+                endfor
+                assign description = kept
+              endfor
+            endif
+          -%}
           {% if product.description != blank and is_set == false or details.short_description.value != blank %}
             <details{% unless is_set %} open{% endunless %}><summary>Description</summary>
-              {% if details.short_description.value != blank %}{{ details.short_description | metafield_tag }}{% elsif is_set == false %}{{ product.description }}{% endif %}
+              {% if details.short_description.value != blank %}{{ details.short_description | metafield_tag }}{% elsif is_set == false %}{{ description }}{% endif %}
               {% if details.finish.value != blank %}<p>Finish: {{ details.finish.value | escape }}</p>{% endif %}
             </details>
           {% endif %}

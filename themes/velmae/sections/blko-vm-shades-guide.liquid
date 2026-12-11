@@ -4,12 +4,25 @@
   assign tint = section.settings.tint | default: all_products['second-skin-tint']
   assign concealer = section.settings.concealer.first | default: all_products['soft-cover-concealer']
   if tint == blank
+    assign tint_count = 0
+    assign runner_up = nil
+    assign runner_count = 0
     for candidate in collections.all.products
       if candidate.options.first == 'Shade' and candidate.available
-        assign tint = candidate
-        break
+        if candidate.variants.size > tint_count
+          assign runner_up = tint
+          assign runner_count = tint_count
+          assign tint = candidate
+          assign tint_count = candidate.variants.size
+        elsif candidate.variants.size > runner_count
+          assign runner_up = candidate
+          assign runner_count = candidate.variants.size
+        endif
       endif
     endfor
+    if concealer == blank and runner_count > 1
+      assign concealer = runner_up
+    endif
   endif
   if concealer.id == tint.id
     assign concealer = nil

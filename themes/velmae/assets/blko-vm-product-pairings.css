@@ -29,5 +29,4 @@
 
 .blko-vm-product-shelf .blko-vm-product-rail-arrow { top:28%; }
 @media (prefers-reduced-motion: reduce) { .blko-vm-product-shelf-grid { scroll-behavior:auto; } }
-/* Alignment contract (P0 04/12): a card without swatches keeps the swatch row's space under its price, so price rows line up across the rail. */
-.blko-vm-product-shelf-grid:has(blko-vm-shades) .blko-vm-card:not(:has(blko-vm-shades)) > [data-card-price] { align-items: flex-start; padding-block-start: 6px; min-height: calc(2 * var(--blko-vm-card-meta) + 8px); }
+/* Card rows: see the card alignment contract in blko-vm-base.css (empty rows collapse, the action is pinned to the bottom). */

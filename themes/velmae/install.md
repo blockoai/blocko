@@ -162,8 +162,12 @@ https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json (read bo
   `footer-shop`, `footer-help`, `footer-about`, `footer-programs` (+ `main-menu`/`footer` while still Shopify's
   defaults, else `demo-main-menu`/`demo-footer`); collections `demo-*`, `bestsellers`, `demo-new`. Then point the
   header menu at `category-row` and the footer column blocks at `footer-shop`, `footer-help`, `footer-about`,
-  `footer-programs` (heading Programs for the 4th): no `velmae-main` or `velmae-footer-*`. Q1 and step 9 create only
-  the Pages-table pages the seed did not (order tracking, legal, accessibility, program pages hidden).
+  `footer-programs` (heading Programs for the 4th): no `velmae-main` or `velmae-footer-*`.
+- Pages after the seed: read back by handle. Every page in the seed's `pages` list that is missing (the seed's
+  page step failed or was skipped) and every missing core page (FAQ, Wishlist, Order tracking, Store locator,
+  Legal, Accessibility, Shade finder, Shades; a seed page on the same template counts, e.g. `demo-faq` for FAQ)
+  is created in the ONE step 9 batch: title, handle, template, empty body, visible. Never "Needs my input" for
+  these, never a borrowed page in QA. Program pages outside the seed's list: never created, listed.
 - Final reply: the README's "Remove all sample data" steps, printed (run only if I ask later).
 - No to the seed (or seed failed) → the placeholder path below.
 
@@ -177,7 +181,7 @@ skipped.
 - `velmae-main` (Q1): Shop all (`/collections/all`), About, FAQ, Contact. Footer column menus (Q1): Shop = Shop all,
   Search (`/search`); Help = Contact, FAQ, Order tracking; About = About, Store locator, Accessibility; Legal = the
   Legal page plus each policy that exists (none → Legal page only). Columns with fewer than 3 links are fine.
-- Pages: password page on → Q1 creates the core pages (visible) and program pages (hidden) as usual; never
+- Pages: password page on → Q1 creates only the missing linked core pages (visible); program pages never; never
   `shade-finder` or `shades` (no shades).
 - QA in state B: a section showing placeholder cards or a tidy text-only panel = pass; product, collection with
   products, article, blog and sets rows = "N/A, no products / no blog" (open `/products/` and `/collections/all`
@@ -188,6 +192,10 @@ skipped.
 
 Fill every picker (`product`, `only_product`, `products`, `collection`) per Sources › Products, not used elsewhere
 on the page. No empty picker, no demo handle (state B: see New store).
+- Shade pickers (`tint`, `concealer` on the Shades page, the Shade finder quiz and every section with them): `tint` =
+  my product with the MOST Shade values whose names carry depth words (fair, light, medium, tan, deep), e.g. a skin
+  tint; `concealer` = the next one. Never a brow, lip or gel product while a complexion product with more shades
+  exists. Read back: the Shade finder renders its quiz (questions), not only the fallback link.
 
 ## Store objects: menus and pages, one review (step 9)
 
@@ -210,8 +218,8 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   Q1. An old flat `velmae-footer` is not used (never edited): the 4 column menus are created through Q1 instead.
 - In the footer group of TARGET_ID keep all 6 blocks of the tree (4 `menu` + 2 `commitment`), none removed, added or
   disabled; set each menu block's `menu` to its column menu and `heading` to Shop, Help, About, Legal.
-- Pages: password page ON (store not live) and yes to Q1 → create ALL missing pages of the Pages table: title,
-  handle, template `page.<h>`, empty body. Password OFF (live store): pages are not in Q1; create none, list them
+- Pages: password page ON (store not live) and yes to Q1 → create ONLY the missing core pages the header or footer
+  links (the minimum, usually a handful): title, handle, template `page.<h>`, empty body. Password OFF (live store): pages are not in Q1; create none, list them
   in Needs my input. No to Q1 → create nothing, list. Never edit an existing page.
   - Core pages, VISIBLE (hidden pages show "page not found" in the theme preview): FAQ, Wishlist, Order tracking,
     Store locator, Legal, Accessibility; Shade finder and Shades ONLY if my products have ≥ 2 shades (a Shade or
@@ -219,18 +227,20 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   - No shades: never create `shade-finder` or `shades` (the cart and search show a "Find your shade" link
     whenever a `shade-finder` page exists; the header shows links from the menu only). An existing one → list it in Needs my input.
   - Any other missing page (About, Contact): visible.
-  - Program pages, HIDDEN: Rewards, Refill, Refer, Guarantee, Pro, Student, Partners, Events, Promotions,
-    Recycling.
+  - Program pages (Rewards, Refill, Refer, Guarantee, Pro, Student, Partners, Events, Promotions, Recycling, Planet): NEVER created, not in Q1. Missing →
+    Needs my input, one line each: "page <title>, template `page.<h>`". An existing one gets its template (Q1).
   - `velmae-main` and the footer column menus link only visible pages, and EVERY visible theme page is linked
     once (header or one footer column). A reused footer column menu must link this install's core pages (FAQ,
     Contact, Order tracking, Legal, …); one that links older pages (e.g. `faqs`, `contact-us`) or misses a core
     page is not used: create `<menu>-v2` with the right links through Q1 (no to Q1 → the old menu stays, listed).
 - Stage the new menus and all the new pages together as ONE Store changes batch, then tell the merchant once: "Click
-  Publish all changes: it creates only these new menus and pages (core visible, programs hidden); the theme stays
+  Publish all changes: it creates only these new menus and pages; the theme stays
   unpublished." Do not wait for a reply and do not end the turn; go on with steps 10–12 and check the result in
   step 12.
-- If pages can only be made one "Add page" form at a time, say so before the first form, then chain them: open the
-  next form right after each save, with no reply needed. "Template not available in current theme" on the form is
+- If pages can only be made one "Add page" form at a time, say so once before the first form, then chain them all
+  in the same turn: open the next form right after each save. No pause line, no "continue", no question, no
+  per-page message between forms; the Q1 yes is the only confirmation for the whole set. The pause line is for step
+  12 QA only, never during page or menu creation. "Template not available in current theme" on the form is
   expected: the template exists only in TARGET_ID.
 - In TARGET_ID, set the header menu setting to `velmae-main` and the 4 footer menu blocks to their column menus, then
   read the settings back (header group and footer group JSON). Done: setting | value read back. A value that is
@@ -257,6 +267,12 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   order: (a) the MAIN theme's hero slide 1 goes to my hero, its next slides and banners to campaign and promise,
   then (b), then (c). A PACKSHOT never goes in a hero or wide slot while any LIFESTYLE image of mine is unused on that
   page; with no LIFESTYLE image left, the slot stays empty (text-only panel) and is listed, never a packshot.
+- Seeded store (state B, seed run): the seed's photos are my images; never list a slot as "needs a photo" while one is
+  unused. LIFESTYLE = product media whose file or alt has `on-skin`, `arm`, `texture` or `detail`, and the Journal
+  article images. Fill, each with a different photo: hero (desktop and `image_mobile`), campaign, promise, programs,
+  reviews, popup, contact, FAQ, About, newsletter and editorial slots. Only when those run out: the seed's
+  collection banners (16:9 collection image; mobile 4:5 = the collection's `custom.mobile_image`), each once per
+  page; collection headers and category tiles take their own collection's banner first.
 - Within the same kind, prefer the larger image (≥ 1800 px wide for hero and campaign) and the closest ratio.
 - Only square (1:1) or portrait images: a square LIFESTYLE image still beats any packshot in a wide slot (the slot
   crops it; keep the subject in the frame, use its focal point if set), and list "add a 16:9 hero and a 4:5 mobile
@@ -299,8 +315,10 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
 
 ## Pages (33)
 
-`page.<h>` = a page with handle `<h>` on template `page.<h>`. Missing pages are created in step 9 only (one batch,
-see Store objects); step 11 creates nothing. Programs I lack: keep, flag.
+`page.<h>` = a page with handle `<h>` on template `page.<h>`. Only the missing core pages the header or footer
+links are created, in step 9, in one batch (Store objects); step 11 creates nothing. Program pages (rows 24–33 and
+`page.planet`) are NEVER created by the install: their templates ship with the theme; list each missing one in
+Needs my input as "page <title>, template `page.<h>`"; QA renders them by `?view=` (QA).
 An existing page with handle `<h>` (or my own page for the same thing, e.g. `faqs`, `shipping-returns`) on another
 template shows as a plain page in the preview. Put "assign template `page.<h>` to <your page>" in Q1 and stage it in
 the step 9 batch (title and body untouched; the live theme has no such template, so the live store shows the page
@@ -332,16 +350,16 @@ as before). No to Q1 → list "set template X". Step 12 opens every page by its 
 | 21 | Accessibility | page.accessibility | page `accessibility` |
 | 22 | Shade finder | page.shade-finder | page `shade-finder` |
 | 23 | Shades | page.shades | page `shades` |
-| 24 | Rewards | page.rewards | page `rewards` (program: flag if I lack it) |
-| 25 | Refill | page.refill | page `refill` (program) |
-| 26 | Refer | page.refer | page `refer` (program) |
-| 27 | Guarantee | page.guarantee | page `guarantee` (program) |
-| 28 | Pro | page.pro | page `pro` (program) |
-| 29 | Student | page.student | page `student` (program) |
-| 30 | Partners | page.partners | page `partners` (program) |
-| 31 | Events | page.events | page `events` (program) |
-| 32 | Promotions | page.promotions | page `promotions` (program) |
-| 33 | Recycling | page.recycling | page `recycling` (program) |
+| 24 | Rewards | page.rewards | never created; existing → template |
+| 25 | Refill | page.refill | never created; existing → template |
+| 26 | Refer | page.refer | never created; existing → template |
+| 27 | Guarantee | page.guarantee | never created; existing → template |
+| 28 | Pro | page.pro | never created; existing → template |
+| 29 | Student | page.student | never created; existing → template |
+| 30 | Partners | page.partners | never created; existing → template |
+| 31 | Events | page.events | never created; existing → template |
+| 32 | Promotions | page.promotions | never created; existing → template |
+| 33 | Recycling | page.recycling | never created; existing → template |
 
 Never assign `templates/index.demo.json`.
 
@@ -370,19 +388,19 @@ each piece: my data, else the setting-only default below, else keep it on and li
 
 | Piece | Reads | No data → |
 |---|---|---|
-| Variant / shade picker | ≥ 2 variants | one variant: none needed, not a failure |
+| Variant / shade picker | ≥ 2 variants | one variant: none needed, not a failure; a `Shade` option shows round swatches (linked colour metafield, else theme `shade_colors`) and All/Light/Medium/Deep chips when shade names carry depth words (fair, light, medium, tan, deep): after the seed, read back both on the skin tint |
 | Claims (benefit rows) | `custom.claims`, `custom.results`, else `claim` / `result` blocks | per product (`only_product`, my top products first): 3 `claim` blocks taken from that product's description, within the 8-block limit (2 products × 3 + 2 `every_product` lines from my brand text); more products → list "add claims metafields"; no result without a source |
 | Ingredients, how to use (story) | `custom.ingredients`, `ingredient_jobs`, how-to steps, else `ingredient` / `step` blocks | per product (`only_product`): `ingredient` blocks for the key ingredients and `step` blocks for the how-to that its description names; none → listed |
 | Swatched and blended (compare) | before/after metafields or section images | shade products only; else listed, no made-up pair |
 | Bundle | section `bundle` product | my set or bundle product (my sets collection); never the demo handle |
-| Points | `points_per_dollar`, `points_note` | only if I run a loyalty program (an app or a rewards page with real rates); else empty, listed |
+| Points | `points_per_dollar`, `points_note` | only if I run a loyalty program (an app or a rewards page with real rates); after the seed (state B): on, `points_per_dollar` 1 and `points_note` "with sample rewards" so the bar previews with the sample `rewards` page (the removal steps turn it off); else empty, listed |
 | Info rows under stock | `dispatch_note` (dispatch time), theme `free_shipping_note` (threshold, ≤ 40 characters), `swap_note` (returns window, links to my refund policy) | each a short summary of my shipping policy, shipping settings or refund policy, ≤ 40 characters ("Free U.S. shipping over $50", "30-day returns", "Ships in 1–3 days"); the full text stays on the policy page; no source → left empty (row off), listed |
 | Payment terms | `payment_terms` | on only if I offer instalments |
 | Back in stock | `restock_requests` | on (native contact form) |
 | FAQ | `custom.faq`, else `faq` blocks | 3–5 `faq` blocks (every product) from my shipping, returns and contact policies |
 | Recycle steps | `step` blocks | from my sustainability text; else listed |
 | On real people (worn, UGC) | photo or app blocks | listed; never Velmae demo people as my customers |
-| Reviews | an app | the theme's "No reviews yet" box is the safe default |
+| Reviews | an app | the theme's "No reviews yet" box is the safe default; stars on cards and the PDP read `reviews.rating` (type `rating`) and `reviews.rating_count`: after the seed, read back that the sample products show stars at 1440 and 390 |
 
 Done (step 11): product template | piece | shows (mine, default, listed).
 
@@ -419,17 +437,18 @@ app, turn on no app embed.
 
 - QA is never skipped and never offered as a question: the final reply may not be written before the QA list is
   complete. Your QA is the part only you can do; Blocko runs the full 33-page render QA at both widths afterwards.
-  Hidden program pages and every non-core page: check them all in ONE pass at 1440 only (no 390), then write the final reply. The 8 core pages (home included) at 1440 and 390. No per-item turns.
+  Program page templates (by `?view=`) and every non-core page: check them all in ONE pass at 1440 only (no 390), then write the final reply. The 8 core pages (home included) at 1440 and 390. No per-item turns.
   The QA list, in this order:
   1. Core pages at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq (16 renders).
   2. The template read-back gate (below): JSON reads, no renders.
   3. ONE batched pass at 1440 only over every other page: the other 25 of the 33, the extra templates (Pages ›
      Extra templates) and every existing store page on the default template. One render per page, one table row
-     each; hidden program pages too (one render, no 390). Editor-only templates: one row with the way to check.
+     each; program page templates by `/pages/<any existing page>?view=<h>` (e.g. `?view=rewards`; one render, no
+     390); a program page that exists: its own URL. Editor-only templates: one row with the way to check.
   4. Functions (21) and components (20): read-back of their settings plus presence in the step 1 renders (the
      drawer and cart markup, bundle tiles, forms, popup and other overlays); no separate renders.
 - Batch size: each QA turn covers at least 10 items (a page render, a gate template or a table row each) before any
-  pause. Pause only when your turn budget is really out: end the turn with exactly this line, nothing after it:
+  pause. The pause line exists only inside step 12 QA (never in steps 0–11). Pause only when your turn budget is really out: end the turn with exactly this line, nothing after it:
   `QA paused at <item>. Reply "continue" and I resume from there.` (`<item>` = the first unchecked item). Never a
   yes/no question, never "Should I run the rest". Keep the tables done so far in that reply. On "continue", resume
   at that item (no re-checks, no new questions) and finish the list in that turn if you can. Target: at most one
@@ -441,8 +460,8 @@ app, turn on no app embed.
   hrefs; never from a full-page shot (too small to read).
 - Every existing store page that keeps the default page template (all of my pages, not only the Velmae ones), in the
   1440 pass: images sized and centred, image rows side by side, links and buttons styled, headings readable, no
-  sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). A hidden program page that 404s in preview is "hidden by
-  choice" in the QA table, not a failure. A core page that 404s is a failure (not visible, or Publish all changes
+  sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). A program page that does not exist is "not created
+  (listed)" in the QA table, not a failure. A core page that 404s is a failure (not visible, or Publish all changes
   not clicked yet: say which).
 - Functions and components: Sidekick cannot click, and they get no renders of their own. Function table: function
   | page | settings read back | seen in the step 1 render (drawer and cart markup on cart, bundle tiles and variant
@@ -487,7 +506,7 @@ app, turn on no app embed.
 | 8 | page, section, picker, value |
 | 9 | menus used and why; menus and pages staged in one Store changes batch; header/footer settings read back; contact email and source |
 | 10 | image table: slot | image chosen | source (MAIN theme section, collection, product alt image, packshot) | ratio (photo vs slot) | why; hero text position, scrim and contrast; popup image; empty slots listed |
-| 11 | page, template, target, status (created in step 9 visible or hidden, existing: template assigned or listed); product page table |
+| 11 | page, template, target, status (created in step 9, existing: template assigned, program page not created: listed with its template); product page table |
 | 12 | page × size, issues; render table (function, page, renders, pass/fail); unchecked items named; merchant click checklist |
 
 ## Checklist (tick each with evidence)

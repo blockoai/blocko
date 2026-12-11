@@ -413,20 +413,25 @@ a.blko-vm-rating:hover .blko-vm-rating-count { text-decoration-thickness: 2px; }
   .blko-vm-card-media .blko-vm-card-image, [data-vm-zoom] :is(img, video) { transition: none; scale: none !important; }
 }
 
-/* Card alignment contract (user 04/12): cards in one row are equal height, and the bottom group
-   (price or swatch row, then the action) is pinned to the card bottom. The ::before spacer (order 4)
-   takes the free space, so text above stays top-aligned and every button shares one bottom line.
-   Rows reserve --blko-vm-card-meta whether they show a price, swatches or nothing. Rails must let
-   items stretch (default grid/flex behaviour); promo tiles in a rail end on the same line. */
+/* Card alignment contract (user 04/12, rows 11/12): cards in one row are equal height. Rows stack in a fixed order
+   (title, subtitle, rating, price, swatches) right under each other; an empty row renders nothing and reserves no
+   space. Only the action is pinned to the card bottom, so every button shares one bottom line. Rails must let items
+   stretch (default grid/flex behaviour); promo tiles in a rail end on the same line. */
 .blko-vm-theme { --blko-vm-card-meta: 36px; }
 .blko-vm-theme .blko-vm-card:not(.blko-vm-quick .blko-vm-card) { height: 100%; }
-.blko-vm-theme .blko-vm-card:not(.blko-vm-quick .blko-vm-card)::before { content: ""; order: 4; flex: 1 1 0; }
-/* The rating row has one fixed height with or without stars, so a reviewed card never pushes its title down (FILTER-BUG 07/12). */
-.blko-vm-theme .blko-vm-card > .blko-vm-rating { box-sizing: border-box; height: 20px; min-height: 20px; align-self: start; }
-.blko-vm-theme .blko-vm-card > [data-card-price] { order: 4; display: flex; align-items: center; min-height: var(--blko-vm-card-meta); }
-.blko-vm-theme .blko-vm-card > :is(.blko-vm-card-form, .blko-vm-button) { order: 5; margin-block-start: 0; }
+.blko-vm-theme .blko-vm-card > .blko-vm-rating { box-sizing: border-box; min-height: 20px; align-self: start; }
+/* An empty rating row keeps titles in line only while another card in the same section shows stars; with no stars
+   in the section it takes no space. */
+.blko-vm-theme .blko-vm-card > .blko-vm-rating--empty { height: 20px; }
+.blko-vm-theme .shopify-section:not(:has(.blko-vm-card > .blko-vm-rating:not(.blko-vm-rating--empty))) .blko-vm-card > .blko-vm-rating--empty,
+.blko-vm-theme blko-vm-bag .blko-vm-card > .blko-vm-rating--empty { display: none; }
+.blko-vm-theme .blko-vm-card > [data-card-price] { display: flex; align-items: center; min-height: 28px; }
+.blko-vm-theme .blko-vm-card > .blko-vm-card-form { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
 .blko-vm-theme .blko-vm-card .blko-vm-card-form > :is(blko-vm-shades, [data-card-shade-preview]) { order: 4; min-height: var(--blko-vm-card-meta); max-height: var(--blko-vm-card-meta); overflow: clip; overflow-clip-margin: 4px; }
-.blko-vm-theme .blko-vm-card .blko-vm-card-form > :is([data-select-shade], [data-card-add], [data-cart-status]) { order: 5; }
+.blko-vm-theme .blko-vm-card .blko-vm-card-form > :is([data-select-shade], [data-card-add]) { order: 5; }
+.blko-vm-theme .blko-vm-card .blko-vm-card-form > [data-cart-status] { order: 6; }
+.blko-vm-theme .blko-vm-card .blko-vm-card-form > :is([data-select-shade], [data-card-add]:not([hidden])) { margin-block-start: auto; }
+.blko-vm-theme .blko-vm-card:not(.blko-vm-quick .blko-vm-card) > .blko-vm-button { margin-block-start: auto; }
 /* Card actions keep symmetric block padding so labels sit centred, whatever spacing a section adds around them (P0 nit 04/12). */
 .blko-vm-theme .blko-vm-card :is(.blko-vm-card > .blko-vm-button, [data-select-shade], [data-card-add]) { padding-block: 10px; }
 

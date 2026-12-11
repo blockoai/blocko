@@ -30,7 +30,7 @@
 -%}
 <section class="blko-vm-content blko-vm-content--about-editorial blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <div class="blko-vm-content__wrap">
-    <div class="blko-vm-content__about-open">
+    <div class="blko-vm-content__about-open{% if page_body %} blko-vm-content__about-open--body{% endif %}">
       <header class="blko-vm-content__mast">
         {%- if show_story and show_promise -%}
         <nav class="blko-vm-content__crumbs" aria-label="On this page" data-vm-reveal="up">
@@ -40,14 +40,12 @@
         {%- endif -%}
         <h1 class="blko-vm-display" data-vm-reveal="lines">{{ about_heading | escape }}</h1>
         {%- if page_body == false and section.settings.intro != blank -%}<p class="blko-vm-content__lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{%- endif -%}
+        {%- if page_body -%}<div class="blko-vm-content__prose blko-vm-content__about-body" data-vm-reveal="up">{{ page.content }}</div>{%- endif -%}
       </header>
       <div class="blko-vm-content__media blko-vm-content__media--portrait" data-vm-reveal="image">
         {% render 'blko-vm-media-fallback', image: section.settings.studio_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--about--natural-light-studio.webp', demo_alt: 'Makeup studio lit by a large window', demo_width: 1229, demo_height: 1536, product_index: 0, width: 1200, widths: '400, 800, 1200', sizes: '(min-width: 760px) 50vw, 100vw', eager: true, parallax: '0.55' %}
       </div>
     </div>
-    {%- if page_body -%}
-    <div class="blko-vm-content__doc"><div class="blko-vm-content__prose" data-vm-reveal="up">{{ page.content }}</div></div>
-    {%- endif -%}
     {%- if show_story -%}
     <div class="blko-vm-content__beats">
       <div class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">

@@ -13,6 +13,21 @@
   if rewards != blank
     assign rows = rows | plus: 1
   endif
+  comment
+    A card with no photo would be a tall empty tile: if any card lacks one, every card turns compact (text, arrow, a small thumb where a photo exists).
+  endcomment
+  assign compact = false
+  if finder != blank and section.settings.finder_image == blank and section.settings.demo == false
+    assign compact = true
+  endif
+  if kit.url != blank and section.settings.kit_image == blank and kit.featured_image == blank
+    unless section.settings.demo and kit.handle == 'shade-sample-kit'
+      assign compact = true
+    endunless
+  endif
+  if rewards != blank and section.settings.rewards_image == blank and section.settings.demo == false
+    assign compact = true
+  endif
 %}
 {%- comment -%}
   Velmae "start with your shade" (REV START 07/12): one daylight photo beside three photo cards (shade finder, sample kit, rewards).
@@ -40,7 +55,7 @@
             {%- if section.settings.intro != blank %}<p class="blko-vm-home-programs-intro">{{ section.settings.intro | escape }}</p>{% endif -%}
           </div>
         {%- endif -%}
-        <ul class="blko-vm-home-programs-list" role="list" data-vm-reveal="stagger" style="--vm-rows: {{ rows }};">
+        <ul class="blko-vm-home-programs-list{% if compact %} blko-vm-home-programs-list--compact{% endif %}" role="list" data-vm-reveal="stagger" style="--vm-rows: {{ rows }};">
           {%- if finder != blank -%}
             <li><a class="blko-vm-home-programs-row" href="{{ finder | escape }}" data-row="finder">
               <span class="blko-vm-home-programs-media" aria-hidden="true">
