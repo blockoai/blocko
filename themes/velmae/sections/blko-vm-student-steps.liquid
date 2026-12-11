@@ -27,9 +27,9 @@
     </div>
     {%- if included.size > 0 or excluded.size > 0 -%}
       <aside class="blko-vm-student-steps__panel" aria-label="{{ section.settings.panel_heading | escape }}" data-vm-reveal="up">
-        <h3 class="blko-vm-h3">{{ section.settings.panel_heading | escape }}</h3>
+        {%- if section.settings.panel_heading != blank -%}<h3 class="blko-vm-h3">{{ section.settings.panel_heading | escape }}</h3>{%- endif -%}
         {%- if included.size > 0 -%}
-          <p class="blko-vm-label">{{ section.settings.included_label | escape }}</p>
+          {%- if section.settings.included_label != blank -%}<p class="blko-vm-label">{{ section.settings.included_label | escape }}</p>{%- endif -%}
           <ul class="blko-vm-student-check" role="list">
             {%- for block in included -%}
               {%- if block.settings.text != blank -%}<li {{ block.shopify_attributes }}><svg class="blko-vm-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ block.settings.text | escape }}</span></li>{%- endif -%}
@@ -37,7 +37,7 @@
           </ul>
         {%- endif -%}
         {%- if excluded.size > 0 -%}
-          <p class="blko-vm-label">{{ section.settings.excluded_label | escape }}</p>
+          {%- if section.settings.excluded_label != blank -%}<p class="blko-vm-label">{{ section.settings.excluded_label | escape }}</p>{%- endif -%}
           <ul class="blko-vm-student-check blko-vm-student-check--no" role="list">
             {%- for block in excluded -%}
               {%- if block.settings.text != blank -%}<li {{ block.shopify_attributes }}><svg class="blko-vm-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8M14 6l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>{{ block.settings.text | escape }}</span></li>{%- endif -%}

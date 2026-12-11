@@ -48,9 +48,9 @@
                 <span class="blko-vm-pp-muted blko-vm-pp-tile__line">{{ item.metafields.custom.tagline.value | escape }}</span>
               {%- endif -%}
               <span class="blko-vm-pp-tile__meta">
-                <span class="blko-vm-price">{% if item.price_varies %}From {% endif %}{{ item.price | money_without_trailing_zeros }}</span>
+                <span class="blko-vm-price">{% if item.price_varies and section.settings.from_label != blank %}{{ section.settings.from_label | escape }} {% endif %}{{ item.price | money_without_trailing_zeros }}</span>
                 {% if shade_count > 1 and section.settings.count_label != blank %}<span class="blko-vm-pp-muted">{{ shade_count }} {{ section.settings.count_label | escape }}</span>{% endif %}
-                {% unless item.available %}<span class="blko-vm-pp-muted">Sold out</span>{% endunless %}
+                {% unless item.available or section.settings.sold_out_label == blank %}<span class="blko-vm-pp-muted">{{ section.settings.sold_out_label | escape }}</span>{% endunless %}
               </span>
             </a>
           </li>
@@ -67,6 +67,8 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "Good places to start" },
     { "type": "textarea", "id": "text", "label": "Text" },
     { "type": "text", "id": "count_label", "label": "Variant count label", "default": "options", "info": "Shown after the number of variants, e.g. 12 options" },
+    { "type": "text", "id": "from_label", "label": "Price prefix when prices vary", "default": "From" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" },
     { "type": "product_list", "id": "products", "label": "Products", "limit": 12, "info": "Empty shows your store's products" },
     { "type": "range", "id": "limit", "label": "Products shown", "min": 3, "max": 12, "step": 1, "default": 6 }
   ],

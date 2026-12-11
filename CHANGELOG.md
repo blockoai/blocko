@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 (9355164143)
+
+- velmae: theme updated (276 files, 26 changed or removed); Sidekick install rules updated (`themes/velmae/install.md`)
+
 ## 2026-12-11 (58cea6bc77)
 
 - velmae: theme updated (276 files, 20 changed or removed); Sidekick install rules updated (`themes/velmae/install.md`)

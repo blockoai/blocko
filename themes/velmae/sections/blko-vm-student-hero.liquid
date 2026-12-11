@@ -30,14 +30,14 @@
             {%- for block in app_blocks -%}{% render block %}{%- endfor -%}
           </div>
         {%- elsif section.settings.verify_url != blank and section.settings.verify_url != '/account/register' -%}
-          {% render 'blko-vm-button', label: section.settings.verify_label, url: section.settings.verify_url %}
+          {%- if section.settings.verify_label != blank -%}{% render 'blko-vm-button', label: section.settings.verify_label, url: section.settings.verify_url %}{%- endif -%}
         {%- elsif shop.customer_accounts_enabled -%}
           {%- if customer -%}
-            {% render 'blko-vm-button', label: section.settings.account_label, url: routes.account_url %}
+            {%- if section.settings.account_label != blank -%}{% render 'blko-vm-button', label: section.settings.account_label, url: routes.account_url %}{%- endif -%}
           {%- elsif section.settings.verify_url == '/account/register' -%}
-            {% render 'blko-vm-button', label: section.settings.verify_label, url: routes.account_register_url %}
+            {%- if section.settings.verify_label != blank -%}{% render 'blko-vm-button', label: section.settings.verify_label, url: routes.account_register_url %}{%- endif -%}
           {%- else -%}
-            {% render 'blko-vm-button', label: section.settings.register_label, url: routes.account_register_url %}
+            {%- if section.settings.register_label != blank -%}{% render 'blko-vm-button', label: section.settings.register_label, url: routes.account_register_url %}{%- endif -%}
           {%- endif -%}
         {%- endif -%}
         {%- if section.settings.secondary_label != blank and section.settings.secondary_url != blank -%}

@@ -24,12 +24,12 @@
 -%}
 <section class="blko-vm-pp blko-vm-events blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" id="blko-vm-events" aria-labelledby="EventsListTitle-{{ section.id }}">
   <div class="blko-vm-container">
-    <blko-vm-events-filter class="blko-vm-events__wrap" data-form="{{ form_id }}">
+    <blko-vm-events-filter class="blko-vm-events__wrap" data-form="{{ form_id }}" data-count-one="{{ section.settings.count_one | escape }}" data-count-many="{{ section.settings.count_many | escape }}">
       <header class="blko-vm-events__head">
         <h2 class="blko-vm-h2" id="EventsListTitle-{{ section.id }}" data-vm-reveal="up">{{ section.settings.heading | escape }}</h2>
-        {% if city_list.size > 1 %}
-          <div class="blko-vm-events__chips" role="group" aria-label="Filter by city" data-chips hidden>
-            <button class="blko-vm-pp-chip" type="button" aria-pressed="true" data-city="">All cities</button>
+        {% if city_list.size > 1 and section.settings.all_cities_label != blank %}
+          <div class="blko-vm-events__chips" role="group"{% if section.settings.filter_label != blank %} aria-label="{{ section.settings.filter_label | escape }}"{% endif %} data-chips hidden>
+            <button class="blko-vm-pp-chip" type="button" aria-pressed="true" data-city="">{{ section.settings.all_cities_label | escape }}</button>
             {% for city in city_list %}
               <button class="blko-vm-pp-chip" type="button" aria-pressed="false" data-city="{{ city | handleize }}">{{ city | escape }}</button>
             {% endfor %}
@@ -46,11 +46,11 @@
               endif
               case block.settings.kind
                 when 'class'
-                  assign kind = 'Small class'
+                  assign kind = section.settings.kind_class_label
                 when 'popup'
-                  assign kind = 'Pop-up counter'
+                  assign kind = section.settings.kind_popup_label
                 when 'online'
-                  assign kind = 'Online'
+                  assign kind = section.settings.kind_online_label
                 else
                   assign kind = section.settings.session_label
               endcase
@@ -66,10 +66,10 @@
                   <span class="blko-vm-events__month">{{ block.settings.date | date: '%b %Y' }}</span>
                 </time>
               {% else %}
-                <p class="blko-vm-events__date"><span class="blko-vm-events__month">Date to come</span></p>
+                <p class="blko-vm-events__date">{% if section.settings.date_tbc_label != blank %}<span class="blko-vm-events__month">{{ section.settings.date_tbc_label | escape }}</span>{% endif %}</p>
               {% endif %}
               <div class="blko-vm-events__body">
-                <p class="blko-vm-label blko-vm-events__kind">{{ kind }}</p>
+                {% if kind != blank %}<p class="blko-vm-label blko-vm-events__kind">{{ kind | escape }}</p>{% endif %}
                 <h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3>
                 <p class="blko-vm-events__meta">
                   {%- if block.settings.date != blank -%}{{ block.settings.date | date: '%A' }}{%- endif -%}
@@ -87,9 +87,9 @@
               {% endif %}
               <div class="blko-vm-events__action">
                 {% if full %}
-                  <p class="blko-vm-small blko-vm-events__status">Full</p>
-                {% elsif block.settings.status == 'few' %}
-                  <p class="blko-vm-small blko-vm-events__status blko-vm-events__status--few"><span class="blko-vm-events__pulse" aria-hidden="true"></span>A few spots left</p>
+                  {% if section.settings.full_label != blank %}<p class="blko-vm-small blko-vm-events__status">{{ section.settings.full_label | escape }}</p>{% endif %}
+                {% elsif block.settings.status == 'few' and section.settings.few_label != blank %}
+                  <p class="blko-vm-small blko-vm-events__status blko-vm-events__status--few"><span class="blko-vm-events__pulse" aria-hidden="true"></span>{{ section.settings.few_label | escape }}</p>
                 {% endif %}
                 {%- liquid
                   assign action_label = section.settings.book_label
@@ -100,7 +100,7 @@
                 {% if block.settings.link != blank and full == false %}
                   <a class="blko-vm-button" href="{{ block.settings.link }}">{{ action_label | escape }}</a>
                 {% else %}
-                  <a class="blko-vm-button{% if full %} blko-vm-button--outline{% endif %}" href="#{{ form_id }}" data-book="{{ block.settings.title | escape }}, {{ block.settings.date | date: '%a %-d %b' | escape }}{% if full %} (waitlist){% endif %}">{{ action_label | escape }}<span class="blko-vm-visually-hidden">: {{ block.settings.title | escape }}</span></a>
+                  <a class="blko-vm-button{% if full %} blko-vm-button--outline{% endif %}" href="#{{ form_id }}" data-book="{{ block.settings.title | escape }}, {{ block.settings.date | date: '%a %-d %b' | escape }}{% if full and section.settings.waitlist_tag != blank %} ({{ section.settings.waitlist_tag | escape }}){% endif %}">{{ action_label | escape }}<span class="blko-vm-visually-hidden">: {{ block.settings.title | escape }}</span></a>
                 {% endif %}
               </div>
             </li>
@@ -121,7 +121,7 @@
 
       {% if past_count > 0 %}
         <details class="blko-vm-events__past">
-          <summary><span>Past events ({{ past_count }})</span>{% render 'blko-vm-icon', name: 'chevron' %}</summary>
+          <summary><span>{% if section.settings.past_label != blank %}{{ section.settings.past_label | escape }} {% endif %}({{ past_count }})</span>{% render 'blko-vm-icon', name: 'chevron' %}</summary>
           <ol class="blko-vm-events__list" role="list">
             {% for block in section.blocks %}
               {% if block.settings.date != blank and block.settings.date < today %}
@@ -154,33 +154,33 @@
               {% if form.errors %}<div class="blko-vm-status" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
               <input type="hidden" name="contact[Request]" value="Event booking">
               <div class="blko-vm-pp-form__field blko-vm-pp-form__field--wide">
-                <label class="blko-vm-label" for="{{ form_id }}-event">Event</label>
+                {% if section.settings.event_label != blank %}<label class="blko-vm-label" for="{{ form_id }}-event">{{ section.settings.event_label | escape }}</label>{% endif %}
                 <select class="blko-vm-input" id="{{ form_id }}-event" name="contact[Event]" required data-event-select>
                   {% for block in section.blocks %}
                     {% unless block.settings.date != blank and block.settings.date < today %}
-                      {%- capture option_value -%}{{ block.settings.title }}, {{ block.settings.date | date: '%a %-d %b' }}{% if block.settings.status == 'full' %} (waitlist){% endif %}{%- endcapture -%}
+                      {%- capture option_value -%}{{ block.settings.title }}, {{ block.settings.date | date: '%a %-d %b' }}{% if block.settings.status == 'full' and section.settings.waitlist_tag != blank %} ({{ section.settings.waitlist_tag }}){% endif %}{%- endcapture -%}
                       <option value="{{ option_value | escape }}">{{ option_value | escape }}</option>
                     {% endunless %}
                   {% endfor %}
                 </select>
               </div>
               <div class="blko-vm-pp-form__field">
-                <label class="blko-vm-label" for="{{ form_id }}-name">Name</label>
+                {% if section.settings.name_label != blank %}<label class="blko-vm-label" for="{{ form_id }}-name">{{ section.settings.name_label | escape }}</label>{% endif %}
                 <input class="blko-vm-input" id="{{ form_id }}-name" type="text" name="contact[name]" autocomplete="name" required>
               </div>
               <div class="blko-vm-pp-form__field">
-                <label class="blko-vm-label" for="{{ form_id }}-email">Email</label>
+                {% if section.settings.email_label != blank %}<label class="blko-vm-label" for="{{ form_id }}-email">{{ section.settings.email_label | escape }}</label>{% endif %}
                 <input class="blko-vm-input" id="{{ form_id }}-email" type="email" name="contact[email]" autocomplete="email" spellcheck="false" required>
               </div>
               <div class="blko-vm-pp-form__field">
-                <label class="blko-vm-label" for="{{ form_id }}-guests">People</label>
+                {% if section.settings.people_label != blank %}<label class="blko-vm-label" for="{{ form_id }}-guests">{{ section.settings.people_label | escape }}</label>{% endif %}
                 <select class="blko-vm-input" id="{{ form_id }}-guests" name="contact[People]">
-                  <option value="1">Just me</option>
-                  <option value="2">Me and one friend</option>
+                  <option value="1">{{ section.settings.people_one | default: '1' | escape }}</option>
+                  <option value="2">{{ section.settings.people_two | default: '2' | escape }}</option>
                 </select>
               </div>
               <div class="blko-vm-pp-form__field blko-vm-pp-form__field--wide">
-                <label class="blko-vm-label" for="{{ form_id }}-note">Anything we should know (optional)</label>
+                {% if section.settings.note_label != blank %}<label class="blko-vm-label" for="{{ form_id }}-note">{{ section.settings.note_label | escape }}</label>{% endif %}
                 <textarea class="blko-vm-input" id="{{ form_id }}-note" name="contact[body]" rows="3"></textarea>
               </div>
               <div class="blko-vm-pp-form__submit">
@@ -203,6 +203,19 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "Upcoming" },
     { "type": "text", "id": "book_label", "label": "Book button", "default": "Book a spot" },
     { "type": "text", "id": "waitlist_label", "label": "Full event button", "default": "Join the waitlist" },
+    { "type": "header", "content": "List labels" },
+    { "type": "text", "id": "filter_label", "label": "City filter name (screen readers)", "default": "Filter by city" },
+    { "type": "text", "id": "all_cities_label", "label": "All cities chip", "default": "All cities", "info": "Empty hides the city filter" },
+    { "type": "text", "id": "kind_class_label", "label": "Small class type name", "default": "Small class" },
+    { "type": "text", "id": "kind_popup_label", "label": "Pop-up type name", "default": "Pop-up counter" },
+    { "type": "text", "id": "kind_online_label", "label": "Online type name", "default": "Online" },
+    { "type": "text", "id": "date_tbc_label", "label": "No date yet", "default": "Date to come" },
+    { "type": "text", "id": "full_label", "label": "Full event status", "default": "Full" },
+    { "type": "text", "id": "few_label", "label": "Few spots status", "default": "A few spots left" },
+    { "type": "text", "id": "waitlist_tag", "label": "Waitlist tag in requests", "default": "waitlist" },
+    { "type": "text", "id": "past_label", "label": "Past events heading", "default": "Past events" },
+    { "type": "text", "id": "count_one", "label": "One event shown (screen readers)", "default": "1 event shown" },
+    { "type": "text", "id": "count_many", "label": "Events shown (screen readers)", "default": "[count] events shown", "info": "[count] is replaced by the number" },
     { "type": "header", "content": "Empty states" },
     { "type": "text", "id": "empty_heading", "label": "No events heading", "default": "No dates right now" },
     { "type": "textarea", "id": "empty_text", "label": "No events text", "default": "New dates go to our email list first." },
@@ -214,6 +227,13 @@
     { "type": "checkbox", "id": "show_form", "label": "Show booking form", "default": true },
     { "type": "text", "id": "form_heading", "label": "Heading", "default": "Book a spot" },
     { "type": "textarea", "id": "form_text", "label": "Text" },
+    { "type": "text", "id": "event_label", "label": "Event field label", "default": "Event" },
+    { "type": "text", "id": "name_label", "label": "Name field label", "default": "Name" },
+    { "type": "text", "id": "email_label", "label": "Email field label", "default": "Email" },
+    { "type": "text", "id": "people_label", "label": "People field label", "default": "People" },
+    { "type": "text", "id": "people_one", "label": "One person option", "default": "Just me" },
+    { "type": "text", "id": "people_two", "label": "Two people option", "default": "Me and one friend" },
+    { "type": "text", "id": "note_label", "label": "Note field label", "default": "Anything we should know (optional)" },
     { "type": "text", "id": "submit_label", "label": "Submit label", "default": "Send request" },
     { "type": "text", "id": "form_note", "label": "Note under the button" },
     { "type": "text", "id": "success_text", "label": "Sent message", "default": "Sent. We'll confirm by email." }

@@ -31,7 +31,7 @@
     {% endif %}
     {% if products_count > 0 %}
       <div class="blko-vm-care-band" id="vm-refill-products-{{ section.id }}">
-        <h2 class="blko-vm-h2" data-vm-reveal="up">Choose what to replenish</h2>
+        {% if section.settings.products_heading != blank %}<h2 class="blko-vm-h2" data-vm-reveal="up">{{ section.settings.products_heading | escape }}</h2>{% endif %}
         <ul class="blko-vm-care-grid" data-vm-reveal="stagger">
           {% for block in products %}
             {% assign product = block.settings.product %}
@@ -49,28 +49,28 @@
                 <div>
                   <h3 class="blko-vm-h3">{{ product.title | escape }}</h3>
                   {% if block.settings.description != blank %}<p>{{ block.settings.description | escape }}</p>{% endif %}
-                  <p>{{ product.price | money }}{% unless product.available %} <span class="blko-vm-small">Sold out</span>{% endunless %}</p>
-                  <a class="blko-vm-link" href="{{ product.url }}">View {{ product.title | escape }}</a>
+                  <p>{{ product.price | money }}{% unless product.available or section.settings.sold_out_label == blank %} <span class="blko-vm-small">{{ section.settings.sold_out_label | escape }}</span>{% endunless %}</p>
+                  {% if section.settings.view_label != blank %}<a class="blko-vm-link" href="{{ product.url }}">{{ section.settings.view_label | escape }} {{ product.title | escape }}</a>{% endif %}
                 </div>
               </li>
             {% endif %}
           {% endfor %}
         </ul>
-        <p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Browse all products</a></p>
+        {% if section.settings.browse_label != blank %}<p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">{{ section.settings.browse_label | escape }}</a></p>{% endif %}
       </div>
     {% else %}
-      <p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">Browse all products</a></p>
+      {% if section.settings.browse_label != blank %}<p><a class="blko-vm-link" href="{{ routes.all_products_collection_url }}">{{ section.settings.browse_label | escape }}</a></p>{% endif %}
     {% endif %}
     <div class="blko-vm-care-band" data-vm-reveal="up">
-      <h2 class="blko-vm-h2">Plan your next restock</h2>
-      <details><summary>How do I find the product I bought?</summary><p>Open your order history to see the product and size you bought.</p></details>
-      <details><summary>Can I buy just one?</summary><p>Check the product page for current stock and purchase options.</p></details>
+      {% if section.settings.faq_heading != blank %}<h2 class="blko-vm-h2">{{ section.settings.faq_heading | escape }}</h2>{% endif %}
+      {% if section.settings.faq_1_question != blank %}<details><summary>{{ section.settings.faq_1_question | escape }}</summary>{% if section.settings.faq_1_answer != blank %}<p>{{ section.settings.faq_1_answer | escape }}</p>{% endif %}</details>{% endif %}
+      {% if section.settings.faq_2_question != blank %}<details><summary>{{ section.settings.faq_2_question | escape }}</summary>{% if section.settings.faq_2_answer != blank %}<p>{{ section.settings.faq_2_answer | escape }}</p>{% endif %}</details>{% endif %}
       {% for block in section.blocks %}
         {% if block.type == 'question' and block.settings.question != blank %}
           <details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}</summary>{{ block.settings.answer }}</details>
         {% endif %}
       {% endfor %}
-      {% if shop.customer_accounts_enabled %}<p><a class="blko-vm-link" href="{{ routes.account_url }}">Open order history</a></p>{% endif %}
+      {% if shop.customer_accounts_enabled and section.settings.account_label != blank %}<p><a class="blko-vm-link" href="{{ routes.account_url }}">{{ section.settings.account_label | escape }}</a></p>{% endif %}
     </div>
   </div>
 </section>
@@ -83,6 +83,16 @@
     {"type": "textarea", "id": "text", "label": "Text", "default": "Replace the products you use every day."},
     {"type": "text", "id": "button_label", "label": "Button label", "default": "Browse products"},
     {"type": "image_picker", "id": "hero_image", "label": "Hero image"},
+    {"type": "text", "id": "products_heading", "label": "Products heading", "default": "Choose what to reorder"},
+    {"type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out"},
+    {"type": "text", "id": "view_label", "label": "Product link label", "default": "View", "info": "Shown before the product name. Leave blank to hide the link"},
+    {"type": "text", "id": "browse_label", "label": "All products link label", "default": "Browse all products"},
+    {"type": "text", "id": "faq_heading", "label": "Questions heading", "default": "Plan your next order"},
+    {"type": "text", "id": "faq_1_question", "label": "Question 1", "default": "How do I find what I bought?"},
+    {"type": "textarea", "id": "faq_1_answer", "label": "Answer 1", "default": "Open your order history to see the item and size you bought."},
+    {"type": "text", "id": "faq_2_question", "label": "Question 2", "default": "Can I buy just one?"},
+    {"type": "textarea", "id": "faq_2_answer", "label": "Answer 2", "default": "Check the product page for current stock and purchase options."},
+    {"type": "text", "id": "account_label", "label": "Order history link label", "default": "Open order history"},
     {"type": "checkbox", "id": "demo_imagery", "label": "Use demo imagery", "default": false}
   ],
   "blocks": [

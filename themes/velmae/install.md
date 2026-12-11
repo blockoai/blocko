@@ -102,6 +102,11 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
 
 - Replace "Velmae" and the shop name with my brand name. Rewrite all visible demo text from my products and
   policies, in my voice, English, no repeated heading, no typed prices (except the step 4 threshold); short headings.
+- `text` and `textarea` settings are plain text: never HTML tags or Markdown links (they show as raw code); a link
+  goes in the section's url or label setting, or in a `richtext` setting as a real link.
+- Program pages (rewards, refer, …): with no real program, keep the program copy neutral and leave join/sign-in
+  labels as shipped (the theme hides them while the program has no rate, rules, rewards or app block).
+- Form field labels (name, email, city, choose …) are rewritten, never left empty (an empty label removes it).
 - Typed handle fields: a demo product handle → my product's handle (Pickers); a collection handle (shelf tabs,
   category tiles) → my real collection with ≥ 1 product. No demo handle stays; none empty where a slot shows.
 - Visible demo text also comes from section defaults that are not in the template JSON. Open each page in the
@@ -384,39 +389,41 @@ app, turn on no app embed.
 ## QA (step 12)
 
 - QA is never skipped and never offered as a question: the final reply may not be written before the QA list is
-  complete. Order of the QA list:
-  1. Core pages at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq (16 checks).
-  2. The other 25 pages at 1440 and 390 (product page rows, article, 404, program and shade pages), then the extra
-     templates (Pages › Extra templates) and the editor-only ones listed there.
-  3. Every existing store page on the default template.
-  4. The 21 functions, then the 20 components.
-  5. The template read-back gate.
-- Resumable: when your turn or context runs short, stop at the next item boundary and end the turn with exactly
-  this line, nothing after it: `QA paused at <item>. Reply "continue" and I resume from there.` (`<item>` = the
-  first unchecked item, e.g. "product at 390"). Never a yes/no question, never "Should I run the rest". Keep the
-  tables done so far in that reply. When I reply "continue", resume the list at that item (no re-checks, no new
-  questions); when the list is complete, write the final reply.
-- Preview TARGET_ID at 1440 and 390: all 33 pages. New customer accounts (`/account` opens Shopify's account
+  complete. Your QA is the part only you can do; Blocko runs the full 33-page render QA at both widths afterwards.
+  Hidden program pages and every non-core page: check them all in ONE pass at 1440 only (no 390), then write the final reply. The 8 core pages (home included) at 1440 and 390. No per-item turns.
+  The QA list, in this order:
+  1. Core pages at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq (16 renders).
+  2. The template read-back gate (below): JSON reads, no renders.
+  3. ONE batched pass at 1440 only over every other page: the other 25 of the 33, the extra templates (Pages ›
+     Extra templates) and every existing store page on the default template. One render per page, one table row
+     each; hidden program pages too (one render, no 390). Editor-only templates: one row with the way to check.
+  4. Functions (21) and components (20): read-back of their settings plus presence in the step 1 renders (the
+     drawer and cart markup, bundle tiles, forms, popup and other overlays); no separate renders.
+- Batch size: each QA turn covers at least 10 items (a page render, a gate template or a table row each) before any
+  pause. Pause only when your turn budget is really out: end the turn with exactly this line, nothing after it:
+  `QA paused at <item>. Reply "continue" and I resume from there.` (`<item>` = the first unchecked item). Never a
+  yes/no question, never "Should I run the rest". Keep the tables done so far in that reply. On "continue", resume
+  at that item (no re-checks, no new questions) and finish the list in that turn if you can. Target: at most one
+  "continue".
+- Preview TARGET_ID: core pages at 1440 and 390, every other page at 1440 (QA list). New customer accounts (`/account` opens Shopify's account
   page): login, register and account are "N/A, new customer accounts" in the table, not failures.
   The header shows my `velmae-main` links, not the theme's fallback list of collections; otherwise list it.
   Check header and footer links in a 1440x900 viewport capture, or by reading the rendered nav link texts and
   hrefs; never from a full-page shot (too small to read).
-- Open every existing store page that keeps the default page template (all of my pages, not only the Velmae ones) at
-  1440 and 390: images sized and centred, image rows side by side, links and buttons styled, headings readable, no
+- Every existing store page that keeps the default page template (all of my pages, not only the Velmae ones), in the
+  1440 pass: images sized and centred, image rows side by side, links and buttons styled, headings readable, no
   sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). A hidden program page that 404s in preview is "hidden by
   choice" in the QA table, not a failure. A core page that 404s is a failure (not visible, or Publish all changes
   not clicked yet: say which).
-- Render QA only: Sidekick cannot click. For each of the 21 functions, check its section renders on its page
-  (drawer and cart markup, bundle tiles, subscription option only with selling plans, forms, store list, search
-  results, wishlist heart) at 1440 and 390. Table: function | page | renders | pass/fail. Never claim a click was
-  tested. Live chat is an app: "app slot, listed", not a failure.
-- The same render check for the 20 components, at 1440 and 390: on the product page the variant picker, bundle offer,
-  points, rating, price, Add to bag, dispatch and delivery rows, accordion; on the cart page the free-shipping bar,
-  bag line, recommendations and summary; on home the product card, bestsellers tabs and email signup; breadcrumb and
-  filter bar on the sets collection; discount code and badge on promotions; quiz progress on the shade finder;
-  fields on sign in; the overlays: email popup (wait `delay` s on home in the preview, or select the popup section in
-  the theme editor), cookie banner (when on), search
-  overlay, quick view, cart drawer with gift row (when on). Table: component | page | renders | pass/fail.
+- Functions and components: Sidekick cannot click, and they get no renders of their own. Function table: function
+  | page | settings read back | seen in the step 1 render (drawer and cart markup on cart, bundle tiles and variant
+  picker on product, contact forms on contact, search results on search, wishlist heart on product cards) |
+  pass/fail. Component table the same: on product the variant picker, bundle offer, points, rating, price, Add to
+  bag, dispatch and delivery rows, accordion; on cart the free-shipping bar, bag line, recommendations, summary; on
+  home the product card, bestsellers tabs, email signup, popup (overlay-group read back; seen after `delay` s or
+  "settings only"); search overlay, quick view, cookie banner (when on), drawer gift row (when on) by read-back.
+  Pages outside step 1 (sets, promotions, shade finder, sign in): from their 1440 render in step 3. Never claim a
+  click was tested. Live chat is an app: "app slot, listed", not a failure.
 - The final reply ends with the fixed merchant click checklist of the prompt (add to bag + drawer quantity and
   remove, bundle add, wishlist heart, contact form without sending), never with a question.
 - Look for: Liquid errors, "Translation missing", placeholders, empty sections, demo strings, off-palette or
@@ -463,4 +470,4 @@ app, turn on no app embed.
 - Settings read back equal to the BRAND and palette tables; every contrast pair passes.
 - No section hidden or empty: all 9 home sections on, my data or demo/true neutral copy (listed); no packshot in a wide slot.
 - Every template = tree: same sections, same order, same on/off (no new `disabled`); counts per install.md › QA.
-- All 33 pages and 21 functions render-checked at 1440 and 390; clicks left to my checklist.
+- Core pages rendered at 1440 and 390, every other page at 1440, functions and components by read-back; clicks left to my checklist.

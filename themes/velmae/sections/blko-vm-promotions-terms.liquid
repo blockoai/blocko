@@ -7,7 +7,7 @@
       {%- if section.settings.text != blank -%}<div class="blko-vm-promotions-rte">{{ section.settings.text }}</div>{%- endif -%}
       {%- if shop.refund_policy != blank or section.settings.contact_url != blank and section.settings.contact_label != blank -%}
       <p class="blko-vm-promotions-terms__links">
-        {%- if shop.refund_policy != blank -%}<a class="blko-vm-link" href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | default: 'Refund policy' | escape }}</a>{%- endif -%}
+        {%- if shop.refund_policy != blank -%}<a class="blko-vm-link" href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{%- endif -%}
         {%- if section.settings.contact_url != blank and section.settings.contact_label != blank -%}<a class="blko-vm-link" href="{{ section.settings.contact_url }}">{{ section.settings.contact_label | escape }}</a>{%- endif -%}
       </p>
       {%- endif -%}

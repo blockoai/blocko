@@ -25,25 +25,25 @@
             {%- endif -%}
             <input type="hidden" name="contact[Form]" value="{{ section.settings.form_name | escape }}">
             <label>
-              <span>Full name</span>
+              {%- if section.settings.name_label != blank -%}<span>{{ section.settings.name_label | escape }}</span>{%- endif -%}
               <input class="blko-vm-input" type="text" name="contact[name]" autocomplete="name" required value="{{ form.name | default: customer.name | escape }}">
             </label>
             <label>
-              <span>Email</span>
+              {%- if section.settings.email_label != blank -%}<span>{{ section.settings.email_label | escape }}</span>{%- endif -%}
               <input class="blko-vm-input" type="email" name="contact[email]" autocomplete="email" required spellcheck="false" value="{{ form.email | default: customer.email | escape }}">
             </label>
             {%- if channels.size > 0 -%}
               <label>
                 <span>{{ section.settings.channel_label | escape }}</span>
                 <select class="blko-vm-input" name="contact[{{ section.settings.channel_label | escape }}]" required>
-                  <option value="">Choose one</option>
+                  <option value="">{{ section.settings.choose_label | escape }}</option>
                   {%- for channel in channels -%}{%- assign channel_name = channel | strip -%}{%- if channel_name != blank -%}<option>{{ channel_name | escape }}</option>{%- endif -%}{%- endfor -%}
                 </select>
               </label>
             {%- endif -%}
             <label>
-              <span>Link to your channel</span>
-              <input class="blko-vm-input" type="url" name="contact[Channel link]" inputmode="url" placeholder="https://" required>
+              {%- if section.settings.link_label != blank -%}<span>{{ section.settings.link_label | escape }}</span>{%- endif -%}
+              <input class="blko-vm-input" type="url" name="contact[Channel link]" inputmode="url" {% if section.settings.link_placeholder != blank %}placeholder="{{ section.settings.link_placeholder | escape }}"{% endif %} required>
             </label>
             <label class="blko-vm-partners-form__wide">
               <span>{{ section.settings.message_label | escape }}</span>
@@ -93,6 +93,11 @@
     { "type": "header", "content": "Form" },
     { "type": "paragraph", "content": "Applications arrive as contact form messages. Add a partner app block to use its sign-up form instead." },
     { "type": "text", "id": "form_name", "label": "Form name in the message", "default": "Partner application" },
+    { "type": "text", "id": "name_label", "label": "Name field label", "default": "Full name" },
+    { "type": "text", "id": "email_label", "label": "Email field label", "default": "Email" },
+    { "type": "text", "id": "choose_label", "label": "Empty choice text", "default": "Choose one" },
+    { "type": "text", "id": "link_label", "label": "Link field label", "default": "Link to your channel" },
+    { "type": "text", "id": "link_placeholder", "label": "Link field placeholder", "default": "https://" },
     { "type": "text", "id": "channel_label", "label": "Channel field label", "default": "Where you post" },
     { "type": "text", "id": "channels", "label": "Channel choices", "info": "Separate with commas.", "default": "Short video, Photos, Blog or newsletter, Other" },
     { "type": "text", "id": "message_label", "label": "Message label", "default": "Anything we should know" },

@@ -28,9 +28,9 @@
           assign ratio = value | times: 1.0 | divided_by: total
         -%}
         <li class="blko-vm-planet-meter" data-vm-reveal="blur" style="--vm-i: {{ forloop.index0 | times: 2 }}" {{ block.shopify_attributes }}>
-          <p class="blko-vm-planet-meter__figure"><span>{{ value }}</span> of {{ total }}</p>
+          <p class="blko-vm-planet-meter__figure"><span>{{ value }}</span> {{ section.settings.of_label | escape }} {{ total }}</p>
           <h3 class="blko-vm-planet-meter__label">{{ block.settings.label | escape }}</h3>
-          <div class="blko-vm-planet-meter__track" role="img" aria-label="{{ value }} of {{ total }}">
+          <div class="blko-vm-planet-meter__track" role="img" aria-label="{{ value }} {{ section.settings.of_label | escape }} {{ total }}">
             <span class="blko-vm-planet-meter__fill" data-vm-reveal="draw" style="--fill: {{ ratio }}; --vm-i: {{ forloop.index0 | times: 3 | plus: 4 }}"></span>
           </div>
           {% if block.settings.note != blank %}<p class="blko-vm-planet-meter__note">{{ block.settings.note | escape }}</p>{% endif %}
@@ -54,6 +54,7 @@
     { "type": "textarea", "id": "marquee", "label": "Moving line", "info": "One phrase per line. It scrolls slowly above the numbers and is read as decoration, so keep facts in the meters too." },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Where we are today" },
     { "type": "richtext", "id": "text", "label": "How it is counted" },
+    { "type": "text", "id": "of_label", "label": "Word between count and total", "default": "of", "info": "Shown as 3 of 12" },
     { "type": "text", "id": "link_label", "label": "Link label" },
     { "type": "url", "id": "link_url", "label": "Link" }
   ],

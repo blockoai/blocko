@@ -30,6 +30,7 @@
                 endif
                 assign tile_id = 'PromoFeature-' | append: block.id
                 assign price_label = variant.price | money_without_trailing_zeros
+                assign saving_label = saving | money_without_trailing_zeros
                 assign image = block.settings.image
               -%}
               <article data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 | at_most: 6 }}" class="blko-vm-promotions-tile blko-vm-promotions-tile--feature" id="{{ block.settings.anchor | default: tile_id | handleize }}" aria-labelledby="{{ tile_id }}-title" {{ block.shopify_attributes }}>
@@ -49,10 +50,10 @@
                   <p class="blko-vm-promotions-price">
                     <span class="blko-vm-price{% if saving > 0 %} blko-vm-price--sale{% endif %}">{{ variant.price | money_without_trailing_zeros }}</span>
                     {%- if saving > 0 -%}
-                      <s class="blko-vm-price-compare"><span class="blko-vm-visually-hidden">Regular price </span>{{ variant.compare_at_price | money_without_trailing_zeros }}</s>
+                      <s class="blko-vm-price-compare">{%- if section.settings.regular_price_label != blank -%}<span class="blko-vm-visually-hidden">{{ section.settings.regular_price_label | escape }} </span>{%- endif -%}{{ variant.compare_at_price | money_without_trailing_zeros }}</s>
                     {%- endif -%}
                   </p>
-                  {%- if saving > 0 -%}<p class="blko-vm-small blko-vm-promotions-saving">You save {{ saving | money_without_trailing_zeros }} against buying each item alone.</p>{%- endif -%}
+                  {%- if saving > 0 and section.settings.saving_text != blank -%}<p class="blko-vm-small blko-vm-promotions-saving">{{ section.settings.saving_text | escape | replace: '[amount]', saving_label }}</p>{%- endif -%}
                   <div class="blko-vm-promotions-actions">
                     {%- if item.variants.size == 1 and item.requires_selling_plan == false -%}
                       {%- assign form_id = 'PromoForm-' | append: block.id -%}
@@ -63,7 +64,7 @@
                         </button>
                         <p class="blko-vm-status blko-vm-small" role="status" data-cart-status data-error="{{ 'velmae.cart_error' | t | escape }}"></p>
                       {% endform %}
-                    {%- else -%}
+                    {%- elsif block.settings.button_label != blank -%}
                       {% render 'blko-vm-button', label: block.settings.button_label, url: item.url %}
                     {%- endif -%}
                   </div>
@@ -75,10 +76,10 @@
               <article data-vm-reveal="settle" style="--vm-i: {{ forloop.index0 | at_most: 6 }}" class="blko-vm-promotions-tile blko-vm-promotions-tile--code" id="{{ block.settings.anchor | default: block.id | handleize }}" {{ block.shopify_attributes }}>
                 <h3 class="blko-vm-h3">{{ block.settings.title | escape }}</h3>
                 {%- if block.settings.text != blank -%}<div class="blko-vm-promotions-rte">{{ block.settings.text }}</div>{%- endif -%}
-                <blko-vm-promo-code class="blko-vm-promotions-code" data-copied="Copied">
-                  <span class="blko-vm-visually-hidden">Code</span>
+                <blko-vm-promo-code class="blko-vm-promotions-code" data-copied="{{ section.settings.copied_label | escape }}">
+                  {%- if section.settings.code_label != blank -%}<span class="blko-vm-visually-hidden">{{ section.settings.code_label | escape }}</span>{%- endif -%}
                   <output class="blko-vm-promotions-code__value" data-code>{{ block.settings.code | escape }}</output>
-                  <button class="blko-vm-button blko-vm-button--outline" type="button" data-copy hidden>Copy code</button>
+                  {%- if section.settings.copy_label != blank -%}<button class="blko-vm-button blko-vm-button--outline" type="button" data-copy hidden>{{ section.settings.copy_label | escape }}</button>{%- endif -%}
                   <span class="blko-vm-visually-hidden" role="status" data-copy-status></span>
                 </blko-vm-promo-code>
                 {%- if block.settings.terms != blank -%}<p class="blko-vm-small">{{ block.settings.terms | escape }}</p>{%- endif -%}
@@ -105,9 +106,10 @@
                     <progress max="100" value="{{ percent }}" aria-label="{{ block.settings.title | escape }}">{{ percent }}%</progress>
                     <p class="blko-vm-small" aria-live="polite">
                       {%- if remaining > 0 -%}
-                        {{ remaining | money_without_trailing_zeros }} to go in your bag.
+                        {%- assign remaining_label = remaining | money_without_trailing_zeros -%}
+                        {{ section.settings.threshold_remaining | escape | replace: '[amount]', remaining_label }}
                       {%- else -%}
-                        Your bag qualifies.
+                        {{ section.settings.threshold_met | escape }}
                       {%- endif -%}
                     </p>
                   </div>
@@ -146,6 +148,13 @@
     { "type": "text", "id": "anchor", "label": "Section anchor", "default": "offers" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "On now" },
     { "type": "text", "id": "text", "label": "Text" },
+    { "type": "text", "id": "regular_price_label", "label": "Screen reader label before the regular price", "default": "Regular price" },
+    { "type": "text", "id": "saving_text", "label": "Saving line", "info": "[amount] is replaced by the saving. Leave empty to hide.", "default": "You save [amount]." },
+    { "type": "text", "id": "code_label", "label": "Screen reader label before a code", "default": "Code" },
+    { "type": "text", "id": "copy_label", "label": "Copy button label", "default": "Copy code" },
+    { "type": "text", "id": "copied_label", "label": "Message after copying", "default": "Copied" },
+    { "type": "text", "id": "threshold_remaining", "label": "Threshold: amount still to spend", "info": "[amount] is replaced by the amount left.", "default": "[amount] to go." },
+    { "type": "text", "id": "threshold_met", "label": "Threshold: reached", "default": "Your cart qualifies." },
     { "type": "header", "content": "When there are no offers" },
     { "type": "text", "id": "empty_text", "label": "Message", "default": "There are no offers running right now." },
     { "type": "text", "id": "empty_label", "label": "Link label", "default": "Shop all" },

@@ -30,7 +30,7 @@ define('blko-vm-refer-share', class extends HTMLElement {
       input.select();
       done = document.execCommand?.('copy') ?? false;
     }
-    if (status) status.textContent = done ? 'Link copied.' : 'Select the link and copy it.';
+    if (status) status.textContent = done ? (this.dataset.copied || 'Link copied.') : (this.dataset.copyFailed || 'Select the link and copy it.');
   }
 });
 
@@ -119,7 +119,7 @@ define('blko-vm-events-filter', class extends HTMLElement {
     const empty = this.querySelector('[data-empty]');
     if (empty) empty.hidden = shown > 0;
     const count = this.querySelector('[data-count]');
-    if (count) count.textContent = shown === 1 ? '1 event shown' : `${shown} events shown`;
+    if (count) count.textContent = (shown === 1 ? (this.dataset.countOne || '1 event shown') : (this.dataset.countMany || '[count] events shown')).replace('[count]', shown);
   }
   #book(link, event) {
     const form = document.getElementById(this.dataset.form);

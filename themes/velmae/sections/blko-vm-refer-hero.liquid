@@ -46,15 +46,15 @@
         <div data-blko-own>
           {% if customer %}
             <h2 class="blko-vm-h3">{{ section.settings.signed_in_heading | escape }}</h2>
-            <blko-vm-refer-share data-url="{{ share_url | escape }}" data-title="{{ settings.logo_text | default: shop.name | escape }}">
+            <blko-vm-refer-share data-url="{{ share_url | escape }}" data-title="{{ settings.logo_text | default: shop.name | escape }}" data-copied="{{ section.settings.copied_text | escape }}" data-copy-failed="{{ section.settings.copy_failed_text | escape }}">
               <label class="blko-vm-label" for="ReferLink-{{ section.id }}">{{ section.settings.link_label | escape }}</label>
               <div class="blko-vm-refer-hero__link">
                 <input class="blko-vm-input" id="ReferLink-{{ section.id }}" type="text" value="{{ share_url | escape }}" readonly>
-                <button class="blko-vm-button" type="button" data-copy>Copy link</button>
+                {% if section.settings.copy_label != blank %}<button class="blko-vm-button" type="button" data-copy>{{ section.settings.copy_label | escape }}</button>{% endif %}
               </div>
               <div class="blko-vm-refer-hero__ways">
-                <a class="blko-vm-button blko-vm-button--outline" href="mailto:?subject={{ section.settings.email_subject | url_encode }}&amp;body={{ share_url | url_encode }}">Send by email</a>
-                <button class="blko-vm-button blko-vm-button--outline" type="button" data-share hidden>More ways to share</button>
+                {% if section.settings.email_label != blank %}<a class="blko-vm-button blko-vm-button--outline" href="mailto:?subject={{ section.settings.email_subject | url_encode }}&amp;body={{ share_url | url_encode }}">{{ section.settings.email_label | escape }}</a>{% endif %}
+                {% if section.settings.share_label != blank %}<button class="blko-vm-button blko-vm-button--outline" type="button" data-share hidden>{{ section.settings.share_label | escape }}</button>{% endif %}
               </div>
               <p class="blko-vm-small blko-vm-refer-hero__status" role="status" data-status></p>
             </blko-vm-refer-share>
@@ -62,8 +62,8 @@
             <h2 class="blko-vm-h3">{{ section.settings.signed_out_heading | escape }}</h2>
             {% if section.settings.signed_out_text != blank %}<p class="blko-vm-pp-muted">{{ section.settings.signed_out_text | escape }}</p>{% endif %}
             <div class="blko-vm-refer-hero__ways">
-              {% render 'blko-vm-button', label: 'Create an account', url: routes.account_register_url %}
-              <a class="blko-vm-button blko-vm-button--outline" href="{{ routes.account_login_url }}">Sign in</a>
+              {% if section.settings.register_label != blank %}{% render 'blko-vm-button', label: section.settings.register_label, url: routes.account_register_url %}{% endif %}
+              {% if section.settings.login_label != blank %}<a class="blko-vm-button blko-vm-button--outline" href="{{ routes.account_login_url }}">{{ section.settings.login_label | escape }}</a>{% endif %}
             </div>
           {% endif %}
         </div>
@@ -108,7 +108,14 @@
     { "type": "text", "id": "signed_in_heading", "label": "Signed-in heading", "default": "Share the store" },
     { "type": "text", "id": "link_label", "label": "Link label", "default": "Store link" },
     { "type": "url", "id": "share_url", "label": "Link to share", "info": "Defaults to your store's home page" },
-    { "type": "text", "id": "email_subject", "label": "Email subject", "default": "A shade worth trying" },
+    { "type": "text", "id": "email_subject", "label": "Email subject", "default": "Worth a look" },
+    { "type": "text", "id": "copy_label", "label": "Copy button", "default": "Copy link" },
+    { "type": "text", "id": "copied_text", "label": "Copied message", "default": "Link copied." },
+    { "type": "text", "id": "copy_failed_text", "label": "Copy failed message", "default": "Select the link and copy it." },
+    { "type": "text", "id": "email_label", "label": "Email button", "default": "Send by email" },
+    { "type": "text", "id": "share_label", "label": "Share button", "default": "More ways to share" },
+    { "type": "text", "id": "register_label", "label": "Create account button", "default": "Create an account" },
+    { "type": "text", "id": "login_label", "label": "Sign in button", "default": "Sign in" },
     { "type": "text", "id": "fine_print", "label": "Fine print" },
     { "type": "header", "content": "Images" },
     { "type": "image_picker", "id": "image", "label": "Main image" },

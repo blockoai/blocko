@@ -32,20 +32,20 @@
           </div>
         {% endif %}
         <div class="blko-vm-recycling-form__row">
-          <label for="{{ form_id }}-name">Name</label>
+          {% if section.settings.name_label != blank %}<label for="{{ form_id }}-name">{{ section.settings.name_label | escape }}</label>{% endif %}
           <input class="blko-vm-input" id="{{ form_id }}-name" type="text" name="contact[Name]" value="{{ form.name | escape }}" autocomplete="name" required>
         </div>
         <div class="blko-vm-recycling-form__row">
-          <label for="{{ form_id }}-email">Email address</label>
+          {% if section.settings.email_label != blank %}<label for="{{ form_id }}-email">{{ section.settings.email_label | escape }}</label>{% endif %}
           <input class="blko-vm-input" id="{{ form_id }}-email" type="email" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" required{% if form.errors contains 'email' %} aria-invalid="true" aria-describedby="{{ form_id }}-error"{% endif %}>
         </div>
         <div class="blko-vm-recycling-form__pair">
           {% if counts.size > 0 and counts[0] != blank %}
             <div class="blko-vm-recycling-form__row">
-              <label for="{{ form_id }}-count">How many empties</label>
+              {% if section.settings.count_label != blank %}<label for="{{ form_id }}-count">{{ section.settings.count_label | escape }}</label>{% endif %}
               <span class="blko-vm-recycling-form__select">
                 <select class="blko-vm-input" id="{{ form_id }}-count" name="contact[Empties]" required>
-                  <option value="" disabled selected>Choose</option>
+                  <option value="" disabled selected>{{ section.settings.choose_label | escape }}</option>
                   {% for option in counts %}<option>{{ option | strip | escape }}</option>{% endfor %}
                 </select>
                 {% render 'blko-vm-icon', name: 'chevron' %}
@@ -53,12 +53,12 @@
             </div>
           {% endif %}
           <div class="blko-vm-recycling-form__row">
-            <label for="{{ form_id }}-postcode">Postcode</label>
+            {% if section.settings.postcode_label != blank %}<label for="{{ form_id }}-postcode">{{ section.settings.postcode_label | escape }}</label>{% endif %}
             <input class="blko-vm-input" id="{{ form_id }}-postcode" type="text" name="contact[Postcode]" autocomplete="postal-code" required>
           </div>
         </div>
         <div class="blko-vm-recycling-form__row">
-          <label for="{{ form_id }}-body">Anything we should know <span class="blko-vm-small">(optional)</span></label>
+          {% if section.settings.body_label != blank %}<label for="{{ form_id }}-body">{{ section.settings.body_label | escape }}{% if section.settings.optional_label != blank %} <span class="blko-vm-small">{{ section.settings.optional_label | escape }}</span>{% endif %}</label>{% endif %}
           <textarea class="blko-vm-input" id="{{ form_id }}-body" name="contact[body]" rows="3"></textarea>
         </div>
         {% render 'blko-vm-button', label: section.settings.button_label, type: 'submit' %}
@@ -79,6 +79,13 @@
     { "type": "richtext", "id": "text", "label": "Text" },
     { "type": "text", "id": "credit", "label": "Credit or reward line", "info": "Leave blank unless you offer one" },
     { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Ask for a return label" },
+    { "type": "text", "id": "name_label", "label": "Name field label", "default": "Name" },
+    { "type": "text", "id": "email_label", "label": "Email field label", "default": "Email address" },
+    { "type": "text", "id": "count_label", "label": "Count field label", "default": "How many empties" },
+    { "type": "text", "id": "choose_label", "label": "Count field prompt", "default": "Choose" },
+    { "type": "text", "id": "postcode_label", "label": "Postcode field label", "default": "Postcode" },
+    { "type": "text", "id": "body_label", "label": "Message field label", "default": "Anything we should know" },
+    { "type": "text", "id": "optional_label", "label": "Optional field marker", "default": "(optional)" },
     { "type": "text", "id": "count_options", "label": "Empties options", "default": "1 to 5, 6 to 10, More than 10", "info": "Separate with commas" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Send request" },
     { "type": "text", "id": "success", "label": "Success message", "default": "Sent. We will reply by email." },

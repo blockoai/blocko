@@ -1,4 +1,4 @@
-{% comment %} Shade promise: what is covered, as a plain table on desktop and stacked rows on mobile. {% endcomment %}
+{% comment %} Promise page: what is covered, as a plain table on desktop and stacked rows on mobile. {% endcomment %}
 {{ 'blko-vm-program-pages.css' | asset_url | stylesheet_tag }}
 {% if section.blocks.size > 0 %}
   <section class="blko-vm-pp blko-vm-guarantee-cover blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="CoverTitle-{{ section.id }}">
@@ -23,13 +23,14 @@
                 <span class="blko-vm-guarantee-cover__mark" aria-hidden="true"></span>
                 <span>
                   <span class="blko-vm-guarantee-cover__case">{{ block.settings.case | escape }}</span>
-                  <span class="blko-vm-small blko-vm-guarantee-cover__status">
-                    {%- case block.settings.status -%}
-                      {%- when 'partial' -%}Covered with conditions
-                      {%- when 'not' -%}Not covered
-                      {%- else -%}Covered
-                    {%- endcase -%}
-                  </span>
+                  {%- case block.settings.status -%}
+                    {%- when 'partial' -%}{%- assign status_label = section.settings.status_partial -%}
+                    {%- when 'not' -%}{%- assign status_label = section.settings.status_not -%}
+                    {%- else -%}{%- assign status_label = section.settings.status_covered -%}
+                  {%- endcase -%}
+                  {%- if status_label != blank -%}
+                    <span class="blko-vm-small blko-vm-guarantee-cover__status">{{ status_label | escape }}</span>
+                  {%- endif -%}
                 </span>
               </th>
               <td data-label="{{ section.settings.col_outcome | escape }}">{{ block.settings.outcome | escape }}</td>
@@ -52,7 +53,11 @@
     { "type": "text", "id": "col_case", "label": "First column", "default": "If" },
     { "type": "text", "id": "col_outcome", "label": "Second column", "default": "What we do" },
     { "type": "text", "id": "col_limit", "label": "Third column", "default": "Time limit" },
-    { "type": "text", "id": "footnote", "label": "Footnote" }
+    { "type": "text", "id": "footnote", "label": "Footnote" },
+    { "type": "header", "content": "Status labels" },
+    { "type": "text", "id": "status_covered", "label": "Covered", "default": "Covered" },
+    { "type": "text", "id": "status_partial", "label": "Covered with conditions", "default": "Covered with conditions" },
+    { "type": "text", "id": "status_not", "label": "Not covered", "default": "Not covered" }
   ],
   "blocks": [
     {

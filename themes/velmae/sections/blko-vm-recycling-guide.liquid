@@ -76,7 +76,7 @@
             -%}
             <article class="blko-vm-recycling-panel" id="VmRecyclePanel-{{ block.id }}" data-recycle-panel aria-labelledby="VmRecyclePanelTitle-{{ block.id }}">
               <figure class="blko-vm-recycling-panel__media">
-                {% if photo != blank %}<img src="{{ photo | escape }}" alt="{{ name | escape }} with its parts" width="1024" height="1536" loading="lazy">{% endif %}
+                {% if photo != blank %}<img src="{{ photo | escape }}" alt="{{ name | append: ' ' | append: section.settings.photo_alt | strip | escape }}" width="1024" height="1536" loading="lazy">{% endif %}
               </figure>
               <div class="blko-vm-recycling-panel__body">
                 <h3 class="blko-vm-h3" id="VmRecyclePanelTitle-{{ block.id }}">{{ name | escape }}</h3>
@@ -108,8 +108,8 @@
                     {% endif %}
                   {% endfor %}
                 </ol>
-                {% if item != blank %}
-                  <a class="blko-vm-link" href="{{ item.url }}">See {{ item.title | escape }}</a>
+                {% if item != blank and section.settings.product_link_label != blank %}
+                  <a class="blko-vm-link" href="{{ item.url }}">{{ section.settings.product_link_label | escape }} {{ item.title | escape }}</a>
                 {% endif %}
               </div>
             </article>
@@ -143,6 +143,8 @@
     { "type": "richtext", "id": "text", "label": "Introduction" },
     { "type": "text", "id": "note", "label": "Local rules note", "default": "Recycling rules differ by area. Check your local guidance." },
     { "type": "text", "id": "picker_label", "label": "Picker label", "default": "Choose a product" },
+    { "type": "text", "id": "photo_alt", "label": "Photo description after the product name", "default": "with its parts" },
+    { "type": "text", "id": "product_link_label", "label": "Product link label", "default": "See", "info": "Shown before the product name. Leave blank to hide the link" },
     { "type": "text", "id": "missing_text", "label": "Missing product text" },
     { "type": "text", "id": "missing_label", "label": "Missing product link label" },
     { "type": "url", "id": "missing_url", "label": "Missing product link" },
