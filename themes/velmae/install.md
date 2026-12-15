@@ -123,8 +123,7 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
   rates, prices, dates or promises ("Tell us if you'd like ..."), and list it. Never "details to come" filler.
 - Free shipping bar: theme setting `free_shipping_minimum` = my threshold as a NUMBER in store currency (50, not
   "$50", not cents), read from my shipping rates or shipping policy; it drives the bar in both the drawer and the cart
-  page. Leave the sections' `shipping_minimum` at 0. No threshold found → 0 and listed. QA: a cart under the threshold
-  shows "$X away", over it shows "ships free".
+  page. Leave the sections' `shipping_minimum` at 0. No threshold found → 0 and listed. QA: read the number back.
 - Gift milestone: `enable_gift` on only when my store has a real free-gift offer (an automatic discount that makes a
   gift product free); then `gift_product` and `gift_minimum` match it. Else off and listed.
 - Drawer and cart recommendations: leave `recommendations` empty unless I name products; the theme then shows "You
@@ -209,8 +208,8 @@ One batch, one click:
 2. The page entries go in that batch. Never open the Add page form and never ask for a Save, not even for one page.
    A template that the current theme does not have yet is expected until step 3.
 3. If the definition or an entry cannot be staged: create none in its place (no Online Store page) and open no form. List every missing page in
-   Needs my input (title | handle | template). In the batch, leave menu items for missing pages out (no dead links). QA renders their
-   templates by `?view=`; status "not created (listed)", not a failure.
+   Needs my input (title | handle | template). In the batch, leave menu items for missing pages out (no dead links). QA reads their
+   templates back; status "not created (listed)", not a failure.
 4. Anything else that cannot go in the batch is skipped and listed the same way. Never a second batch, a follow-up
    save or another approval, in any later step.
 5. A handle that already exists as a page is never edited, except for its template (Q1): make no entry for it, and link the
@@ -231,8 +230,8 @@ skipped.
 - Pages: password page on → Q1 creates only the missing linked core pages (visible); program pages never on this path; never
   `shade-finder` or `shades` (no shades).
 - QA in state B: a section showing placeholder cards or a tidy text-only panel = pass; product, collection with
-  products, article, blog and sets rows = "N/A, no products / no blog" (open `/products/` and `/collections/all`
-  anyway: empty-state text, no error = pass). Still failures: Liquid error, "Translation missing", broken image,
+  products, article, blog and sets rows = "N/A, no products / no blog" (the product and collection renders show
+  the empty state: text, no error = pass). Still failures: Liquid error, "Translation missing", broken image,
   grey box, empty frame with a heading and nothing under it, 404 link, demo string, makeup copy.
 
 ## Pickers (step 8)
@@ -290,8 +289,8 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   unpublished." Do not wait for a reply and do not end the turn; go on with steps 10–12 and check the result in
   step 12.
 - Pages go in that batch, never through the Add page form. If pages cannot be staged, create none and open no form:
-  list each missing page (title, handle, template) in Needs my input, leave its link out of the new menus, and render
-  its template by `?view=` in QA. Never more than one merchant click. "Template not available in current theme" is
+  list each missing page (title, handle, template) in Needs my input, leave its link out of the new menus, and read
+  its template back in QA. Never more than one merchant click. "Template not available in current theme" is
   expected: the template exists only in TARGET_ID.
 - In TARGET_ID, set the header menu setting to `velmae-main` and the 4 footer menu blocks to their column menus, then
   read the settings back (header group and footer group JSON). Done: setting | value read back. A value that is
@@ -374,7 +373,7 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
 - States A and C, and B without the seed: only the missing core pages the header or footer links are created, in
   step 9, in one batch (Store objects). Program pages (rows 24–33 and `page.planet`) are NEVER created: their
   templates ship with the theme; list each missing one in Needs my input as "page <title>, template `page.<h>`"; QA
-  renders them by `?view=` (QA).
+  reads the templates back, no render.
 
 An existing page with handle `<h>` (or my own page for the same thing, e.g. `faqs`, `shipping-returns`) on another
 template shows as a plain page in the preview. Put "assign template `page.<h>` to <your page>" in Q1 and stage it in
@@ -425,9 +424,9 @@ and images set on `page.<h>` go into the twin too, or the seeded page shows the 
 Never assign `templates/index.demo.json`.
 
 Extra templates (not in the 33 rows; written with the tree, never assigned unless I ask, except that the seed makes
-pages on planet, whats-in-it and sitemap: QA opens those by their own URL; otherwise QA renders them as below):
+pages on planet, whats-in-it and sitemap). Sidekick's QA only reads them back; the URLs are for me or Blocko:
 
-| Template | What | How QA opens it in the preview |
+| Template | What | How to open it in the preview |
 |---|---|---|
 | product.prep, product.set | product variants of the product page | `/products/<a product>?view=prep`, `?view=set` |
 | product.gift-card | gift card product page | `/products/<my gift card product>?view=gift-card`; none → "no gift card product" |
@@ -462,7 +461,7 @@ each piece: my data, else the setting-only default below, else keep it on and li
 | FAQ | `custom.faq`, else `faq` blocks | 3–5 `faq` blocks (every product) from my shipping, returns and contact policies |
 | Recycle steps | `step` blocks | from my sustainability text; else listed |
 | On real people (worn, UGC) | photo or app blocks | listed; never Velmae demo people as my customers |
-| Reviews | an app | the theme's "No reviews yet" box is the safe default; stars on cards and the PDP read `reviews.rating` (type `rating`) and `reviews.rating_count`: after the seed, read back that the sample products show stars at 1440 and 390 |
+| Reviews | an app | the theme's "No reviews yet" box is the safe default; stars on cards and the PDP read `reviews.rating` (type `rating`) and `reviews.rating_count`: after the seed, read back that the sample products have both values |
 
 Done (step 11): product template | piece | shows (mine, default, listed).
 
@@ -497,56 +496,38 @@ app, turn on no app embed.
 
 ## QA (step 12)
 
-- QA is never skipped and never offered as a question: the final reply may not be written before the QA list is
-  complete. Your QA is the part only you can do; Blocko runs the full 33-page render QA at both widths afterwards.
-  Seeded store: the list covers all 23 seed pages, each by its own URL (entries: `/pages/blocko_page/<handle>`) (not created: its template by `?view=`), plus
-  the system templates.
-  Program pages (seeded: own URL; else template by `?view=`) and every non-core page: check them all in ONE pass at 1440 only (no 390), then write the final reply. The 8 core pages (home included) at 1440 and 390. No per-item turns.
-  The QA list, in this order:
-  1. Core pages at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq (16 renders).
-  2. The template read-back gate (below): JSON reads, no renders.
-  3. ONE batched pass at 1440 only over every other page: the other 25 of the 33, the extra templates (Pages ›
-     Extra templates) and every existing store page on the default template. One render per page, one table row
-     each; program page templates by `/pages/<any existing page>?view=<h>` (e.g. `?view=rewards`; one render, no
-     390); a program page that exists (seeded store: all the seed made): its own URL, 1440 only. Editor-only templates: one row with the way to check.
-  4. Functions (21) and components (20): read-back of their settings plus presence in the step 1 renders (the
-     drawer and cart markup, bundle tiles, forms, popup and other overlays); no separate renders.
-- Batch size: each QA turn covers at least 10 items (a page render, a gate template or a table row each) before any
-  pause. The pause line exists only inside step 12 QA (never in steps 0–11). Pause only when your turn budget is really out: end the turn with exactly this line, nothing after it:
-  `QA paused at <item>. Reply "continue" and I resume from there.` (`<item>` = the first unchecked item). Never a
-  yes/no question, never "Should I run the rest". Keep the tables done so far in that reply. On "continue", resume
-  at that item (no re-checks, no new questions) and finish the list in that turn if you can. Target: at most one
-  "continue".
-- Preview TARGET_ID: core pages at 1440 and 390, every other page at 1440 (QA list). New customer accounts (`/account` opens Shopify's account
-  page): login, register and account are "N/A, new customer accounts" in the table, not failures.
-  The header shows my `velmae-main` links, not the theme's fallback list of collections; otherwise list it.
-  Check header and footer links in a 1440x900 viewport capture, or by reading the rendered nav link texts and
-  hrefs; never from a full-page shot (too small to read).
-- Every existing store page that keeps the default page template (all of my pages, not only the Velmae ones), in the
-  1440 pass: images sized and centred, image rows side by side, links and buttons styled, headings readable, no
-  sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). A program page that does not exist, or any page Shopify could not stage, is "not created
-  (listed)" in the QA table, not a failure. A core page, or on a seeded store any page the seed made, that 404s is a failure (not visible, or Publish all changes
-  not clicked yet: say which).
-- Functions and components: Sidekick cannot click, and they get no renders of their own. Function table: function
-  | page | settings read back | seen in the step 1 render (drawer and cart markup on cart, bundle tiles and variant
-  picker on product, contact forms on contact, search results on search, wishlist heart on product cards) |
-  pass/fail. Component table the same: on product the variant picker, bundle offer, points, rating, price, Add to
-  bag, dispatch and delivery rows, accordion; on cart the free-shipping bar, bag line, recommendations, summary; on
-  home the product card, bestsellers tabs, email signup, popup (overlay-group read back; seen after `delay` s or
-  "settings only"); search overlay, quick view, cookie banner (when on), drawer gift row (when on) by read-back.
-  Pages outside step 1 (sets, promotions, shade finder, sign in): from their 1440 render in step 3. Never claim a
-  click was tested. Live chat is an app: "app slot, listed", not a failure.
-- The final reply's page table has all 33 rows, each with its status ("created by seed", created in step 9, existing,
-  system template, not created: listed), plus one row each for What's in it, Planet and Sitemap on a seeded store.
-- The final reply ends with the fixed merchant click checklist of the prompt (add to bag + drawer quantity and
-  remove, bundle add, wishlist heart, contact form without sending), never with a question.
-- Look for: Liquid errors, "Translation missing", placeholders, empty sections, demo strings, off-palette or
+One turn, no pause, no "continue", then the final reply. Never skipped, never offered as a question. Your QA is a short
+check; Blocko runs the full 33-page render QA at both widths afterwards.
+
+- **Hard cap: 10 renders in all, each page once.** At 1440: home, product, collection, cart, search, about, contact, faq. At
+  390: home, product. Seeded store: about and faq at `/pages/blocko_page/about` and `/pages/blocko_page/demo-faq`. A core
+  page that does not exist or is not published is not rendered: "not created (listed)" or "not published (listed)".
+  Never a second render of a page, never `?view=`, never a render of any other page.
+- **Everything else is read back, in batched reads** (many files or objects per read, never one turn per page): the other 25
+  of the 33 pages, the extra templates, the 22 seed entries, and my existing pages. For each: the page or entry exists and
+  is published, its template suffix, the template file exists in TARGET_ID with its sections and settings. A page that is
+  not published opens as a 404 for shoppers: list it "page <title> is not published", never publish it.
+- Functions (21) and components (20): settings read back, plus presence in the 10 renders (drawer and cart markup, bundle
+  tiles, variant picker, contact form, search results, wishlist heart). No render of their own. Never claim a click was
+  tested. Live chat is an app: "app slot, listed", not a failure.
+- **No commentary.** Work through 1 renders, 2 read-backs and gate, 3 fixes without a message per page. Report once, in the final
+  reply: one table row per page (page | template | rendered 1440, rendered 390 or read back | ok or the issue).
+- **Budget.** Never end a turn inside QA and never write a "paused" line. Budget short → stop rendering, do the gate, mark the rest
+  "not rendered, Blocko checks" and write the final reply. "Rendered" only for a page you really rendered.
+- New customer accounts (`/account` opens Shopify's account page): login, register and account are "N/A, new customer
+  accounts", not failures.
+- The header shows my `velmae-main` links, not the theme's fallback list of collections; otherwise list it. Check header and
+  footer links by reading the rendered link texts and hrefs, never from a full-page shot (too small to read).
+- In the final reply the page table has all 33 rows ("created by seed", created in step 9, existing, system template, not
+  created: listed), plus What's in it, Planet and Sitemap on a seeded store. It ends with the fixed merchant click
+  checklist of the prompt, never with a question.
+- In the renders look for: Liquid errors, "Translation missing", placeholders, empty sections, demo strings, off-palette or
   unreadable text, wrong shipping bar, 404 links, any Velmae demo media, a broken image or grey box in an empty slot, a messy drawer at 390,
   a packshot in the hero or any wide slot while a lifestyle image is unused, hero text over the product or unreadable,
   an outline button on a photo, the email popup never showing (empty offer), one line repeated in a section,
   "... show here" filler, a footer that is not 4 columns.
   A hidden or empty section (home: all 9 render) is a failure.
-- Gate (hard): read back every template and section group JSON of TARGET_ID and compare with the tree: same section
+- Gate (hard): in batched reads, read back every template and section group JSON of TARGET_ID and compare with the tree: same section
   keys, same order, same `disabled` flags (Sidekick adds none). Sections per template:
   index 9 (= index.demo), product 12 (1 off), product.prep 11 (1 off), product.set 11 (1 off), collection 1,
   collection.sets 2, page.events 4 (2 off), page.guarantee 6 (1 off), page.planet 5 (4 off), page.partners 5,
@@ -554,8 +535,8 @@ app, turn on no app embed.
   every other template 1; metaobject/blocko_page.<h> = its page.<h>; header-group 3, footer-group 1, overlay-group 7. "off" = shipped off in the tree; keep it.
   Product page: every row of install.md › Product page shows or is listed (claims and FAQ blocks present).
   Home content too: shoppable-video 4 product cards (no demo clip), promise 3 commitments, reviews 3 review blocks with 3 different true lines (rating 0, no stars: a pass) or an app block, press
-  statement heading and body set, footer group 6 blocks with 4 column menus, categories ≥ 1 tile. Any mismatch → fix with settings; still wrong → STOP, report the diff. Done: template | sections | matches tree.
-- Shop name in copyright or title → Needs my input. Fix with settings only (role guard), max 3 rounds; else "Theme bug".
+  statement heading and body set, footer group 6 blocks with 4 column menus, categories ≥ 1 tile. Any mismatch → fix with settings, read it back once; still wrong → list the diff in the final reply under "Not ready" and go on. Done: one line, "gate: N of 69 templates + 3 groups match", and only the mismatches. A file you did not read back is "not read", never "matches".
+- Shop name in copyright or title → Needs my input. Fix with settings only (role guard), one round, checked by read-back (no new render); else "Theme bug".
 
 ## Missing policies (final reply)
 
@@ -585,7 +566,7 @@ text in Needs my input as "sample text to paste in Settings › Policies, replac
 | 9 | menus used and why; menus and pages staged in one Store changes batch (seeded: read back, nothing staged); header/footer settings read back; contact email and source |
 | 10 | image table: slot | image chosen | source (MAIN theme section, collection, product alt image, packshot) | ratio (photo vs slot) | why; hero text position, scrim and contrast; popup image; empty slots listed |
 | 11 | page, template, target, status (created by seed, created in step 9, existing: template assigned, program page not created: listed with its template); product page table |
-| 12 | page × size, issues; render table (function, page, renders, pass/fail); unchecked items named; merchant click checklist |
+| 12 | in the final reply only: page table (rendered or read back, issue), gate line, function table; items not checked named; merchant click checklist |
 
 ## Checklist (tick each with evidence)
 
@@ -596,4 +577,4 @@ text in Needs my input as "sample text to paste in Settings › Policies, replac
 - Settings read back equal to the BRAND and palette tables; every contrast pair passes.
 - No section hidden or empty: all 9 home sections on, my data or demo/true neutral copy (listed); no packshot in a wide slot.
 - Every template = tree: same sections, same order, same on/off (no new `disabled`); counts per install.md › QA.
-- Core pages rendered at 1440 and 390, every other page at 1440, functions and components by read-back; clicks left to my checklist.
+- 8 core pages rendered at 1440, home and product also at 390; every other page, functions and components by read-back; clicks left to my checklist.
