@@ -52,6 +52,12 @@
     %}
     {%- comment -%} Still for a clip without video: merchant poster > bundled demo poster > the product's own photo > Shopify placeholder (editor only). {%- endcomment -%}
     {% assign product_still = product.featured_media.preview_image | default: product.featured_image %}
+    {%- liquid
+      if product_still == blank and product.tags contains 'blocko-demo'
+        assign seed_name = product.handle | prepend: 'blocko-demo-' | append: '--packshot.webp'
+        assign product_still = images[seed_name]
+      endif
+    -%}
     {% if clip != blank or bundled_clip != blank or poster != blank or approved_poster != blank or product_still != blank or request.design_mode and product != blank %}
       {% assign clip_count = clip_count | plus: 1 %}
       <article class="blko-vm-home-shoppable-video-card" data-clip data-pos="[[vm-pos-{{ clip_count }}]]" data-clip-title="{{ product.title | default: 'Clip' | escape }}"{% if clip_count == 1 %} data-active{% endif %} {{ block.shopify_attributes }}>
@@ -88,7 +94,7 @@
           {% elsif product_still != blank %}
             {{ product_still | image_url: width: 780 | image_tag: widths: '360, 540, 780', sizes: '(max-width: 749px) 70vw, 34vw', loading: 'lazy', alt: '' }}
           {% else %}
-            {%- render 'blko-vm-sample', id: 'video-poster', class: 'blko-vm-home-shoppable-video-placeholder', sizes: '(max-width: 749px) 70vw, 34vw', placeholder: 'product-1' -%}
+            {%- render 'blko-vm-sample', seed_product: product, seed_variant: variant, id: 'video-poster', class: 'blko-vm-home-shoppable-video-placeholder', sizes: '(max-width: 749px) 70vw, 34vw', placeholder: 'product-1' -%}
           {% endif %}
           <button type="button" class="blko-vm-home-shoppable-video-select" data-clip-select aria-label="{{ 'velmae.show_clip' | t: title: product.title | escape }}" hidden><span aria-hidden="true">▶</span></button>
         </div>
@@ -98,6 +104,10 @@
               {% assign thumb = variant.featured_image | default: product.featured_image %}
               {% if thumb != blank %}
                 {{ thumb | image_url: width: 144 | image_tag: loading: 'lazy', alt: '' }}
+              {% else %}
+                {%- capture thumb_url -%}{% render 'blko-vm-variant-image', product: product, variant: variant, width: 144 %}{%- endcapture -%}
+                {%- assign thumb_url = thumb_url | strip -%}
+                {% if thumb_url != blank %}<img src="{{ thumb_url | escape }}" alt="" width="144" height="180" loading="lazy">{% endif %}
               {% endif %}
               <span><strong>{{ product.title | escape }}</strong>
                 {% if option == 'shade' %}<span class="blko-vm-home-shoppable-video-shade" data-video-shade-name>{{ variant.option1 | escape }}</span>{% endif %}

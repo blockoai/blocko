@@ -35,6 +35,25 @@
     if pick == blank
       assign pick = collections.all.products.first.featured_image
     endif
+    if pick == blank
+      # Sample products (tag blocko-demo) with no media: a photo of one in use, then its packshot, found in Files by name.
+      for p in collections.all.products offset: idx limit: 12
+        if p.tags contains 'blocko-demo'
+          assign seed_base = p.handle | prepend: 'blocko-demo-' | append: '--'
+          assign seed_kinds = 'application,texture,packshot' | split: ','
+          for seed_kind in seed_kinds
+            assign seed_name = seed_base | append: seed_kind | append: '.webp'
+            assign pick = images[seed_name]
+            if pick != blank
+              break
+            endif
+          endfor
+          if pick != blank
+            break
+          endif
+        endif
+      endfor
+    endif
   endif
 -%}
 {%- if image == blank and demo == true -%}

@@ -139,6 +139,10 @@
               <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy">
             {% elsif kit.featured_image != blank %}
               {{ kit.featured_image | image_url: width: 900 | image_tag: widths: '360, 600, 900', sizes: '(max-width: 749px) 40vw, 26vw', loading: 'lazy', alt: '' }}
+            {% else %}
+              {%- capture kit_url -%}{% render 'blko-vm-variant-image', product: kit, width: 900 %}{%- endcapture -%}
+              {%- assign kit_url = kit_url | strip -%}
+              {% if kit_url != blank %}<img src="{{ kit_url | escape }}" alt="" width="900" height="1125" loading="lazy">{% endif %}
             {% endif %}
           </span>
           {% if offer.settings.label != blank %}

@@ -50,7 +50,7 @@
             {% if link != blank and step_product.featured_image != blank %}
               <a class="blko-vm-home-routine-thumb" href="{{ link }}" tabindex="-1" aria-hidden="true">{{ step_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', width: 80, height: 100 }}</a>
             {% elsif link != blank and samples_on %}
-              <a class="blko-vm-home-routine-thumb" href="{{ link }}" tabindex="-1" aria-hidden="true">{% render 'blko-vm-sample', id: 'product-square', sizes: '64px' %}</a>
+              <a class="blko-vm-home-routine-thumb" href="{{ link }}" tabindex="-1" aria-hidden="true">{% render 'blko-vm-sample', seed_product: step_product, id: 'product-square', sizes: '64px' %}</a>
             {% elsif step_product == blank and sample_steps %}
               <span class="blko-vm-home-routine-thumb" aria-hidden="true">{% render 'blko-vm-sample', id: 'product-square', sizes: '64px' %}</span>
             {% endif %}

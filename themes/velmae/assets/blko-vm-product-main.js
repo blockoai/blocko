@@ -3,7 +3,7 @@
 const shadeLabel = title => {
   const parts = String(title).split(' ');
   if (parts.length < 3 || !/^\d+$/.test(parts[0])) return title;
-  return parts[0] + ': ' + parts.slice(1, -1).join(' ') + ', ' + parts.at(-1);
+  return parts[0] + ': ' + parts.slice(1, -1).join(' ').replace(/,$/, '') + ', ' + parts.at(-1);
 };
 if (!customElements.get('blko-vm-product')) {
   customElements.define('blko-vm-product', class extends HTMLElement {

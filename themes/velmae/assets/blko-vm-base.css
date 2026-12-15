@@ -454,3 +454,14 @@ a.blko-vm-rating:hover .blko-vm-rating-count { text-decoration-thickness: 2px; }
 /* Blocko sample art (porcelain prototypes) in empty slots: fills its frame like a photo. */
 .blko-vm-theme img[data-vm-sample] { object-fit: cover; background: var(--color-card); }
 .blko-vm-theme .blko-vm-card--sample .blko-vm-card-media a { display: block; cursor: default; }
+
+/* A product with no photo: a calm tinted tile with its own name (its initial in small thumbs), never borrowed art. */
+:where(.blko-vm-name-tile) { width: 100%; aspect-ratio: 4 / 5; }
+.blko-vm-theme span.blko-vm-name-tile {
+  display: grid; place-items: center; box-sizing: border-box; min-height: 0; container-type: inline-size; overflow: hidden;
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-card)); color: var(--color-text); text-align: center;
+}
+.blko-vm-theme a:has(.blko-vm-name-tile) { text-decoration: none; }
+.blko-vm-name-tile__name { max-width: 100%; padding: 0 10cqi; font-family: var(--blko-vm-font-heading, Georgia, serif); font-size: clamp(14px, 9cqi, 34px); line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
+.blko-vm-name-tile__initial { display: none; font-family: var(--blko-vm-font-heading, Georgia, serif); font-size: max(16px, 36cqi); line-height: 1; }
+@container (max-width: 119px) { .blko-vm-name-tile__name { display: none; } .blko-vm-name-tile__initial { display: block; } }

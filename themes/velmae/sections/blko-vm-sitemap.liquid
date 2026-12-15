@@ -77,6 +77,10 @@
               {% for collection in collections limit: 50 %}
                 {%- liquid
                   assign cover = collection.featured_image | default: collection.products.first.featured_image
+                  if cover == blank
+                    assign seed_name = collection.handle | prepend: 'blocko-demo-collection--' | append: '--mobile.webp'
+                    assign cover = images[seed_name]
+                  endif
                 -%}
                 <li>
                   <a href="{{ collection.url }}">

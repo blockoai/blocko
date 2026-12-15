@@ -64,7 +64,7 @@
                 {%- if item.featured_image != blank -%}
                   {{ item.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '320, 480, 720', sizes: '(min-width: 990px) 24vw, 70vw', alt: item.featured_image.alt | default: item.title }}
                 {%- else -%}
-                  {% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 990px) 24vw, 70vw', placeholder: 'product-1' %}
+                  {% render 'blko-vm-sample', seed_product: item, id: 'product-portrait', sizes: '(min-width: 990px) 24vw, 70vw', placeholder: 'product-1' %}
                 {%- endif -%}
                 {%- if second != blank -%}
                   {{ second | image_url: width: 720 | image_tag: loading: 'lazy', class: 'blko-vm-pp-tile__alt', widths: '320, 480, 720', sizes: '(min-width: 990px) 24vw, 70vw', alt: '' }}

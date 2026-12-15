@@ -24,7 +24,7 @@
                 {%- if src != blank -%}
                   <img src="{{ src | strip | escape }}" alt="" width="900" height="1125" loading="lazy">
                 {%- else -%}
-                  {% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 990px) 25vw, 50vw', placeholder: 'product-1' %}
+                  {% render 'blko-vm-sample', seed_product: item, id: 'product-portrait', sizes: '(min-width: 990px) 25vw, 50vw', placeholder: 'product-1' %}
                 {%- endif -%}
               </span>
               <span class="blko-vm-partners-kit__name">{{ item.title | escape }}</span>

@@ -17,8 +17,15 @@
     </header>
     <div class="blko-vm-content__article-hero">
       <div class="blko-vm-content__media" data-vm-reveal="image">
-        {%- if article.image != blank -%}
-          {{ article.image | image_url: width: 1800 | image_tag: widths: '480, 900, 1200, 1800', sizes: '94vw', fetchpriority: 'high', alt: article.image.alt, data-vm-parallax: '0.55' }}
+        {%- liquid
+          assign article_photo = article.image
+          if article_photo == blank
+            assign seed_name = article.handle | prepend: 'blocko-demo-journal--' | append: '--listing.webp'
+            assign article_photo = images[seed_name]
+          endif
+        -%}
+        {%- if article_photo != blank -%}
+          {{ article_photo | image_url: width: 1800 | image_tag: widths: '480, 900, 1200, 1800', sizes: '94vw', fetchpriority: 'high', alt: article_photo.alt, data-vm-parallax: '0.55' }}
         {%- else -%}
           {%- render 'blko-vm-sample', id: 'article', eager: true, sizes: '94vw', parallax: '0.55' -%}
         {%- endif -%}

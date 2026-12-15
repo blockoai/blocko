@@ -57,7 +57,7 @@
               assign thumb = thumb | strip
             -%}
             <a class="blko-vm-recycling-tab" href="#VmRecyclePanel-{{ block.id }}" id="VmRecycleTab-{{ block.id }}" data-recycle-tab{% if first_tab %} aria-current="true"{% endif %} {{ block.shopify_attributes }}>
-              <span class="blko-vm-recycling-tab__media">{% if thumb != blank %}<img src="{{ thumb | escape }}" alt="" width="240" height="360" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', id: 'product-square', sizes: '120px' %}{% endif %}</span>
+              <span class="blko-vm-recycling-tab__media">{% if thumb != blank %}<img src="{{ thumb | escape }}" alt="" width="240" height="360" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', seed_product: item, id: 'product-square', sizes: '120px' %}{% endif %}</span>
               <span class="blko-vm-recycling-tab__name">{{ name | escape }}</span>
             </a>
             {%- assign first_tab = false -%}
@@ -82,7 +82,7 @@
             -%}
             <article class="blko-vm-recycling-panel" id="VmRecyclePanel-{{ block.id }}" data-recycle-panel aria-labelledby="VmRecyclePanelTitle-{{ block.id }}">
               <figure class="blko-vm-recycling-panel__media">
-                {% if photo != blank %}<img src="{{ photo | escape }}" alt="{{ name | append: ' ' | append: section.settings.photo_alt | strip | escape }}" width="1024" height="1536" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 990px) 40vw, 100vw' %}{% endif %}
+                {% if photo != blank %}<img src="{{ photo | escape }}" alt="{{ name | append: ' ' | append: section.settings.photo_alt | strip | escape }}" width="1024" height="1536" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', seed_product: item, id: 'product-portrait', sizes: '(min-width: 990px) 40vw, 100vw' %}{% endif %}
               </figure>
               <div class="blko-vm-recycling-panel__body">
                 <h3 class="blko-vm-h3" id="VmRecyclePanelTitle-{{ block.id }}">{{ name | escape }}</h3>

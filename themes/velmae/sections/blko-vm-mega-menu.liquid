@@ -59,6 +59,10 @@
       if picture == blank
         assign picture = favourites.first.featured_image
       endif
+      if picture == blank
+        assign seed_name = shelf.handle | prepend: 'blocko-demo-collection--' | append: '--mobile.webp'
+        assign picture = images[seed_name]
+      endif
     %}
     {% assign panel_count = panel_count | plus: 1 %}
     <div class="blko-vm-mega-panel" id="blko-vm-mega-{{ handle }}" data-vm-mega-panel="{{ handle }}" role="region" aria-label="{{ title | escape }}" hidden>

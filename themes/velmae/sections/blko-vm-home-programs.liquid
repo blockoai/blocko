@@ -20,7 +20,12 @@
   if finder != blank and section.settings.finder_image == blank and section.settings.demo == false
     assign compact = true
   endif
-  if kit.url != blank and section.settings.kit_image == blank and kit.featured_image == blank
+  assign kit_photo = kit.featured_image
+  if kit_photo == blank and kit.tags contains 'blocko-demo'
+    assign seed_name = kit.handle | prepend: 'blocko-demo-' | append: '--packshot.webp'
+    assign kit_photo = images[seed_name]
+  endif
+  if kit.url != blank and section.settings.kit_image == blank and kit_photo == blank
     unless section.settings.demo and kit.handle == 'shade-sample-kit'
       assign compact = true
     endunless
@@ -82,10 +87,10 @@
                   {{ section.settings.kit_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- elsif section.settings.demo and kit.handle == 'shade-sample-kit' -%}
                   <img src="{{ 'blko-vm-_lifestyle--programs--sample-kit.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 62%;">
-                {%- elsif kit.featured_image != blank -%}
-                  {{ kit.featured_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
+                {%- elsif kit_photo != blank -%}
+                  {{ kit_photo | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- elsif settings.show_sample_media != false -%}
-                  {%- render 'blko-vm-sample', id: 'product-square', sizes: '72px' -%}
+                  {%- render 'blko-vm-sample', seed_product: kit, id: 'product-square', sizes: '72px' -%}
                 {%- endif -%}
               </span>
               <span class="blko-vm-home-programs-text">

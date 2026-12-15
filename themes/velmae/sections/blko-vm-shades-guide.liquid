@@ -63,7 +63,7 @@
             <li data-depth="{{ shade_depth }}">
               <a href="{{ tint.url }}?variant={{ variant.id }}" class="blko-vm-shades-bottle{% unless variant.available %} is-sold-out{% endunless %}">
                 <span class="blko-vm-shades-bottle__media">
-                  {% if bottle != blank %}<img src="{{ bottle | escape }}" alt="" width="480" height="480" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 901px) 18vw, 45vw' %}{% endif %}
+                  {% if bottle != blank %}<img src="{{ bottle | escape }}" alt="" width="480" height="480" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', seed_product: tint, seed_variant: variant, id: 'product-portrait', sizes: '(min-width: 901px) 18vw, 45vw' %}{% endif %}
                 </span>
                 <span class="blko-vm-shades-bottle__name">
                   {% if swatch != blank %}<span class="blko-vm-shades-dot" style="--blko-vm-swatch: {{ swatch | escape }}" aria-hidden="true"></span>{% endif %}

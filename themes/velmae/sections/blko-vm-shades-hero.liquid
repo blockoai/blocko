@@ -24,7 +24,14 @@
     </div>
     {% if section.settings.image != blank or section.settings.demo or tint.featured_image != blank or settings.show_sample_media != false %}
     <div class="blko-vm-shades-hero__media" data-vm-reveal="image">
-    {% assign hero_image = section.settings.image | default: tint.featured_image %}
+    {%- liquid
+      assign hero_image = section.settings.image | default: tint.featured_image
+      if hero_image == blank and tint.tags contains 'blocko-demo'
+        # Sample data: its swatch photo is found in Files by name.
+        assign seed_name = tint.handle | prepend: 'blocko-demo-' | append: '--arm-swatches.webp'
+        assign hero_image = images[seed_name]
+      endif
+    -%}
     {% if section.settings.image != blank %}
       {{ section.settings.image | image_url: width: 1320 | image_tag: widths: '390, 660, 960, 1320', loading: 'eager', sizes: '(min-width: 780px) 60vw, 100vw' }}
     {% elsif section.settings.demo %}

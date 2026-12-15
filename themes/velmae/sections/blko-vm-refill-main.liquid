@@ -63,7 +63,7 @@
                   </a>
                 {% else %}
                   <a href="{{ product.url }}" aria-label="{{ product.title | escape }}" data-vm-reveal="image">
-                    {% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 721px) 45vw, 100vw', placeholder: 'product-1' %}
+                    {% render 'blko-vm-sample', seed_product: product, id: 'product-portrait', sizes: '(min-width: 721px) 45vw, 100vw', placeholder: 'product-1' %}
                   </a>
                 {% endif %}
                 <div>

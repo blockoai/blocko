@@ -20,7 +20,7 @@
                 {%- if src != blank -%}
                   <img src="{{ src | strip | escape }}" alt="" width="360" height="540" loading="lazy">
                 {%- else -%}
-                  {% render 'blko-vm-sample', id: 'product-portrait', sizes: '120px', placeholder: 'product-1' %}
+                  {% render 'blko-vm-sample', seed_product: item, seed_variant: variant, id: 'product-portrait', sizes: '120px', placeholder: 'product-1' %}
                 {%- endif -%}
               </span>
               <span class="blko-vm-pro-range__name">{{ variant.title | escape }}</span>

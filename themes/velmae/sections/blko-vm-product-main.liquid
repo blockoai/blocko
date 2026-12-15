@@ -127,7 +127,7 @@
     assign label_check = label_number | plus: 0
     if label_parts.size > 2 and label_check > 0
       assign label_tone = label_parts.last
-      assign label_depth = selected.title | remove_first: label_number | remove_last: label_tone | strip
+      assign label_depth = selected.title | remove_first: label_number | remove_last: label_tone | strip | split: ',' | join: ','
       assign shade_label = label_number | append: ': ' | append: label_depth | append: ', ' | append: label_tone
     endif
   -%}
@@ -165,7 +165,7 @@
               </figure>
             {% elsif primary == blank %}
               {%- comment -%} No photo (no media, or video/3D only): Blocko sample art in the same 4:5 frame. {%- endcomment -%}
-              <figure class="blko-vm-product-image blko-vm-product-image--hero blko-vm-product-image--placeholder">{% render 'blko-vm-sample', id: 'product-portrait', class: 'blko-vm-product-placeholder', alt: product.title, eager: true, placeholder: 'product-1' %}</figure>
+              <figure class="blko-vm-product-image blko-vm-product-image--hero blko-vm-product-image--placeholder">{% render 'blko-vm-sample', seed_product: product, seed_variant: selected, id: 'product-portrait', class: 'blko-vm-product-placeholder', alt: product.title, eager: true, placeholder: 'product-1' %}</figure>
             {% endif %}
             {{ set_photos }}
             {% for mode in (1..4) %}
@@ -208,6 +208,13 @@
                 <figure class="blko-vm-product-image">{{ media.preview_image | image_url: width: 1200 | image_tag: loading: 'lazy', alt: media.alt }}</figure>
               {% endif %}
             {% endfor %}
+            {%- if seed_file != blank and product.media.size == 0 -%}
+              {%- assign seed_name = seed_file | append: 'detail.webp' -%}
+              {%- assign seed_detail = images[seed_name] -%}
+              {%- if seed_detail != blank -%}
+                <figure class="blko-vm-product-image">{{ seed_detail | image_url: width: 1200 | image_tag: loading: 'lazy', alt: product.title }}</figure>
+              {%- endif -%}
+            {%- endif -%}
           </div>
           <button type="button" class="blko-vm-product-round blko-vm-product-stage-step" data-vm-gallery-step="-1" aria-label="Previous image" hidden>{% render 'blko-vm-icon', name: 'chevron' %}</button>
           <button type="button" class="blko-vm-product-round blko-vm-product-stage-step" data-vm-gallery-step="1" aria-label="Next image" hidden>{% render 'blko-vm-icon', name: 'chevron' %}</button>
@@ -313,7 +320,7 @@
             {% capture bundle_image %}{% render 'blko-vm-variant-image', product: bundle, demo: demo, width: 240 %}{% endcapture %}
             {% assign bundle_image = bundle_image | strip %}
             <a class="blko-vm-product-offer" href="{{ bundle.url }}">
-              {% if bundle_image != blank %}<img src="{{ bundle_image }}" alt="" width="64" height="80" loading="lazy">{% else %}{% render 'blko-vm-sample', id: 'product-set', placeholder: 'product-1' %}{% endif %}
+              {% if bundle_image != blank %}<img src="{{ bundle_image }}" alt="" width="64" height="80" loading="lazy">{% else %}{% render 'blko-vm-sample', seed_product: bundle, id: 'product-set', placeholder: 'product-1' %}{% endif %}
               <span><strong>{{ bundle.title | escape }}</strong>{% if section.settings.bundle_note != blank %}<small>{{ section.settings.bundle_note | escape }}</small>{% endif %}<span class="blko-vm-product-offer-cta">{% if bundle.options.first == 'Shade' %}Select {{ bundle.options.first | downcase | escape }}{% else %}View set{% endif %}, {% render 'blko-vm-price', amount: bundle.price, plain: true %} →</span></span>
             </a>
           {% endif %}
@@ -500,7 +507,7 @@
     <div class="blko-vm-product-sticky" data-vm-sticky data-shown="false">
       <div class="blko-vm-product-sticky-inner">
         <span class="blko-vm-product-sticky-item">
-          {% if pack_url != blank %}<img src="{{ pack_url }}" alt="" width="48" height="60" loading="lazy">{% else %}{% render 'blko-vm-sample', id: 'product-square', placeholder: 'product-1' %}{% endif %}
+          {% if pack_url != blank %}<img src="{{ pack_url }}" alt="" width="48" height="60" loading="lazy">{% else %}{% render 'blko-vm-sample', seed_product: product, id: 'product-square', placeholder: 'product-1' %}{% endif %}
           <span class="blko-vm-product-sticky-name">{{ product.title | escape }}</span>
         </span>
         <span class="blko-vm-product-sticky-shade">

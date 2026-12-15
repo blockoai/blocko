@@ -1,5 +1,6 @@
 {%- doc -%}
-  Returns an image URL. Priority is variant media, optional approved demo variant, product media, optional approved demo packshot.
+  Returns an image URL. Priority is variant media, optional approved demo variant, product media, optional approved demo packshot,
+  then, for Blocko sample products (tag blocko-demo) with no media, the sample photo in the store's Files.
   @param {product} product - Product whose media is requested
   @param {variant} [variant] - Selected variant
   @param {number} [width] - Requested Shopify CDN image width
@@ -63,7 +64,25 @@
   endif
 -%}
 {%- endcapture -%}
-{%- assign vi_url = vi_url | strip -%}
+{%- liquid
+  assign vi_url = vi_url | strip
+  if vi_url == blank and product.tags contains 'blocko-demo'
+    assign seed_base = product.handle | prepend: 'blocko-demo-' | append: '--'
+    if variant.option1 != blank
+      assign seed_slug = variant.option1 | handleize
+      assign seed_name = seed_base | append: seed_slug | append: '.webp'
+      assign seed_image = images[seed_name]
+    endif
+    if seed_image == blank
+      assign seed_name = seed_base | append: 'packshot.webp'
+      assign seed_image = images[seed_name]
+    endif
+    if seed_image != blank
+      assign seed_width = width | default: 720
+      assign vi_url = seed_image | image_url: width: seed_width
+    endif
+  endif
+-%}
 {%- if vi_url == blank and sample != blank and settings.show_sample_media != false -%}
   {%- assign vi_url = 'blko-vm-sample-' | append: sample | append: '.webp' | asset_url -%}
 {%- endif -%}

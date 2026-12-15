@@ -30,7 +30,7 @@
         {% elsif set_product.featured_image %}
           {{ set_product.featured_image | image_url: width: 1440 | image_tag: class: 'blko-vm-sets-image', widths: '480,720,960,1440', sizes: '(min-width: 761px) 56vw, 100vw' }}
         {% else %}
-          {% render 'blko-vm-sample', id: 'product-set', class: 'blko-vm-sets-image', sizes: '(min-width: 761px) 56vw, 100vw', placeholder: 'product-1' %}
+          {% render 'blko-vm-sample', seed_product: set_product, id: 'product-set', class: 'blko-vm-sets-image', sizes: '(min-width: 761px) 56vw, 100vw', placeholder: 'product-1' %}
         {% endif %}
         </div>
         <div class="blko-vm-sets-buy" data-vm-reveal="up">

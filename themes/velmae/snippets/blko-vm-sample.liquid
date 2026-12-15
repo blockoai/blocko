@@ -9,8 +9,54 @@
   @param {string} [sizes] - sizes attribute
   @param {string} [parallax] - Value for data-vm-parallax
   @param {string} [placeholder] - placeholder_svg_tag name used when samples are off, default lifestyle-1
+  @param {product} [seed_product] - Product of this slot. A Blocko sample product (tag blocko-demo) with no media shows its photo from Files (blocko-demo-<handle>--packshot.webp) instead of the art; any other product with no photo shows a calm tile with its own name, never borrowed art
+  @param {variant} [seed_variant] - Variant of this slot, for the photo of that shade
 {%- enddoc -%}
 {%- liquid
+  if seed_product.tags contains 'blocko-demo'
+    assign seed_base = seed_product.handle | prepend: 'blocko-demo-' | append: '--'
+    if seed_variant.option1 != blank
+      assign seed_slug = seed_variant.option1 | handleize
+      assign seed_name = seed_base | append: seed_slug | append: '.webp'
+      assign seed_image = images[seed_name]
+    endif
+    if seed_image == blank
+      assign seed_name = seed_base | append: 'packshot.webp'
+      assign seed_image = images[seed_name]
+    endif
+  elsif seed_product == blank
+    # A store seeded with Blocko sample data shows that data's own photo in an empty slot; these file names exist on no other store.
+    case id
+      when 'hero-wide', 'campaign-wide'
+        assign seed_name = 'lifestyle--campaign'
+      when 'hero-portrait', 'campaign-portrait'
+        assign seed_name = 'lifestyle--campaign--mobile'
+      when 'lifestyle-portrait'
+        assign seed_name = 'creamy-concealer--application'
+      when 'lifestyle-landscape'
+        assign seed_name = 'sheer-skin-tint--arm-swatches'
+      when 'face-portrait', 'video-poster'
+        assign seed_name = 'cheek-and-lip-tint--rosewood--on-skin'
+      when 'texture'
+        assign seed_name = 'sheer-skin-tint--texture'
+      when 'texture-wide', 'ingredients'
+        assign seed_name = 'hydrating-serum--texture'
+      when 'collection'
+        assign seed_name = 'collection--bestsellers--mobile'
+      when 'product-set'
+        assign seed_name = 'serum-and-tint-set--packshot'
+      when 'product-portrait', 'refill-portrait'
+        assign seed_name = 'hydrating-serum--packshot'
+      when 'product-alt', 'refill'
+        assign seed_name = 'hydrating-serum--detail'
+      when 'product-square'
+        assign seed_name = 'cleansing-balm--packshot'
+    endcase
+    if seed_name != blank
+      assign seed_name = seed_name | prepend: 'blocko-demo-' | append: '.webp'
+      assign seed_image = images[seed_name]
+    endif
+  endif
   assign sample_w = 1200
   assign sample_h = 1500
   case id
@@ -89,7 +135,12 @@
   endif
   assign svg_class = class | default: 'blko-vm-media-placeholder'
 -%}
-{%- if settings.show_sample_media == false -%}
+{%- if seed_image != blank -%}
+  {{ seed_image | image_url: width: 1440 | image_tag: class: class, loading: loading, fetchpriority: priority, widths: '160, 320, 480, 720, 1080, 1440', sizes: sizes, alt: alt, data-vm-parallax: parallax }}
+{%- elsif seed_product.title != blank -%}
+  {%- comment -%} Aria-hidden: the product name is always next to the photo slot. {%- endcomment -%}
+  <span class="blko-vm-name-tile{% if class != blank %} {{ class }}{% endif %}" aria-hidden="true"><span class="blko-vm-name-tile__name">{{ seed_product.title | escape }}</span><span class="blko-vm-name-tile__initial">{{ seed_product.title | slice: 0 | upcase | escape }}</span></span>
+{%- elsif settings.show_sample_media == false -%}
   {{ placeholder | default: 'lifestyle-1' | placeholder_svg_tag: svg_class }}
 {%- else -%}
   <img{% if class != blank %} class="{{ class }}"{% endif %} src="{{ 'blko-vm-sample-' | append: id | append: '.webp' | asset_url }}" alt="{{ alt | escape }}" width="{{ sample_w }}" height="{{ sample_h }}" loading="{{ loading }}" fetchpriority="{{ priority }}"{% if sizes != blank %} sizes="{{ sizes }}"{% endif %}{% if parallax %} data-vm-parallax="{{ parallax }}"{% endif %} data-vm-sample>

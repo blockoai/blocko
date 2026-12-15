@@ -12,7 +12,15 @@
     {%- if collection == blank %}{% assign collection = collections[block.settings.handle] %}{% endif -%}
     {%- assign live_count = collection.products_count | plus: 0 -%}
     {%- if collection == blank or live_count < 1 %}{% continue %}{% endif -%}
-    {%- assign photo = block.settings.image | default: collection.image | default: collection.products.first.featured_image -%}
+    {%- liquid
+      # Tiles are 4:5: the collection's own phone picture first, then its banner; sample collections are found in Files by name.
+      assign photo = block.settings.image | default: collection.metafields.custom.mobile_image.value
+      if photo == blank
+        assign seed_name = collection.handle | prepend: 'blocko-demo-collection--' | append: '--mobile.webp'
+        assign photo = images[seed_name]
+      endif
+      assign photo = photo | default: collection.image | default: collection.products.first.featured_image
+    -%}
     {%- assign bundled = '' -%}{%- assign pos = '50% 50%' -%}
     {%- if section.settings.demo and block.settings.image == blank -%}
       {%- comment -%} Demo close-ups: the product's texture or the product itself, one per category. {%- endcomment -%}
@@ -37,7 +45,14 @@
     {%- for collection in collections -%}
       {%- assign live_count = collection.products_count | plus: 0 -%}
       {%- if collection.handle == 'frontpage' or collection.handle == 'all' or live_count < 1 %}{% continue %}{% endif -%}
-      {%- assign photo = collection.image | default: collection.products.first.featured_image -%}
+      {%- liquid
+        assign photo = collection.metafields.custom.mobile_image.value
+        if photo == blank
+          assign seed_name = collection.handle | prepend: 'blocko-demo-collection--' | append: '--mobile.webp'
+          assign photo = images[seed_name]
+        endif
+        assign photo = photo | default: collection.image | default: collection.products.first.featured_image
+      -%}
       {%- comment -%} Store fallback: only collections with a picture, so no blank tile appears. {%- endcomment -%}
       {%- if photo == blank %}{% continue %}{% endif -%}
       {%- render 'blko-vm-home-category-tile', show_count: section.settings.show_count, collection: collection, label: collection.title, photo: photo -%}

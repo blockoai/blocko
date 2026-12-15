@@ -266,7 +266,7 @@
                   {% elsif item.featured_image %}
                     {{ item.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', alt: reward_title, widths: '360, 540, 720', sizes: '(min-width: 721px) 25vw, 70vw' }}
                   {% else %}
-                    {% render 'blko-vm-sample', id: 'product-portrait', sizes: '(min-width: 721px) 25vw, 70vw', placeholder: 'product-1' %}
+                    {% render 'blko-vm-sample', seed_product: item, id: 'product-portrait', sizes: '(min-width: 721px) 25vw, 70vw', placeholder: 'product-1' %}
                   {% endif %}
                 </div>
                 <h3>{% if item.url != blank %}<a href="{{ item.url }}">{{ reward_title | escape }}</a>{% else %}{{ reward_title | escape }}{% endif %}</h3>

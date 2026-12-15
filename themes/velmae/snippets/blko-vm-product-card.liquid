@@ -57,12 +57,10 @@
   {%- capture image -%}{% render 'blko-vm-variant-image', product: item, demo: demo %}{%- endcapture -%}
   {%- liquid
     assign has_skin_alt = false
-    if compact and skin_image_url != blank
-      if image == blank
-        assign image = skin_image_url
-      else
-        assign has_skin_alt = true
-      endif
+    assign image = image | strip
+    # The main image is always the product. A skin photo is only ever the second image, and only beside a real product photo.
+    if compact and skin_image_url != blank and image != blank
+      assign has_skin_alt = true
     endif
   -%}
   <blko-vm-product-card class="blko-vm-card">
@@ -71,7 +69,7 @@
         {% if image != blank %}
           <img class="blko-vm-card-image" src="{{ image | escape }}" alt="{{ item.featured_image.alt | default: title | escape }}" width="720" height="1080" loading="lazy" data-card-image{% if item.featured_image != blank %} onerror="this.onerror=null;this.src='{{ item.featured_image | image_url: width: 720 }}'"{% endif %}>
         {% else %}
-          {% render 'blko-vm-sample', id: 'product-portrait', class: 'blko-vm-card-image blko-vm-card-placeholder', placeholder: 'product-1' %}
+          {% render 'blko-vm-sample', seed_product: item, seed_variant: variant, id: 'product-portrait', class: 'blko-vm-card-image blko-vm-card-placeholder', placeholder: 'product-1' %}
 
         {% endif %}
         {%- liquid
@@ -82,6 +80,12 @@
             if hover_media != blank and hover_media.src != item.featured_image.src
               assign hover_src = hover_media | image_url: width: 720
             endif
+          elsif has_skin_alt == false and image != blank and item.featured_image == blank and item.tags contains 'blocko-demo'
+            assign seed_name = item.handle | prepend: 'blocko-demo-' | append: '--detail.webp'
+            assign hover_media = images[seed_name]
+            if hover_media != blank
+              assign hover_src = hover_media | image_url: width: 720
+            endif
           endif
         -%}
         {% if hover_src != blank %}
@@ -89,7 +93,7 @@
         {% endif %}
         {% if has_skin_alt %}
           <img class="blko-vm-card-image blko-vm-card-image--skin" src="{{ skin_image_url | escape }}" alt="" width="720" height="1080" loading="lazy">
-        {% elsif shades and skin_image_url != blank and compact != true %}
+        {% elsif shades and skin_image_url != blank and image != blank and compact != true %}
           <img class="blko-vm-card-skin" src="{{ skin_image_url | escape }}" alt="{{ skin_image.alt | escape }}" width="120" height="150" loading="lazy">
         {% endif %}
       </a>

@@ -130,7 +130,7 @@
                 {% for item in latest.line_items limit: 6 %}
                   {%- assign shade = item.variant_title | default: item.variant.title -%}
                   <li>
-                    <span class="blko-vm-track-lines__photo">{% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 64, height: 76 }}{% else %}{% render 'blko-vm-sample', id: 'product-square', sizes: '64px', placeholder: 'product-1' %}{% endif %}</span>
+                    <span class="blko-vm-track-lines__photo">{% if item.image %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 64, height: 76 }}{% else %}{% render 'blko-vm-sample', seed_product: item.product, seed_variant: item.variant, id: 'product-square', sizes: '64px', placeholder: 'product-1' %}{% endif %}</span>
                     <span><a class="blko-vm-track-lines__title" href="{{ item.url }}">{{ item.product.title | default: item.title | escape }}</a>{% if shade != blank and shade != 'Default Title' %}<span class="blko-vm-p7-shade">{{ shade | escape }}</span>{% endif %}</span>
                     <span class="blko-vm-small">Qty {{ item.quantity | escape }}</span>
                   </li>
@@ -191,7 +191,7 @@
                   </div>
                   <ul class="blko-vm-track-order__items" aria-label="Items">
                     {% for item in order.line_items limit: 4 %}
-                      <li>{% if item.image %}{{ item.image | image_url: width: 144 | image_tag: alt: item.title, loading: 'lazy', width: 56, height: 64 }}{% else %}{% render 'blko-vm-sample', id: 'product-square', sizes: '56px', placeholder: 'product-1' %}<span class="blko-vm-visually-hidden">{{ item.title | escape }}</span>{% endif %}</li>
+                      <li>{% if item.image %}{{ item.image | image_url: width: 144 | image_tag: alt: item.title, loading: 'lazy', width: 56, height: 64 }}{% else %}{% render 'blko-vm-sample', seed_product: item.product, seed_variant: item.variant, id: 'product-square', sizes: '56px', placeholder: 'product-1' %}<span class="blko-vm-visually-hidden">{{ item.title | escape }}</span>{% endif %}</li>
                     {% endfor %}
                     {% if order.line_items.size > 4 %}<li class="blko-vm-track-order__more">+{{ order.line_items.size | minus: 4 }}</li>{% endif %}
                   </ul>

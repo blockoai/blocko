@@ -24,7 +24,7 @@
         {%- if image != blank -%}
           <img class="blko-vm-card-image" src="{{ image | strip | escape }}" alt="" width="720" height="1080" loading="lazy">
         {%- else -%}
-          {% render 'blko-vm-sample', id: 'product-portrait', class: 'blko-vm-card-image blko-vm-card-placeholder', placeholder: 'product-1' %}
+          {% render 'blko-vm-sample', seed_product: product, seed_variant: shown, id: 'product-portrait', class: 'blko-vm-card-image blko-vm-card-placeholder', placeholder: 'product-1' %}
         {%- endif -%}
       </a>
       {% render 'blko-vm-wish-heart', product: product, variant: saved_variant %}

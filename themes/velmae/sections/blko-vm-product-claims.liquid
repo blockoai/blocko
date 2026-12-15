@@ -84,6 +84,12 @@ blko-vm-shade-<product>-<n>.webp (n = shade position from 1) when snippets/blko-
         endcase
       elsif product.featured_image != blank
         assign photo = product.featured_image | image_url: width: 1400
+      elsif seed_file != blank
+        assign seed_name = seed_file | append: 'packshot.webp'
+        assign photo_image = images[seed_name]
+        if photo_image != blank
+          assign photo = photo_image | image_url: width: 1400
+        endif
       endif
       assign selected = product.selected_or_first_available_variant
     -%}

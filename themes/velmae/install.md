@@ -186,32 +186,38 @@ store already has (missing → listed, not created).
 - Menus: a `page:<handle>` link of an entry is a link to its URL, so it can be staged in the same batch.
 
 One batch, one click:
-1. Stage EVERYTHING the seed makes in ONE Store changes batch: products with variants and media, metafield definitions
+1. Stage EVERYTHING the seed makes in ONE Store changes batch: products with variants (no media), metafield definitions
    and values, swatch entries, Files, collections (`demo-sets` on template `collection.sets`), the blog and its
    articles, the `blocko_page` definition and the page entries above (title, handle, body and template from the file), the menus, and the template
    changes agreed in Q1. The merchant clicks Publish all changes once; that is the only merchant click of the install.
-   - **Product photos go in WITH each product, by URL.** The product's own media = every URL in its `images`, then each
-     variant's `image`, once each; each variant's photo = the same URL. Never create these as Files first and never wait for a
-     file id: a file made in the same batch cannot be attached. 51 in all: Sheer skin tint 12, Creamy concealer 10,
-     Cheek and lip tint 6, Brow gel 5, Glossy lip oil 4, Brow pencil 3, Shade samples 1, each of the other five 2.
-     Collections (7) and articles (4) take their `image` by URL too.
-   - **Files are only for the other images: 85.** The 75 image metafield URLs (products and variants: on-skin, arm, texture, before,
-     after, claims, application), 7 collection mobile images, 3 article listing images. Filename exactly `blocko-demo-<image file name>`,
-     all shades of every product. Their image metafields need file ids, so leave them out of the batch: the theme finds
-     these files by name on products tagged `blocko-demo`. Never rename one.
+   - **Products go in without media.** This batch cannot attach a photo to a new product (tested: not by URL, not by file),
+     so do not try and do not plan a second batch for it. Velmae finds each photo in Files by its name and shows it on cards,
+     product page, bag, search and recommendations while the product has no media of its own.
+   - **All photos are Files: 140.** Every `img` URL in the file except the 7 collection banners and the 4 article covers:
+     51 product and variant photos (`images`, variant `image`), 75 image metafield photos (on-skin, arm, texture, before, after,
+     claims, application), 7 collection phone images (`--mobile`), 3 article listing images, 4 `theme_images`. Source = the raw URL,
+     filename exactly `blocko-demo-<image file name>`, once each, all shades of every product. Never rename one: a renamed
+     file is not found and its product shows a plain tile with its name. Image metafields need file ids: leave them out of the batch.
+     The store refuses part of the files → stage the 51 product photos and `theme_images` first, then the rest; list what is left out.
+   - Collections (7) and articles (4) take their `image` by URL.
+   - **Definitions:** read the store's metafield and metaobject definitions first and leave every one that exists out of the
+     batch, `reviews.rating` and `reviews.rating_count` included (an earlier run leaves them; staging them again fails, "key taken").
+     Their values still go in.
    - **Swatches:** enable the standard colour definition (`shopify--color-pattern`) and create every entry in
      `swatch_entries` of the file (handle and fields as given, taxonomy references included). Options stay plain text in
      the batch (an entry made in it has no id yet); the dots come from `shade_colors` (settings_data.json, above).
-   - After the click, read back the media count per product, the variants with a photo, the Files and the swatch entries. A product with 0
-     media: attach its photos by the same URLs yourself, only if that needs no approval from me; else list it (product | photos
-     missing). The same rule for linking image metafields and swatches. Never ask for a second click.
+   - After the click, read back the Files by name (140; list each missing name) and the swatch entries. Products with 0 media are
+     expected, not a failure. Never ask for a second click during the install.
+   - **Optional, only as one line in the final reply, before Next:** "The product photos show everywhere in the theme. To show them in checkout
+     and in admin too, reply: attach photos. It is one more review for you to approve." Only if the merchant then asks: set each
+     product's media to its existing `blocko-demo-` files (packshot first, then detail, then shades; each shade's photo on its variant).
 2. The page entries go in that batch. Never open the Add page form and never ask for a Save, not even for one page.
    A template that the current theme does not have yet is expected until step 3.
 3. If the definition or an entry cannot be staged: create none in its place (no Online Store page) and open no form. List every missing page in
    Needs my input (title | handle | template). In the batch, leave menu items for missing pages out (no dead links). QA reads their
    templates back; status "not created (listed)", not a failure.
 4. Anything else that cannot go in the batch is skipped and listed the same way. Never a second batch, a follow-up
-   save or another approval, in any later step.
+   save or another approval, in any later step (the optional photos line above is the one exception, after the install).
 5. A handle that already exists as a page is never edited, except for its template (Q1): make no entry for it, and link the
    menus to that page.
 6. After the click, read the entries back (handle, status active, template suffix, URL), before step 3. A missing one is
@@ -319,10 +325,13 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   page; with no LIFESTYLE image left, the slot stays empty (text-only panel) and is listed, never a packshot.
 - Seeded store (state B, seed run): the seed's photos are my images; never list a slot as "needs a photo" while one is
   unused. LIFESTYLE = product media and Files (`blocko-demo-*`) whose file or alt has `on-skin`, `arm`, `texture` or `detail`, and the Journal
-  article images. Fill, each with a different photo: hero (desktop and `image_mobile`), campaign, promise, programs,
+  article images. Hero = `blocko-demo-lifestyle--hero.webp`, campaign = `blocko-demo-lifestyle--campaign.webp` (phone image =
+  the same name with `--mobile`),
+  with the campaign's `text_tone` `light` and `text_position` `left`. Then fill, each with a different photo: promise, programs,
   reviews, popup, contact, FAQ, About, newsletter and editorial slots. Only when those run out: the seed's
   collection banners (16:9 collection image; mobile 4:5 = the collection's `custom.mobile_image`), each once per
-  page; collection headers and category tiles take their own collection's banner first.
+  page; collection headers take their own collection's banner; category tiles its phone image (4:5,
+  `blocko-demo-collection--<handle>--mobile.webp`), never the 16:9 banner. Product cards always show the product itself.
 - Within the same kind, prefer the larger image (≥ 1800 px wide for hero and campaign) and the closest ratio.
 - Only square (1:1) or portrait images: a square LIFESTYLE image still beats any packshot in a wide slot (the slot
   crops it; keep the subject in the frame, use its focal point if set), and list "add a 16:9 hero and a 4:5 mobile
@@ -554,7 +563,7 @@ text in Needs my input as "sample text to paste in Settings › Policies, replac
 
 | Step | Post |
 |---|---|
-| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back, media per product (51 in all), Files (85), swatch entries, and the 22 page entries plus Contact (handle, template, URL, created or listed) |
+| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back, Files by name (140), definitions skipped because they exist, swatch entries, and the 22 page entries plus Contact (handle, template, URL, created or listed) |
 | 1 | this file and docs.md read, or what failed |
 | 2 | TARGET_ID role read again (unpublished), new name |
 | 3 | files per folder = tree (322: sections 111, templates 69, assets 111); no demo media uploaded |

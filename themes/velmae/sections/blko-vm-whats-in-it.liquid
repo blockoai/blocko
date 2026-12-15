@@ -42,7 +42,7 @@
           <article {{ detail.shopify_attributes }}>
             {% capture source %}{% render 'blko-vm-variant-image', product: product, demo: section.settings.demo, width: 360 %}{% endcapture %}
             {% assign source = source | strip %}
-            {% if source != blank %}<img src="{{ source | escape }}" width="360" height="360" alt="" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', id: 'product-square', sizes: '(min-width: 780px) 16vw, 34vw' %}{% endif %}
+            {% if source != blank %}<img src="{{ source | escape }}" width="360" height="360" alt="" loading="lazy">{% elsif settings.show_sample_media != false %}{% render 'blko-vm-sample', seed_product: product, id: 'product-square', sizes: '(min-width: 780px) 16vw, 34vw' %}{% endif %}
             <div>
               <h3 class="blko-vm-h3"><a class="blko-vm-link" href="{{ product.url }}">{{ product.title | escape }}</a></h3>
               {% if product.metafields.custom.tagline.value != blank %}

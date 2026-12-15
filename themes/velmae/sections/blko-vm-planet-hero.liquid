@@ -43,7 +43,7 @@
         {%- if fallback.featured_image != blank -%}
           {{ fallback.featured_image | image_url: width: 1400 | image_tag: widths: '390, 600, 900, 1200, 1400', sizes: '(min-width: 990px) 46vw, 100vw', class: 'blko-vm-planet-hero__img', alt: fallback.featured_image.alt | default: fallback.title }}
         {%- else -%}
-          {% render 'blko-vm-sample', id: 'refill-portrait', class: 'blko-vm-planet-hero__img', sizes: '(min-width: 990px) 46vw, 100vw', eager: true %}
+          {% render 'blko-vm-sample', seed_product: fallback, id: 'refill-portrait', class: 'blko-vm-planet-hero__img', sizes: '(min-width: 990px) 46vw, 100vw', eager: true %}
         {%- endif -%}
       {%- endif -%}
     {%- endcapture -%}

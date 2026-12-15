@@ -20,7 +20,13 @@
       {% assign offset = 0 %}
       {% if paginate.current_page == 1 and current_tags == blank and blog.articles.size > 0 %}
         {% assign lead = blog.articles.first %}
-        {% assign cover = section.settings.cover | default: lead.metafields.custom.listing_image.value | default: lead.image %}
+        {%- liquid
+          assign cover = section.settings.cover | default: lead.metafields.custom.listing_image.value | default: lead.image
+          if cover == blank
+            assign seed_name = lead.handle | prepend: 'blocko-demo-journal--' | append: '--listing.webp'
+            assign cover = images[seed_name]
+          endif
+        -%}
         <a class="blko-vm-content__lead" href="{{ lead.url }}">
           <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
             {%- if cover != blank -%}
@@ -68,7 +74,13 @@
           {% for item in blog.articles offset: offset %}
             <li>
               <a class="blko-vm-content__article-card" href="{{ item.url }}">
-                {% assign listing_image = item.metafields.custom.listing_image.value | default: item.image %}
+                {%- liquid
+                  assign listing_image = item.metafields.custom.listing_image.value | default: item.image
+                  if listing_image == blank
+                    assign seed_name = item.handle | prepend: 'blocko-demo-journal--' | append: '--listing.webp'
+                    assign listing_image = images[seed_name]
+                  endif
+                -%}
                 <span class="blko-vm-content__media blko-vm-content__media--land" data-vm-reveal="image">
                   {%- if listing_image != blank -%}
                     {{ listing_image | image_url: width: 880 | image_tag: widths: '360, 560, 880', sizes: '(min-width: 1050px) 32vw, (min-width: 760px) 48vw, 100vw', loading: 'lazy', alt: listing_image.alt }}
