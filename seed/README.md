@@ -89,9 +89,8 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
 2. **Metafield definitions** (product, variant, collection or article, as listed under `metafields`): create the missing ones with the
    listed type. `file_reference` ones hold an image; set their validation to images only. Read the store's definitions
    first and leave out every one that exists (an earlier seed leaves them behind): creating it again fails with "key taken".
-   `reviews.rating` and `reviews.rating_count` are Shopify standard definitions: turn them on with
-   `standardMetafieldDefinitionEnable` (owner PRODUCT, namespace `reviews`), never `metafieldDefinitionCreate`, and only
-   when the store does not have them yet.
+   Never create or enable `reviews.rating` and `reviews.rating_count`: Shopify adds both standard definitions on its own
+   when the first product gets a rating value, so a separate one fails with "key already in use". Write only the values (step 4).
 3. **Images.** When `images_ready` is `false`, the image files are not online yet: skip images and image metafields,
    create everything else, and say in the report that the sample images come later. Otherwise:
    - **In a single reviewed batch that cannot attach media to new products** (Sidekick's Store changes): leave product and

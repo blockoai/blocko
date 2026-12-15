@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 (24fcbc2e18)
+
+- seed/: sample data refreshed (bath-body, beauty, fashion); plugin skill blocko-seed-store updated
+
 ## 2026-12-15 (e7a5154c9d)
 
 - velmae: theme updated (323 files, 1 changed or removed)
