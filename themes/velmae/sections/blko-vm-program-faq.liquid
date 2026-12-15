@@ -39,8 +39,14 @@
             </div>
           {% endfor %}
         </dl>
-        {% if section.settings.terms_link != blank %}
-          <a class="blko-vm-link" href="{{ section.settings.terms_link }}">{{ section.settings.terms_link_label | escape }}</a>
+        {%- liquid
+          assign terms_url = section.settings.terms_link
+          if terms_url contains '/policies/terms-of-service' and shop.terms_of_service.body == blank
+            assign terms_url = pages['legal'].url | default: metaobjects.blocko_page['demo-legal'].system.url
+          endif
+        -%}
+        {% if terms_url != blank %}
+          <a class="blko-vm-link" href="{{ terms_url }}">{{ section.settings.terms_link_label | escape }}</a>
         {% endif %}
       </div>
     {% endif %}

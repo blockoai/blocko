@@ -149,7 +149,7 @@ https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json (read bo
 - Q1 starts with the README's B question (beauty): "Your store has no products yet. Add sample beauty products,
   collections, 23 sample pages (every page of the theme, program pages included), menus and a blog so you can preview
   every page? Tagged blocko-demo / demo-, removable in one step. Your only
-  action: click Publish all changes once." The seed makes every page and menu this theme needs (Contact is Shopify's own page), so the rest of Q1 lists only existing pages that need
+  part: click Publish all changes twice, now for the sample data and at the end for the product photos (optional)." The seed makes every page and menu this theme needs (Contact is Shopify's own page), so the rest of Q1 lists only existing pages that need
   their Velmae template (e.g. Shopify's own `contact`). One yes covers all.
 - Yes → right after Q1, before step 3: follow the README in full on beauty.json (Rules, Prices and currency, Steps
   1–11: metafield definitions, images and files, products with variants, inventory and prices, swatches, smart
@@ -185,13 +185,13 @@ store already has (missing → listed, not created).
   `demo-partners`, `demo-events`, `demo-student`, `demo-sitemap`.
 - Menus: a `page:<handle>` link of an entry is a link to its URL, so it can be staged in the same batch.
 
-One batch, one click:
+One batch, click 1 of 2 (click 2: Photo batch, below):
 1. Stage EVERYTHING the seed makes in ONE Store changes batch: products with variants (no media), metafield definitions
    and values, swatch entries, Files, collections (`demo-sets` on template `collection.sets`), the blog and its
    articles, the `blocko_page` definition and the page entries above (title, handle, body and template from the file), the menus, and the template
-   changes agreed in Q1. The merchant clicks Publish all changes once; that is the only merchant click of the install.
+   changes agreed in Q1. The merchant clicks Publish all changes: click 1.
    - **Products go in without media.** This batch cannot attach a photo to a new product (tested: not by URL, not by file),
-     so do not try and do not plan a second batch for it. Velmae finds each photo in Files by its name and shows it on cards,
+     so do not try here: they are attached at the end (Photo batch). Velmae finds each photo in Files by its name and shows it on cards,
      product page, bag, search and recommendations while the product has no media of its own.
    - **All photos are Files: 140.** Every `img` URL in the file except the 7 collection banners and the 4 article covers:
      51 product and variant photos (`images`, variant `image`), 75 image metafield photos (on-skin, arm, texture, before, after,
@@ -200,28 +200,35 @@ One batch, one click:
      file is not found and its product shows a plain tile with its name. Image metafields need file ids: leave them out of the batch.
      The store refuses part of the files → stage the 51 product photos and `theme_images` first, then the rest; list what is left out.
    - Collections (7) and articles (4) take their `image` by URL.
-   - **Definitions:** read the store's metafield and metaobject definitions first and leave every one that exists out of the
-     batch, `reviews.rating` and `reviews.rating_count` included (an earlier run leaves them; staging them again fails, "key taken").
-     Their values still go in.
+   - **Definitions:** never stage `reviews.rating` or `reviews.rating_count`, in any way: Shopify creates both on its own the
+     moment the first product gets a rating value, so a staged one always fails ("key already in use"). Write only the values, with
+     their type (`rating`, `number_integer`). Every other definition: read the store first and leave out the ones that exist.
    - **Swatches:** enable the standard colour definition (`shopify--color-pattern`) and create every entry in
      `swatch_entries` of the file (handle and fields as given, taxonomy references included). Options stay plain text in
      the batch (an entry made in it has no id yet); the dots come from `shade_colors` (settings_data.json, above).
    - After the click, read back the Files by name (140; list each missing name) and the swatch entries. Products with 0 media are
-     expected, not a failure. Never ask for a second click during the install.
-   - **Optional, only as one line in the final reply, before Next:** "The product photos show everywhere in the theme. To show them in checkout
-     and in admin too, reply: attach photos. It is one more review for you to approve." Only if the merchant then asks: set each
-     product's media to its existing `blocko-demo-` files (packshot first, then detail, then shades; each shade's photo on its variant).
+     expected here, not a failure. Go on without another click until the Photo batch.
 2. The page entries go in that batch. Never open the Add page form and never ask for a Save, not even for one page.
    A template that the current theme does not have yet is expected until step 3.
 3. If the definition or an entry cannot be staged: create none in its place (no Online Store page) and open no form. List every missing page in
    Needs my input (title | handle | template). In the batch, leave menu items for missing pages out (no dead links). QA reads their
    templates back; status "not created (listed)", not a failure.
-4. Anything else that cannot go in the batch is skipped and listed the same way. Never a second batch, a follow-up
-   save or another approval, in any later step (the optional photos line above is the one exception, after the install).
+4. Anything else that cannot go in the batch is skipped and listed the same way. Never another batch, a follow-up
+   save or another approval in any later step. The one exception is the Photo batch.
 5. A handle that already exists as a page is never edited, except for its template (Q1): make no entry for it, and link the
    menus to that page.
 6. After the click, read the entries back (handle, status active, template suffix, URL), before step 3. A missing one is
    listed, not retried. An entry without its suffix opens as a plain text page: say so in Needs my input.
+
+Photo batch, click 2 of 2 (step 13; only after a seed published in this install):
+- Right after QA, stage ONE Store changes batch without asking: each of the 12 sample products gets its own `blocko-demo-<handle>--…` Files as
+  media, existing Files by id, not uploaded again: `--packshot` first, then `--detail`, then the shades (51 in all). Each shade's photo is
+  also set on its variant. One change per product; nothing else in the batch.
+- Do not wait for the click, do not render or read back after it, and write the final reply in the same turn. If staging would end
+  the turn, write the final reply first and stage last. Staging refused → list it in Needs my input and finish; never retry.
+- Final reply, exactly: "Click Publish all changes once more to show the photos in admin and checkout too (optional; the theme already
+  shows them)."
+- Only sample products (tag `blocko-demo`): never one of the merchant's own.
 
 Placeholder path (no seed). Everything still runs (Q1, menus, pages, copy, QA); only data that does not exist is
 skipped.
@@ -242,8 +249,19 @@ skipped.
 
 ## Pickers (step 8)
 
-Fill every picker (`product`, `only_product`, `products`, `collection`) per Sources › Products, not used elsewhere
-on the page. No empty picker, no demo handle (state B: see New store).
+Fill every picker per Sources › Products, not used elsewhere on the page. No empty picker, no demo handle.
+- **Format, by setting id** (a wrong one is rejected or saved empty):
+  - LIST of handles, always in `[ ]`, also for one product: `concealer` (Shade finder quiz AND Shades), `products`, `pairing`,
+    `recommendations`, `companion`, `gallery_products`. Example: `"concealer": ["creamy-concealer"]`.
+  - ONE handle as plain text: `tint`, `product`, `only_product`, `kit`, `bundle`, `set_product`, `gift_product`, `sample`, and every
+    collection or blog picker. Example: `"tint": "sheer-skin-tint"`.
+  - The same value and format goes in `page.<h>` and in its twin `metaobject/blocko_page.<h>`: Shades and Shade finder are 4 files.
+- **Demo handles in the tree → sample products** (seeded store), in every template and twin (article, 404, pro, partners, recycling,
+  refer, refill, student): `second-skin-tint` → `sheer-skin-tint`, `soft-cover-concealer` → `creamy-concealer`, `barrier-serum` →
+  `hydrating-serum`, `daily-moisturiser` → `everyday-moisturiser`, `melting-cleansing-balm` → `cleansing-balm`, `cheek-lip-balm` →
+  `cheek-and-lip-tint`, `brow-set-gel` → `brow-gel`, `lip-treatment-oil` → `glossy-lip-oil`, `shade-sample-kit` → `shade-samples`,
+  `complexion-brush` → `base-brush`, `prep-and-tint-set` → `serum-and-tint-set`. `travel-prep-kit` has no match: drop it from a list,
+  remove its recycling `pack` block. Read back: none of the 12 old handles is left in any file.
 - Shade pickers (`tint`, `concealer` on the Shades page, the Shade finder quiz and every section with them): `tint` =
   my product with the MOST Shade values whose names carry depth words (fair, light, medium, tan, deep), e.g. a skin
   tint; `concealer` = the next one. Never a brow, lip or gel product while a complexion product with more shades
@@ -550,7 +568,9 @@ check; Blocko runs the full 33-page render QA at both widths afterwards.
 ## Missing policies (final reply)
 
 Policies are store objects: never write, stage or edit one. For each of these that the store does not have, put the
-text in Needs my input as "sample text to paste in Settings › Policies, replace every [ ] first". A policy that exists is not listed.
+text in Needs my input as "sample text to paste in Settings › Policies, replace every [ ] first", and say that Shopify's own
+"Create from template" there is the quickest start. A policy that exists is not listed. No link may point to a missing policy: `terms_link` on
+Refer (and its twin) keeps `/policies/terms-of-service`; the theme opens the Legal page until the policy exists.
 - Refund: "You can ask for a return within [X] days of delivery. Items must be unused and in their original packaging.
   Email [contact email] with your order number and we will tell you where to send it. We refund the original payment
   method within [X] days of receiving the return. Return postage is paid by [you / us]."
@@ -576,6 +596,7 @@ text in Needs my input as "sample text to paste in Settings › Policies, replac
 | 10 | image table: slot | image chosen | source (MAIN theme section, collection, product alt image, packshot) | ratio (photo vs slot) | why; hero text position, scrim and contrast; popup image; empty slots listed |
 | 11 | page, template, target, status (created by seed, created in step 9, existing: template assigned, program page not created: listed with its template); product page table |
 | 12 | in the final reply only: page table (rendered or read back, issue), gate line, function table; items not checked named; merchant click checklist |
+| 13 | seeded store: photo batch staged (12 products, 51 photos), or why not; else "N/A, no seed" |
 
 ## Checklist (tick each with evidence)
 
