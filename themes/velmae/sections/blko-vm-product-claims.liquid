@@ -50,7 +50,21 @@ blko-vm-shade-<product>-<n>.webp (n = shade position from 1) when snippets/blko-
       if section.settings.show_shades and option_name == 'shade' and product.options.size == 1 and shade_option.values.size > 1
         assign show_shades = true
       endif
-      assign photo_image = details.claims_image.value | default: details.arm_swatches.value | default: section.settings.image | default: details.texture.value
+      # Sample data made in one batch has no image metafields: its files are found by name.
+      assign seed_file = ''
+      if product.tags contains 'blocko-demo'
+        assign seed_file = 'blocko-demo-' | append: product.handle | append: '--'
+      endif
+      assign photo_image = details.claims_image.value | default: details.arm_swatches.value
+      if photo_image == blank and seed_file != blank
+        assign seed_name = seed_file | append: 'claims.webp'
+        assign photo_image = images[seed_name]
+      endif
+      if photo_image == blank and seed_file != blank
+        assign seed_name = seed_file | append: 'arm-swatches.webp'
+        assign photo_image = images[seed_name]
+      endif
+      assign photo_image = photo_image | default: section.settings.image | default: details.texture.value
       assign photo = ''
       assign photo_alt = product.title
       if photo_image != blank
@@ -101,6 +115,10 @@ blko-vm-shade-<product>-<n>.webp (n = shade position from 1) when snippets/blko-
                       assign colour = colour | strip
                       assign shade_photo = ''
                       assign on_skin = shade_variant.metafields.custom.on_skin.value
+                      if on_skin == blank and seed_file != blank
+                        assign seed_name = shade | handleize | prepend: seed_file | append: '--on-skin.webp'
+                        assign on_skin = images[seed_name]
+                      endif
                       if on_skin != blank
                         assign shade_photo = on_skin | image_url: width: 1400
                       elsif demo

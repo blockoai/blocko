@@ -69,6 +69,12 @@
         {% for product in sorted_products limit: product_limit %}
           {% assign card_id = section.id | append: '-shelf-' | append: index | append: '-' | append: forloop.index %}
           {% assign skin_image = product.metafields.custom.on_skin.value %}
+          {%- liquid
+            if skin_image == blank and product.tags contains 'blocko-demo'
+              assign seed_name = product.selected_or_first_available_variant.option1 | handleize | prepend: '--' | prepend: product.handle | prepend: 'blocko-demo-' | append: '--on-skin.webp'
+              assign skin_image = images[seed_name]
+            endif
+          -%}
           {% assign badge = product.metafields.custom.merchandising_label.value %}
           {% assign priced_variant = product.selected_or_first_available_variant %}
           {% if badge == blank and priced_variant.compare_at_price != blank and priced_variant.compare_at_price > priced_variant.price %}

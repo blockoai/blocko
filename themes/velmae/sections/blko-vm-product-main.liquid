@@ -28,6 +28,26 @@
     assign skin = product.metafields.custom.on_skin.value | default: selected.metafields.custom.on_skin.value
     assign swatches = product.metafields.custom.arm_swatches.value | default: selected.metafields.custom.arm_swatches.value
     assign texture = product.metafields.custom.texture.value
+    # Sample data made in one batch has no image metafields: its files are found by name.
+    assign seed_file = ''
+    if product.tags contains 'blocko-demo'
+      assign seed_file = 'blocko-demo-' | append: product.handle | append: '--'
+    endif
+    if seed_file != blank
+      assign seed_shade = selected.option1 | handleize | prepend: seed_file
+      if skin == blank
+        assign seed_name = seed_shade | append: '--on-skin.webp'
+        assign skin = images[seed_name]
+      endif
+    endif
+    if swatches == blank and seed_file != blank
+      assign seed_name = seed_file | append: 'arm-swatches.webp'
+      assign swatches = images[seed_name]
+    endif
+    if texture == blank and seed_file != blank
+      assign seed_name = seed_file | append: 'texture.webp'
+      assign texture = images[seed_name]
+    endif
     assign details = product.metafields.custom
     assign companion = section.settings.companion.first
     if companion == blank and demo
@@ -432,6 +452,19 @@
               {% capture label %}{% if variant.available %}Add to bag, {% render 'blko-vm-price', variant: variant, plain: true %}{% else %}Sold out{% endif %}{% endcapture %}
               {% assign variant_skin = variant.metafields.custom.on_skin.value %}
               {% assign variant_swatches = variant.metafields.custom.arm_swatches.value %}
+              {%- liquid
+                if seed_file != blank
+                  assign seed_shade = variant.option1 | handleize | prepend: seed_file
+                  if variant_skin == blank
+                    assign seed_name = seed_shade | append: '--on-skin.webp'
+                    assign variant_skin = images[seed_name]
+                  endif
+                  if variant_swatches == blank
+                    assign seed_name = seed_shade | append: '--arm.webp'
+                    assign variant_swatches = images[seed_name]
+                  endif
+                endif
+              -%}
               {% assign depth = '' %}
               {% assign words = variant.title | downcase %}
               {% if words contains 'deep' or words contains 'tan' %}{% assign depth = 'deep' %}

@@ -4,6 +4,19 @@
     assign details = product.metafields.custom
     assign before = details.before_image.value
     assign after = details.after_image.value
+    # Sample data made in one batch has no image metafields: its files are found by name.
+    assign seed_file = ''
+    if product.tags contains 'blocko-demo'
+      assign seed_file = 'blocko-demo-' | append: product.handle | append: '--'
+    endif
+    if before == blank and seed_file != blank
+      assign seed_name = seed_file | append: 'before.webp'
+      assign before = images[seed_name]
+    endif
+    if after == blank and seed_file != blank
+      assign seed_name = seed_file | append: 'after.webp'
+      assign after = images[seed_name]
+    endif
     assign scoped = section.settings.only_product
     if before == blank and after == blank
       assign use_section = section.settings.every_product

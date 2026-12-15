@@ -74,6 +74,8 @@ white), ACCENT (strongest brand colour). mix(A,B,x%) = x% of B into A per RGB ch
 `current` must be an OBJECT (copy the "Default" preset): 3 schemes × 15 keys, `color_input_*`, pop tokens,
 `logo_text` = brand name, `logo` (`shopify://shop_images/<file>`), `font_source` ("theme" unless Brand sets fonts),
 font handles, `free_shipping_note`, real social links. `shade_colors`: "NN Name = #hex" per real shade, else empty.
+  Seeded store: one line per shade name in seed/beauty.json with its `hex` (26 names; a name used twice takes the first), always, even
+  when the swatch entries exist: the dots then show without linked options.
 Save, then read the file back: it must equal steps 4–5. Fails twice → STOP.
 
 ## Home: every section stays (step 7)
@@ -189,6 +191,21 @@ One batch, one click:
    and values, swatch entries, Files, collections (`demo-sets` on template `collection.sets`), the blog and its
    articles, the `blocko_page` definition and the page entries above (title, handle, body and template from the file), the menus, and the template
    changes agreed in Q1. The merchant clicks Publish all changes once; that is the only merchant click of the install.
+   - **Product photos go in WITH each product, by URL.** The product's own media = every URL in its `images`, then each
+     variant's `image`, once each; each variant's photo = the same URL. Never create these as Files first and never wait for a
+     file id: a file made in the same batch cannot be attached. 51 in all: Sheer skin tint 12, Creamy concealer 10,
+     Cheek and lip tint 6, Brow gel 5, Glossy lip oil 4, Brow pencil 3, Shade samples 1, each of the other five 2.
+     Collections (7) and articles (4) take their `image` by URL too.
+   - **Files are only for the other images: 85.** The 75 image metafield URLs (products and variants: on-skin, arm, texture, before,
+     after, claims, application), 7 collection mobile images, 3 article listing images. Filename exactly `blocko-demo-<image file name>`,
+     all shades of every product. Their image metafields need file ids, so leave them out of the batch: the theme finds
+     these files by name on products tagged `blocko-demo`. Never rename one.
+   - **Swatches:** enable the standard colour definition (`shopify--color-pattern`) and create every entry in
+     `swatch_entries` of the file (handle and fields as given, taxonomy references included). Options stay plain text in
+     the batch (an entry made in it has no id yet); the dots come from `shade_colors` (settings_data.json, above).
+   - After the click, read back the media count per product, the variants with a photo, the Files and the swatch entries. A product with 0
+     media: attach its photos by the same URLs yourself, only if that needs no approval from me; else list it (product | photos
+     missing). The same rule for linking image metafields and swatches. Never ask for a second click.
 2. The page entries go in that batch. Never open the Add page form and never ask for a Save, not even for one page.
    A template that the current theme does not have yet is expected until step 3.
 3. If the definition or an entry cannot be staged: create none in its place (no Online Store page) and open no form. List every missing page in
@@ -302,7 +319,7 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   then (b), then (c). A PACKSHOT never goes in a hero or wide slot while any LIFESTYLE image of mine is unused on that
   page; with no LIFESTYLE image left, the slot stays empty (text-only panel) and is listed, never a packshot.
 - Seeded store (state B, seed run): the seed's photos are my images; never list a slot as "needs a photo" while one is
-  unused. LIFESTYLE = product media whose file or alt has `on-skin`, `arm`, `texture` or `detail`, and the Journal
+  unused. LIFESTYLE = product media and Files (`blocko-demo-*`) whose file or alt has `on-skin`, `arm`, `texture` or `detail`, and the Journal
   article images. Fill, each with a different photo: hero (desktop and `image_mobile`), campaign, promise, programs,
   reviews, popup, contact, FAQ, About, newsletter and editorial slots. Only when those run out: the seed's
   collection banners (16:9 collection image; mobile 4:5 = the collection's `custom.mobile_image`), each once per
@@ -540,11 +557,23 @@ app, turn on no app embed.
   statement heading and body set, footer group 6 blocks with 4 column menus, categories ≥ 1 tile. Any mismatch → fix with settings; still wrong → STOP, report the diff. Done: template | sections | matches tree.
 - Shop name in copyright or title → Needs my input. Fix with settings only (role guard), max 3 rounds; else "Theme bug".
 
+## Missing policies (final reply)
+
+Policies are store objects: never write, stage or edit one. For each of these that the store does not have, put the
+text in Needs my input as "sample text to paste in Settings › Policies, replace every [ ] first". A policy that exists is not listed.
+- Refund: "You can ask for a return within [X] days of delivery. Items must be unused and in their original packaging.
+  Email [contact email] with your order number and we will tell you where to send it. We refund the original payment
+  method within [X] days of receiving the return. Return postage is paid by [you / us]."
+- Shipping: "We ship to [countries]. Orders leave us within [X] working days and arrive in [X–X] working days.
+  Shipping costs are shown at checkout before you pay. You get a tracking link by email when your order ships."
+- Terms: "This store is run by [legal business name], [address]. Prices are in [currency] and [include / exclude] tax.
+  An order is accepted when we confirm it by email. These terms follow the law of [country]. Questions: [contact email]."
+
 ## Done evidence per step
 
 | Step | Post |
 |---|---|
-| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back and the 22 page entries plus Contact (handle, template, URL, created or listed) |
+| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back, media per product (51 in all), Files (85), swatch entries, and the 22 page entries plus Contact (handle, template, URL, created or listed) |
 | 1 | this file and docs.md read, or what failed |
 | 2 | TARGET_ID role read again (unpublished), new name |
 | 3 | files per folder = tree (322: sections 111, templates 69, assets 111); no demo media uploaded |

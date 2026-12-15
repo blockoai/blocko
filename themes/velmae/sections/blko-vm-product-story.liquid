@@ -22,7 +22,17 @@
   {%- liquid
     assign details = product.metafields.custom
     assign demo = section.settings.demo
-    assign texture_image = details.texture.value | default: section.settings.ingredients_image
+    # Sample data made in one batch has no image metafields: its files are found by name.
+    assign seed_file = ''
+    if product.tags contains 'blocko-demo'
+      assign seed_file = 'blocko-demo-' | append: product.handle | append: '--'
+    endif
+    assign texture_image = details.texture.value
+    if texture_image == blank and seed_file != blank
+      assign seed_name = seed_file | append: 'texture.webp'
+      assign texture_image = images[seed_name]
+    endif
+    assign texture_image = texture_image | default: section.settings.ingredients_image
     assign texture_asset = ''
     if demo
       case product.handle
@@ -40,7 +50,12 @@
           assign demo_clip = 'blko-vm-howto--' | append: product.handle
       endcase
     endif
-    assign use_image = details.application_image.value | default: section.settings.use_image
+    assign use_image = details.application_image.value
+    if use_image == blank and seed_file != blank
+      assign seed_name = seed_file | append: 'application.webp'
+      assign use_image = images[seed_name]
+    endif
+    assign use_image = use_image | default: section.settings.use_image
     assign instructions = details.how_to_use.value
     assign use_steps = details.application_steps.value
     assign step_count = 0
