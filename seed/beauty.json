@@ -910,10 +910,58 @@
    ]
   }
  ],
+ "page_entries": {
+  "type": "blocko_page",
+  "url": "/pages/blocko_page/<handle>",
+  "definition": {
+   "type": "blocko_page",
+   "name": "Sample page",
+   "displayNameKey": "title",
+   "access": {
+    "storefront": "PUBLIC_READ"
+   },
+   "fieldDefinitions": [
+    {
+     "key": "title",
+     "name": "Title",
+     "type": "single_line_text_field",
+     "required": true
+    },
+    {
+     "key": "body",
+     "name": "Body",
+     "type": "rich_text_field"
+    },
+    {
+     "key": "template",
+     "name": "Template",
+     "type": "single_line_text_field"
+    }
+   ],
+   "capabilities": {
+    "publishable": {
+     "enabled": true
+    },
+    "renderable": {
+     "enabled": true,
+     "data": {
+      "metaTitleKey": "title"
+     }
+    },
+    "onlineStore": {
+     "enabled": true,
+     "data": {
+      "urlHandle": "blocko_page"
+     }
+    }
+   }
+  }
+ },
  "pages": [
   {
    "handle": "about",
    "title": "About us",
+   "entry": true,
    "template": "about",
    "body": "We make a short list of make-up and skin prep that is easy to wear every day. Every shade is named by depth and undertone, so choosing one takes less guesswork. This is sample text: replace it with your own story."
   },
@@ -926,126 +974,147 @@
   {
    "handle": "shade-finder",
    "title": "Shade finder",
+   "entry": true,
    "template": "shade-finder",
    "body": "Answer a few questions about your skin and we suggest a tint and concealer shade to start with. Samples let you check the match at home in daylight."
   },
   {
    "handle": "shades",
    "title": "Shades",
+   "entry": true,
    "template": "shades",
    "body": "Every complexion shade, from fair to deep, with its undertone. Compare them side by side, then order samples of the two or three closest to your skin."
   },
   {
    "handle": "whats-in-it",
    "title": "What's in it",
+   "entry": true,
    "template": "whats-in-it",
    "body": "What each formula contains and what every key ingredient does, in plain words. Full ingredient lists are on each product page."
   },
   {
    "handle": "wishlist",
    "title": "Wishlist",
+   "entry": true,
    "template": "wishlist",
    "body": "Products you saved appear here, so you can come back to them later."
   },
   {
    "handle": "rewards",
    "title": "Rewards",
+   "entry": true,
    "template": "rewards",
    "body": "Rewards appear here once you connect a rewards app. Until then this page is a placeholder."
   },
   {
    "handle": "demo-faq",
    "title": "FAQ",
+   "entry": true,
    "template": "faq",
    "body": "Answers about shades, orders, delivery and returns. This is sample text: replace each answer with your own policies."
   },
   {
    "handle": "demo-store-locator",
    "title": "Where to find us",
+   "entry": true,
    "template": "store-locator",
    "body": "Shops that stock our products. This is sample text: add your own stockists or remove this page."
   },
   {
    "handle": "demo-accessibility",
    "title": "Accessibility",
+   "entry": true,
    "template": "accessibility",
    "body": "We want every shopper to be able to browse, choose a shade and check out. Tell us if any part of the shop is hard to use and we will look at it. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-legal",
    "title": "Terms of service",
+   "entry": true,
    "template": "legal",
    "body": "The terms that apply when you shop here: orders, payment, delivery and returns. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-order-tracking",
    "title": "Track your order",
+   "entry": true,
    "template": "order-tracking",
    "body": "Sign in to see where your order is, or use the link in your shipping email. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-guarantee",
    "title": "Shade guarantee",
+   "entry": true,
    "template": "guarantee",
    "body": "If a shade is not right for you, get in touch and we will help you find a better match. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-refill",
    "title": "Refills",
+   "entry": true,
    "template": "refill",
    "body": "Some products come in refills, so you can keep the pack and replace only what is inside. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-refer",
    "title": "Refer a friend",
+   "entry": true,
    "template": "refer",
    "body": "Share the shop with a friend. Describe your own referral reward here. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-promotions",
    "title": "Offers",
+   "entry": true,
    "template": "promotions",
    "body": "Current offers and codes appear here when they run. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-planet",
    "title": "Packaging and planet",
+   "entry": true,
    "template": "planet",
    "body": "How we pack, ship and refill, and what you can do with the pack when it is empty. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-recycling",
    "title": "Recycling",
+   "entry": true,
    "template": "recycling",
    "body": "Send back empty packs and we recycle them for you. Describe your own scheme here. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-pro",
    "title": "For professionals",
+   "entry": true,
    "template": "pro",
    "body": "Information for make-up artists and other professionals who use our products at work. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-partners",
    "title": "Stockists and partners",
+   "entry": true,
    "template": "partners",
    "body": "Shops and partners that carry our products. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-events",
    "title": "Events",
+   "entry": true,
    "template": "events",
    "body": "Shade matching sessions and other events. Add your own dates and places here. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-student",
    "title": "Student discount",
+   "entry": true,
    "template": "student",
    "body": "A student offer for shoppers who can show a valid student ID. Describe your own terms here. This is sample content: edit it before launch."
   },
   {
    "handle": "demo-sitemap",
    "title": "Sitemap",
+   "entry": true,
    "template": "sitemap",
    "body": "Every page of the shop in one list. This is sample content: edit it before launch."
   }
@@ -1408,6 +1477,7 @@
    "wishlist",
    "rewards"
   ],
+  "page_entries": "blocko_page",
   "menus": [
    "category-row",
    "footer-shop",

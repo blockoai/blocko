@@ -57,7 +57,7 @@ off; which of the file's `pages`, `menus`, `blog` and `collections` handles alre
 - Never overwrite anything the merchant made: a page, menu or blog whose handle already exists is skipped (menus
   `main-menu` and `footer`: see step 9). Report what you skipped.
 - Never create orders, draft orders, customers, reviews, ratings, discounts, selling plans or gift cards.
-  Metaobjects: only the colour entries for swatches (step 5), plus any the file lists under `metaobjects`; none today. Never change payment, shipping, tax or store settings. Never send an email or notification.
+  Metaobjects: only the colour entries for swatches (step 5) and the sample pages of `page_entries` (step 7). Never change payment, shipping, tax or store settings. Never send an email or notification.
 - These titles, prices and texts are sample data, not invented claims, and the install prompt's demo-string checks do
   not apply to them. Still never add ratings or reviews: they belong to the merchant's review app.
 - Never print access tokens or passwords.
@@ -140,14 +140,26 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
    handle; collection image = the URL in `image` (a 16:9 banner); metafield `custom.mobile_image` = the 4:5 version
    (an image metafield, as in step 3); publish to the Online Store. These banners are made for the theme's wide
    slots (hero, campaign, collection header): the desktop one 16:9, the mobile one 4:5.
-7. **Pages** (`pages`): `pageCreate` with title, handle, body (as a paragraph), `templateSuffix` = `template`
-   (only if the installed theme has `templates/page.<template>.json`, else leave it empty) and published.
+7. **Pages** (`pages`). A handle the store already has as a page is skipped, and menus link to that page. Else:
+   - `"entry": true`: a metaobject entry with its own web page, so it can be made in the same batch as the products
+     and menus. Only if the installed theme (or the theme you are about to write) has
+     `templates/metaobject/<page_entries.type>.json`; without it, make an ordinary page as below.
+     1. Create the definition once, exactly as in `page_entries.definition` (`metaobjectDefinitionCreate`). The
+        `onlineStore` and `renderable` capabilities must be on, or the entries have no URL. Skip it if it exists.
+     2. One `metaobjectCreate` per page: type `page_entries.type`, the listed handle, fields `title`, `body` (rich
+        text JSON: `{"type":"root","children":[{"type":"paragraph","children":[{"type":"text","value":"<body>"}]}]}`)
+        and `template`; capabilities `publishable.status` = `ACTIVE` and `onlineStore.templateSuffix` = `template`
+        (empty when the theme has no `templates/metaobject/<type>.<template>.json`).
+     3. Its URL is `page_entries.url` with the handle, e.g. `/pages/blocko_page/demo-faq`.
+   - Without `entry`: `pageCreate` with title, handle, body (as a paragraph), `templateSuffix` = `template` (only if
+     the installed theme has `templates/page.<template>.json`, else leave it empty) and published.
 8. **Blog** (`blog`): `blogCreate` with title and handle, then `articleCreate` per article: title, handle, body
    (blank line = new paragraph), tags + `blocko-demo`, author = the shop name, image from `image` (skip while
    `images_ready` is `false`), published, metafields (`custom.related_products` = the listed product handles turned
    into product ids; image metafields as in step 3).
 9. **Menus** (`menus`). Links: `collection:all` = catalog, `collection:<handle>`, `page:<handle>`, `blog:<handle>`,
-   `search`; nested `items` become sub-links (the theme shows them as groups).
+   `search`; nested `items` become sub-links (the theme shows them as groups). `page:<handle>` of a page entry = a
+   link of type HTTP to its URL (step 7); of an ordinary page = that page.
    - `main-menu` and `footer` exist in every store. Replace their links (`menuUpdate`) only while they still hold
      Shopify's own default links (main menu: Home, Catalog; footer: Search, plus policy links). Otherwise leave them,
      create `demo-main-menu` / `demo-footer` instead and tell the merchant to pick those in the theme editor (header and
@@ -173,11 +185,13 @@ Removal is one step but always shows the list first and waits for a yes. It dele
    back Shopify's default links (main menu: Home → `/`, Catalog → `/collections/all`; footer: Search → `/search`).
 4. Files whose name starts with `cleanup.files_prefix` (`blocko-demo-`), and colour entries (`shopify--color-pattern`)
    whose handle starts with it.
-5. Optional: the metafield definitions this run created, if nothing else uses them.
+5. Page entries (metaobjects of type `cleanup.page_entries`) with a handle and title from the file's `pages`, then that
+   metaobject definition, only when no other entry is left (deleting a definition deletes its entries).
+6. Optional: the metafield definitions this run created, if nothing else uses them.
 
 Merchants without an agent: Products → filter tag `blocko-demo` → select all → Delete; then delete the same
-collections, pages, menus and blog by hand (Online Store → Pages, Navigation, Blog posts; Content → Files, Content → Metaobjects → Color).
+collections, pages, menus and blog by hand (Online Store → Pages, Navigation, Blog posts; Content → Files, Content → Metaobjects → Color and Sample page).
 
 Agents with Admin API: list everything above with ids, ask "Delete these?", then `productDelete`, `collectionDelete`,
 `pageDelete`, `menuDelete` (or `menuUpdate` back to the defaults), `blogDelete`, `fileDelete`, `metaobjectDelete`
-(colour entries only). Nothing else.
+(colour and page entries only), `metaobjectDefinitionDelete` (the page entry one, once empty). Nothing else.
