@@ -236,7 +236,7 @@
           {% endif %}
           {% if option == 'shade' and product.options.size == 1 %}
             <div class="blko-vm-product-picker" data-vm-picker hidden>
-              {% assign match_page = section.settings.match_url | default: pages['shade-finder'].url %}
+              {% assign match_page = section.settings.match_url | default: pages['shade-finder'].url | default: metaobjects.blocko_page['shade-finder'].system.url %}
               <div class="blko-vm-product-choice-row">
                 <p class="blko-vm-product-choice"><span class="blko-vm-product-choice-label">{{ option_name | escape }}:</span> <span data-vm-choice aria-live="polite">{{ shade_label | escape }}</span></p>
                 {% if match_page != blank and section.settings.match_label != blank %}<a class="blko-vm-product-finder" href="{{ match_page }}">{{ section.settings.match_label | escape }}</a>{% endif %}

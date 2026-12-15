@@ -1,7 +1,7 @@
 {% liquid
-  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+  assign finder = section.settings.finder_url | default: pages['shade-finder'].url | default: metaobjects.blocko_page['shade-finder'].system.url
   assign kit = section.settings.kit | default: all_products['shade-sample-kit']
-  assign rewards = section.settings.rewards_url | default: pages['rewards'].url
+  assign rewards = section.settings.rewards_url | default: pages['rewards'].url | default: metaobjects.blocko_page['rewards'].system.url
   assign kit_note = section.settings.kit_note
   assign rows = 0
   if finder != blank

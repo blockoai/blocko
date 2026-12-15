@@ -1,7 +1,7 @@
 {{ 'blko-vm-about-editorial.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'blko-vm-faq-search.js' | asset_url }}" type="module"></script>
 {%- liquid
-  assign heading = section.settings.heading | default: page.title
+  assign heading = section.settings.heading | default: page.title | default: metaobject.title.value
   assign policy_count = 0
   for policy in shop.policies
     if policy.body != blank
@@ -36,7 +36,8 @@
       endcase
     elsif card_url contains '/pages/'
       assign page_handle = card_url | split: '/pages/' | last | split: '?' | first | split: '#' | first
-      if pages[page_handle].url == blank
+      assign nested_parts = page_handle | split: '/'
+      if pages[page_handle].url == blank and nested_parts.size < 2
         assign card_url = ''
       endif
     endif
@@ -98,7 +99,8 @@
         endcase
       elsif card_url contains '/pages/'
         assign page_handle = card_url | split: '/pages/' | last | split: '?' | first | split: '#' | first
-        if pages[page_handle].url == blank
+        assign nested_parts = page_handle | split: '/'
+        if pages[page_handle].url == blank and nested_parts.size < 2
           assign card_url = ''
         endif
       endif
@@ -116,7 +118,7 @@
       </ul>
     {%- endif -%}
 
-    {%- if page.content != blank -%}
+    {%- if page.content != blank or metaobject.body.value != blank -%}
       <blko-vm-contents class="blko-vm-content__doc" data-prefix="Reading-{{ section.id }}">
         <nav class="blko-vm-content__toc" data-reading-nav hidden data-vm-reveal="blur" aria-label="On this page">
           <details open><summary>On this page</summary><ol></ol></details>
@@ -125,7 +127,7 @@
           {%- if section.settings.show_updated and page.published_at != blank -%}
             <p class="blko-vm-content__updated">Last updated {{ page.published_at | date: '%B %-d, %Y' }}</p>
           {%- endif -%}
-          {{ page.content }}
+          {%- if page.content != blank -%}{{ page.content }}{%- else -%}{{ metaobject.body | metafield_tag }}{%- endif -%}
         </div>
       </blko-vm-contents>
     {%- endif -%}

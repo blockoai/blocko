@@ -102,7 +102,7 @@
                 <p class="blko-vm-pdp-ingredients-lead">{{ details.ingredients.value | split: '. ' | first | escape }}</p>
               {% endif %}
               {% if details.ingredients.value != blank %}
-                <details class="blko-vm-pdp-full"><summary>Full ingredient list</summary><div>{{ details.ingredients | metafield_tag }}{% if pages['whats-in-it'] != blank %}<p><a class="blko-vm-pdp-full-more" href="{{ pages['whats-in-it'].url }}">How we choose ingredients</a></p>{% endif %}</div></details>
+                <details class="blko-vm-pdp-full"><summary>Full ingredient list</summary><div>{{ details.ingredients | metafield_tag }}{% assign ingredients_url = pages['whats-in-it'].url | default: metaobjects.blocko_page['whats-in-it'].system.url %}{% if ingredients_url != blank %}<p><a class="blko-vm-pdp-full-more" href="{{ ingredients_url }}">How we choose ingredients</a></p>{% endif %}</div></details>
               {% endif %}
             </div>
             {% if photo_texture != blank %}<div class="blko-vm-pdp-media" data-vm-reveal="image"><img src="{{ photo_texture }}" alt="{% unless texture_sample %}{{ product.title | escape }}{% endunless %}" width="960" height="1080" loading="lazy"{% if texture_sample %} data-vm-sample{% endif %}></div>{% endif %}

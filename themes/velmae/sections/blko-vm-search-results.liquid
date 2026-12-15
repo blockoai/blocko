@@ -23,7 +23,7 @@
     assign kinds = 'all,product,page' | split: ','
     assign labels = 'All,Products,Pages' | split: ','
   endif
-  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+  assign finder = section.settings.finder_url | default: pages['shade-finder'].url | default: metaobjects.blocko_page['shade-finder'].system.url
   assign popular = section.settings.popular.products
   if popular == blank or popular.size == 0
     assign popular = collections.all.products

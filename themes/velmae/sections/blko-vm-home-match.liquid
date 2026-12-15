@@ -1,5 +1,5 @@
 {{ 'blko-vm-home-match.css' | asset_url | stylesheet_tag }}
-{% assign link = section.settings.link | default: pages['shade-match'].url | default: pages['shades'].url %}
+{% assign link = section.settings.link | default: pages['shade-match'].url | default: metaobjects.blocko_page['shade-match'].system.url | default: pages['shades'].url | default: metaobjects.blocko_page['shades'].system.url %}
 {% liquid
   # SAMPLE 11/12: no photo and demo off: Blocko sample texture art in the same frame.
   assign use_sample = false

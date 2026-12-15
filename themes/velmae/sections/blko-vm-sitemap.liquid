@@ -115,8 +115,17 @@
             <li><a href="{{ routes.root_url }}">Home</a></li>
             {% for handle in page_handles %}
               {% assign clean = handle | strip %}
-              {% assign item = pages[clean] %}
-              {% if item != blank and item.url != request.path %}<li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endif %}
+              {%- liquid
+                assign item = pages[clean]
+                assign item_url = item.url
+                assign item_title = item.title
+                if item_url == blank
+                  assign item = metaobjects.blocko_page[clean]
+                  assign item_url = item.system.url
+                  assign item_title = item.title.value
+                endif
+              -%}
+              {% if item_url != blank and item_url != request.path %}<li><a href="{{ item_url }}">{{ item_title | escape }}</a></li>{% endif %}
             {% endfor %}
           </ul>
         </section>

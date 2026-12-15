@@ -23,7 +23,7 @@
   {% endfor %}
 {% endcapture %}
 {% assign comparisons = comparisons | strip %}
-{% assign finder_url = section.settings.link | default: pages['shade-finder'].url %}
+{% assign finder_url = section.settings.link | default: pages['shade-finder'].url | default: metaobjects.blocko_page['shade-finder'].system.url %}
 {% if comparisons != blank %}
 <blko-vm-home-proof class="blko-vm-home-proof blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <section class="blko-vm-container blko-vm-home-proof-layout" aria-labelledby="Proof-{{ section.id }}">

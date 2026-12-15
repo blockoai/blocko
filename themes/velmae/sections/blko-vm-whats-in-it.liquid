@@ -3,7 +3,7 @@
   <div class="blko-vm-container">
     <header class="blko-vm-ingredients-header">
       <div class="blko-vm-ingredients-title">
-        <h1 id="VmP6-{{ section.id }}" class="blko-vm-display">{{ section.settings.heading | default: page.title | escape }}</h1>
+        <h1 id="VmP6-{{ section.id }}" class="blko-vm-display">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
         {% if section.settings.lead != blank %}<p class="blko-vm-lead">{{ section.settings.lead | escape }}</p>{% endif %}
       </div>
       {% if section.settings.image != blank %}

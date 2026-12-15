@@ -1,0 +1,54 @@
+{
+  "sections": {
+    "refill-main": {
+      "type": "blko-vm-refill-main",
+      "blocks": {
+        "serum": {
+          "type": "product",
+          "settings": {
+            "product": "barrier-serum",
+            "description": "30 ml. A fluid layer before moisturiser."
+          }
+        },
+        "moisturiser": {
+          "type": "product",
+          "settings": {
+            "product": "daily-moisturiser",
+            "description": "50 ml. Smooth on after serum and before tint."
+          }
+        },
+        "frequency": {
+          "type": "question",
+          "settings": {
+            "question": "When should I order another bottle?",
+            "answer": "<p>Check the bottle before it runs low. If you use a different amount day to day, order when you can see how much is left.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "serum",
+        "moisturiser",
+        "frequency"
+      ],
+      "settings": {
+        "demo_imagery": false,
+        "heading": "Restock your skin prep",
+        "text": "Replace the serum or moisturiser you reach for before tint.",
+        "button_label": "Browse skin prep",
+        "products_heading": "Choose what to replenish",
+        "sold_out_label": "Sold out",
+        "view_label": "View",
+        "browse_label": "Browse all products",
+        "faq_heading": "Plan your next restock",
+        "faq_1_question": "How do I find the product I bought?",
+        "faq_1_answer": "Open your order history to see the product and size you bought.",
+        "faq_2_question": "Can I buy just one?",
+        "faq_2_answer": "Check the product page for current stock and purchase options.",
+        "account_label": "Open order history"
+      }
+    }
+  },
+  "order": [
+    "refill-main"
+  ]
+}

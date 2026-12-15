@@ -1,6 +1,6 @@
 {{ 'blko-vm-about-editorial.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'blko-vm-faq-search.js' | asset_url }}" type="module"></script>
-{%- assign heading = section.settings.heading | default: page.title -%}
+{%- assign heading = section.settings.heading | default: page.title | default: metaobject.title.value -%}
 {%- assign points = section.blocks | where: 'type', 'point' -%}
 <section class="blko-vm-content blko-vm-content--a11y-statement blko-vm-scheme-{{ section.settings.color_scheme.id }}">
   <div class="blko-vm-content__wrap blko-vm-content__wrap--doc">
@@ -28,14 +28,14 @@
       </ul>
     {%- endif -%}
 
-    {%- if page.content != blank -%}
+    {%- if page.content != blank or metaobject.body.value != blank -%}
       <blko-vm-contents class="blko-vm-content__doc" data-prefix="Reading-{{ section.id }}">
         <nav class="blko-vm-content__toc" data-reading-nav hidden aria-label="On this page">
           <details open><summary>On this page</summary><ol></ol></details>
         </nav>
         <div class="blko-vm-content__prose" data-reading-body data-vm-reveal="blur" data-vm-delay="1">
           {%- if page.published_at != blank -%}<p class="blko-vm-content__updated">Last updated {{ page.published_at | date: '%B %-d, %Y' }}</p>{%- endif -%}
-          {{ page.content }}
+          {%- if page.content != blank -%}{{ page.content }}{%- else -%}{{ metaobject.body | metafield_tag }}{%- endif -%}
         </div>
       </blko-vm-contents>
     {%- endif -%}

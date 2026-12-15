@@ -17,15 +17,19 @@
   if section.settings.promise_heading != blank
     assign show_promise = true
   endif
+  assign page_content = page.content
+  if page_content == blank and metaobject.body.value != blank
+    assign page_content = metaobject.body | metafield_tag
+  endif
   assign page_body = false
-  if section.settings.use_page_content and page.content != blank
+  if section.settings.use_page_content and page_content != blank
     assign page_body = true
     assign show_story = false
     assign show_promise = false
   endif
-  assign about_heading = section.settings.heading | default: page.title
+  assign about_heading = section.settings.heading | default: page.title | default: metaobject.title.value
   if page_body
-    assign about_heading = page.title
+    assign about_heading = page.title | default: metaobject.title.value
   endif
 -%}
 <section class="blko-vm-content blko-vm-content--about-editorial blko-vm-scheme-{{ section.settings.color_scheme.id }}">
@@ -40,7 +44,7 @@
         {%- endif -%}
         <h1 class="blko-vm-display" data-vm-reveal="lines">{{ about_heading | escape }}</h1>
         {%- if page_body == false and section.settings.intro != blank -%}<p class="blko-vm-content__lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{%- endif -%}
-        {%- if page_body -%}<div class="blko-vm-content__prose blko-vm-content__about-body" data-vm-reveal="up">{{ page.content }}</div>{%- endif -%}
+        {%- if page_body -%}<div class="blko-vm-content__prose blko-vm-content__about-body" data-vm-reveal="up">{{ page_content }}</div>{%- endif -%}
       </header>
       <div class="blko-vm-content__media blko-vm-content__media--portrait" data-vm-reveal="image">
         {% render 'blko-vm-media-fallback', image: section.settings.studio_image, demo: section.settings.demo, demo_asset: 'blko-vm-_lifestyle--about--natural-light-studio.webp', demo_alt: 'Makeup studio lit by a large window', demo_width: 1229, demo_height: 1536, product_index: 0, sample: 'lifestyle-portrait', width: 1200, widths: '400, 800, 1200', sizes: '(min-width: 760px) 50vw, 100vw', eager: true, parallax: '0.55' %}

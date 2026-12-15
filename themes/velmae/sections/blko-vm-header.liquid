@@ -2,7 +2,7 @@
 {{ "blko-vm-header.css" | asset_url | stylesheet_tag }}
 
 {% liquid
-  assign saved = pages['wishlist'].url
+  assign saved = pages['wishlist'].url | default: metaobjects.blocko_page['wishlist'].system.url
   assign logo_light = false
   if section.settings.color_scheme.id == 'espresso' or section.settings.color_scheme.id == 'plum'
     assign logo_light = true

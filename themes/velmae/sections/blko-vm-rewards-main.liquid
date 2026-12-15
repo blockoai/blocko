@@ -78,7 +78,7 @@
       {% if customer %}
         <p class="blko-vm-p7-hello" data-vm-reveal="up">Welcome back, {{ customer.first_name | default: customer.name | escape }}</p>
       {% endif %}
-      <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | default: page.title | escape }}</h1>
+      <h1 class="blko-vm-h1" data-vm-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
       {% if section.settings.intro != blank %}<p class="blko-vm-p7-lede" data-vm-reveal="up">{{ section.settings.intro | escape }}</p>{% endif %}
       {% if customer and points != blank %}
         <dl class="blko-vm-p7-balance" data-vm-reveal="up">

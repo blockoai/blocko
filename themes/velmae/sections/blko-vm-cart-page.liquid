@@ -37,7 +37,7 @@
     endif
   endif
   assign app_blocks = section.blocks | where: 'type', '@app'
-  assign finder = pages['shade-finder'].url
+  assign finder = pages['shade-finder'].url | default: metaobjects.blocko_page['shade-finder'].system.url
   assign bestsellers = section.settings.bestsellers.url | default: routes.all_products_collection_url
   assign swatch_lines = settings.shade_colors | newline_to_br | split: '<br />'
 %}

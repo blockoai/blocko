@@ -2,7 +2,7 @@
 {{ 'blko-vm-search-overlay.css' | asset_url | stylesheet_tag }}
 <script type="module" src="{{ 'blko-vm-search-overlay.js' | asset_url }}"></script>
 {%- liquid
-  assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+  assign finder = section.settings.finder_url | default: pages['shade-finder'].url | default: metaobjects.blocko_page['shade-finder'].system.url
   assign uid = section.id
   assign popular_collection = section.settings.popular_collection
 -%}

@@ -10,7 +10,7 @@
       endif
     endfor
   endif
-  assign finder_url = pages['shade-finder'].url
+  assign finder_url = pages['shade-finder'].url | default: metaobjects.blocko_page['shade-finder'].system.url
 -%}
 <section class="blko-vm-shades-hero blko-vm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="VmP6-{{ section.id }}">
   <div class="blko-vm-container blko-vm-shades-scene">

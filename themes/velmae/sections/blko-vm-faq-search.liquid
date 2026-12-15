@@ -35,7 +35,7 @@
     </div>
 
     {%- assign faq_contact = section.settings.contact_link | default: pages.contact.url -%}
-    {%- assign faq_tracking = section.settings.tracking_link | default: pages['order-tracking'].url -%}
+    {%- assign faq_tracking = section.settings.tracking_link | default: pages['order-tracking'].url | default: metaobjects.blocko_page['order-tracking'].system.url -%}
     <blko-vm-faq class="blko-vm-content__faq">
       <nav class="blko-vm-content__faq-topics" aria-label="Help topics" data-faq-topics data-vm-reveal="up">
         <ol>

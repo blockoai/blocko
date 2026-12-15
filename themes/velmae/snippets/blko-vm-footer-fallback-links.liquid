@@ -7,6 +7,6 @@
   {%- when 'help' -%}
     {%- if pages['contact'] != blank %}<li><a href="{{ pages['contact'].url }}">Contact</a></li>{% endif -%}
     {%- if shop.refund_policy != blank %}<li><a href="{{ shop.refund_policy.url }}">Returns</a></li>{% endif -%}
-  {%- when 'about' -%}{%- if pages['about'] != blank %}<li><a href="{{ pages['about'].url }}">Our approach</a></li>{% endif -%}
+  {%- when 'about' -%}{%- assign about_url = pages['about'].url | default: metaobjects.blocko_page['about'].system.url -%}{%- if about_url != blank %}<li><a href="{{ about_url }}">Our approach</a></li>{% endif -%}
   {%- when 'programs' -%}
 {%- endcase -%}

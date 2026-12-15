@@ -66,7 +66,7 @@
       if product.has_only_default_variant == false and product.variants.size > 1
         assign has_shades = true
       endif
-      assign finder = section.settings.finder_url | default: pages['shade-finder'].url
+      assign finder = section.settings.finder_url | default: pages['shade-finder'].url | default: metaobjects.blocko_page['shade-finder'].system.url
     -%}
     {{ 'blko-vm-product-story.css' | asset_url | stylesheet_tag }}
     <script type="module" src="{{ 'blko-vm-product-story.js' | asset_url }}"></script>

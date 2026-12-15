@@ -19,7 +19,7 @@ before step 0. Theme files: GitHub `blockoai/blocko/themes/velmae` only (if anot
 
 ## Files (step 3)
 
-- Theme tree: 299 files (sections 111, templates 46, assets 111) under assets, config, layout, locales, sections,
+- Theme tree: 322 files (sections 111, templates 69, assets 111) under assets, config, layout, locales, sections,
   snippets and templates. `install.md` (this file) and `README.md` are not theme files: never write them. Text files and 27 small binaries (3 `.png` logos,
   2 `.woff2` fonts, 22 `.webp` sample images; 680 KB). An older file count in docs.md does not apply. Write every one exactly; delete every file in the theme that is not in the tree
   (AGENTS.md, DESIGN.md, blocks/, config/styles.css, assets/styles.min.css…). Sections 0 after writing → STOP.
@@ -148,49 +148,58 @@ https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json (read bo
 - Q1 starts with the README's B question (beauty): "Your store has no products yet. Add sample beauty products,
   collections, 23 sample pages (every page of the theme, program pages included), menus and a blog so you can preview
   every page? Tagged blocko-demo / demo-, removable in one step. Your only
-  action: click Publish all changes once." The seed makes every page and menu this theme needs, so the rest of Q1 lists only existing pages that need
+  action: click Publish all changes once." The seed makes every page and menu this theme needs (Contact is Shopify's own page), so the rest of Q1 lists only existing pages that need
   their Velmae template (e.g. Shopify's own `contact`). One yes covers all.
 - Yes → right after Q1, before step 3: follow the README in full on beauty.json (Rules, Prices and currency, Steps
   1–11: metafield definitions, images and files, products with variants, inventory and prices, swatches, smart
-  collections, pages, blog and articles, menus, verify, report). Pages and menus: Seed pages (below). Page templates: the README sets `templateSuffix`
-  for templates in the Velmae tree (Pages table), even before step 3 writes them. Read back the counts (products,
+  collections, pages, blog and articles, menus, verify, report). Pages and menus: Seed pages (below). Page templates: the README sets the template
+  suffix for templates in the Velmae tree (Pages table), even before step 3 writes them. Read back the counts (products,
   variants, collections, pages, articles, menus) and post them, then install the theme on that data as state A:
   pickers, shades, collections and articles from the seeded data; shade-finder and shades pages are fine; makeup
   copy is fine.
 - Never seed: orders, draft orders, customers, discounts, reviews or ratings, selling plans, gift cards, policies,
   payment, shipping or tax settings. In QA these rows are "N/A, not seeded": reviews and ratings, rewards points,
   account orders and order tracking, subscribe-and-save, gift card, discounts and offers.
-- No duplicates: the seed makes the 23 pages below; menus `category-row`,
+- No duplicates: the seed makes the pages below; menus `category-row`,
   `footer-shop`, `footer-help`, `footer-about`, `footer-programs` (+ `main-menu`/`footer` while still Shopify's
   defaults, else `demo-main-menu`/`demo-footer`); collections `demo-*`, `bestsellers`, `demo-new`. Then point the
   header menu at `category-row` and the footer column blocks at `footer-shop`, `footer-help`, `footer-about`,
   `footer-programs` (heading Programs for the 4th): no `velmae-main` or `velmae-footer-*`.
-- Final reply: the README's "Remove all sample data" steps, printed with the title and handle of every seed page this
-  run created, all 23 unless one already existed (run only if I ask later).
+- Final reply: the README's "Remove all sample data" steps, printed with the title and handle of every page entry this
+  run created, and the `blocko_page` definition (run only if I ask later).
 - No to the seed (or seed failed) → the placeholder path below.
 
 Seed pages (state B, after the yes). Seeded store: make every page in seed/beauty.json, program pages included. They
-are sample content and go with the sample data (`demo-` handles, or listed under `cleanup` in the file). The 23,
-handle → template `page.<h>`:
-- Same name: `about`, `contact`, `shade-finder`, `shades`, `whats-in-it`, `wishlist`, `rewards`.
-- `demo-<h>` → `page.<h>`: `demo-faq`, `demo-store-locator`, `demo-accessibility`, `demo-legal`,
-  `demo-order-tracking`, `demo-guarantee`, `demo-refill`, `demo-refer`, `demo-promotions`, `demo-planet`,
-  `demo-recycling`, `demo-pro`, `demo-partners`, `demo-events`, `demo-student`, `demo-sitemap`.
+are sample content and go with the sample data. Online Store pages cannot be staged in a batch, so 22 of the 23 are
+entries of ONE metaobject definition, `blocko_page`, each with its own web page. The 23rd, `contact`, is the page every
+store already has (missing → listed, not created).
+- Definition: exactly `page_entries.definition` in the file: fields `title`, `body` (rich text), `template`; access
+  storefront public; capabilities `publishable`, `renderable` and `onlineStore` (URL handle `blocko_page`) on. Without
+  `onlineStore` the entries have no URL.
+- Entry: the listed handle, the three fields, status ACTIVE, and the capability `onlineStore.templateSuffix` = `template`.
+  URL `/pages/blocko_page/<handle>`, theme template `templates/metaobject/blocko_page.<h>.json`.
+- Same name, handle = `<h>`: `about`, `shade-finder`, `shades`, `whats-in-it`, `wishlist`, `rewards`.
+- `demo-<h>` → `<h>`: `demo-faq`, `demo-store-locator`, `demo-accessibility`, `demo-legal`, `demo-order-tracking`,
+  `demo-guarantee`, `demo-refill`, `demo-refer`, `demo-promotions`, `demo-planet`, `demo-recycling`, `demo-pro`,
+  `demo-partners`, `demo-events`, `demo-student`, `demo-sitemap`.
+- Menus: a `page:<handle>` link of an entry is a link to its URL, so it can be staged in the same batch.
 
 One batch, one click:
 1. Stage EVERYTHING the seed makes in ONE Store changes batch: products with variants and media, metafield definitions
    and values, swatch entries, Files, collections (`demo-sets` on template `collection.sets`), the blog and its
-   articles, the menus, the pages above (title, handle, body and template from the file, visible), and the template
+   articles, the `blocko_page` definition and the page entries above (title, handle, body and template from the file), the menus, and the template
    changes agreed in Q1. The merchant clicks Publish all changes once; that is the only merchant click of the install.
-2. Pages go in that batch, never through the Add page form. Never open a page form and never ask for a Save, not even
-   for one page. "Template not available in current theme" is expected until step 3.
-3. If pages cannot be staged in the batch: create no pages and open no form. List every missing page in Needs my input
-   (title | handle | template). In the batch, leave menu items for missing pages out (no dead links). QA renders their
+2. The page entries go in that batch. Never open the Add page form and never ask for a Save, not even for one page.
+   A template that the current theme does not have yet is expected until step 3.
+3. If the definition or an entry cannot be staged: create none in its place (no Online Store page) and open no form. List every missing page in
+   Needs my input (title | handle | template). In the batch, leave menu items for missing pages out (no dead links). QA renders their
    templates by `?view=`; status "not created (listed)", not a failure.
 4. Anything else that cannot go in the batch is skipped and listed the same way. Never a second batch, a follow-up
    save or another approval, in any later step.
-5. A handle that already exists is skipped, never edited, except for its template (Q1).
-6. After the click, read the pages back by handle and template, before step 3. A missing one is listed, not retried.
+5. A handle that already exists as a page is never edited, except for its template (Q1): make no entry for it, and link the
+   menus to that page.
+6. After the click, read the entries back (handle, status active, template suffix, URL), before step 3. A missing one is
+   listed, not retried. An entry without its suffix opens as a plain text page: say so in Needs my input.
 
 Placeholder path (no seed). Everything still runs (Q1, menus, pages, copy, QA); only data that does not exist is
 skipped.
@@ -343,8 +352,8 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
 
 `page.<h>` = a page with handle `<h>` on template `page.<h>`. Step 11 creates no page.
 - Seeded store: rows 14–33 plus What's in it, Planet and Sitemap (23 pages) are created by the seed, program pages
-  included (New store › Seed pages); their handles may start with `demo-`. Status in the table: "created by seed",
-  or "not created (listed)" when Shopify could not stage pages.
+  included, as `blocko_page` entries (Contact: the store's own page) at `/pages/blocko_page/<handle>` (New store › Seed pages). Status in the table: "created by seed",
+  or "not created (listed)" when Shopify could not stage them.
 - States A and C, and B without the seed: only the missing core pages the header or footer links are created, in
   step 9, in one batch (Store objects). Program pages (rows 24–33 and `page.planet`) are NEVER created: their
   templates ship with the theme; list each missing one in Needs my input as "page <title>, template `page.<h>`"; QA
@@ -391,6 +400,10 @@ as before). No to Q1 → list "set template X". Step 12 opens every page by its 
 | 31 | Events | page.events | seeded store: created by seed; else never created, existing → template |
 | 32 | Promotions | page.promotions | seeded store: created by seed; else never created, existing → template |
 | 33 | Recycling | page.recycling | seeded store: created by seed; else never created, existing → template |
+
+`templates/metaobject/blocko_page.<h>.json` is the same page as `page.<h>`, for seed entries; `blocko_page.json` is the
+default one. They belong to the tree: write all 23, and never edit one without its `page.<h>` twin: copy, pickers
+and images set on `page.<h>` go into the twin too, or the seeded page shows the shipped text.
 
 Never assign `templates/index.demo.json`.
 
@@ -469,7 +482,7 @@ app, turn on no app embed.
 
 - QA is never skipped and never offered as a question: the final reply may not be written before the QA list is
   complete. Your QA is the part only you can do; Blocko runs the full 33-page render QA at both widths afterwards.
-  Seeded store: the list covers all 23 seed pages, each by its own URL (not created: its template by `?view=`), plus
+  Seeded store: the list covers all 23 seed pages, each by its own URL (entries: `/pages/blocko_page/<handle>`) (not created: its template by `?view=`), plus
   the system templates.
   Program pages (seeded: own URL; else template by `?view=`) and every non-core page: check them all in ONE pass at 1440 only (no 390), then write the final reply. The 8 core pages (home included) at 1440 and 390. No per-item turns.
   The QA list, in this order:
@@ -521,7 +534,7 @@ app, turn on no app embed.
   index 9 (= index.demo), product 12 (1 off), product.prep 11 (1 off), product.set 11 (1 off), collection 1,
   collection.sets 2, page.events 4 (2 off), page.guarantee 6 (1 off), page.planet 5 (4 off), page.partners 5,
   page.refer 5, page.pro 4, page.promotions 4, page.student 4, page.recycling 3, page.shade-finder 2, page.shades 2,
-  every other template 1; header-group 3, footer-group 1, overlay-group 7. "off" = shipped off in the tree; keep it.
+  every other template 1; metaobject/blocko_page.<h> = its page.<h>; header-group 3, footer-group 1, overlay-group 7. "off" = shipped off in the tree; keep it.
   Product page: every row of install.md › Product page shows or is listed (claims and FAQ blocks present).
   Home content too: shoppable-video 4 product cards (no demo clip), promise 3 commitments, reviews 3 review blocks with 3 different true lines (rating 0, no stars: a pass) or an app block, press
   statement heading and body set, footer group 6 blocks with 4 column menus, categories ≥ 1 tile. Any mismatch → fix with settings; still wrong → STOP, report the diff. Done: template | sections | matches tree.
@@ -531,10 +544,10 @@ app, turn on no app embed.
 
 | Step | Post |
 |---|---|
-| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back and the 23 pages (handle, template, created or listed) |
+| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back and the 22 page entries plus Contact (handle, template, URL, created or listed) |
 | 1 | this file and docs.md read, or what failed |
 | 2 | TARGET_ID role read again (unpublished), new name |
-| 3 | files per folder = tree (299: sections 111, templates 46, assets 111); no demo media uploaded |
+| 3 | files per folder = tree (322: sections 111, templates 69, assets 111); no demo media uploaded |
 | 4 | BRAND table: item, value, source (brand, vendor, logo, INK, PAGE, ACCENT, fonts, email, free shipping, socials, shade option + values) |
 | 5 | 3 × 12 scheme table + contrast table (text pairs ≥ 4.5, control ≥ 3) |
 | 6 | read-back of settings_data.json = steps 4–5 |
@@ -549,7 +562,7 @@ app, turn on no app embed.
 
 - Every write went to TARGET_ID (unpublished); MAIN untouched; no code or section changes.
 - No existing product, page, menu, policy or collection edited; new menus, pages and Files listed for removal.
-- Theme files = tree (299: sections 111, templates 46, assets 111); No Velmae demo media anywhere.
+- Theme files = tree (322: sections 111, templates 69, assets 111); No Velmae demo media anywhere.
 - Brand name in all text; no "Velmae", demo string, shade or price; no Velmae demo photo; empty image slots listed; a differing shop name flagged.
 - Settings read back equal to the BRAND and palette tables; every contrast pair passes.
 - No section hidden or empty: all 9 home sections on, my data or demo/true neutral copy (listed); no packshot in a wide slot.

@@ -1,7 +1,7 @@
 {% liquid
   assign quotes = section.blocks | where: 'type', 'quote'
   assign logos = section.blocks | where: 'type', 'logo'
-  assign about = section.settings.about_url | default: pages['about'].url
+  assign about = section.settings.about_url | default: pages['about'].url | default: metaobjects.blocko_page['about'].system.url
 %}
 {% capture quote_items %}
   {% for quote in quotes %}

@@ -11,7 +11,7 @@
   {% assign demo_images = 'second-skin-tint--jaw-test-light,second-skin-tint--jaw-test-medium,second-skin-tint--jaw-test-deep' | split: ',' %}
   <blko-vm-home-promise class="blko-vm-home-promise blko-vm-section blko-vm-scheme-{{ section.settings.color_scheme.id }}">
     {%- comment -%} Velmae story (REV PROMISE 07/12): the statement, story and link centred over the photo; the commitments sit low in a narrow column beside it, ending on the photo's bottom edge. Photo and list are centred together on the page. {%- endcomment -%}
-    {% assign about = section.settings.link | default: pages['about'].url %}
+    {% assign about = section.settings.link | default: pages['about'].url | default: metaobjects.blocko_page['about'].system.url %}
     <section class="blko-vm-home-promise-inner"{% if section.settings.heading != blank %} aria-labelledby="Promise-{{ section.id }}"{% else %} aria-label="Our commitments"{% endif %}>
       <div class="blko-vm-home-promise-grid">
         {% if section.settings.heading != blank or section.settings.body != blank or section.settings.link_label != blank %}
