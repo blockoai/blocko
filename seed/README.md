@@ -92,12 +92,18 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
    `standardMetafieldDefinitionEnable` (owner PRODUCT, namespace `reviews`), never `metafieldDefinitionCreate`.
 3. **Images.** When `images_ready` is `false`, the image files are not online yet: skip images and image metafields,
    create everything else, and say in the report that the sample images come later. Otherwise:
-   - Product media: add each URL in `images` and each variant `image` once per product (`originalSource` = the
-     URL, alt text = the title, plus the shade for a variant image). Never add the same URL twice.
-   - Variant image: give the variant the identical file entry (same `originalSource`) so Shopify reuses the media,
-     or link it afterwards with `productVariantsBulkUpdate` (`mediaId`). Never upload it again.
+   - Product media goes in WITH the product, straight from the raw URL, never through Files first: a file made in the
+     same batch has no id yet, so it cannot be attached. One `productSet` per product, whose `files` lists every URL in
+     `images`, then each variant's `image`, once each:
+     `{"originalSource": "<URL>", "contentType": "IMAGE", "alt": "<title>"}` (a variant image: `<title>, <shade>`).
+   - Variant image: the variant's `file` in that `productSet` is the identical entry (same `originalSource`, same alt),
+     so Shopify reuses the media. Never upload it again.
+     Without `productSet`: `productCreate` with `media` (same URLs), then variants with `mediaSrc` = the URL.
+   - Collection and article images: the URL in `image.src` / `image.url`, not a Files reference.
    - Image metafields (`file_reference`): create a file from the URL (`fileCreate`, content type IMAGE, filename
-     `blocko-demo-<image file name>`), wait until it is READY, then write the file's `MediaImage` id as the value.
+     `blocko-demo-<image file name>`, exactly that), wait until it is READY, then write the file's `MediaImage` id as the value.
+     In a single reviewed batch the ids are not known: create ALL these files anyway with that exact filename and leave
+     the image metafields out. Themes that support it find the files by name.
 4. **Products.** Handle = the title in lower case with hyphens (`Sheer skin tint` → `sheer-skin-tint`); other entries
    name products by that handle. For each product: title, description, product type, vendor = the store's `shop.name`, tags
    (`blocko-demo` plus the listed tags), options and variants, converted price and compare-at price per variant,
@@ -124,13 +130,16 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
 5. **Swatches.** The Admin API has no field for a swatch colour: a swatch comes from linking the option to the
    standard colour metafield, one colour entry per value. So, for each option with colours (`hex` on a variant,
    `swatches` for a second option):
+   - The entries are ready in the file, `swatch_entries.entries` (handle, and fields with the taxonomy references that newer
+     stores require): create each with `metaobjectCreate`, type `shopify--color-pattern`.
    - Enable the standard colour definitions once: `standardMetaobjectDefinitionEnable` (type
      `shopify--color-pattern`) and `standardMetafieldDefinitionEnable` (product `shopify.color-pattern`).
    - Read the colour entry's fields from that definition, then `metaobjectCreate` one entry per value
-     (handle `blocko-demo-<value in lower case with hyphens>`, name = value, colour field = the hex). Reuse an entry
-     with that handle when it exists.
+     from that list. Reuse an entry with that handle when it exists.
    - Create the option linked to that metafield (`productOptionsCreate` with `linkedMetafield`, each value with
      `linkedMetafieldValue` = the entry id), or link it on the existing option.
+   - In a single reviewed batch the entry ids are not known: stage the definitions and the entries, give the option plain
+     text values, and let the theme draw the dots from its own shade colour setting (`Shade name = #hex`, one per line).
    - Keep option name `Shade` and the shade names as listed: themes group the dots by the depth word in the name
      (Fair, Light, Medium, Tan, Deep) for the tone filters.
    - Check: query `options { optionValues { name swatch { color } } }`; every value must have the listed colour.
@@ -165,7 +174,8 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
      create `demo-main-menu` / `demo-footer` instead and tell the merchant to pick those in the theme editor (header and
      footer menu settings).
    - Every other menu: `menuCreate` with the listed handle, unless that handle exists.
-10. **Verify.** Every created product is ACTIVE and published on the Online Store; every `demo-` collection has
+10. **Verify.** Every created product is ACTIVE and published on the Online Store; every product has its media
+   (`mediaCount` = its `images` plus its variant images) and every variant with an `image` shows it; every `demo-` collection has
    `productsCount` > 0; no product has the same media twice; prices are in the store currency; every page and article
    is published; every menu link opens a page that exists. Fix what fails.
 11. **Report.** List what you created: products (title, handle, variants, sold-out variants, price in store
