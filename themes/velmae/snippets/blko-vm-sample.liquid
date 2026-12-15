@@ -27,9 +27,13 @@
   elsif seed_product == blank
     # A store seeded with Blocko sample data shows that data's own photo in an empty slot; these file names exist on no other store.
     case id
-      when 'hero-wide', 'campaign-wide'
+      when 'hero-wide'
+        assign seed_name = 'lifestyle--hero'
+      when 'hero-portrait'
+        assign seed_name = 'lifestyle--hero--mobile'
+      when 'campaign-wide'
         assign seed_name = 'lifestyle--campaign'
-      when 'hero-portrait', 'campaign-portrait'
+      when 'campaign-portrait'
         assign seed_name = 'lifestyle--campaign--mobile'
       when 'lifestyle-portrait'
         assign seed_name = 'creamy-concealer--application'
