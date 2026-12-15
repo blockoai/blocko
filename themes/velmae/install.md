@@ -19,11 +19,11 @@ before step 0. Theme files: GitHub `blockoai/blocko/themes/velmae` only (if anot
 
 ## Files (step 3)
 
-- Theme tree: 275 files (sections 111, templates 46, assets 89) under assets, config, layout, locales, sections,
-  snippets and templates. `install.md` (this file) and `README.md` are not theme files: never write them. Text files and 5 small binaries (3 `.png` logos,
-  2 `.woff2` fonts, 96 KB). Write every one exactly; delete every file in the theme that is not in the tree
+- Theme tree: 299 files (sections 111, templates 46, assets 111) under assets, config, layout, locales, sections,
+  snippets and templates. `install.md` (this file) and `README.md` are not theme files: never write them. Text files and 27 small binaries (3 `.png` logos,
+  2 `.woff2` fonts, 22 `.webp` sample images; 680 KB). An older file count in docs.md does not apply. Write every one exactly; delete every file in the theme that is not in the tree
   (AGENTS.md, DESIGN.md, blocks/, config/styles.css, assets/styles.min.css…). Sections 0 after writing → STOP.
-- Empty image slots show the theme's own sample art (porcelain prototypes, theme setting "Show sample images in empty slots", on). Leave it on; never upload or copy the sample files. In QA a slot still on sample art is not a failure: list it in Needs my input as "<page> <section>: add your photo".
+- Empty image slots show the theme's own sample art (porcelain prototypes, theme setting "Show sample images in empty slots", on). Leave it on; never upload the sample files to Files or copy them elsewhere. In QA a slot still on sample art is not a failure: list it in Needs my input as "<page> <section>: add your photo".
 - The seed's images (`seed/img/beauty`, state B after my yes) are sample product media, not demo media: allowed.
 - No Velmae demo media on my store, ever: never upload `media/velmae` (photos, clips, posters, swatches) to Files
   and never point a setting at one. Media slots take my own media (Images) or stay empty, listed.
@@ -146,11 +146,14 @@ offer or run sample data; C only lists what is missing.
 Sample data (seed). Guide: https://raw.githubusercontent.com/blockoai/blocko/main/seed/README.md, data:
 https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json (read both whole).
 - Q1 starts with the README's B question (beauty): "Your store has no products yet. Add sample beauty products,
-  collections, pages, menus and a blog so you can preview every page? Tagged blocko-demo / demo-, removable in one
-  step." The rest of Q1 lists only the theme menus and pages the seed does not make (below). One yes covers both.
+  collections, 23 sample pages (every page of the theme, program pages included), menus and a blog so you can preview
+  every page? Tagged blocko-demo / demo-, removable in one step. If Shopify only lets me add pages by form, I will
+  open N page forms; click Save on each." N = the pages in beauty.json `pages` (23) minus the handles that already
+  exist. The seed makes every page and menu this theme needs, so the rest of Q1 lists only existing pages that need
+  their Velmae template (e.g. Shopify's own `contact`). One yes covers all.
 - Yes → right after Q1, before step 3: follow the README in full on beauty.json (Rules, Prices and currency, Steps
   1–11: metafield definitions, images and files, products with variants, inventory and prices, swatches, smart
-  collections, pages, blog and articles, menus, verify, report). Page templates: the README sets `templateSuffix`
+  collections, pages, blog and articles, menus, verify, report). Pages and menus: Seed pages (below). Page templates: the README sets `templateSuffix`
   for templates in the Velmae tree (Pages table), even before step 3 writes them. Read back the counts (products,
   variants, collections, pages, articles, menus) and post them, then install the theme on that data as state A:
   pickers, shades, collections and articles from the seeded data; shade-finder and shades pages are fine; makeup
@@ -158,19 +161,36 @@ https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json (read bo
 - Never seed: orders, draft orders, customers, discounts, reviews or ratings, selling plans, gift cards, policies,
   payment, shipping or tax settings. In QA these rows are "N/A, not seeded": reviews and ratings, rewards points,
   account orders and order tracking, subscribe-and-save, gift card, discounts and offers.
-- No duplicates: the seed makes pages `about`, `contact`, `shade-finder`, `shades`, `whats-in-it`, `wishlist`,
-  `rewards`, `demo-faq` (template faq), `demo-store-locator` (template store-locator); menus `category-row`,
+- No duplicates: the seed makes the 23 pages below; menus `category-row`,
   `footer-shop`, `footer-help`, `footer-about`, `footer-programs` (+ `main-menu`/`footer` while still Shopify's
   defaults, else `demo-main-menu`/`demo-footer`); collections `demo-*`, `bestsellers`, `demo-new`. Then point the
   header menu at `category-row` and the footer column blocks at `footer-shop`, `footer-help`, `footer-about`,
   `footer-programs` (heading Programs for the 4th): no `velmae-main` or `velmae-footer-*`.
-- Pages after the seed: read back by handle. Every page in the seed's `pages` list that is missing (the seed's
-  page step failed or was skipped) and every missing core page (FAQ, Wishlist, Order tracking, Store locator,
-  Legal, Accessibility, Shade finder, Shades; a seed page on the same template counts, e.g. `demo-faq` for FAQ)
-  is created in the ONE step 9 batch: title, handle, template, empty body, visible. Never "Needs my input" for
-  these, never a borrowed page in QA. Program pages outside the seed's list: never created, listed.
-- Final reply: the README's "Remove all sample data" steps, printed (run only if I ask later).
+- Final reply: the README's "Remove all sample data" steps, printed with the title and handle of every seed page this
+  run created, all 23 unless one already existed (run only if I ask later).
 - No to the seed (or seed failed) → the placeholder path below.
+
+Seed pages (state B, after the yes). Seeded store: make every page in seed/beauty.json, program pages included. They
+are sample content and go with the sample data (`demo-` handles, or listed under `cleanup` in the file). The 23,
+handle → template `page.<h>`:
+- Same name: `about`, `contact`, `shade-finder`, `shades`, `whats-in-it`, `wishlist`, `rewards`.
+- `demo-<h>` → `page.<h>`: `demo-faq`, `demo-store-locator`, `demo-accessibility`, `demo-legal`,
+  `demo-order-tracking`, `demo-guarantee`, `demo-refill`, `demo-refer`, `demo-promotions`, `demo-planet`,
+  `demo-recycling`, `demo-pro`, `demo-partners`, `demo-events`, `demo-student`, `demo-sitemap`.
+
+How to make them:
+1. First try: stage all the missing pages in the same Store changes batch as the seed menus, so one Publish all
+   changes creates everything.
+2. Only if pages can be made through the Add page form alone: right after the rest of the seed and before step 3,
+   open the N forms back to back, in the file's order. Open the next form right after each Save. No QA, question,
+   pause line, "continue" or other step in between. The whole message with each form is one line: `Save <title> (k/N)`.
+   Menu items whose page does not exist yet link by URL (`/pages/<handle>`), so the menus never wait for the forms.
+3. Every page has the file's title, handle, body and template, and is visible. In a form, set the handle yourself
+   (Shopify would make `faq` from the title "FAQ"; it must be `demo-faq`). "Template not available in current theme"
+   is expected until step 3.
+4. A handle that already exists is skipped, never edited, except for its template (Q1).
+5. Read all 23 back by handle and template before step 3. Make a missing one the same way; if it fails again, list it
+   as "failed", never as "not created (listed)". Step 9 reads them back once more.
 
 Placeholder path (no seed). Everything still runs (Q1, menus, pages, copy, QA); only data that does not exist is
 skipped.
@@ -182,7 +202,7 @@ skipped.
 - `velmae-main` (Q1): Shop all (`/collections/all`), About, FAQ, Contact. Footer column menus (Q1): Shop = Shop all,
   Search (`/search`); Help = Contact, FAQ, Order tracking; About = About, Store locator, Accessibility; Legal = the
   Legal page plus each policy that exists (none → Legal page only). Columns with fewer than 3 links are fine.
-- Pages: password page on → Q1 creates only the missing linked core pages (visible); program pages never; never
+- Pages: password page on → Q1 creates only the missing linked core pages (visible); program pages never on this path; never
   `shade-finder` or `shades` (no shades).
 - QA in state B: a section showing placeholder cards or a tidy text-only panel = pass; product, collection with
   products, article, blog and sets rows = "N/A, no products / no blog" (open `/products/` and `/collections/all`
@@ -200,8 +220,12 @@ on the page. No empty picker, no demo handle (state B: see New store).
 
 ## Store objects: menus and pages, one review (step 9)
 
+Seeded store (state B, yes to the sample data): the pages and menus already exist (New store › Seed pages). Step 9
+only reads them back, makes a missing one, stages the template changes from Q1, and sets the header and footer menu settings to the seed menus. The rules
+below on which menus and pages to create are for states A and C, and for state B without the seed.
+
 The merchant approves everything once, in Q1 (step 0): new menus and missing pages only. Nothing new → no Q1. Q1 also announces the
-only click: Shopify's "Publish all changes" for this one batch. Never tell the merchant to click Publish in Canvas:
+only click: Shopify's "Publish all changes" for this one batch (with the seed also the page forms, if needed). Never tell the merchant to click Publish in Canvas:
 it makes the theme live (it is not a draft save; edits are already saved). No other question; never stop between objects.
 
 - Header menu `velmae-main` is a CATEGORY nav like the demo: Shop all, Bestsellers and New (if those collections
@@ -228,7 +252,7 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   - No shades: never create `shade-finder` or `shades` (the cart and search show a "Find your shade" link
     whenever a `shade-finder` page exists; the header shows links from the menu only). An existing one → list it in Needs my input.
   - Any other missing page (About, Contact): visible.
-  - Program pages (Rewards, Refill, Refer, Guarantee, Pro, Student, Partners, Events, Promotions, Recycling, Planet): NEVER created, not in Q1. Missing →
+  - Program pages (Rewards, Refill, Refer, Guarantee, Pro, Student, Partners, Events, Promotions, Recycling, Planet), states A and C and B without the seed: NEVER created, not in Q1. Missing →
     Needs my input, one line each: "page <title>, template `page.<h>`". An existing one gets its template (Q1).
   - `velmae-main` and the footer column menus link only visible pages, and EVERY visible theme page is linked
     once (header or one footer column). A reused footer column menu must link this install's core pages (FAQ,
@@ -316,10 +340,14 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
 
 ## Pages (33)
 
-`page.<h>` = a page with handle `<h>` on template `page.<h>`. Only the missing core pages the header or footer
-links are created, in step 9, in one batch (Store objects); step 11 creates nothing. Program pages (rows 24–33 and
-`page.planet`) are NEVER created by the install: their templates ship with the theme; list each missing one in
-Needs my input as "page <title>, template `page.<h>`"; QA renders them by `?view=` (QA).
+`page.<h>` = a page with handle `<h>` on template `page.<h>`. Step 11 creates no page.
+- Seeded store: rows 14–33 plus What's in it, Planet and Sitemap (23 pages) are created by the seed, program pages
+  included (New store › Seed pages); their handles may start with `demo-`. Status in the table: "created by seed".
+- States A and C, and B without the seed: only the missing core pages the header or footer links are created, in
+  step 9, in one batch (Store objects). Program pages (rows 24–33 and `page.planet`) are NEVER created: their
+  templates ship with the theme; list each missing one in Needs my input as "page <title>, template `page.<h>`"; QA
+  renders them by `?view=` (QA).
+
 An existing page with handle `<h>` (or my own page for the same thing, e.g. `faqs`, `shipping-returns`) on another
 template shows as a plain page in the preview. Put "assign template `page.<h>` to <your page>" in Q1 and stage it in
 the step 9 batch (title and body untouched; the live theme has no such template, so the live store shows the page
@@ -333,7 +361,7 @@ as before). No to Q1 → list "set template X". Step 12 opens every page by its 
 | 3 | Sets | collection.sets | my sets/bundles/kits collection: "assign template `collection.sets` to <collection>" in Q1, staged in step 9; none → list |
 | 4 | Cart | cart | — |
 | 5 | Search | search | — |
-| 6 | Blog | blog | my blog (never created) |
+| 6 | Blog | blog | my blog (seeded store: `demo-journal`; else never created) |
 | 7 | Article | article | an article |
 | 8 | 404 | 404 | — |
 | 9 | Password | password | — |
@@ -351,20 +379,21 @@ as before). No to Q1 → list "set template X". Step 12 opens every page by its 
 | 21 | Accessibility | page.accessibility | page `accessibility` |
 | 22 | Shade finder | page.shade-finder | page `shade-finder` |
 | 23 | Shades | page.shades | page `shades` |
-| 24 | Rewards | page.rewards | never created; existing → template |
-| 25 | Refill | page.refill | never created; existing → template |
-| 26 | Refer | page.refer | never created; existing → template |
-| 27 | Guarantee | page.guarantee | never created; existing → template |
-| 28 | Pro | page.pro | never created; existing → template |
-| 29 | Student | page.student | never created; existing → template |
-| 30 | Partners | page.partners | never created; existing → template |
-| 31 | Events | page.events | never created; existing → template |
-| 32 | Promotions | page.promotions | never created; existing → template |
-| 33 | Recycling | page.recycling | never created; existing → template |
+| 24 | Rewards | page.rewards | seeded store: created by seed; else never created, existing → template |
+| 25 | Refill | page.refill | seeded store: created by seed; else never created, existing → template |
+| 26 | Refer | page.refer | seeded store: created by seed; else never created, existing → template |
+| 27 | Guarantee | page.guarantee | seeded store: created by seed; else never created, existing → template |
+| 28 | Pro | page.pro | seeded store: created by seed; else never created, existing → template |
+| 29 | Student | page.student | seeded store: created by seed; else never created, existing → template |
+| 30 | Partners | page.partners | seeded store: created by seed; else never created, existing → template |
+| 31 | Events | page.events | seeded store: created by seed; else never created, existing → template |
+| 32 | Promotions | page.promotions | seeded store: created by seed; else never created, existing → template |
+| 33 | Recycling | page.recycling | seeded store: created by seed; else never created, existing → template |
 
 Never assign `templates/index.demo.json`.
 
-Extra templates (not in the 33 rows; written with the tree, never assigned unless I ask; QA renders them as below):
+Extra templates (not in the 33 rows; written with the tree, never assigned unless I ask, except that the seed makes
+pages on planet, whats-in-it and sitemap: QA opens those by their own URL; otherwise QA renders them as below):
 
 | Template | What | How QA opens it in the preview |
 |---|---|---|
@@ -438,14 +467,15 @@ app, turn on no app embed.
 
 - QA is never skipped and never offered as a question: the final reply may not be written before the QA list is
   complete. Your QA is the part only you can do; Blocko runs the full 33-page render QA at both widths afterwards.
-  Program page templates (by `?view=`) and every non-core page: check them all in ONE pass at 1440 only (no 390), then write the final reply. The 8 core pages (home included) at 1440 and 390. No per-item turns.
+  Seeded store: the list covers all 23 seed pages, each by its own URL, plus the system templates.
+  Program pages (seeded: own URL; else template by `?view=`) and every non-core page: check them all in ONE pass at 1440 only (no 390), then write the final reply. The 8 core pages (home included) at 1440 and 390. No per-item turns.
   The QA list, in this order:
   1. Core pages at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq (16 renders).
   2. The template read-back gate (below): JSON reads, no renders.
   3. ONE batched pass at 1440 only over every other page: the other 25 of the 33, the extra templates (Pages ›
      Extra templates) and every existing store page on the default template. One render per page, one table row
      each; program page templates by `/pages/<any existing page>?view=<h>` (e.g. `?view=rewards`; one render, no
-     390); a program page that exists: its own URL. Editor-only templates: one row with the way to check.
+     390); a program page that exists (seeded store: all of them): its own URL, 1440 only. Editor-only templates: one row with the way to check.
   4. Functions (21) and components (20): read-back of their settings plus presence in the step 1 renders (the
      drawer and cart markup, bundle tiles, forms, popup and other overlays); no separate renders.
 - Batch size: each QA turn covers at least 10 items (a page render, a gate template or a table row each) before any
@@ -461,8 +491,8 @@ app, turn on no app embed.
   hrefs; never from a full-page shot (too small to read).
 - Every existing store page that keeps the default page template (all of my pages, not only the Velmae ones), in the
   1440 pass: images sized and centred, image rows side by side, links and buttons styled, headings readable, no
-  sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). A program page that does not exist is "not created
-  (listed)" in the QA table, not a failure. A core page that 404s is a failure (not visible, or Publish all changes
+  sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). Without the seed, a program page that does not exist is "not created
+  (listed)" in the QA table, not a failure. A core page, or on a seeded store any of the 23 seed pages, that 404s is a failure (not visible, or Publish all changes
   not clicked yet: say which).
 - Functions and components: Sidekick cannot click, and they get no renders of their own. Function table: function
   | page | settings read back | seen in the step 1 render (drawer and cart markup on cart, bundle tiles and variant
@@ -473,6 +503,8 @@ app, turn on no app embed.
   "settings only"); search overlay, quick view, cookie banner (when on), drawer gift row (when on) by read-back.
   Pages outside step 1 (sets, promotions, shade finder, sign in): from their 1440 render in step 3. Never claim a
   click was tested. Live chat is an app: "app slot, listed", not a failure.
+- The final reply's page table has all 33 rows, each with its status ("created by seed", created in step 9, existing,
+  system template, not created: listed), plus one row each for What's in it, Planet and Sitemap on a seeded store.
 - The final reply ends with the fixed merchant click checklist of the prompt (add to bag + drawer quantity and
   remove, bundle add, wishlist heart, contact form without sending), never with a question.
 - Look for: Liquid errors, "Translation missing", placeholders, empty sections, demo strings, off-palette or
@@ -496,25 +528,25 @@ app, turn on no app embed.
 
 | Step | Post |
 |---|---|
-| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1" |
+| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back and the 23 pages (handle, template) |
 | 1 | this file and docs.md read, or what failed |
 | 2 | TARGET_ID role read again (unpublished), new name |
-| 3 | files per folder = tree (275: sections 111, templates 46, assets 89); no demo media uploaded |
+| 3 | files per folder = tree (299: sections 111, templates 46, assets 111); no demo media uploaded |
 | 4 | BRAND table: item, value, source (brand, vendor, logo, INK, PAGE, ACCENT, fonts, email, free shipping, socials, shade option + values) |
 | 5 | 3 × 12 scheme table + contrast table (text pairs ≥ 4.5, control ≥ 3) |
 | 6 | read-back of settings_data.json = steps 4–5 |
 | 7 | none of the demo strings visible |
 | 8 | page, section, picker, value |
-| 9 | menus used and why; menus and pages staged in one Store changes batch; header/footer settings read back; contact email and source |
+| 9 | menus used and why; menus and pages staged in one Store changes batch (seeded: read back, nothing new); header/footer settings read back; contact email and source |
 | 10 | image table: slot | image chosen | source (MAIN theme section, collection, product alt image, packshot) | ratio (photo vs slot) | why; hero text position, scrim and contrast; popup image; empty slots listed |
-| 11 | page, template, target, status (created in step 9, existing: template assigned, program page not created: listed with its template); product page table |
+| 11 | page, template, target, status (created by seed, created in step 9, existing: template assigned, program page not created: listed with its template); product page table |
 | 12 | page × size, issues; render table (function, page, renders, pass/fail); unchecked items named; merchant click checklist |
 
 ## Checklist (tick each with evidence)
 
 - Every write went to TARGET_ID (unpublished); MAIN untouched; no code or section changes.
 - No existing product, page, menu, policy or collection edited; new menus, pages and Files listed for removal.
-- Theme files = tree (275: sections 111, templates 46, assets 89); No Velmae demo media anywhere.
+- Theme files = tree (299: sections 111, templates 46, assets 111); No Velmae demo media anywhere.
 - Brand name in all text; no "Velmae", demo string, shade or price; no Velmae demo photo; empty image slots listed; a differing shop name flagged.
 - Settings read back equal to the BRAND and palette tables; every contrast pair passes.
 - No section hidden or empty: all 9 home sections on, my data or demo/true neutral copy (listed); no packshot in a wide slot.
