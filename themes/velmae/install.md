@@ -147,9 +147,8 @@ Sample data (seed). Guide: https://raw.githubusercontent.com/blockoai/blocko/mai
 https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json (read both whole).
 - Q1 starts with the README's B question (beauty): "Your store has no products yet. Add sample beauty products,
   collections, 23 sample pages (every page of the theme, program pages included), menus and a blog so you can preview
-  every page? Tagged blocko-demo / demo-, removable in one step. If Shopify only lets me add pages by form, I will
-  open N page forms; click Save on each." N = the pages in beauty.json `pages` (23) minus the handles that already
-  exist. The seed makes every page and menu this theme needs, so the rest of Q1 lists only existing pages that need
+  every page? Tagged blocko-demo / demo-, removable in one step. Your only
+  action: click Publish all changes once." The seed makes every page and menu this theme needs, so the rest of Q1 lists only existing pages that need
   their Velmae template (e.g. Shopify's own `contact`). One yes covers all.
 - Yes → right after Q1, before step 3: follow the README in full on beauty.json (Rules, Prices and currency, Steps
   1–11: metafield definitions, images and files, products with variants, inventory and prices, swatches, smart
@@ -178,19 +177,20 @@ handle → template `page.<h>`:
   `demo-order-tracking`, `demo-guarantee`, `demo-refill`, `demo-refer`, `demo-promotions`, `demo-planet`,
   `demo-recycling`, `demo-pro`, `demo-partners`, `demo-events`, `demo-student`, `demo-sitemap`.
 
-How to make them:
-1. First try: stage all the missing pages in the same Store changes batch as the seed menus, so one Publish all
-   changes creates everything.
-2. Only if pages can be made through the Add page form alone: right after the rest of the seed and before step 3,
-   open the N forms back to back, in the file's order. Open the next form right after each Save. No QA, question,
-   pause line, "continue" or other step in between. The whole message with each form is one line: `Save <title> (k/N)`.
-   Menu items whose page does not exist yet link by URL (`/pages/<handle>`), so the menus never wait for the forms.
-3. Every page has the file's title, handle, body and template, and is visible. In a form, set the handle yourself
-   (Shopify would make `faq` from the title "FAQ"; it must be `demo-faq`). "Template not available in current theme"
-   is expected until step 3.
-4. A handle that already exists is skipped, never edited, except for its template (Q1).
-5. Read all 23 back by handle and template before step 3. Make a missing one the same way; if it fails again, list it
-   as "failed", never as "not created (listed)". Step 9 reads them back once more.
+One batch, one click:
+1. Stage EVERYTHING the seed makes in ONE Store changes batch: products with variants and media, metafield definitions
+   and values, swatch entries, Files, collections (`demo-sets` on template `collection.sets`), the blog and its
+   articles, the menus, the pages above (title, handle, body and template from the file, visible), and the template
+   changes agreed in Q1. The merchant clicks Publish all changes once; that is the only merchant click of the install.
+2. Pages go in that batch, never through the Add page form. Never open a page form and never ask for a Save, not even
+   for one page. "Template not available in current theme" is expected until step 3.
+3. If pages cannot be staged in the batch: create no pages and open no form. List every missing page in Needs my input
+   (title | handle | template). In the batch, leave menu items for missing pages out (no dead links). QA renders their
+   templates by `?view=`; status "not created (listed)", not a failure.
+4. Anything else that cannot go in the batch is skipped and listed the same way. Never a second batch, a follow-up
+   save or another approval, in any later step.
+5. A handle that already exists is skipped, never edited, except for its template (Q1).
+6. After the click, read the pages back by handle and template, before step 3. A missing one is listed, not retried.
 
 Placeholder path (no seed). Everything still runs (Q1, menus, pages, copy, QA); only data that does not exist is
 skipped.
@@ -220,12 +220,13 @@ on the page. No empty picker, no demo handle (state B: see New store).
 
 ## Store objects: menus and pages, one review (step 9)
 
-Seeded store (state B, yes to the sample data): the pages and menus already exist (New store › Seed pages). Step 9
-only reads them back, makes a missing one, stages the template changes from Q1, and sets the header and footer menu settings to the seed menus. The rules
-below on which menus and pages to create are for states A and C, and for state B without the seed.
+Seeded store (state B, yes to the sample data): the seed batch already made the pages and menus (New store › Seed
+pages). Step 9 stages nothing: it reads them back, lists what is missing, and sets the header and footer menu settings
+of TARGET_ID to the seed menus. The rules below on which menus and pages to create are for states A and C, and for
+state B without the seed.
 
 The merchant approves everything once, in Q1 (step 0): new menus and missing pages only. Nothing new → no Q1. Q1 also announces the
-only click: Shopify's "Publish all changes" for this one batch (with the seed also the page forms, if needed). Never tell the merchant to click Publish in Canvas:
+only click: Shopify's "Publish all changes" for this one batch. Never tell the merchant to click Publish in Canvas:
 it makes the theme live (it is not a draft save; edits are already saved). No other question; never stop between objects.
 
 - Header menu `velmae-main` is a CATEGORY nav like the demo: Shop all, Bestsellers and New (if those collections
@@ -262,10 +263,9 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   Publish all changes: it creates only these new menus and pages; the theme stays
   unpublished." Do not wait for a reply and do not end the turn; go on with steps 10–12 and check the result in
   step 12.
-- If pages can only be made one "Add page" form at a time, say so once before the first form, then chain them all
-  in the same turn: open the next form right after each save. No pause line, no "continue", no question, no
-  per-page message between forms; the Q1 yes is the only confirmation for the whole set. The pause line is for step
-  12 QA only, never during page or menu creation. "Template not available in current theme" on the form is
+- Pages go in that batch, never through the Add page form. If pages cannot be staged, create none and open no form:
+  list each missing page (title, handle, template) in Needs my input, leave its link out of the new menus, and render
+  its template by `?view=` in QA. Never more than one merchant click. "Template not available in current theme" is
   expected: the template exists only in TARGET_ID.
 - In TARGET_ID, set the header menu setting to `velmae-main` and the 4 footer menu blocks to their column menus, then
   read the settings back (header group and footer group JSON). Done: setting | value read back. A value that is
@@ -302,7 +302,8 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
 - Only square (1:1) or portrait images: a square LIFESTYLE image still beats any packshot in a wide slot (the slot
   crops it; keep the subject in the frame, use its focal point if set), and list "add a 16:9 hero and a 4:5 mobile
   image" per wide slot in Needs my input. Sources (b)–(d) are not in Files: copy each picked image into Files once
-  (from its CDN URL, listed as created in step 9's removal list) and pick that file.
+  (from its CDN URL, listed as created in step 9's removal list) and pick that file. Seeded store: pick the files the seed
+  batch already added; copy nothing (no second approval).
 - Ratio is a ranking, not a cutoff: for each slot, the closest ratio (|photo w/h ÷ slot w/h − 1|) wins within the
   best source available.
 - One image per slot, never the same image twice on one page. Alt text from the subject. Never hide a section for
@@ -342,7 +343,8 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
 
 `page.<h>` = a page with handle `<h>` on template `page.<h>`. Step 11 creates no page.
 - Seeded store: rows 14–33 plus What's in it, Planet and Sitemap (23 pages) are created by the seed, program pages
-  included (New store › Seed pages); their handles may start with `demo-`. Status in the table: "created by seed".
+  included (New store › Seed pages); their handles may start with `demo-`. Status in the table: "created by seed",
+  or "not created (listed)" when Shopify could not stage pages.
 - States A and C, and B without the seed: only the missing core pages the header or footer links are created, in
   step 9, in one batch (Store objects). Program pages (rows 24–33 and `page.planet`) are NEVER created: their
   templates ship with the theme; list each missing one in Needs my input as "page <title>, template `page.<h>`"; QA
@@ -358,7 +360,7 @@ as before). No to Q1 → list "set template X". Step 12 opens every page by its 
 |---|---|---|---|
 | 1 | Home | index | — |
 | 2 | Product | product | a product |
-| 3 | Sets | collection.sets | my sets/bundles/kits collection: "assign template `collection.sets` to <collection>" in Q1, staged in step 9; none → list |
+| 3 | Sets | collection.sets | my sets/bundles/kits collection: "assign template `collection.sets` to <collection>" in Q1, staged in step 9; seeded store: `demo-sets`, set in the seed batch; none → list |
 | 4 | Cart | cart | — |
 | 5 | Search | search | — |
 | 6 | Blog | blog | my blog (seeded store: `demo-journal`; else never created) |
@@ -467,7 +469,8 @@ app, turn on no app embed.
 
 - QA is never skipped and never offered as a question: the final reply may not be written before the QA list is
   complete. Your QA is the part only you can do; Blocko runs the full 33-page render QA at both widths afterwards.
-  Seeded store: the list covers all 23 seed pages, each by its own URL, plus the system templates.
+  Seeded store: the list covers all 23 seed pages, each by its own URL (not created: its template by `?view=`), plus
+  the system templates.
   Program pages (seeded: own URL; else template by `?view=`) and every non-core page: check them all in ONE pass at 1440 only (no 390), then write the final reply. The 8 core pages (home included) at 1440 and 390. No per-item turns.
   The QA list, in this order:
   1. Core pages at BOTH 1440 and 390: home, product, collection, cart, search, about, contact, faq (16 renders).
@@ -475,7 +478,7 @@ app, turn on no app embed.
   3. ONE batched pass at 1440 only over every other page: the other 25 of the 33, the extra templates (Pages ›
      Extra templates) and every existing store page on the default template. One render per page, one table row
      each; program page templates by `/pages/<any existing page>?view=<h>` (e.g. `?view=rewards`; one render, no
-     390); a program page that exists (seeded store: all of them): its own URL, 1440 only. Editor-only templates: one row with the way to check.
+     390); a program page that exists (seeded store: all the seed made): its own URL, 1440 only. Editor-only templates: one row with the way to check.
   4. Functions (21) and components (20): read-back of their settings plus presence in the step 1 renders (the
      drawer and cart markup, bundle tiles, forms, popup and other overlays); no separate renders.
 - Batch size: each QA turn covers at least 10 items (a page render, a gate template or a table row each) before any
@@ -491,8 +494,8 @@ app, turn on no app embed.
   hrefs; never from a full-page shot (too small to read).
 - Every existing store page that keeps the default page template (all of my pages, not only the Velmae ones), in the
   1440 pass: images sized and centred, image rows side by side, links and buttons styled, headings readable, no
-  sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). Without the seed, a program page that does not exist is "not created
-  (listed)" in the QA table, not a failure. A core page, or on a seeded store any of the 23 seed pages, that 404s is a failure (not visible, or Publish all changes
+  sideways scroll. A page that still looks broken is listed with its URL (its body HTML is mine: never edited). A program page that does not exist, or any page Shopify could not stage, is "not created
+  (listed)" in the QA table, not a failure. A core page, or on a seeded store any page the seed made, that 404s is a failure (not visible, or Publish all changes
   not clicked yet: say which).
 - Functions and components: Sidekick cannot click, and they get no renders of their own. Function table: function
   | page | settings read back | seen in the step 1 render (drawer and cart markup on cart, bundle tiles and variant
@@ -528,7 +531,7 @@ app, turn on no app embed.
 
 | Step | Post |
 |---|---|
-| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back and the 23 pages (handle, template) |
+| 0 | themes table (name, id, role) and TARGET_ID first (Canvas theme, or the theme you created + Q2 continue); store facts, state A/B/C; menus reused; Q1 (new menus + pages) and the answer, or "nothing new, no Q1"; after a seed: counts read back and the 23 pages (handle, template, created or listed) |
 | 1 | this file and docs.md read, or what failed |
 | 2 | TARGET_ID role read again (unpublished), new name |
 | 3 | files per folder = tree (299: sections 111, templates 46, assets 111); no demo media uploaded |
@@ -537,7 +540,7 @@ app, turn on no app embed.
 | 6 | read-back of settings_data.json = steps 4–5 |
 | 7 | none of the demo strings visible |
 | 8 | page, section, picker, value |
-| 9 | menus used and why; menus and pages staged in one Store changes batch (seeded: read back, nothing new); header/footer settings read back; contact email and source |
+| 9 | menus used and why; menus and pages staged in one Store changes batch (seeded: read back, nothing staged); header/footer settings read back; contact email and source |
 | 10 | image table: slot | image chosen | source (MAIN theme section, collection, product alt image, packshot) | ratio (photo vs slot) | why; hero text position, scrim and contrast; popup image; empty slots listed |
 | 11 | page, template, target, status (created by seed, created in step 9, existing: template assigned, program page not created: listed with its template); product page table |
 | 12 | page × size, issues; render table (function, page, renders, pass/fail); unchecked items named; merchant click checklist |
