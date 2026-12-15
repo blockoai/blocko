@@ -87,11 +87,18 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
    merchant said yes. Read `shop.name` and `shop.currencyCode`. List existing pages, menus, blogs and collections
    whose handles the file uses: those are skipped, and removal never deletes them.
 2. **Metafield definitions** (product, variant, collection or article, as listed under `metafields`): create the missing ones with the
-   listed type. `file_reference` ones hold an image; set their validation to images only. Skip any that exist.
+   listed type. `file_reference` ones hold an image; set their validation to images only. Read the store's definitions
+   first and leave out every one that exists (an earlier seed leaves them behind): creating it again fails with "key taken".
    `reviews.rating` and `reviews.rating_count` are Shopify standard definitions: turn them on with
-   `standardMetafieldDefinitionEnable` (owner PRODUCT, namespace `reviews`), never `metafieldDefinitionCreate`.
+   `standardMetafieldDefinitionEnable` (owner PRODUCT, namespace `reviews`), never `metafieldDefinitionCreate`, and only
+   when the store does not have them yet.
 3. **Images.** When `images_ready` is `false`, the image files are not online yet: skip images and image metafields,
    create everything else, and say in the report that the sample images come later. Otherwise:
+   - **In a single reviewed batch that cannot attach media to new products** (Sidekick's Store changes): leave product and
+     variant media out, and create every photo as a file instead: each URL in `images` and each variant's `image`, once
+     each, filename `blocko-demo-<image file name>`, exactly that. Themes that support it (Velmae) find the photos by name on
+     products tagged `blocko-demo` and show them wherever the product has no media of its own. Checkout and admin show no
+     picture until the photos are attached to the products. Every other agent attaches the media, next point.
    - Product media goes in WITH the product, straight from the raw URL, never through Files first: a file made in the
      same batch has no id yet, so it cannot be attached. One `productSet` per product, whose `files` lists every URL in
      `images`, then each variant's `image`, once each:
@@ -99,6 +106,8 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
    - Variant image: the variant's `file` in that `productSet` is the identical entry (same `originalSource`, same alt),
      so Shopify reuses the media. Never upload it again.
      Without `productSet`: `productCreate` with `media` (same URLs), then variants with `mediaSrc` = the URL.
+   - `theme_images` (when listed): lifestyle photos for the theme's wide slots (`use` names the slot and ratio), files with
+     the same filename rule. They belong to no product.
    - Collection and article images: the URL in `image.src` / `image.url`, not a Files reference.
    - Image metafields (`file_reference`): create a file from the URL (`fileCreate`, content type IMAGE, filename
      `blocko-demo-<image file name>`, exactly that), wait until it is READY, then write the file's `MediaImage` id as the value.
@@ -148,7 +157,8 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
 6. **Collections.** Smart collections, rule "product tag is equal to" the listed tag, with the listed title and
    handle; collection image = the URL in `image` (a 16:9 banner); metafield `custom.mobile_image` = the 4:5 version
    (an image metafield, as in step 3); publish to the Online Store. These banners are made for the theme's wide
-   slots (hero, campaign, collection header): the desktop one 16:9, the mobile one 4:5.
+   slots (hero, campaign, collection header): the desktop one 16:9, the mobile one 4:5 (also right for square or
+   portrait category tiles; never crop the desktop one into a tile, its products stand on the right).
 7. **Pages** (`pages`). A handle the store already has as a page is skipped, and menus link to that page. Else:
    - `"entry": true`: a metaobject entry with its own web page, so it can be made in the same batch as the products
      and menus. Only if the installed theme (or the theme you are about to write) has
@@ -175,7 +185,7 @@ Example: 38 USD on a VND store is 950,000₫, not 38₫. Keep compare-at above t
      footer menu settings).
    - Every other menu: `menuCreate` with the listed handle, unless that handle exists.
 10. **Verify.** Every created product is ACTIVE and published on the Online Store; every product has its media
-   (`mediaCount` = its `images` plus its variant images) and every variant with an `image` shows it; every `demo-` collection has
+   (`mediaCount` = its `images` plus its variant images; in a single reviewed batch: every photo is in Files by its name) and every variant with an `image` shows it; every `demo-` collection has
    `productsCount` > 0; no product has the same media twice; prices are in the store currency; every page and article
    is published; every menu link opens a page that exists. Fix what fails.
 11. **Report.** List what you created: products (title, handle, variants, sold-out variants, price in store
