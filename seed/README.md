@@ -7,11 +7,11 @@ Pick the file by the store's industry, not by theme. Claude Code plugin users: t
 these steps.
 
 <!-- seed-table: written by tools/seed-export.ts -->
-| Industry | Data | Themes that use it |
-|---|---|---|
-| Bath and body | https://raw.githubusercontent.com/blockoai/blocko/main/seed/bath-body.json | Lather, Balm |
-| Beauty (makeup with shades) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json | Velmae |
-| Fashion (apparel with sizes and colours) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/fashion.json | Linen |
+| Industry | Data | Themes that use it | Pages |
+|---|---|---|---|
+| Bath and body | https://raw.githubusercontent.com/blockoai/blocko/main/seed/bath-body.json | Lather, Balm | 0 |
+| Beauty (makeup with shades) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json | Velmae | 23 |
+| Fashion (apparel with sizes and colours) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/fashion.json | Linen | 0 |
 <!-- /seed-table -->
 
 No file fits the store: ask the merchant which of these is closest, or add nothing.
