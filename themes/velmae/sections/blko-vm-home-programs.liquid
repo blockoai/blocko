@@ -17,7 +17,24 @@
     A card with no photo would be a tall empty tile: if any card lacks one, every card turns compact (text, arrow, a small thumb where a photo exists).
   endcomment
   assign compact = false
-  if finder != blank and section.settings.finder_image == blank and section.settings.demo == false
+  assign main_photo = section.settings.image
+  assign finder_photo = section.settings.finder_image
+  assign rewards_photo = section.settings.rewards_image
+  comment
+    A store seeded with Blocko sample data: an empty photo slot takes that data's own photo. These file names exist on no other store.
+  endcomment
+  if section.settings.demo == false
+    if main_photo == blank
+      assign main_photo = images['blocko-demo-creamy-concealer--claims.webp']
+    endif
+    if finder_photo == blank
+      assign finder_photo = images['blocko-demo-sheer-skin-tint--arm-swatches.webp']
+    endif
+    if rewards_photo == blank
+      assign rewards_photo = images['blocko-demo-cheek-and-lip-tint--texture.webp']
+    endif
+  endif
+  if finder != blank and finder_photo == blank and section.settings.demo == false
     assign compact = true
   endif
   assign kit_photo = kit.featured_image
@@ -30,7 +47,7 @@
       assign compact = true
     endunless
   endif
-  if rewards != blank and section.settings.rewards_image == blank and section.settings.demo == false
+  if rewards != blank and rewards_photo == blank and section.settings.demo == false
     assign compact = true
   endif
 %}
@@ -44,9 +61,9 @@
   {%- capture arrow -%}<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 10h12M11 5l5 5-5 5"/></svg>{%- endcapture -%}
   <section class="blko-vm-home-programs blko-vm-scheme-{{ section.settings.color_scheme.id }}"{% if section.settings.heading != blank %} aria-labelledby="Programs-{{ section.id }}"{% elsif section.settings.region_label != blank %} aria-label="{{ section.settings.region_label | escape }}"{% endif %}>
     <div class="blko-vm-container blko-vm-home-programs-layout">
-      {%- if section.settings.image != blank -%}
-        <div class="blko-vm-home-programs-frame" data-vm-reveal="up">
-          {{ section.settings.image | image_url: width: 1400 | image_tag: widths: '600, 900, 1200, 1400', sizes: '(max-width: 899px) 100vw, 42vw', loading: 'lazy', alt: section.settings.image.alt }}
+      {%- if main_photo != blank -%}
+        <div class="blko-vm-home-programs-frame" data-vm-reveal="up"{% if main_photo.src contains 'blocko-demo-creamy-concealer--claims' %} style="--blko-vm-pos: 78% 50%;"{% endif %}>
+          {{ main_photo | image_url: width: 1400 | image_tag: widths: '600, 900, 1200, 1400', sizes: '(max-width: 899px) 100vw, 42vw', loading: 'lazy', alt: main_photo.alt }}
         </div>
       {%- elsif section.settings.demo -%}
         <div class="blko-vm-home-programs-frame" data-vm-reveal="up">
@@ -64,8 +81,8 @@
           {%- if finder != blank -%}
             <li><a class="blko-vm-home-programs-row" href="{{ finder | escape }}" data-row="finder">
               <span class="blko-vm-home-programs-media" aria-hidden="true">
-                {%- if section.settings.finder_image != blank -%}
-                  {{ section.settings.finder_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
+                {%- if finder_photo != blank -%}
+                  {{ finder_photo | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- elsif section.settings.demo -%}
                   <img src="{{ 'blko-vm-second-skin-tint--arm-swatches.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 42%;">
                 {%- elsif settings.show_sample_media != false -%}
@@ -103,8 +120,8 @@
           {%- if rewards != blank -%}
             <li><a class="blko-vm-home-programs-row" href="{{ rewards | escape }}" data-row="rewards">
               <span class="blko-vm-home-programs-media" aria-hidden="true">
-                {%- if section.settings.rewards_image != blank -%}
-                  {{ section.settings.rewards_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
+                {%- if rewards_photo != blank -%}
+                  {{ rewards_photo | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 899px) 100vw, 50vw', loading: 'lazy', alt: '' }}
                 {%- elsif section.settings.demo -%}
                   <img src="{{ 'blko-vm-_lifestyle--textures--concealer-on-applicator.webp' | file_url }}" alt="" width="1229" height="1536" loading="lazy" style="--blko-vm-pos: 50% 45%;">
                 {%- endif -%}

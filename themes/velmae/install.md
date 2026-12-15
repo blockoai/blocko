@@ -92,7 +92,7 @@ replace content with my data section by section. Never add `"disabled": true`, n
 | categories | my collections with ≥ 1 product, their photos | my product photos |
 | shoppable-video | my videos; each clip's product = my product | product-only cards: 4 of my products, each card shows its own photo (no demo clip or poster); listed "add your clips" |
 | campaign | my image (Images order), my headline and link | no image, listed |
-| programs | my pages and products | my images (Images order), my copy |
+| programs | my pages and products; fill `image` (large photo) and all 3 tile photos; seeded: the 4 files in Images, `rewards_note` "Points on every order, spent on your next tint." | my images (Images order), my copy |
 | promise | 3 commitments from my policies (shipping, returns, contact) | neutral commitments, my images (Images order) |
 | reviews | a reviews app block, or real reviews I have | retitle to a brand promise ("Why <brand>"); 3 review blocks with 3 DIFFERENT true lines taken from my own product or About text (product = that product), no author, rating 0, no shade; never a line about reviews |
 | press | real press quotes | no quotes; statement heading and body from my about text |
@@ -120,7 +120,7 @@ neutral) | needs. Other templates: keep each section's shipped on/off state; nev
   (hidden or not): no makeup words (shade, tint, concealer, skin tone,
   swatch, undertone) unless I sell makeup; rewrite to my niche from my own text. A program I don't run (rewards,
   refill, refer, guarantee, pro, student, partners, events, promotions, recycling): describe it without numbers,
-  rates, prices, dates or promises ("Tell us if you'd like ..."), and list it. Never "details to come" filler.
+  rates, prices, dates or promises ("Tell us if you'd like ..."), and list it. Seeded store: the sample program pages exist, so keep the theme's own program lines, never "Tell us if". Never "details to come" filler.
 - Free shipping bar: theme setting `free_shipping_minimum` = my threshold as a NUMBER in store currency (50, not
   "$50", not cents), read from my shipping rates or shipping policy; it drives the bar in both the drawer and the cart
   page. Leave the sections' `shipping_minimum` at 0. No threshold found → 0 and listed. QA: read the number back.
@@ -345,7 +345,10 @@ it makes the theme live (it is not a draft save; edits are already saved). No ot
   unused. LIFESTYLE = product media and Files (`blocko-demo-*`) whose file or alt has `on-skin`, `arm`, `texture` or `detail`, and the Journal
   article images. Hero = `blocko-demo-lifestyle--hero.webp`, campaign = `blocko-demo-lifestyle--campaign.webp` (phone image =
   the same name with `--mobile`),
-  with the campaign's `text_tone` `light` and `text_position` `left`. Then fill, each with a different photo: promise, programs,
+  with the campaign's `text_tone` `light` and `text_position` `left`. Programs, exactly (never an on-skin or application photo:
+  the wide tiles crop it to bare skin): `image` (the large photo; empty = the tiles stretch full width) `blocko-demo-creamy-concealer--claims.webp`,
+  `finder_image` `blocko-demo-sheer-skin-tint--arm-swatches.webp`, `kit_image` `blocko-demo-shade-samples--packshot.webp`,
+  `rewards_image` `blocko-demo-cheek-and-lip-tint--texture.webp`. Then fill, each with a different photo: promise,
   reviews, popup, contact, FAQ, About, newsletter and editorial slots. Only when those run out: the seed's
   collection banners (16:9 collection image; mobile 4:5 = the collection's `custom.mobile_image`), each once per
   page; collection headers take their own collection's banner; category tiles its phone image (4:5,
