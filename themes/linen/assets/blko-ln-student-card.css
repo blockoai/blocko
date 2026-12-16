@@ -1,0 +1,10 @@
+.blko-ln-term { padding-block: clamp(36px, 4.5vw, 72px) var(--blko-ln-section-padding); }
+.blko-ln-term > .blko-ln-container { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; }
+.blko-ln-term-photo { grid-area: 1 / 1 / 2 / 7; position: relative; overflow: clip; aspect-ratio: 4/5; max-height: 800px; width: 100%; border-radius: var(--blko-ln-radius-image); background: var(--color-card); }
+.blko-ln-term-photo :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.blko-ln-term-card { grid-area: 1 / 6 / 2 / 13; position: relative; z-index: 1; padding: clamp(24px, 3.6vw, 60px); border-radius: 6px; background: var(--color-background); color: var(--color-text); }
+.blko-ln-term-off { margin: 0 0 4px; font: 500 clamp(72px, 9vw, 144px)/.9 var(--blko-ln-font-heading); letter-spacing: -.03em; color: var(--color-accent); font-variant-numeric: lining-nums; }
+.blko-ln-term .blko-ln-h1 { margin: 0; font-size: clamp(28px, 2.6vw, 38px); }
+.blko-ln-term-card > p:not(.blko-ln-term-off) { margin: 10px 0 28px; max-width: 46ch; font-size: 17px; }
+.blko-ln-term .blko-ln-questions { grid-column: 1 / -1; }
+@media (max-width: 899px) { .blko-ln-term-photo { grid-column: 1 / -1; aspect-ratio: 1; } .blko-ln-term-card { grid-area: 2 / 1 / 3 / 13; margin: -56px 12px 0; } }

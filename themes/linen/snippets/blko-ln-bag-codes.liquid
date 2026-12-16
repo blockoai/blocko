@@ -1,0 +1,9 @@
+{%- doc -%}
+  Discount code field and the codes already on the bag.
+  @param {string} id
+{%- enddoc -%}
+{%- assign codes = cart.discount_applications | where: 'type', 'discount_code' | map: 'title' | uniq -%}
+<details class="blko-ln-bag-fold" data-bag-js hidden{% if codes.size > 0 %} open{% endif %}><summary>{{ 'linen.bag.code' | t }}</summary>
+  <form data-bag-action="code"><input class="blko-ln-input" id="BagCode-{{ id }}" name="code" autocomplete="off" required aria-label="{{ 'linen.bag.code' | t }}"><button class="blko-ln-button blko-ln-button--outline" type="submit">{{ 'linen.bag.apply' | t }}</button></form>
+  {% if codes.size > 0 %}<ul role="list">{% for code in codes %}<li>{{ code | escape }} <button type="button" data-bag-code-remove="{{ code | escape }}" aria-label="{{ 'linen.bag.remove' | t }} {{ code | escape }}">{{ 'linen.bag.remove' | t }}</button></li>{% endfor %}</ul>{% endif %}
+</details>

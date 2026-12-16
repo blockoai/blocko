@@ -1,0 +1,77 @@
+{% comment %} Behavior: Linen native storefront controls. {% endcomment %}
+{{ "blko-ln-offers.css" | asset_url | stylesheet_tag }}
+
+{%- if section.blocks.size > 0 -%}
+<div class="blko-ln-offers blko-ln-scheme-{{ section.settings.color_scheme.id | default: 'paper' }}" popover id="blko-ln-offers-panel" role="region" aria-labelledby="blko-ln-offers-title">
+  <div class="blko-ln-offers-head">
+    <h2 class="blko-ln-h2" id="blko-ln-offers-title">{{ 'linen.ui.current_offers' | t }}</h2>
+    <button type="button" popovertarget="blko-ln-offers-panel" popovertargetaction="hide" aria-label="{{ 'linen.ui.close_offers' | t | escape_once }}" autofocus>{% render 'blko-ln-icon', name: 'close' %}</button>
+  </div>
+  {% for block in section.blocks %}
+    {% if block.settings.title != blank %}
+      <article class="blko-ln-offers-item" {{ block.shopify_attributes }}>
+        <h3>{{ block.settings.title | escape }}</h3>
+        {{ block.settings.body }}
+        {% if block.settings.url != blank and block.settings.label != blank %}
+          {% render 'blko-ln-button', label: block.settings.label, url: block.settings.url, outline: true %}
+        {% endif %}
+      </article>
+    {% endif %}
+  {% else %}
+    <p>{{ 'linen.ui.there_are_no_offers_listed' | t }}</p>
+  {% endfor %}
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Offers drawer",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Offers drawer"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "offer",
+      "name": "Offer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Offer title"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Terms"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Link label"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

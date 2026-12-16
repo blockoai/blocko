@@ -1,0 +1,77 @@
+{{ 'blko-ln-cart.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-ln-cart.js' | asset_url }}"></script>
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+{%- comment -%} cart-drawer-55: folded pieces, size in plain sight, a thread to free delivery. {%- endcomment -%}
+{%- assign empty_url = section.settings.empty_link | default: routes.all_products_collection_url -%}
+<blko-ln-bag class="blko-ln-bag blko-ln-bag--drawer blko-ln-scheme-{{ section.settings.color_scheme.id }}" data-section="{{ section.id }}" data-root="{{ routes.root_url }}" data-bag-mode="drawer">
+  <dialog data-blko-ln-cart-drawer aria-labelledby="BagTitle-{{ section.id }}">
+    <header class="blko-ln-bag-head"><h2 id="BagTitle-{{ section.id }}">{{ 'linen.bag.title' | t }}</h2><button type="button" data-blko-ln-cart-close aria-label="{{ 'linen.close' | t }}" autofocus>{% render 'blko-ln-icon', name: 'close' %}</button></header>
+    <p class="blko-ln-bag-status" role="status" data-bag-status></p>
+    <div class="blko-ln-bag-content" data-bag-content>
+      {% if cart.item_count == 0 %}<div class="blko-ln-bag-empty"><p>{{ 'linen.bag.empty' | t }}</p>{% render 'blko-ln-button', label: section.settings.empty_label, url: empty_url %}</div>{% else %}
+        <div class="blko-ln-bag-scroll">
+          {% render 'blko-ln-bag-ship', minimum: section.settings.shipping_minimum %}
+          <form action="{{ routes.cart_url }}" method="post" id="BagForm-{{ section.id }}" data-bag-action="quantities"><ul class="blko-ln-bag-lines" role="list">{% for item in cart.items %}{% render 'blko-ln-bag-line', item: item, at: forloop.index, id: section.id %}{% endfor %}</ul></form>
+          {% render 'blko-ln-bag-also', picks: section.settings.recommendations, id: section.id, count: 2 %}
+          {% render 'blko-ln-bag-codes', id: section.id %}
+          {% if apps.size > 0 %}<div data-app-on>{% for app in apps %}{% render app %}{% endfor %}</div>{% endif %}
+        </div>
+        <div class="blko-ln-bag-foot">
+          {% for discount in cart.cart_level_discount_applications %}<p><span>{{ discount.title | escape }}</span><span>−{{ discount.total_allocated_amount | money }}</span></p>{% endfor %}
+          <p class="blko-ln-bag-total"><span>{{ 'linen.bag.total' | t }}</span><span>{{ cart.total_price | money_with_currency }}</span></p>
+          <p class="blko-ln-bag-tax">{{ 'linen.bag.tax' | t }}</p>
+          <button class="blko-ln-button" type="submit" name="checkout" form="BagForm-{{ section.id }}">{{ 'linen.bag.checkout' | t }}</button>
+          <a class="blko-ln-text-link" href="{{ routes.cart_url }}">{{ 'linen.bag.view' | t }}</a>
+        </div>
+      {% endif %}
+    </div>
+  </dialog>
+</blko-ln-bag>
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "empty_label",
+      "label": "Empty bag: button",
+      "default": "Shop all"
+    },
+    {
+      "type": "url",
+      "id": "empty_link",
+      "label": "Empty bag: link"
+    },
+    {
+      "type": "number",
+      "id": "shipping_minimum",
+      "label": "Free delivery from",
+      "default": 0,
+      "info": "0 uses Theme settings, Free shipping minimum."
+    },
+    {
+      "type": "product_list",
+      "id": "recommendations",
+      "label": "Pieces to suggest",
+      "limit": 4,
+      "info": "Empty: the store\u2019s own products."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart drawer"
+    }
+  ]
+}
+{% endschema %}

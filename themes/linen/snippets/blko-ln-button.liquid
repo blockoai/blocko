@@ -1,0 +1,21 @@
+{%- doc -%}
+  Theme action button or link.
+  @param {string} label - Visible button label
+  @param {string} [url] - Renders a link when supplied
+  @param {string} [type] - Button type, defaults to button
+  @param {boolean} [outline] - Alternate treatment
+  @param {boolean} [disabled] - Disable a button
+  @param {string} [icon] - Decorative icon name
+{%- enddoc -%}
+{%- capture classes -%}blko-ln-button{% if outline %} blko-ln-button--outline{% endif %}{%- endcapture -%}
+{%- capture content -%}
+  {%- if icon != blank -%}{% render 'blko-ln-icon', name: icon %}{%- endif -%}
+  {{ label | escape_once }}
+{%- endcapture -%}
+{%- if url contains '/pages/' -%}{%- capture dead -%}{% render 'blko-ln-dead-link', url: url %}{%- endcapture -%}{%- endif -%}
+{% if dead == '1' %}
+{% elsif url != blank %}
+  <a class="{{ classes }}" href="{{ url }}">{{ content }}</a>
+{% else %}
+  <button class="{{ classes }}" type="{{ type | default: 'button' | escape }}"{% if disabled %} disabled{% endif %}>{{ content }}</button>
+{% endif %}

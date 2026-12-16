@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "pass": {
+      "type": "blko-ln-referral",
+      "settings": {
+        "heading": "Two tags, one thread",
+        "text": "Send a friend your link. They get $15 off their first order over $90, and so do you when it ships.",
+        "friend_get": "$15 off",
+        "you_get": "$15 off",
+        "code": "SUMMER-FRIEND",
+        "link": "/collections/all",
+        "message": "I wear these all summer. Here is $15 off your first piece.",
+        "terms": "For first orders. One friend, one code."
+      },
+      "blocks": {
+        "pass-1": {
+          "type": "question",
+          "settings": {
+            "title": "When do I get mine?",
+            "text": "<p>We email your code when the parcel of your friend ships.</p>"
+          }
+        },
+        "pass-2": {
+          "type": "question",
+          "settings": {
+            "title": "How many friends can I send it to?",
+            "text": "<p>As many as you like. Each of them has to be new to the shop.</p>"
+          }
+        },
+        "pass-3": {
+          "type": "question",
+          "settings": {
+            "title": "What if they send it back?",
+            "text": "<p>They keep the code for the next order, and you keep yours.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "pass-1",
+        "pass-2",
+        "pass-3"
+      ]
+    }
+  },
+  "order": [
+    "pass"
+  ]
+}

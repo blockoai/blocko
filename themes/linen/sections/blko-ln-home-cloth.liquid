@@ -1,0 +1,119 @@
+{{ 'blko-ln-home-cloth.css' | asset_url | stylesheet_tag }}
+{%- comment -%} image-with-text-87: the weave with the sun behind it, and three numbers you can check. 0 KB JavaScript. {%- endcomment -%}
+{%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = 'd-weave' -%}{%- endif -%}
+<section class="blko-ln-home-cloth blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Cloth-{{ section.id }}">
+  <div class="blko-ln-home-cloth-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, sample: 'texture', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 44vw' %}</div>
+  <div class="blko-ln-home-cloth-words">
+    <h2 class="blko-ln-h2" id="Cloth-{{ section.id }}" data-ln-reveal="up">{{ section.settings.heading | escape }}</h2>
+    <dl data-ln-reveal="stagger">
+      {% for block in section.blocks %}
+        <div {{ block.shopify_attributes }}><dt>{{ block.settings.figure | escape }}</dt><dd>{{ block.settings.text | escape }}</dd></div>
+      {% endfor %}
+    </dl>
+    {% assign go = section.settings.link | default: pages['materials'].url | default: metaobjects.blocko_page['materials'].system.url %}
+    {% if go != blank and section.settings.label != blank %}<a class="blko-ln-text-link" href="{{ go }}">{{ section.settings.label | escape }}</a>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Cloth facts",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "About the fabric"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "The fabric close up."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Link label",
+      "default": "Read about the cloth"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link",
+      "info": "Empty: the page named 'materials'."
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Fact",
+      "settings": [
+        {
+          "type": "text",
+          "id": "figure",
+          "label": "Figure"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "What it means"
+        }
+      ],
+      "limit": 4
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "index",
+      "page"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Cloth facts",
+      "blocks": [
+        {
+          "type": "fact",
+          "settings": {
+            "figure": "185 g/m²",
+            "text": "Heavy enough to hang, light enough to dry by lunch."
+          }
+        },
+        {
+          "type": "fact",
+          "settings": {
+            "figure": "All flax",
+            "text": "One fibre, grown in Europe. No blend to pill."
+          }
+        },
+        {
+          "type": "fact",
+          "settings": {
+            "figure": "Stone-washed",
+            "text": "Shrunk before we cut it, so your size stays your size."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

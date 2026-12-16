@@ -1,0 +1,152 @@
+{{ 'blko-ln-search-results.css' | asset_url | stylesheet_tag }}
+{%- comment -%} search-results-73: your words are the heading. Pieces, pages and reading each have their own place. {%- endcomment -%}
+{{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign query = search.terms | url_encode
+  assign base = routes.search_url | append: '?q=' | append: query | append: '&options%5Bprefix%5D=last'
+  assign kind = ''
+  if search.types.size == 1
+    assign kind = search.types.first
+  endif
+  assign popular = section.settings.popular.products
+  if popular == blank
+    assign popular = collections.all.products
+  endif
+  assign words = section.settings.suggestions | split: ','
+  assign finder = pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url
+-%}
+{%- capture offer -%}
+  {%- if words.size > 0 -%}
+    <ul class="blko-ln-found-words" role="list" aria-label="{{ section.settings.words_label | escape }}">{%- for word in words -%}{%- assign clean = word | strip -%}{%- if clean != blank -%}<li><a href="{{ routes.search_url }}?q={{ clean | url_encode }}&amp;options%5Bprefix%5D=last">{{ clean | escape }}</a></li>{%- endif -%}{%- endfor -%}</ul>
+  {%- endif -%}
+  {%- if popular.size > 0 -%}
+    <h2 class="blko-ln-found-title">{{ section.settings.popular_title | escape }}</h2>
+    <ul class="blko-ln-found-pieces" role="list" data-ln-reveal="stagger">
+      {%- for item in popular limit: 4 -%}{%- capture piece_id -%}{{ section.id }}-p{{ item.id }}{%- endcapture -%}<li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 749px) 46vw, 24vw' %}</li>{%- endfor -%}
+    </ul>
+  {%- elsif settings.show_sample_media != false -%}
+    <ul class="blko-ln-found-pieces" role="list">{%- for i in (1..4) -%}<li>{% render 'blko-ln-sample-card', n: forloop.index %}</li>{%- endfor -%}</ul>
+  {%- endif -%}
+{%- endcapture -%}
+<section class="blko-ln-found blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Found-{{ section.id }}">
+  <div class="blko-ln-container">
+    <h1 class="blko-ln-visually-hidden" id="Found-{{ section.id }}">{% if search.performed %}{{ 'linen.ui.results_for' | t }} {{ search.terms | escape }}{% else %}{{ section.settings.heading | escape }}{% endif %}</h1>
+    <form class="blko-ln-found-ask" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="blko-ln-visually-hidden" for="Query-{{ section.id }}">{{ section.settings.heading | escape }}</label>
+      <input type="search" id="Query-{{ section.id }}" name="q" value="{{ search.terms | escape }}" placeholder="{{ section.settings.placeholder | escape }}" autocomplete="off" required>
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="submit" aria-label="{{ 'linen.ui.search' | t | escape_once }}">{% render 'blko-ln-icon', name: 'search' %}</button>
+    </form>
+    {% if search.performed and search.results_count > 0 %}
+      {% paginate search.results by 24 %}
+        {%- capture pieces -%}{%- for item in search.results -%}{%- if item.object_type == 'product' -%}{%- capture piece_id -%}{{ section.id }}-{{ item.id }}{%- endcapture -%}<li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 749px) 46vw, 24vw' %}</li>{%- endif -%}{%- endfor -%}{%- endcapture -%}
+        {%- capture leaves -%}{%- for item in search.results -%}{%- if item.object_type == 'page' -%}<li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>{%- endif -%}{%- endfor -%}{%- endcapture -%}
+        {%- capture posts -%}{%- for item in search.results -%}{%- if item.object_type == 'article' -%}<li><a href="{{ item.url }}">{% if item.image != blank %}{{ item.image | image_url: width: 400 | image_tag: widths: '160, 320, 400', sizes: '140px', loading: 'lazy', alt: '' }}{% endif %}<span><strong>{{ item.title | escape }}</strong>{% assign lead = item.excerpt_or_content | strip_html | truncatewords: 14 %}{% if lead != blank %}<span>{{ lead }}</span>{% endif %}</span></a></li>{%- endif -%}{%- endfor -%}{%- endcapture -%}
+        <div class="blko-ln-found-bar">
+          <p role="status">{{ search.results_count }} {% if search.results_count == 1 %}{{ 'linen.ui.result' | t }}{% else %}{{ 'linen.ui.results' | t }}{% endif %}</p>
+          <nav aria-label="{{ 'linen.ui.kind_of_result' | t | escape_once }}">
+            <a href="{{ base }}&type=product%2Carticle%2Cpage"{% if kind == '' %} aria-current="page"{% endif %}>{{ 'linen.ui.everything' | t }}</a>
+            {% if pieces != blank or kind != '' %}<a href="{{ base }}&type=product"{% if kind == 'product' %} aria-current="page"{% endif %}>{{ 'linen.ui.pieces_2' | t }}</a>{% endif %}
+            {% if leaves != blank or kind != '' %}<a href="{{ base }}&type=page"{% if kind == 'page' %} aria-current="page"{% endif %}>{{ 'linen.ui.pages' | t }}</a>{% endif %}
+            {% if posts != blank or kind != '' %}<a href="{{ base }}&type=article"{% if kind == 'article' %} aria-current="page"{% endif %}>{{ 'linen.ui.journal' | t }}</a>{% endif %}
+          </nav>
+          {% if search.filters.size > 0 %}
+            <details class="blko-ln-found-filter"><summary>{{ 'linen.ui.filter_and_sort' | t }}</summary>
+              <form action="{{ routes.search_url }}" method="get">
+                <input type="hidden" name="q" value="{{ search.terms | escape }}"><input type="hidden" name="type" value="{{ search.types | join: ',' | escape }}"><input type="hidden" name="options[prefix]" value="last">
+                {% for filter in search.filters %}<fieldset><legend>{{ filter.label | escape }}</legend>
+                  {% if filter.type == 'price_range' %}
+                    <label>{{ 'linen.ui.from' | t }} <input class="blko-ln-input" name="{{ filter.min_value.param_name }}" type="number" min="0" inputmode="decimal" value="{% if filter.min_value.value %}{{ filter.min_value.value | divided_by: 100.0 }}{% endif %}"></label>
+                    <label>{{ 'linen.ui.to' | t }} <input class="blko-ln-input" name="{{ filter.max_value.param_name }}" type="number" min="0" inputmode="decimal" value="{% if filter.max_value.value %}{{ filter.max_value.value | divided_by: 100.0 }}{% endif %}"></label>
+                  {% else %}{% for value in filter.values %}<label><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}"{% if value.active %} checked{% elsif value.count == 0 %} disabled{% endif %}> {{ value.label | escape }} ({{ value.count }})</label>{% endfor %}{% endif %}
+                </fieldset>{% endfor %}
+                {% assign sort = search.sort_by | default: search.default_sort_by %}
+                <label>{{ 'linen.ui.sort' | t }} <select class="blko-ln-input" name="sort_by">{% for option in search.sort_options %}<option value="{{ option.value | escape }}"{% if option.value == sort %} selected{% endif %}>{{ option.name | escape }}</option>{% endfor %}</select></label>
+                <button class="blko-ln-button" type="submit">{{ 'linen.ui.show_results' | t }}</button><a class="blko-ln-text-link" href="{{ base }}">{{ 'linen.ui.clear' | t }}</a>
+              </form></details>
+          {% endif %}
+        </div>
+        {% if pieces != blank %}<ul class="blko-ln-found-pieces" role="list" data-ln-reveal="stagger">{{ pieces }}</ul>{% endif %}
+        {% if leaves != blank or posts != blank %}
+          <div class="blko-ln-found-rest">
+            {% if posts != blank %}<div><h2 class="blko-ln-found-title">{{ 'linen.ui.in_the_journal' | t }}</h2><ul class="blko-ln-found-posts" role="list" data-ln-reveal="stagger">{{ posts }}</ul></div>{% endif %}
+            {% if leaves != blank %}<div><h2 class="blko-ln-found-title">{{ 'linen.ui.pages' | t }}</h2><ul class="blko-ln-found-pages" role="list" data-ln-reveal="stagger">{{ leaves }}</ul></div>{% endif %}
+          </div>
+        {% endif %}
+        {% if paginate.pages > 1 %}<nav class="blko-ln-found-turn" aria-label="{{ 'linen.ui.pages_of_results' | t | escape_once }}">{% if paginate.previous %}<a class="blko-ln-text-link" href="{{ paginate.previous.url }}">{{ 'linen.ui.back' | t }}</a>{% endif %}<span>{{ paginate.current_page }} {{ 'linen.ui.of' | t }} {{ paginate.pages }}</span>{% if paginate.next %}<a class="blko-ln-text-link" href="{{ paginate.next.url }}">{{ 'linen.ui.next' | t }}</a>{% endif %}</nav>{% endif %}
+      {% endpaginate %}
+    {% else %}
+      {% if search.performed %}
+        <div class="blko-ln-found-none"><p role="status">{{ section.settings.none | escape }}</p>{% if finder != blank %}<a class="blko-ln-text-link" href="{{ finder }}">{{ 'linen.size.find' | t }}</a>{% endif %}</div>
+      {% endif %}
+      {{ offer }}
+    {% endif %}
+  </div>
+</section>
+<script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Search results",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Label for screen readers",
+      "default": "Search the shop"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Empty field",
+      "default": "Search the shop"
+    },
+    {
+      "type": "text",
+      "id": "suggestions",
+      "label": "Suggested words",
+      "default": "Shirts, Dresses, Trousers",
+      "info": "Separate words with commas."
+    },
+    {
+      "type": "text",
+      "id": "words_label",
+      "label": "Label for the words",
+      "default": "Suggested searches"
+    },
+    {
+      "type": "collection",
+      "id": "popular",
+      "label": "Pieces to show before a search"
+    },
+    {
+      "type": "text",
+      "id": "popular_title",
+      "label": "Heading above them",
+      "default": "Shop"
+    },
+    {
+      "type": "text",
+      "id": "none",
+      "label": "When nothing is found",
+      "default": "Nothing matches that. Try a colour, a size or a shorter word."
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "search"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Search results"
+    }
+  ]
+}
+{% endschema %}

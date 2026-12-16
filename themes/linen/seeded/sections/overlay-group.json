@@ -1,0 +1,90 @@
+{
+  "type": "custom.overlay",
+  "name": "Overlays",
+  "sections": {
+    "offers": {
+      "type": "blko-ln-offers",
+      "settings": {
+        "color_scheme": "paper"
+      }
+    },
+    "search-overlay": {
+      "type": "blko-ln-search-overlay",
+      "settings": {
+        "color_scheme": "paper",
+        "popular_collection": "bestsellers",
+        "picks_heading": "Worn most",
+        "placeholder": "Shirt, dress, indigo"
+      },
+      "blocks": {
+        "term-1": {
+          "type": "term",
+          "settings": {
+            "term": "Camp shirt"
+          }
+        },
+        "term-2": {
+          "type": "term",
+          "settings": {
+            "term": "Wide trousers"
+          }
+        },
+        "term-3": {
+          "type": "term",
+          "settings": {
+            "term": "Slip dress"
+          }
+        },
+        "term-4": {
+          "type": "term",
+          "settings": {
+            "term": "Overshirt"
+          }
+        }
+      },
+      "block_order": [
+        "term-1",
+        "term-2",
+        "term-3",
+        "term-4"
+      ]
+    },
+    "quick-view": {
+      "type": "blko-ln-quick-view",
+      "settings": {
+        "color_scheme": "paper"
+      }
+    },
+    "cart-drawer": {
+      "type": "blko-ln-cart-drawer",
+      "settings": {
+        "color_scheme": "paper"
+      }
+    },
+    "cookie": {
+      "type": "blko-ln-cookie",
+      "settings": {
+        "color_scheme": "paper"
+      }
+    },
+    "popup": {
+      "type": "blko-ln-popup",
+      "settings": {
+        "color_scheme": "paper",
+        "offer": "Letters from the shop",
+        "body": "New pieces and restocks, by email.",
+        "confirmation": "Thank you. You are on the list.",
+        "button_label": "Sign me up",
+        "image": "shopify://shop_images/blocko-demo-linen-shirt-dress--on-body.webp"
+      }
+    }
+  },
+  "order": [
+    "offers",
+    "search-overlay",
+    "quick-view",
+    "cart-drawer",
+    "cookie",
+    "popup"
+  ]
+}

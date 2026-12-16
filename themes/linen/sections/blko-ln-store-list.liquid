@@ -1,0 +1,123 @@
+{{ 'blko-ln-store-list.css' | asset_url | stylesheet_tag }}
+{%- comment -%} store-locator-75: the shop itself first, then every place that sells the clothes. Filter by what you need there. A map app goes in the app slot. {%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+{%- assign shops = section.blocks | where: 'type', 'shop' -%}{%- capture needs -%}{% for block in shops %}{{ block.settings.services }},{% endfor %}{%- endcapture -%}{%- assign needs = needs | split: ',' -%}
+{%- assign services = '' -%}{%- for need in needs -%}{%- assign name = need | strip -%}{%- assign seen = services | split: '|' -%}{%- unless name == blank or seen contains name -%}{%- assign services = services | append: name | append: '|' -%}{%- endunless -%}{%- endfor -%}{%- assign services = services | split: '|' -%}
+<section class="blko-ln-doors blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Doors-{{ section.id }}">
+  <div class="blko-ln-doors-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '100vw', eager: true, parallax: '8' %}</div>
+  <blko-ln-store-list class="blko-ln-container">
+    <header><h1 class="blko-ln-h1" id="Doors-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if services.size > 1 and shops.size > 1 %}<fieldset class="blko-ln-chips" data-doors-filter hidden><legend class="blko-ln-visually-hidden">{{ 'linen.doors.filter' | t }}</legend><label><input type="radio" name="doors-{{ section.id }}" value="" checked><span>{{ 'linen.doors.all' | t }}</span></label>{% for service in services %}<label><input type="radio" name="doors-{{ section.id }}" value="{{ service | escape }}"><span>{{ service | escape }}</span></label>{% endfor %}</fieldset>{% endif %}</header>
+    {% for app in apps %}{% render app %}{% endfor %}
+    {%- capture places -%}{% for block in shops %}{% if block.settings.title == blank and block.settings.address == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}
+      <li data-services="{{ block.settings.services | escape }}" {{ block.shopify_attributes }}>
+        <div><h2 class="blko-ln-h2">{{ block.settings.title | escape }}</h2>{% if block.settings.services != blank %}<p>{{ block.settings.services | escape }}</p>{% endif %}</div>
+        <address>{{ block.settings.address | escape | newline_to_br }}{% if block.settings.phone != blank %}<br><a href="tel:{{ block.settings.phone | remove: ' ' | escape }}">{{ block.settings.phone | escape }}</a>{% endif %}</address>
+        {% if block.settings.hours != blank %}<p class="blko-ln-doors-hours">{{ block.settings.hours | escape | newline_to_br }}</p>{% endif %}
+        {% if block.settings.address != blank %}{%- assign where = block.settings.address | newline_to_br | strip_newlines | replace: '<br />', ', ' | url_encode -%}<a class="blko-ln-button blko-ln-button--outline" href="{{ block.settings.map | default: 'https://www.google.com/maps/search/?api=1&query=' | append: where }}" target="_blank" rel="noopener">{{ 'linen.doors.way' | t }}<span class="blko-ln-visually-hidden">, {{ block.settings.title | escape }}</span></a>{% endif %}
+      </li>{% endfor %}{%- endcapture -%}
+    {% if places contains '<li' %}<ul role="list">{{ places }}</ul>
+    {% elsif apps.size == 0 %}<p>{{ section.settings.none | escape }}</p>{%- assign ask = pages.contact.url | default: metaobjects.blocko_page['contact'].system.url -%}{% if ask != blank %}<p>{%- assign ask_label = 'linen.ui.write_to_us' | t -%}{% render 'blko-ln-button', label: ask_label, url: ask, outline: true %}</p>{% endif %}{% endif %}
+    {% if section.settings.note != blank %}<p class="blko-ln-doors-note">{{ section.settings.note | escape }}{% if pages.contact != blank or metaobjects.blocko_page['contact'] != blank %} <a class="blko-ln-text-link" href="{{ pages.contact.url | default: metaobjects.blocko_page['contact'].system.url }}">{{ pages.contact.title | default: metaobjects.blocko_page['contact'].title.value | escape }}</a>{% endif %}</p>{% endif %}
+    <span class="blko-ln-visually-hidden" role="status" data-doors-count></span>
+  </blko-ln-store-list>
+</section>
+<script type="module" src="{{ 'blko-ln-store-list.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Shops",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "text",
+      "id": "none",
+      "label": "Text without shops",
+      "default": "Questions about where to find us? Write to us."
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Note"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "shop",
+      "name": "Shop",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Name",
+          "info": "The name of the shop. Without a name or an address it stays hidden."
+        },
+        {
+          "type": "textarea",
+          "id": "address",
+          "label": "Address",
+          "info": "Street and number, then the city on a new line."
+        },
+        {
+          "type": "textarea",
+          "id": "hours",
+          "label": "Hours",
+          "info": "Like \"Monday to Saturday, 10 to 18\"."
+        },
+        {
+          "type": "text",
+          "id": "phone",
+          "label": "Phone"
+        },
+        {
+          "type": "text",
+          "id": "services",
+          "label": "What people can do there",
+          "info": "Separate with commas: Pickup, Returns. Shoppers can filter by it."
+        },
+        {
+          "type": "url",
+          "id": "map",
+          "label": "Map link",
+          "info": "Leave empty to open the address in Google Maps."
+        }
+      ],
+      "limit": 20
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Shops"
+    }
+  ]
+}
+{% endschema %}

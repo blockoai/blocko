@@ -1,0 +1,9 @@
+.blko-ln-people ul { list-style: none; margin: 28px 0 0; padding: 0 max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); display: flex; gap: 12px; align-items: flex-start; }
+.blko-ln-people li { flex: 0 0 clamp(220px, 24vw, 340px); }
+.blko-ln-people li:nth-child(even) { margin-block-start: 48px; }
+.blko-ln-people img { display: block; width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; border-radius: var(--blko-ln-radius-image); }
+.blko-ln-people p { margin: 10px 0 0; font-size: 15px; }
+/* Few photos: the heading stands beside them instead of above. */
+@media (min-width: 750px) { .blko-ln-people:not(:has(li:nth-child(3))) { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; } .blko-ln-people:not(:has(li:nth-child(3))) ul { margin: 0; padding-inline-start: 0; gap: clamp(12px, 1.4vw, 20px); } .blko-ln-people:not(:has(li:nth-child(3))) li { flex: 1 1 0; max-width: 50%; } }
+@media (max-width: 749px) { .blko-ln-people ul { overflow-x: auto; scrollbar-width: none; } .blko-ln-people li { flex-basis: 62vw; } }
+@media (min-width: 750px) { .blko-ln-people:not(:has(li:nth-child(3))) { --people-edge: max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); padding-inline: var(--people-edge); } .blko-ln-people:not(:has(li:nth-child(3))) > .blko-ln-container { width: 100%; margin: 0; } .blko-ln-people:not(:has(li:nth-child(3))) ul { padding-inline: 0; } }

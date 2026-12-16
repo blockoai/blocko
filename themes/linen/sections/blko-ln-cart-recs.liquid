@@ -1,0 +1,90 @@
+{{ 'blko-ln-cart-recs.css' | asset_url | stylesheet_tag }}
+{%- comment -%} recommendations-119: the heading on the left, three pieces that are not in the bag yet on the right. {%- endcomment -%}
+{{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign shelf = section.settings.products
+  if shelf == blank
+    assign shelf = section.settings.collection.products | default: collections.all.products
+  endif
+  assign cap = section.settings.max_price | times: 100
+  assign have = ''
+  for item in cart.items
+    assign have = have | append: ',' | append: item.product_id | append: ','
+  endfor
+  assign count = 0
+-%}
+{%- capture pieces -%}
+  {%- for item in shelf limit: 24 -%}
+    {%- assign key = ',' | append: item.id | append: ',' -%}
+    {%- if count >= 3 -%}{%- break -%}{%- endif -%}
+    {%- if have contains key or item.available == false or item.gift_card or item.requires_selling_plan -%}{%- continue -%}{%- endif -%}
+    {%- if cap > 0 and item.price > cap -%}{%- continue -%}{%- endif -%}
+    {%- assign count = count | plus: 1 -%}
+    {%- capture piece_id -%}{{ section.id }}-{{ item.id }}{%- endcapture -%}
+    <li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 899px) 66vw, 24vw' %}</li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if count > 0 -%}
+<section class="blko-ln-cart-recs blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="CartRecs-{{ section.id }}">
+  <div class="blko-ln-container">
+    <div data-ln-reveal="copy"><h2 class="blko-ln-h2" id="CartRecs-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}</div>
+    <ul role="list" data-ln-reveal="stagger">{{ pieces }}</ul>
+  </div>
+</section>
+<script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Room in the parcel",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Room left in the parcel"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Or choose pieces",
+      "limit": 12
+    },
+    {
+      "type": "number",
+      "id": "max_price",
+      "label": "Only pieces up to this price",
+      "default": 0,
+      "info": "0 shows every price."
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "cart",
+      "search",
+      "404"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Room in the parcel"
+    }
+  ]
+}
+{% endschema %}

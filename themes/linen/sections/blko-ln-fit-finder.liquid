@@ -1,0 +1,185 @@
+{{ 'blko-ln-steps.css' | asset_url | stylesheet_tag }}
+{{ 'blko-ln-fit-finder.css' | asset_url | stylesheet_tag }}
+{%- comment -%} quiz-55: four questions, one size and the reason for it. The answer stays on the device and shows on product pages of that type. {%- endcomment -%}
+{%- assign pieces = section.blocks | where: 'type', 'piece' -%}
+{%- assign sizes = section.settings.sizes | split: ',' -%}
+<blko-ln-fit-finder class="blko-ln-fit blko-ln-scheme-{{ section.settings.color_scheme.id }}" data-sizes="{% for size in sizes %}{{ size | split: '(' | first | strip | escape }}{% unless forloop.last %},{% endunless %}{% endfor %}">
+  <div class="blko-ln-container">
+    <h1 class="blko-ln-h1" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+    <noscript><p>{{ section.settings.none | escape }}</p>{% if pages['size-guide'] != blank or metaobjects.blocko_page['size-guide'] != blank %}{%- assign name_size_guide = pages['size-guide'].title | default: metaobjects.blocko_page['size-guide'].title.value -%}{%- assign to_size_guide = pages['size-guide'].url | default: metaobjects.blocko_page['size-guide'].system.url -%}{% render 'blko-ln-button', label: name_size_guide, url: to_size_guide %}{% endif %}</noscript>
+    <blko-ln-steps class="blko-ln-steps" data-fit-steps hidden>
+      <ol class="blko-ln-steps-dots" aria-hidden="true">{% for n in (1..4) %}<li data-dot></li>{% endfor %}</ol>
+      <div data-step>
+        <h2 data-step-title>{{ section.settings.ask_piece | escape }}</h2>
+        <fieldset class="blko-ln-cards blko-ln-fit-pieces" data-need="{{ 'linen.fit.need' | t | escape_once }}"><legend class="blko-ln-visually-hidden">{{ section.settings.ask_piece | escape }}</legend>
+          {% for block in pieces %}<label {{ block.shopify_attributes }}><input type="radio" name="fit-piece" value="{{ block.settings.title | escape }}" data-cut="{{ block.settings.cut }}" data-url="{{ block.settings.collection.url | default: routes.all_products_collection_url }}" data-note="{{ block.settings.note | escape }}"><span>{% render 'blko-ln-garment', kind: block.settings.kind %}{{ block.settings.title | escape }}</span></label>{% endfor %}
+        </fieldset>
+      </div>
+      <div data-step>
+        <h2 data-step-title>{{ section.settings.ask_height | escape }}</h2>
+        <label class="blko-ln-fit-height"><output data-fit-tall aria-hidden="true"></output><span class="blko-ln-visually-hidden">{{ section.settings.ask_height | escape }}</span><input type="range" name="fit-height" min="148" max="202" value="170" step="1" data-fit-height></label>
+      </div>
+      <div data-step>
+        <h2 data-step-title>{{ section.settings.ask_usual | escape }}</h2>
+        <fieldset class="blko-ln-cards blko-ln-fit-usual" data-need="{{ 'linen.look.choose' | t | escape_once }}"><legend class="blko-ln-visually-hidden">{{ section.settings.ask_usual | escape }}</legend>
+          {% for size in sizes %}{%- assign part = size | split: '(' -%}<label><input type="radio" name="fit-usual" value="{{ forloop.index0 }}"><span>{{ part[0] | strip | escape }}{% if part[1] != blank %}<small>{{ part[1] | remove: ')' | replace: ';', ',' | strip | escape }}</small>{% endif %}</span></label>{% endfor %}
+        </fieldset>
+      </div>
+      <div data-step>
+        <h2 data-step-title>{{ section.settings.ask_fit | escape }}</h2>
+        <fieldset class="blko-ln-cards blko-ln-fit-how" data-need="{{ 'linen.fit.need' | t | escape_once }}"><legend class="blko-ln-visually-hidden">{{ section.settings.ask_fit | escape }}</legend>
+          <label><input type="radio" name="fit-how" value="close"><span>{{ 'linen.fit.close' | t }}<small>{{ 'linen.fit.close_text' | t }}</small></span></label>
+          <label><input type="radio" name="fit-how" value="cut"><span>{{ 'linen.fit.cut' | t }}<small>{{ 'linen.fit.cut_text' | t }}</small></span></label>
+          <label><input type="radio" name="fit-how" value="loose"><span>{{ 'linen.fit.loose' | t }}<small>{{ 'linen.fit.loose_text' | t }}</small></span></label>
+        </fieldset>
+      </div>
+      <div class="blko-ln-steps-foot" data-fit-foot><button class="blko-ln-button" type="button" data-fit-next data-done="{{ 'linen.fit.see' | t | escape_once }}">{{ 'linen.steps.next' | t }}</button><button class="blko-ln-back" type="button" data-back hidden>{{ 'linen.steps.back' | t }}</button></div>
+    </blko-ln-steps>
+    <div class="blko-ln-fit-answer" data-fit-answer hidden
+      data-why-same="{{ 'linen.fit.why_same' | t | escape_once }}" data-why-down="{{ 'linen.fit.why_down' | t | escape_once }}" data-why-up="{{ 'linen.fit.why_up' | t | escape_once }}" data-why-edge="{{ 'linen.fit.why_edge' | t | escape_once }}" data-tall="{{ 'linen.fit.tall' | t | escape_once }}" data-short="{{ 'linen.fit.short' | t | escape_once }}" data-shop="{{ 'linen.fit.shop' | t | escape_once }}" data-back-to="{{ 'linen.fit.back_to' | t | escape_once }}">
+      <p class="blko-ln-fit-size" data-fit-size aria-hidden="true"></p>
+      <div>
+        <h2 class="blko-ln-h2" tabindex="-1" data-fit-title data-text="{{ 'linen.fit.answer' | t | escape_once }}"></h2>
+        <p data-fit-why></p>
+        <p data-fit-note></p>
+        <div class="blko-ln-steps-foot"><a class="blko-ln-button" data-fit-go></a>{% if pages['size-guide'] != blank or metaobjects.blocko_page['size-guide'] != blank %}<a class="blko-ln-text-link" href="{{ pages['size-guide'].url | default: metaobjects.blocko_page['size-guide'].system.url }}">{{ 'linen.size.guide' | t }}</a>{% endif %}<button class="blko-ln-back" type="button" data-fit-again>{{ 'linen.fit.again' | t }}</button></div>
+      </div>
+    </div>
+  </div>
+</blko-ln-fit-finder>
+<script type="module" src="{{ 'blko-ln-steps.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-ln-fit-finder.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Size finder",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "text",
+      "id": "ask_piece",
+      "label": "Question 1",
+      "default": "What are you looking at?"
+    },
+    {
+      "type": "text",
+      "id": "ask_height",
+      "label": "Question 2",
+      "default": "How tall are you?"
+    },
+    {
+      "type": "text",
+      "id": "ask_usual",
+      "label": "Question 3",
+      "default": "Which size do you usually wear?"
+    },
+    {
+      "type": "text",
+      "id": "ask_fit",
+      "label": "Question 4",
+      "default": "How should it sit?"
+    },
+    {
+      "type": "textarea",
+      "id": "sizes",
+      "label": "Sizes, smallest first",
+      "default": "XS, S, M, L, XL",
+      "info": "Separate with commas. A size can carry its number in other systems: XS (US 0 to 2; EU 32 to 34)."
+    },
+    {
+      "type": "text",
+      "id": "none",
+      "label": "Without JavaScript",
+      "default": "Compare with a piece you own in the size guide."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "piece",
+      "name": "Piece",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Product type",
+          "default": "Shirts",
+          "info": "Write it exactly as the product type, so the answer shows on those product pages."
+        },
+        {
+          "type": "select",
+          "id": "kind",
+          "label": "Drawing",
+          "options": [
+            {
+              "value": "shirt",
+              "label": "Shirt"
+            },
+            {
+              "value": "trousers",
+              "label": "Trousers"
+            },
+            {
+              "value": "dress",
+              "label": "Dress"
+            }
+          ],
+          "default": "shirt"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "select",
+          "id": "cut",
+          "label": "How it is cut",
+          "options": [
+            {
+              "value": "true",
+              "label": "True to size"
+            },
+            {
+              "value": "wide",
+              "label": "Cut wide"
+            },
+            {
+              "value": "slim",
+              "label": "Cut slim"
+            }
+          ],
+          "default": "true"
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Note in the answer"
+        }
+      ],
+      "limit": 8
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Size finder"
+    }
+  ]
+}
+{% endschema %}

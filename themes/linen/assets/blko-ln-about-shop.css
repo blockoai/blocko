@@ -1,0 +1,5 @@
+.blko-ln-visit-photo { position: relative; overflow: clip; height: clamp(360px, 48vw, 720px); }
+.blko-ln-visit-photo :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.blko-ln-visit-words { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr) auto; gap: 24px clamp(24px, 4vw, 64px); align-items: start; padding-block: clamp(32px, 4vw, 56px) clamp(48px, 6vw, 88px); }
+.blko-ln-visit-words p { margin: 0; }
+@media (max-width: 899px) { .blko-ln-visit-photo { height: 96vw; } .blko-ln-visit-words { grid-template-columns: minmax(0, 1fr); gap: 18px; } .blko-ln-visit-words .blko-ln-button { justify-self: start; } }

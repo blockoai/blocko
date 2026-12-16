@@ -1,0 +1,45 @@
+{%- comment -%} quick-view: photo, name, price, colours and sizes without leaving the page. {%- endcomment -%}
+{{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
+{{ 'blko-ln-quick-view.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-ln-quick-view.js' | asset_url }}"></script>
+<blko-ln-quick-view data-section="{{ section.id }}">
+  <dialog class="blko-ln-quick blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-label="{{ 'linen.quick' | t }}">
+    <button type="button" class="blko-ln-quick-close" data-quick-close aria-label="{{ 'linen.close' | t }}" autofocus>{% render 'blko-ln-icon', name: 'close' %}</button>
+    <p role="status"></p>
+    <div data-quick-content></div>
+    <a class="blko-ln-text-link" data-quick-pdp>{{ 'linen.quick_more' | t }}</a>
+  </dialog>
+  {% if product != blank %}
+    {%- capture piece_id -%}quick-{{ product.id }}{%- endcapture -%}
+    {%- assign apps = section.blocks | where: 'type', '@app' -%}
+    <template data-quick-fragment>
+      {% render 'blko-ln-piece', product: product, id: piece_id, pick: true, eager: true, sizes: '(max-width: 749px) 100vw, 440px' %}
+      {% if product.metafields.custom.fit_note.value != blank %}<p>{{ product.metafields.custom.fit_note.value | escape }}</p>{% endif %}
+      {% if apps.size > 0 %}<div data-app-on>{% for app in apps %}{% render app %}{% endfor %}</div>{% endif %}
+    </template>
+  {% endif %}
+</blko-ln-quick-view>
+{% schema %}
+{
+  "name": "Quick view",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick view"
+    }
+  ]
+}
+{% endschema %}

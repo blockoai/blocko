@@ -1,0 +1,23 @@
+{%- doc -%}
+  One product row in the search panel: image, name, price and rating (rating only when review metafields exist).
+  @param {product} product - Product to show
+  @param {string} id - Unique id for the option
+{%- enddoc -%}
+{%- assign variant = product.selected_or_first_available_variant -%}
+{%- assign photo = product.featured_image -%}{%- if photo == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, variant: variant %}{%- endcapture -%}{%- if file != blank -%}{%- assign photo = images[file] -%}{%- endif -%}{%- endif -%}
+<li class="blko-ln-search-card" role="option" id="{{ id }}" aria-selected="false" data-search-option>
+  <a href="{{ product.url }}" tabindex="-1">
+    <span class="blko-ln-search-thumb">
+      {%- if photo != blank -%}
+        {{ photo | image_url: width: 240 | image_tag: widths: '120,240', sizes: '120px', loading: 'lazy', alt: '' }}
+      {%- else -%}
+        {% render 'blko-ln-sample', id: 'product-square', placeholder: 'product-1' %}
+      {%- endif -%}
+    </span>
+    <span class="blko-ln-search-card-text">
+      <span class="blko-ln-search-card-title">{{ product.title | escape }}</span>
+      {% render 'blko-ln-price', variant: variant, range_of: product %}
+      {% render 'blko-ln-rating', product: product %}
+    </span>
+  </a>
+</li>

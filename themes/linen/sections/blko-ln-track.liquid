@@ -1,0 +1,151 @@
+{{ 'blko-ln-track.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  order-tracking-55: one thread with a knot for each step. Signed in: the latest order, its parcel and the earlier ones. Signed out: where to find the link.
+  Shopify tells the theme when a parcel is sent. Out for delivery and Delivered light up when an app or Flow writes the order metafield custom.delivery_status ("out_for_delivery" or "delivered").
+{%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+{%- liquid
+  assign order = customer.orders.first
+  assign step = 0
+  if order
+    assign step = 1
+    if order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'partial'
+      assign step = 2
+      assign delivery = order.metafields.custom.delivery_status.value | default: order.metafields.custom.delivery_status
+      if delivery == 'out_for_delivery'
+        assign step = 3
+      elsif delivery == 'delivered'
+        assign step = 4
+      endif
+    endif
+  elsif customer == nil and request.design_mode
+    assign step = 2
+  endif
+  assign parcel = nil
+  for item in order.line_items
+    if parcel == blank and item.fulfillment != blank
+      assign parcel = item.fulfillment
+    endif
+  endfor
+  assign sent_label = 'linen.track.sent' | t
+  if order.fulfillment_status == 'partial'
+    assign sent_label = 'linen.track.part' | t
+  endif
+-%}
+<section class="blko-ln-track blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Track-{{ section.id }}">
+  <div class="blko-ln-container">
+    {% if step > 0 %}
+      <header>
+        <h1 class="blko-ln-h1" id="Track-{{ section.id }}" data-ln-reveal="lines">{% if order.cancelled %}{{ 'linen.track.cancelled' | t }}{% else %}{% case step %}{% when 1 %}{{ 'linen.track.now_ordered' | t }}{% when 2 %}{{ 'linen.track.now_sent' | t }}{% when 3 %}{{ 'linen.track.now_out' | t }}{% else %}{{ 'linen.track.now_home' | t }}{% endcase %}{% endif %}</h1>
+        <p>{{ 'linen.track.order' | t: name: order.name | default: '#1003' }}{% if order %}, {{ order.created_at | date: '%B %-d' }}{% endif %}</p>
+      </header>
+      {% unless order.cancelled %}
+        <ol class="blko-ln-track-thread" aria-label="{{ 'linen.track.progress' | t }}" style="--at: {{ step }}">
+          <li data-done{% if step == 1 %} aria-current="step"{% endif %}><b>{{ 'linen.track.ordered' | t }}</b>{% if order %}<span>{{ order.created_at | date: '%b %-d' }}</span>{% endif %}</li>
+          <li{% if step > 1 %} data-done{% endif %}{% if step == 2 %} aria-current="step"{% endif %}><b>{{ sent_label }}</b>{% if parcel.created_at %}<span>{{ parcel.created_at | date: '%b %-d' }}</span>{% endif %}</li>
+          <li{% if step > 2 %} data-done{% endif %}{% if step == 3 %} aria-current="step"{% endif %}><b>{{ 'linen.track.out' | t }}</b></li>
+          <li{% if step > 3 %} data-done{% endif %}{% if step == 4 %} aria-current="step"{% endif %}><b>{{ 'linen.track.home' | t }}</b></li>
+        </ol>
+      {% endunless %}
+      <div class="blko-ln-track-parcel">
+        <ul role="list" data-ln-reveal="stagger">
+          {% for item in order.line_items limit: 6 %}<li><a href="{{ item.url }}">{% if item.image %}{{ item.image | image_url: width: 600 | image_tag: alt: item.title, loading: 'lazy', widths: '240, 400, 600', sizes: '(max-width: 749px) 44vw, 220px' }}{% else %}{% render 'blko-ln-sample', id: 'product-portrait', placeholder: 'product-1' %}{% endif %}</a><p>{{ item.product.title | default: item.title | escape }}{% if item.variant.title != 'Default Title' %}<small>{{ item.variant.title | escape }}{% if item.quantity > 1 %}, {{ item.quantity }} {{ 'linen.ui.pieces' | t }}{% endif %}</small>{% endif %}</p></li>
+          {% else %}<li><span>{% render 'blko-ln-sample', id: 'product-portrait', placeholder: 'product-1' %}</span><p>{{ 'linen.sample.product_title' | t }}</p></li><li><span>{% render 'blko-ln-sample', id: 'product-alt', placeholder: 'product-2' %}</span><p>{{ 'linen.sample.product_title' | t }}</p></li>{% endfor %}
+        </ul>
+        <div>
+          {% if parcel.tracking_url != blank %}<a class="blko-ln-button" href="{{ parcel.tracking_url }}" target="_blank" rel="noopener">{{ 'linen.track.follow' | t }}</a><p>{{ parcel.tracking_company | escape }} {{ parcel.tracking_number | escape }}</p>{% endif %}
+          {% if order %}<p><a class="blko-ln-text-link" href="{{ order.customer_url }}">{{ 'linen.track.see' | t }}</a></p>{% endif %}
+          {% if step > 1 and step < 4 and section.settings.late != blank %}<p>{{ section.settings.late | escape }}{% if pages.contact != blank or metaobjects.blocko_page['contact'] != blank %} <a class="blko-ln-text-link" href="{{ pages.contact.url | default: metaobjects.blocko_page['contact'].system.url }}">{{ pages.contact.title | default: metaobjects.blocko_page['contact'].title.value | escape }}</a>{% endif %}</p>{% endif %}
+        </div>
+      </div>
+      {% if customer.orders.size > 1 %}
+        <div class="blko-ln-track-before"><h2 class="blko-ln-h3">{{ 'linen.track.before' | t }}</h2><ul role="list">{% for past in customer.orders offset: 1 limit: 3 %}<li><a href="{{ past.customer_url }}">{{ past.name | escape }}</a><span>{{ past.created_at | date: '%B %-d, %Y' }}</span><span>{{ past.fulfillment_status_label }}</span></li>{% endfor %}</ul></div>
+      {% endif %}
+    {% else %}
+      <div class="blko-ln-track-door">
+        <div>
+          <h1 class="blko-ln-h1" id="Track-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+          {% if customer %}<p>{{ 'linen.track.none' | t }}</p>{% render 'blko-ln-button', label: section.settings.shop, url: routes.all_products_collection_url %}
+          {% else %}<p>{{ section.settings.text | escape }}</p>{% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% elsif shop.customer_accounts_enabled %}{% assign go = routes.account_login_url | append: '?return_url=' | append: page.url %}{% if page == blank %}{% assign go = go | append: metaobject.system.url %}{% endif %}{% render 'blko-ln-button', label: section.settings.label, url: go %}{% endif %}{% if pages.contact != blank or metaobjects.blocko_page['contact'] != blank %}<p><a class="blko-ln-text-link" href="{{ pages.contact.url | default: metaobjects.blocko_page['contact'].system.url }}">{{ section.settings.help | escape }}</a></p>{% endif %}{% endif %}
+        </div>
+        <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Track an order",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text when signed out",
+      "default": "The link in your shipping email opens the parcel right away. Or sign in to see every order."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button",
+      "default": "Sign in"
+    },
+    {
+      "type": "text",
+      "id": "help",
+      "label": "Help link",
+      "default": "I cannot find the email"
+    },
+    {
+      "type": "text",
+      "id": "late",
+      "label": "If it runs late",
+      "default": "Is it late? Write to us."
+    },
+    {
+      "type": "text",
+      "id": "shop",
+      "label": "Button without orders",
+      "default": "Shop everything"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Track an order"
+    }
+  ]
+}
+{% endschema %}

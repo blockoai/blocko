@@ -1,0 +1,21 @@
+{%- doc -%}
+  Prints the name in Files of a Blocko sample photo, for a sample product (tag blocko-demo) that has no media yet. Prints nothing for any other product.
+  Sample photos are named blocko-demo-<product handle>--<colour or kind>.webp.
+  @param {product} product
+  @param {variant} [variant] - Its colour names the photo
+  @param {string} [kind] - detail, on-body, wash-new or wash-40 instead of a colour
+{%- enddoc -%}
+{%- liquid
+  if product.featured_image == blank and product.tags contains 'blocko-demo'
+    assign last = kind | default: 'detail'
+    if kind == blank and variant != blank
+      for option in product.options_with_values
+        assign key = option.name | downcase
+        if key == 'colour' or key == 'color'
+          assign last = variant.options[forloop.index0] | handleize
+        endif
+      endfor
+    endif
+    echo 'blocko-demo-' | append: product.handle | append: '--' | append: last | append: '.webp'
+  endif
+-%}

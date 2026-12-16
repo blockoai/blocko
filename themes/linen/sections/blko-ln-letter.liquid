@@ -1,0 +1,78 @@
+{{ 'blko-ln-letter.css' | asset_url | stylesheet_tag }}
+{%- comment -%} article-74: a letter with the clothes it talks about beside it. Products come from the article's own list, else from the blocks. {%- endcomment -%}
+{%- assign worn = article.metafields.custom.related_products.value -%}{%- assign picks = section.blocks | where: 'type', 'product' -%}
+{%- capture side -%}
+  {%- if worn != blank -%}{%- for product in worn limit: 2 -%}{%- assign piece_id = section.id | append: '-worn-' | append: forloop.index -%}<li>{% render 'blko-ln-piece', product: product, id: piece_id, sizes: '(max-width: 899px) 46vw, 22vw' %}</li>{%- endfor -%}
+  {%- else -%}{%- for block in picks -%}{%- if block.settings.product != blank -%}<li {{ block.shopify_attributes }}>{% render 'blko-ln-piece', product: block.settings.product, id: block.id, sizes: '(max-width: 899px) 46vw, 22vw' %}</li>{%- endif -%}{%- endfor -%}{%- endif -%}
+{%- endcapture -%}{%- assign side = side | strip -%}
+<article class="blko-ln-letter blko-ln-scheme-{{ section.settings.color_scheme.id }}">
+  <header class="blko-ln-container">
+    <nav aria-label="{{ 'linen.post.crumbs' | t }}"><a class="blko-ln-text-link" href="{{ blog.url }}">{{ blog.title | escape }}</a></nav>
+    <h1 class="blko-ln-h1" data-ln-reveal="lines">{{ article.title | escape }}</h1>
+    <p>{% if section.settings.show_author and article.author != blank %}{{ article.author | escape }}, {% endif %}<time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%B %-d, %Y' }}</time></p>
+  </header>
+  {% if article.image != blank %}<div class="blko-ln-letter-photo" data-ln-unveil>{{ article.image | image_url: width: 2400 | image_tag: widths: '480, 900, 1400, 2400', sizes: '100vw', alt: article.image.alt, loading: 'eager', fetchpriority: 'high', data-ln-parallax: '8' }}</div>{% endif %}
+  <div class="blko-ln-container blko-ln-letter-body{% if side != blank %} has-side{% endif %}">
+    <div class="blko-ln-letter-text">{{ article.content }}
+      <blko-ln-copy data-done="{{ 'linen.copy.done' | t }}" data-failed="{{ 'linen.copy.failed' | t }}"><button class="blko-ln-text-link" type="button" data-copy hidden>{{ 'linen.copy.link' | t }}</button><button class="blko-ln-text-link" type="button" data-share hidden>{{ 'linen.copy.share' | t }}</button><span class="blko-ln-visually-hidden" role="status"></span></blko-ln-copy>
+    </div>
+    {% if side != blank %}<aside aria-labelledby="Worn-{{ section.id }}"><h2 class="blko-ln-h3" id="Worn-{{ section.id }}">{{ section.settings.side | escape }}</h2><ul role="list">{{ side }}</ul></aside>{% endif %}
+  </div>
+  {% if blog.previous_article != blank or blog.next_article != blank %}<nav class="blko-ln-container blko-ln-letter-next" aria-label="{{ 'linen.post.pages' | t }}">
+    {% if blog.next_article != blank %}<a class="blko-ln-h2" rel="next" href="{{ blog.next_article.url }}"><span>{{ 'linen.post.next' | t }}</span>{{ blog.next_article.title | escape }}</a>{% endif %}
+    {% if blog.previous_article != blank %}<a class="blko-ln-h2" rel="prev" href="{{ blog.previous_article.url }}"><span>{{ 'linen.post.prev' | t }}</span>{{ blog.previous_article.title | escape }}</a>{% endif %}
+  </nav>{% endif %}
+</article>
+<script type="application/ld+json">{{ article | structured_data }}</script>
+<script type="module" src="{{ 'blko-ln-copy.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Article",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show the author",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "side",
+      "label": "Heading over the products",
+      "default": "In this letter"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product",
+          "info": "Used when the article has no list of its own."
+        }
+      ],
+      "limit": 2
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "article"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Article"
+    }
+  ]
+}
+{% endschema %}

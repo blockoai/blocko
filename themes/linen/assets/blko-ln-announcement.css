@@ -1,0 +1,11 @@
+.blko-ln-announcement { background: var(--color-bg-alt); }
+.blko-ln-announcement--accent { background: var(--color-pop-2); color: var(--color-pop-2-text); }
+.blko-ln-announcement--accent :focus-visible { outline-color: currentColor; }
+.blko-ln-announcement-inner { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 42px; font-size: 14px; font-weight: 500; }
+.blko-ln-announcement-inner p { margin: 0; }
+.blko-ln-announcement-link { flex: none; border: 0; background: transparent; color: inherit; min-height: 44px; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.blko-ln-announcement-link:hover { text-decoration-thickness: 2px; }
+@media (max-width: 540px) {
+  .blko-ln-announcement-inner { justify-content: space-between; gap: 8px; }
+  .blko-ln-announcement-inner p { padding-block: 6px; line-height: 1.25; }
+}

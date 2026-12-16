@@ -1,0 +1,16 @@
+{%- doc -%}
+  policy-55: Shopify's own /policies pages. The other policies are tabs; each part is listed at the side with its first sentence.
+  Shopify prints the policy title as the h1 inside the content. The layout loads blko-ln-reading.css and .js.
+  @param {string} content - content_for_layout
+  @param {string} title - The policy title
+{%- enddoc -%}
+{%- capture tabs -%}{%- for policy in shop.policies -%}{%- if policy.body != blank -%}<a href="{{ policy.url }}"{% if policy.title == title %} aria-current="page"{% endif %}>{{ policy.title | escape }}</a>{%- endif -%}{%- endfor -%}{%- endcapture -%}
+<div class="blko-ln-read">
+  <div class="blko-ln-container">
+    {% if tabs != blank %}<nav class="blko-ln-read-tabs" aria-label="{{ 'linen.ui.policies' | t | escape_once }}">{{ tabs }}</nav>{% endif %}
+    <blko-ln-reading class="blko-ln-read-body">
+      <nav data-index hidden aria-label="{{ 'linen.ui.on_this_page' | t | escape_once }}"><ol></ol></nav>
+      <div class="blko-ln-read-text"><div data-text>{{ content }}</div>{% if pages.contact.url != blank or metaobjects.blocko_page['contact'] != blank %}<div class="blko-ln-read-more"><p>{{ 'linen.ui.something_unclear' | t }}</p><a class="blko-ln-text-link" href="{{ pages.contact.url | default: metaobjects.blocko_page['contact'].system.url }}">{{ 'linen.ui.write_to_us' | t }}</a></div>{% endif %}</div>
+    </blko-ln-reading>
+  </div>
+</div>

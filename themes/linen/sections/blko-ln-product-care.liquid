@@ -1,0 +1,156 @@
+{{ 'blko-ln-product-care.css' | asset_url | stylesheet_tag }}
+{%- comment -%} care-guide-46: the woven label from inside the collar, large enough to read. Each symbol opens its line. 0 KB JavaScript. {%- endcomment -%}
+{%- comment -%} A piece with nothing to choose (a candle, a comb) is not clothing: the wash label stays away. {%- endcomment -%}
+{%- capture symbols -%}
+      {% assign first = true %}{% for block in section.blocks %}{% if block.settings.title == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}
+        <details name="care-{{ section.id }}"{% if first %} open{% endif %} {{ block.shopify_attributes }}>
+          <summary>{% render 'blko-ln-care-icon', name: block.settings.icon %}<span>{{ block.settings.title | escape }}</span></summary>
+          <p>{{ block.settings.text | escape }}</p>
+        </details>{% assign first = false %}
+      {% endfor %}
+{%- endcapture -%}
+{%- if product.has_only_default_variant != true and symbols contains '<details' -%}
+<section class="blko-ln-care blko-ln-section blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Care-{{ section.id }}">
+  <div class="blko-ln-container">
+    <h2 class="blko-ln-h2" data-ln-reveal="lines" id="Care-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    <div class="blko-ln-care-label" data-ln-reveal="up">
+      {{ symbols }}
+    </div>
+    {% assign more = section.settings.link | default: pages['care'].url | default: metaobjects.blocko_page['care'].system.url %}
+    {% if more != blank and section.settings.label != blank %}<a class="blko-ln-text-link" href="{{ more }}">{{ section.settings.label | escape }}</a>{% endif %}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Woven care label",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Care"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Link label",
+      "default": "How to wash, dry and mend"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link",
+      "info": "Empty: the page named 'care'."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "symbol",
+      "name": "Symbol",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Symbol",
+          "options": [
+            {
+              "value": "wash",
+              "label": "Wash tub"
+            },
+            {
+              "value": "line",
+              "label": "Line dry"
+            },
+            {
+              "value": "iron",
+              "label": "Iron"
+            },
+            {
+              "value": "soft",
+              "label": "No bleach"
+            },
+            {
+              "value": "mend",
+              "label": "Needle"
+            }
+          ],
+          "default": "wash"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "info": "Empty: the symbol stays hidden. Write only what your care label says."
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        }
+      ],
+      "limit": 6
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product",
+      "page"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Woven care label",
+      "blocks": [
+        {
+          "type": "symbol",
+          "settings": {
+            "icon": "wash",
+            "title": "Wash at 30",
+            "text": "Any cycle, a full drum, no softener. Softener coats the fibre and stops it drinking."
+          }
+        },
+        {
+          "type": "symbol",
+          "settings": {
+            "icon": "line",
+            "title": "Dry on a line",
+            "text": "In shade, shaken out once. Heavy with water, it presses itself."
+          }
+        },
+        {
+          "type": "symbol",
+          "settings": {
+            "icon": "iron",
+            "title": "Iron damp, or not at all",
+            "text": "If you want it flat, iron it while it is still damp, inside out."
+          }
+        },
+        {
+          "type": "symbol",
+          "settings": {
+            "icon": "soft",
+            "title": "No bleach",
+            "text": "It weakens flax and takes the colour with it."
+          }
+        },
+        {
+          "type": "symbol",
+          "settings": {
+            "icon": "mend",
+            "title": "Mend it",
+            "text": "A stitch in the seam adds years."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

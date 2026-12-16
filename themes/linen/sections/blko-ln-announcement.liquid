@@ -1,0 +1,62 @@
+{% comment %} Behavior: Linen native storefront controls. {% endcomment %}
+{% if request.page_type == 'index' and section.settings.message != blank %}
+  {{ "blko-ln-announcement.css" | asset_url | stylesheet_tag }}
+  <aside class="blko-ln-announcement blko-ln-scheme-{{ section.settings.color_scheme.id | default: 'paper' }}{% if section.settings.band == 'accent' %} blko-ln-announcement--accent{% endif %}" aria-label="{{ 'linen.ui.store_announcement' | t | escape_once }}">
+    <div class="blko-ln-container blko-ln-announcement-inner">
+      <p>{{ section.settings.message | escape }}</p>
+      {%- if section.settings.offers_label != blank -%}<button type="button" popovertarget="blko-ln-offers-panel" class="blko-ln-announcement-link">{{ section.settings.offers_label | escape }} <span aria-hidden="true">→</span></button>{%- endif -%}
+    </div>
+  </aside>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Announcement",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "select",
+      "id": "band",
+      "label": "Band colour",
+      "options": [
+        {
+          "value": "accent",
+          "label": "Terracotta (accent pop colour)"
+        },
+        {
+          "value": "scheme",
+          "label": "Color scheme background"
+        }
+      ],
+      "default": "accent"
+    },
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Announcement text"
+    },
+    {
+      "type": "text",
+      "id": "offers_label",
+      "label": "Offers button label",
+      "info": "Opens the offers panel. Leave empty when the Offers section has no offers."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,95 @@
+{{ 'blko-ln-home-new.css' | asset_url | stylesheet_tag }}
+{%- comment -%} featured-products-106: one tall photo opens the row, the pieces that just arrived follow it. {%- endcomment -%}
+{{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign shelf = section.settings.collection
+  if shelf == blank and section.settings.handle != blank
+    assign shelf = collections[section.settings.handle]
+  endif
+  if shelf == blank or shelf.products.size == 0
+    assign shelf = collections.all
+  endif
+  # An even number of pieces, so the grid beside the photo has no hole.
+  assign most = 4
+  if shelf.products.size == 3
+    assign most = 2
+  endif
+  assign demo_name = ''
+  if section.settings.demo
+    assign demo_name = 'v-new'
+  endif
+-%}
+<section class="blko-ln-home-new blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="New-{{ section.id }}">
+  <div class="blko-ln-container blko-ln-home-new-row">
+    <a class="blko-ln-home-new-photo" href="{{ shelf.url | default: routes.all_products_collection_url }}">
+      <span data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 42vw' %}</span>
+      <h2 class="blko-ln-h2" id="New-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h2>
+    </a>
+    <ul role="list" data-ln-reveal="stagger">
+      {% if shelf.products.size > 0 %}
+        {% for product in shelf.products limit: most %}{% if product.gift_card %}{% continue %}{% endif %}{% capture piece_id %}{{ section.id }}-{{ product.id }}{% endcapture %}<li>{% render 'blko-ln-piece', product: product, id: piece_id, sizes: '(max-width: 899px) 46vw, 26vw' %}</li>{% endfor %}
+      {% else %}{% for n in (1..4) %}<li>{% render 'blko-ln-sample-card', n: n %}</li>{% endfor %}{% endif %}
+    </ul>
+  </div>
+</section>
+<script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "New, led by a photo",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "New in"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Empty: all products."
+    },
+    {
+      "type": "text",
+      "id": "handle",
+      "label": "Collection handle",
+      "info": "Used when no collection is picked."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Tall. Keep the top calm for the heading."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "presets": [
+    {
+      "name": "New, led by a photo"
+    }
+  ]
+}
+{% endschema %}

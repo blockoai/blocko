@@ -1,0 +1,31 @@
+{%- doc -%}
+  One photo slot: the merchant's image, else the bundled demo file, else a sample picture.
+  @param {image} [image]
+  @param {string} [demo] - Demo file name without prefix; blank in a real store
+  @param {string} sample - Sample id
+  @param {string} [alt]
+  @param {string} [sizes]
+  @param {string} [class]
+  @param {boolean} [eager]
+  @param {string} [parallax]
+{%- enddoc -%}
+{%- liquid
+  assign load = 'lazy'
+  assign rank = 'auto'
+  if eager
+    assign load = 'eager'
+    assign rank = 'high'
+  endif
+  assign at = sizes | default: '100vw'
+-%}
+{%- if image != blank -%}
+  {%- if parallax -%}
+    {{ image | image_url: width: 2400 | image_tag: class: class, widths: '480, 720, 1080, 1600, 2400', sizes: at, loading: load, fetchpriority: rank, alt: alt, data-ln-parallax: parallax }}
+  {%- else -%}
+    {{ image | image_url: width: 2400 | image_tag: class: class, widths: '480, 720, 1080, 1600, 2400', sizes: at, loading: load, fetchpriority: rank, alt: alt }}
+  {%- endif -%}
+{%- elsif demo != blank -%}
+  <img class="{{ class }}" src="{{ 'blko-ln-' | append: demo | append: '.webp' | file_url }}" alt="{{ alt | escape }}" width="1600" height="1200" loading="{{ load }}" fetchpriority="{{ rank }}"{% if parallax %} data-ln-parallax="{{ parallax }}"{% endif %}>
+{%- else -%}
+  {% render 'blko-ln-sample', id: sample, class: class, alt: alt, eager: eager, sizes: at, parallax: parallax %}
+{%- endif -%}

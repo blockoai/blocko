@@ -1,0 +1,110 @@
+{{ 'blko-ln-product-reviews.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  reviews-99: read the reviews of people your height, or with as many washes as you expect.
+  Source: an app block, or the product metafield custom.review_list (JSON: rating, washes, height, size, author, body).
+{%- endcomment -%}
+{%- liquid
+  assign apps = section.blocks | where: 'type', '@app'
+  assign list = product.metafields.custom.review_list.value
+  assign average = product.metafields.reviews.rating.value.rating
+  assign total = product.metafields.reviews.rating_count.value
+-%}
+{%- if list.size > 0 or apps.size > 0 or section.settings.form -%}
+<blko-ln-reviews class="blko-ln-reviews blko-ln-section blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" id="Reviews" role="region" aria-labelledby="Reviews-{{ section.id }}"{% if apps.size > 0 %} data-app-on{% endif %}>
+  <div class="blko-ln-container">
+    <div class="blko-ln-reviews-head">
+      <h2 class="blko-ln-h2" data-ln-reveal="lines" id="Reviews-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {% if average != blank %}<p>{% render 'blko-ln-rating', product: product %}</p>{% endif %}
+    </div>
+    {% for app in apps %}{% render app %}{% endfor %}
+    <div data-blko-own>
+      {% if list.size > 0 %}
+        <div class="blko-ln-reviews-filter" data-reviews-filter hidden>
+          <label>{{ 'linen.ui.height' | t }}<select class="blko-ln-input" data-by="height"><option value="">{{ 'linen.ui.any' | t }}</option><option value="0-165">{{ 'linen.ui.under_165_cm' | t }}</option><option value="165-175">{{ 'linen.ui.165_to_175_cm' | t }}</option><option value="175-300">{{ 'linen.ui.over_175_cm' | t }}</option></select></label>
+          <label>{{ 'linen.ui.size_bought' | t }}<select class="blko-ln-input" data-by="size"><option value="">{{ 'linen.ui.any' | t }}</option></select></label>
+          <label>{{ 'linen.ui.washes' | t }}<select class="blko-ln-input" data-by="washes"><option value="">{{ 'linen.ui.any' | t }}</option><option value="0-10">{{ 'linen.ui.up_to_10' | t }}</option><option value="10-25">{{ 'linen.ui.10_to_25' | t }}</option><option value="25-999">{{ 'linen.ui.more_than_25' | t }}</option></select></label>
+        </div>
+        <ul role="list" data-ln-reveal="stagger" data-reviews-list>
+          {% for review in list %}
+            <li data-height="{{ review.height | remove: ' cm' }}" data-size="{{ review.size | escape }}" data-washes="{{ review.washes }}">
+              <p class="blko-ln-reviews-stars" role="img" aria-label="{{ review.rating }} out of 5 stars">{% for star in (1..5) %}<span{% if star > review.rating %} data-off{% endif %} aria-hidden="true">★</span>{% endfor %}</p>
+              <p class="blko-ln-reviews-body">{{ review.body | escape }}</p>
+              <p class="blko-ln-reviews-who"><strong>{{ review.author | escape }}</strong>{% if review.height != blank %}<span>{{ review.height | escape }}</span>{% endif %}{% if review.size != blank %}<span>{{ 'linen.ui.bought' | t }} {{ review.size | escape }}</span>{% endif %}{% if review.washes != blank %}<span>{{ review.washes }} {{ 'linen.ui.washes_2' | t }}</span>{% endif %}</p>
+            </li>
+          {% endfor %}
+        </ul>
+        <p hidden role="status" data-reviews-none>{{ 'linen.ui.no_reviews_match_yet' | t }} <button type="button" data-reviews-clear>{{ 'linen.ui.show_all' | t }}</button></p>
+        <button class="blko-ln-button blko-ln-button--outline" type="button" hidden data-reviews-more>{{ 'linen.ui.more_reviews' | t }}</button>
+      {% endif %}
+      {% if section.settings.form %}
+        <details class="blko-ln-reviews-write"{% if list == blank %} open{% endif %}>
+          <summary>{{ section.settings.form_label | escape }}</summary>
+          {% assign form_id = 'Review-' | append: section.id %}
+          {% form 'contact', id: form_id %}
+            {% if form.posted_successfully? %}<p role="status">{{ 'linen.ui.thank_you_we_read_every' | t }}</p>{% else %}
+              {{ form.errors | default_errors }}
+              <input type="hidden" name="contact[product]" value="{{ product.title | escape }}">
+              <fieldset><legend>{{ 'linen.ui.stars' | t }}</legend>{% for star in (1..5) %}<label><input type="radio" name="contact[rating]" value="{{ star }}" required> {{ star }}</label>{% endfor %}</fieldset>
+              <label>{{ 'linen.ui.name' | t }}<input class="blko-ln-input" name="contact[name]" autocomplete="given-name" required></label>
+              <label>{{ 'linen.ui.email' | t }}<input class="blko-ln-input" type="email" name="contact[email]" autocomplete="email" value="{{ form.email | escape }}" required></label>
+              <label>{{ 'linen.ui.your_height' | t }}<input class="blko-ln-input" name="contact[height]"></label>
+              <label>{{ 'linen.ui.washes_so_far' | t }}<input class="blko-ln-input" type="number" min="0" max="500" name="contact[washes]"></label>
+              <label class="blko-ln-reviews-wide">{{ 'linen.ui.how_is_it_wearing' | t }}<textarea class="blko-ln-input" name="contact[body]" rows="4" required></textarea></label>
+              {%- assign say_send_review = 'linen.ui.send_review' | t -%}{% render 'blko-ln-button', type: 'submit', label: say_send_review %}
+            {% endif %}
+          {% endform %}
+        </details>
+      {% endif %}
+    </div>
+  </div>
+</blko-ln-reviews>
+{%- endif -%}
+<script type="module" src="{{ 'blko-ln-product-reviews.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Product reviews",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How it has worn"
+    },
+    {
+      "type": "checkbox",
+      "id": "form",
+      "label": "Offer a review form",
+      "default": true,
+      "info": "Reviews arrive in your store inbox. Publish them with a reviews app."
+    },
+    {
+      "type": "text",
+      "id": "form_label",
+      "label": "Form label",
+      "default": "Write a review"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Product reviews"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,61 @@
+{% comment %} Behavior: cookie-banner-05 and Shopify Customer Privacy API. {% endcomment %}
+{% if section.settings.enabled or request.design_mode %}
+  {{ "blko-ln-cookie.css" | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ "blko-ln-cookie.js" | asset_url }}"></script>
+  <blko-ln-cookie data-privacy-app="{{ section.settings.app_selector | escape }}">
+    <aside class="blko-ln-cookie blko-ln-scheme-{{ section.settings.color_scheme.id | default: 'paper' }}" aria-labelledby="blko-ln-cookie-title" hidden>
+      <h2 id="blko-ln-cookie-title" class="blko-ln-h3" tabindex="-1">{{ 'linen.ui.your_privacy_choices' | t }}</h2>
+      <p>{{ 'linen.ui.essential_cookies_keep_the_shop' | t }}</p>
+      {% if shop.privacy_policy != blank %}<a href="{{ shop.privacy_policy.url }}">{{ 'linen.ui.privacy_policy' | t }}</a>{% endif %}
+      <details>
+        <summary>{{ 'linen.ui.choose_optional_cookies' | t }}</summary>
+        <label><input type="checkbox" name="preferences"> {{ 'linen.ui.preferences' | t }}</label>
+        <label><input type="checkbox" name="analytics"> {{ 'linen.ui.analytics' | t }}</label>
+        <label><input type="checkbox" name="marketing"> {{ 'linen.ui.marketing' | t }}</label>
+        <label><input type="checkbox" name="sale_of_data"> {{ 'linen.ui.sale_or_sharing_of_data' | t }}</label>
+        <button type="button" class="blko-ln-button blko-ln-button--outline" data-ln-cookie-choice="custom">{{ 'linen.ui.save_choices' | t }}</button>
+      </details>
+      <div class="blko-ln-cookie-actions">
+        <button type="button" class="blko-ln-button blko-ln-button--outline" data-ln-cookie-choice="essential">{{ 'linen.ui.essential_only' | t }}</button>
+        <button type="button" class="blko-ln-button" data-ln-cookie-choice="all">{{ 'linen.ui.accept_all' | t }}</button>
+      </div>
+      <p data-ln-cookie-error role="alert" hidden>{{ 'linen.ui.we_couldnt_save_your_choices' | t }}</p>
+    </aside>
+  </blko-ln-cookie>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Cookie preferences",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Use Shopify privacy preferences",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "app_selector",
+      "label": "Consent app selector"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cookie preferences"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,31 @@
+{%- doc -%}
+  One line in the bag: photo, name, options (changed in place), quantity, price.
+  @param {line_item} item
+  @param {number} at - Line number
+  @param {string} id - Section id
+{%- enddoc -%}
+{%- assign single = item.product.has_only_default_variant -%}
+{%- assign photo = item.image -%}{%- if photo == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: item.product, variant: item.variant %}{%- endcapture -%}{%- if file != blank -%}{%- assign photo = images[file] -%}{%- endif -%}{%- endif -%}
+<li class="blko-ln-bag-line" data-bag-line data-key="{{ item.key | escape }}" data-index="{{ at }}" data-variant="{{ item.variant_id }}" data-selling-plan="{{ item.selling_plan_allocation.selling_plan.id }}">
+  <a class="blko-ln-bag-image" href="{{ item.url }}" tabindex="-1" aria-hidden="true">{% if photo != blank %}{{ photo | image_url: width: 400 | image_tag: widths: '120, 200, 400', sizes: '120px', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', sizes: '120px', placeholder: 'product-1' %}{% endif %}</a>
+  <div class="blko-ln-bag-info">
+    <div class="blko-ln-bag-name"><h3><a href="{{ item.url }}">{{ item.product.title | escape }}</a></h3><p>{% if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money_without_trailing_zeros }}</s> {% endif %}{{ item.final_line_price | money_without_trailing_zeros }}</p></div>
+    {% unless single %}
+      <p class="blko-ln-bag-choice">{{ item.variant.title | replace: ' / ', ', ' | escape }}</p>
+      {% if item.product.variants.size < 100 %}
+        <label class="blko-ln-bag-swap"><span class="blko-ln-visually-hidden">{{ 'linen.bag.swap' | t: product: item.product.title | escape_once }}</span>
+          <select id="BagSwap-{{ id }}-{{ at }}" data-bag-swap>{% for variant in item.product.variants %}<option value="{{ variant.id }}"{% if variant.id == item.variant_id %} selected{% elsif variant.available == false %} disabled{% endif %}>{{ variant.title | replace: ' / ', ', ' | escape }}{% unless variant.available %} ({{ 'linen.sold_out' | t | downcase }}){% endunless %}</option>{% endfor %}</select></label>
+      {% endif %}
+    {% endunless %}
+    {% for property in item.properties %}{% assign mark = property.first | slice: 0 %}{% if property.last != blank and mark != '_' %}<p>{{ property.first | escape }}: {{ property.last | escape }}</p>{% endif %}{% endfor %}
+    {% if item.product.selling_plan_groups.size > 0 %}
+      <label class="blko-ln-visually-hidden" for="BagPlan-{{ id }}-{{ at }}">{{ 'linen.pdp.plan' | t }}</label>
+      <select id="BagPlan-{{ id }}-{{ at }}" data-bag-plan>{% unless item.product.requires_selling_plan %}<option value="">{{ 'linen.pdp.once' | t }}</option>{% endunless %}{% for group in item.product.selling_plan_groups %}{% for plan in group.selling_plans %}<option value="{{ plan.id }}"{% if plan.id == item.selling_plan_allocation.selling_plan.id %} selected{% endif %}>{{ plan.name | escape }}</option>{% endfor %}{% endfor %}</select>
+    {% endif %}
+    {% for discount in item.line_level_discount_allocations %}<p>{{ discount.discount_application.title | escape }}, −{{ discount.amount | money }}</p>{% endfor %}
+    <div class="blko-ln-bag-count">
+      <span><button type="button" data-bag-step="-1" aria-label="{{ 'linen.bag.less' | t: product: item.product.title | escape_once }}">−</button><input id="BagQty-{{ id }}-{{ at }}" type="number" inputmode="numeric" min="0" step="1" name="updates[]" value="{{ item.quantity }}" aria-label="{{ 'linen.bag.quantity' | t: product: item.product.title | escape_once }}"><button type="button" data-bag-step="1" aria-label="{{ 'linen.bag.more' | t: product: item.product.title | escape_once }}">+</button></span>
+      <a href="{{ item.url_to_remove }}" data-bag-remove>{{ 'linen.bag.remove' | t }}</a>
+    </div>
+  </div>
+</li>

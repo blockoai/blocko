@@ -1,0 +1,1962 @@
+{
+ "_note": "Blocko sample catalogue: fashion (apparel with sizes and colours). Read https://raw.githubusercontent.com/blockoai/blocko/main/seed/README-v2.md first. Sample data only: tag blocko-demo, remove before launch.",
+ "industry": "fashion",
+ "currency": "USD",
+ "tag": "blocko-demo",
+ "guide": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/README-v2.md",
+ "images_ready": true,
+ "metafields": [
+  {
+   "key": "custom.tagline",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.fabric",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.weight",
+   "owner": "product",
+   "type": "single_line_text_field",
+   "note": "fabric weight, g/m²"
+  },
+  {
+   "key": "custom.care",
+   "owner": "product",
+   "type": "multi_line_text_field",
+   "note": "one step per line"
+  },
+  {
+   "key": "custom.fit_note",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.model_info",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.garment_measurements",
+   "owner": "product",
+   "type": "json",
+   "note": "cm, laid flat: {\"rows\": [label], \"XS\": [number per row], ...}"
+  },
+  {
+   "key": "custom.on_body",
+   "owner": "product",
+   "type": "file_reference",
+   "note": "photo of the piece worn"
+  },
+  {
+   "key": "custom.wash_photos",
+   "owner": "product",
+   "type": "list.file_reference",
+   "note": "3 photos: new, after 20 and after 40 washes"
+  },
+  {
+   "key": "custom.pair_with",
+   "owner": "product",
+   "type": "list.product_reference",
+   "note": "pieces of the outfit, product handles in this file"
+  },
+  {
+   "key": "custom.related_products",
+   "owner": "product",
+   "type": "list.product_reference",
+   "note": "product handles in this file"
+  },
+  {
+   "key": "custom.set_items",
+   "owner": "product",
+   "type": "list.product_reference",
+   "note": "sets: product handles in this file"
+  },
+  {
+   "key": "custom.mobile_image",
+   "owner": "collection",
+   "type": "file_reference",
+   "note": "4:5 version of the collection image, for phone-size banners"
+  },
+  {
+   "key": "custom.listing_image",
+   "owner": "article",
+   "type": "file_reference",
+   "note": "image"
+  },
+  {
+   "key": "custom.related_products",
+   "owner": "article",
+   "type": "list.product_reference",
+   "note": "product handles in this file"
+  }
+ ],
+ "collections": [
+  {
+   "title": "Shirts",
+   "handle": "shirts",
+   "tag": "shirts",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--shirts.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--shirts--mobile.webp"
+   }
+  },
+  {
+   "title": "Dresses",
+   "handle": "dresses",
+   "tag": "dresses",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--dresses.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--dresses--mobile.webp"
+   }
+  },
+  {
+   "title": "Trousers",
+   "handle": "trousers",
+   "tag": "trousers",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--trousers.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--trousers--mobile.webp"
+   }
+  },
+  {
+   "title": "Overshirts",
+   "handle": "overshirts",
+   "tag": "overshirts",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--overshirts.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--overshirts--mobile.webp"
+   }
+  },
+  {
+   "title": "Women",
+   "handle": "women",
+   "tag": "women",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--women.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--women--mobile.webp"
+   }
+  },
+  {
+   "title": "Men",
+   "handle": "men",
+   "tag": "men",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--men.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--men--mobile.webp"
+   }
+  },
+  {
+   "title": "New in",
+   "handle": "new",
+   "tag": "new",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--new.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--new--mobile.webp"
+   }
+  },
+  {
+   "title": "Best sellers",
+   "handle": "bestsellers",
+   "tag": "bestseller",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--bestsellers.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/collection--bestsellers--mobile.webp"
+   }
+  },
+  {
+   "title": "Sets",
+   "handle": "sets",
+   "tag": "sets"
+  }
+ ],
+ "products": [
+  {
+   "title": "Linen camp shirt",
+   "type": "Shirts",
+   "tags": [
+    "shirts",
+    "men",
+    "bestseller"
+   ],
+   "price": 78,
+   "description": "A short-sleeve shirt with an open camp collar and a straight hem to wear out. Washed linen that is soft from the first wear.",
+   "metafields": {
+    "custom.tagline": "Open collar, straight hem.",
+    "custom.fabric": "100% European flax linen",
+    "custom.weight": "185 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Cut boxy. Take your usual size.",
+    "custom.model_info": "He is 183 cm and wears M.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Chest, laid flat",
+      "Length",
+      "Sleeve"
+     ],
+     "XS": [
+      56,
+      72,
+      24
+     ],
+     "S": [
+      59,
+      74,
+      25
+     ],
+     "M": [
+      62,
+      76,
+      26
+     ],
+     "L": [
+      65,
+      78,
+      27
+     ],
+     "XL": [
+      68,
+      80,
+      28
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--on-body.webp",
+    "custom.wash_photos": [
+     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--wash-new.webp",
+     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--wash-20.webp",
+     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--wash-40.webp"
+    ],
+    "custom.pair_with": [
+     "drawstring-linen-trousers",
+     "linen-shorts"
+    ],
+    "custom.related_products": [
+     "band-collar-shirt",
+     "heavy-linen-overshirt"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--undyed.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--indigo.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Undyed",
+     "Indigo"
+    ]
+   },
+   "swatches": {
+    "Undyed": "#e6dccb",
+    "Indigo": "#36415e"
+   },
+   "variant_images": {
+    "Undyed": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--undyed.webp",
+    "Indigo": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-camp-shirt--indigo.webp"
+   }
+  },
+  {
+   "title": "Relaxed linen shirt",
+   "type": "Shirts",
+   "tags": [
+    "shirts",
+    "women",
+    "new"
+   ],
+   "price": 82,
+   "description": "A long-sleeve shirt with dropped shoulders and a curved hem. Wear it buttoned, open over a slip dress, or tucked into trousers.",
+   "metafields": {
+    "custom.tagline": "Dropped shoulder, curved hem.",
+    "custom.fabric": "100% European flax linen",
+    "custom.weight": "165 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Cut loose. Take one size down for a closer fit.",
+    "custom.model_info": "She is 170 cm and wears S.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Chest, laid flat",
+      "Length",
+      "Sleeve"
+     ],
+     "XS": [
+      54,
+      74,
+      56
+     ],
+     "S": [
+      57,
+      76,
+      57
+     ],
+     "M": [
+      60,
+      78,
+      58
+     ],
+     "L": [
+      63,
+      80,
+      59
+     ],
+     "XL": [
+      66,
+      82,
+      60
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/relaxed-linen-shirt--on-body.webp",
+    "custom.pair_with": [
+     "wide-leg-linen-trousers",
+     "linen-midi-skirt"
+    ],
+    "custom.related_products": [
+     "linen-shirt-dress"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/relaxed-linen-shirt--white.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/relaxed-linen-shirt--sage.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/relaxed-linen-shirt--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "White",
+     "Sage"
+    ]
+   },
+   "swatches": {
+    "White": "#f2efe8",
+    "Sage": "#a2ab93"
+   },
+   "variant_images": {
+    "White": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/relaxed-linen-shirt--white.webp",
+    "Sage": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/relaxed-linen-shirt--sage.webp"
+   }
+  },
+  {
+   "title": "Band collar shirt",
+   "type": "Shirts",
+   "tags": [
+    "shirts",
+    "men"
+   ],
+   "price": 88,
+   "compare_at": 98,
+   "description": "A long-sleeve shirt with a band collar and a neat placket. Heavier linen that keeps its shape under a jacket.",
+   "metafields": {
+    "custom.tagline": "Band collar, long sleeve.",
+    "custom.fabric": "100% linen",
+    "custom.weight": "210 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Regular fit. Take your usual size.",
+    "custom.model_info": "He is 180 cm and wears M.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Chest, laid flat",
+      "Length",
+      "Sleeve"
+     ],
+     "XS": [
+      54,
+      76,
+      63
+     ],
+     "S": [
+      57,
+      78,
+      64
+     ],
+     "M": [
+      60,
+      80,
+      65
+     ],
+     "L": [
+      63,
+      82,
+      66
+     ],
+     "XL": [
+      66,
+      84,
+      67
+     ]
+    },
+    "custom.pair_with": [
+     "drawstring-linen-trousers"
+    ],
+    "custom.related_products": [
+     "linen-camp-shirt"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/band-collar-shirt--stone.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/band-collar-shirt--black.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/band-collar-shirt--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Stone",
+     "Black"
+    ]
+   },
+   "swatches": {
+    "Stone": "#c6bca9",
+    "Black": "#232220"
+   },
+   "variant_images": {
+    "Stone": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/band-collar-shirt--stone.webp",
+    "Black": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/band-collar-shirt--black.webp"
+   }
+  },
+  {
+   "title": "Heavy linen overshirt",
+   "type": "Overshirts",
+   "tags": [
+    "overshirts",
+    "men",
+    "bestseller"
+   ],
+   "price": 125,
+   "description": "A thick linen overshirt with two chest pockets and horn-look buttons. A light jacket for spring and late summer.",
+   "metafields": {
+    "custom.tagline": "Two chest pockets, heavy cloth.",
+    "custom.fabric": "100% linen canvas",
+    "custom.weight": "340 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry.\nDo not tumble dry.",
+    "custom.fit_note": "Cut to layer. Take your usual size.",
+    "custom.model_info": "He is 183 cm and wears L.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Chest, laid flat",
+      "Length",
+      "Sleeve"
+     ],
+     "XS": [
+      58,
+      74,
+      64
+     ],
+     "S": [
+      61,
+      76,
+      65
+     ],
+     "M": [
+      64,
+      78,
+      66
+     ],
+     "L": [
+      67,
+      80,
+      67
+     ],
+     "XL": [
+      70,
+      82,
+      68
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--on-body.webp",
+    "custom.wash_photos": [
+     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--wash-new.webp",
+     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--wash-20.webp",
+     "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--wash-40.webp"
+    ],
+    "custom.pair_with": [
+     "linen-camp-shirt",
+     "drawstring-linen-trousers"
+    ],
+    "custom.related_products": [
+     "quilted-overshirt"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--olive.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--rust.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Olive",
+     "Rust"
+    ]
+   },
+   "swatches": {
+    "Olive": "#6a6a48",
+    "Rust": "#a45a3c"
+   },
+   "variant_images": {
+    "Olive": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--olive.webp",
+    "Rust": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/heavy-linen-overshirt--rust.webp"
+   }
+  },
+  {
+   "title": "Quilted overshirt",
+   "type": "Overshirts",
+   "tags": [
+    "overshirts",
+    "women"
+   ],
+   "price": 140,
+   "compare_at": 165,
+   "description": "A light quilted overshirt with a linen face and a cotton lining. Warm enough for cool evenings, thin enough to fold into a bag.",
+   "metafields": {
+    "custom.tagline": "Linen face, cotton lining.",
+    "custom.fabric": "Shell 100% linen, lining 100% cotton",
+    "custom.weight": "260 g/m²",
+    "custom.care": "Machine wash at 30 on a gentle cycle.\nDry flat.",
+    "custom.fit_note": "Cut roomy. Take one size down for a closer fit.",
+    "custom.model_info": "She is 168 cm and wears S.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Chest, laid flat",
+      "Length",
+      "Sleeve"
+     ],
+     "XS": [
+      56,
+      70,
+      58
+     ],
+     "S": [
+      59,
+      72,
+      59
+     ],
+     "M": [
+      62,
+      74,
+      60
+     ],
+     "L": [
+      65,
+      76,
+      61
+     ],
+     "XL": [
+      68,
+      78,
+      62
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/quilted-overshirt--on-body.webp",
+    "custom.pair_with": [
+     "linen-slip-dress"
+    ],
+    "custom.related_products": [
+     "heavy-linen-overshirt"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/quilted-overshirt--navy.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/quilted-overshirt--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Navy"
+    ]
+   },
+   "swatches": {
+    "Navy": "#2c3448"
+   },
+   "variant_images": {
+    "Navy": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/quilted-overshirt--navy.webp"
+   }
+  },
+  {
+   "title": "Wide-leg linen trousers",
+   "type": "Trousers",
+   "tags": [
+    "trousers",
+    "women",
+    "bestseller"
+   ],
+   "price": 98,
+   "description": "High-rise trousers with a flat front, deep pockets and a full wide leg. The hem falls to the ankle in flats.",
+   "metafields": {
+    "custom.tagline": "Flat front, deep pockets, full leg.",
+    "custom.fabric": "100% European flax linen",
+    "custom.weight": "185 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Cut wide. Take one size down for a closer fit.",
+    "custom.model_info": "She is 165 cm and wears S.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Waist, laid flat",
+      "Hip, laid flat",
+      "Inside leg"
+     ],
+     "XS": [
+      34,
+      50,
+      78
+     ],
+     "S": [
+      37,
+      53,
+      79
+     ],
+     "M": [
+      40,
+      56,
+      80
+     ],
+     "L": [
+      43,
+      59,
+      81
+     ],
+     "XL": [
+      46,
+      62,
+      82
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/wide-leg-linen-trousers--on-body.webp",
+    "custom.pair_with": [
+     "relaxed-linen-shirt"
+    ],
+    "custom.related_products": [
+     "linen-midi-skirt"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/wide-leg-linen-trousers--undyed.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/wide-leg-linen-trousers--black.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/wide-leg-linen-trousers--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Undyed",
+     "Black"
+    ]
+   },
+   "swatches": {
+    "Undyed": "#e6dccb",
+    "Black": "#232220"
+   },
+   "variant_images": {
+    "Undyed": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/wide-leg-linen-trousers--undyed.webp",
+    "Black": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/wide-leg-linen-trousers--black.webp"
+   },
+   "sold_out": [
+    "XS / Black"
+   ]
+  },
+  {
+   "title": "Drawstring linen trousers",
+   "type": "Trousers",
+   "tags": [
+    "trousers",
+    "men",
+    "new"
+   ],
+   "price": 90,
+   "description": "Easy trousers with a drawstring waist and a tapered leg. Light enough for warm days, smart enough with a shirt.",
+   "metafields": {
+    "custom.tagline": "Drawstring waist, tapered leg.",
+    "custom.fabric": "100% linen",
+    "custom.weight": "200 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Regular fit. Take your usual size.",
+    "custom.model_info": "He is 183 cm and wears M.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Waist, laid flat",
+      "Hip, laid flat",
+      "Inside leg"
+     ],
+     "XS": [
+      34,
+      50,
+      78
+     ],
+     "S": [
+      37,
+      53,
+      79
+     ],
+     "M": [
+      40,
+      56,
+      80
+     ],
+     "L": [
+      43,
+      59,
+      81
+     ],
+     "XL": [
+      46,
+      62,
+      82
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/drawstring-linen-trousers--on-body.webp",
+    "custom.pair_with": [
+     "linen-camp-shirt",
+     "band-collar-shirt"
+    ],
+    "custom.related_products": [
+     "linen-shorts"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/drawstring-linen-trousers--sand.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/drawstring-linen-trousers--olive.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/drawstring-linen-trousers--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Sand",
+     "Olive"
+    ]
+   },
+   "swatches": {
+    "Sand": "#ccb894",
+    "Olive": "#6a6a48"
+   },
+   "variant_images": {
+    "Sand": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/drawstring-linen-trousers--sand.webp",
+    "Olive": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/drawstring-linen-trousers--olive.webp"
+   }
+  },
+  {
+   "title": "Linen slip dress",
+   "type": "Dresses",
+   "tags": [
+    "dresses",
+    "women",
+    "bestseller"
+   ],
+   "price": 135,
+   "description": "A bias-cut slip dress with thin straps that falls to mid-calf. Cool in the heat, or layered over a tee when it is not.",
+   "metafields": {
+    "custom.tagline": "Thin straps, mid-calf length.",
+    "custom.fabric": "100% linen",
+    "custom.weight": "150 g/m²",
+    "custom.care": "Hand wash or machine wash at 30 on a gentle cycle.\nLine dry in shade.",
+    "custom.fit_note": "Cut close at the chest. Size up if you are between sizes.",
+    "custom.model_info": "She is 172 cm and wears S.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Chest, laid flat",
+      "Waist, laid flat",
+      "Length"
+     ],
+     "XS": [
+      45,
+      40,
+      112
+     ],
+     "S": [
+      48,
+      43,
+      113
+     ],
+     "M": [
+      51,
+      46,
+      114
+     ],
+     "L": [
+      54,
+      49,
+      115
+     ],
+     "XL": [
+      57,
+      52,
+      116
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-slip-dress--on-body.webp",
+    "custom.pair_with": [
+     "quilted-overshirt",
+     "relaxed-linen-shirt"
+    ],
+    "custom.related_products": [
+     "linen-shirt-dress"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-slip-dress--clay.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-slip-dress--black.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-slip-dress--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Clay",
+     "Black"
+    ]
+   },
+   "swatches": {
+    "Clay": "#ad6e50",
+    "Black": "#232220"
+   },
+   "variant_images": {
+    "Clay": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-slip-dress--clay.webp",
+    "Black": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-slip-dress--black.webp"
+   }
+  },
+  {
+   "title": "Linen shirt dress",
+   "type": "Dresses",
+   "tags": [
+    "dresses",
+    "women",
+    "new"
+   ],
+   "price": 145,
+   "description": "A long shirt dress with a self-tie belt and buttons to the hem. Wear it closed, or open as a light coat.",
+   "metafields": {
+    "custom.tagline": "Self-tie belt, buttons to the hem.",
+    "custom.fabric": "100% European flax linen",
+    "custom.weight": "185 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Cut loose with a belt. Take your usual size.",
+    "custom.model_info": "She is 175 cm and wears M.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Chest, laid flat",
+      "Waist, laid flat",
+      "Length"
+     ],
+     "XS": [
+      45,
+      40,
+      112
+     ],
+     "S": [
+      48,
+      43,
+      113
+     ],
+     "M": [
+      51,
+      46,
+      114
+     ],
+     "L": [
+      54,
+      49,
+      115
+     ],
+     "XL": [
+      57,
+      52,
+      116
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shirt-dress--on-body.webp",
+    "custom.related_products": [
+     "linen-slip-dress",
+     "relaxed-linen-shirt"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shirt-dress--indigo.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shirt-dress--undyed.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shirt-dress--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Indigo",
+     "Undyed"
+    ]
+   },
+   "swatches": {
+    "Indigo": "#36415e",
+    "Undyed": "#e6dccb"
+   },
+   "variant_images": {
+    "Indigo": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shirt-dress--indigo.webp",
+    "Undyed": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shirt-dress--undyed.webp"
+   }
+  },
+  {
+   "title": "Linen midi skirt",
+   "type": "Skirts",
+   "tags": [
+    "skirts",
+    "women"
+   ],
+   "price": 85,
+   "description": "An A-line skirt with an elastic back waist and side pockets. It sits at the waist and ends mid-calf.",
+   "metafields": {
+    "custom.tagline": "Elastic back, side pockets.",
+    "custom.fabric": "100% linen",
+    "custom.weight": "185 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Elastic back waist. Take your usual size.",
+    "custom.model_info": "She is 165 cm and wears S.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Waist, relaxed",
+      "Length"
+     ],
+     "XS": [
+      33,
+      78
+     ],
+     "S": [
+      36,
+      79
+     ],
+     "M": [
+      39,
+      80
+     ],
+     "L": [
+      42,
+      81
+     ],
+     "XL": [
+      45,
+      82
+     ]
+    },
+    "custom.pair_with": [
+     "relaxed-linen-shirt"
+    ],
+    "custom.related_products": [
+     "wide-leg-linen-trousers"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-midi-skirt--undyed.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-midi-skirt--sage.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Undyed",
+     "Sage"
+    ]
+   },
+   "swatches": {
+    "Undyed": "#e6dccb",
+    "Sage": "#a2ab93"
+   },
+   "variant_images": {
+    "Undyed": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-midi-skirt--undyed.webp",
+    "Sage": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-midi-skirt--sage.webp"
+   }
+  },
+  {
+   "title": "Linen shorts",
+   "type": "Shorts",
+   "tags": [
+    "shorts",
+    "men"
+   ],
+   "price": 65,
+   "description": "Pull-on shorts with a drawstring waist and a 7-inch inseam. Made from the same linen as the drawstring trousers.",
+   "metafields": {
+    "custom.tagline": "Drawstring waist, 7-inch inseam.",
+    "custom.fabric": "100% linen",
+    "custom.weight": "200 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Regular fit. Take your usual size.",
+    "custom.model_info": "He is 180 cm and wears M.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Waist, relaxed",
+      "Inseam"
+     ],
+     "XS": [
+      36,
+      18
+     ],
+     "S": [
+      39,
+      18
+     ],
+     "M": [
+      42,
+      18
+     ],
+     "L": [
+      45,
+      18
+     ],
+     "XL": [
+      48,
+      18
+     ]
+    },
+    "custom.pair_with": [
+     "linen-camp-shirt"
+    ],
+    "custom.related_products": [
+     "drawstring-linen-trousers"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shorts--sand.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shorts--navy.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Sand",
+     "Navy"
+    ]
+   },
+   "swatches": {
+    "Sand": "#ccb894",
+    "Navy": "#2c3448"
+   },
+   "variant_images": {
+    "Sand": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shorts--sand.webp",
+    "Navy": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/linen-shorts--navy.webp"
+   }
+  },
+  {
+   "title": "Shirt and trouser set",
+   "type": "Sets",
+   "tags": [
+    "sets"
+   ],
+   "price": 160,
+   "compare_at": 176,
+   "description": "The camp shirt and the drawstring trousers in the same undyed linen. Wear them together or apart.",
+   "template": "set",
+   "metafields": {
+    "custom.tagline": "Camp shirt and trousers in one cloth.",
+    "custom.fabric": "100% European flax linen",
+    "custom.weight": "185 g/m²",
+    "custom.care": "Machine wash at 30.\nLine dry in shade.\nIron while damp, or leave it creased.",
+    "custom.fit_note": "Shirt cut boxy, trousers regular. Take your usual size.",
+    "custom.model_info": "He is 183 cm and wears M.",
+    "custom.garment_measurements": {
+     "rows": [
+      "Chest, laid flat",
+      "Length",
+      "Sleeve"
+     ],
+     "XS": [
+      56,
+      72,
+      24
+     ],
+     "S": [
+      59,
+      74,
+      25
+     ],
+     "M": [
+      62,
+      76,
+      26
+     ],
+     "L": [
+      65,
+      78,
+      27
+     ],
+     "XL": [
+      68,
+      80,
+      28
+     ]
+    },
+    "custom.on_body": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/shirt-and-trouser-set--on-body.webp",
+    "custom.set_items": [
+     "linen-camp-shirt",
+     "drawstring-linen-trousers"
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/shirt-and-trouser-set--undyed.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/shirt-and-trouser-set--detail.webp"
+   ],
+   "options": {
+    "Size": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL"
+    ],
+    "Colour": [
+     "Undyed"
+    ]
+   },
+   "swatches": {
+    "Undyed": "#e6dccb"
+   },
+   "variant_images": {
+    "Undyed": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/shirt-and-trouser-set--undyed.webp"
+   }
+  }
+ ],
+ "swatch_entries": {
+  "type": "shopify--color-pattern",
+  "entries": [
+   {
+    "handle": "blocko-demo-undyed-e6dccb",
+    "fields": {
+     "label": "Undyed",
+     "color": "#e6dccb",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/6\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-indigo-36415e",
+    "fields": {
+     "label": "Indigo",
+     "color": "#36415e",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/2\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-white-f2efe8",
+    "fields": {
+     "label": "White",
+     "color": "#f2efe8",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/5\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-sage-a2ab93",
+    "fields": {
+     "label": "Sage",
+     "color": "#a2ab93",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/9\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-stone-c6bca9",
+    "fields": {
+     "label": "Stone",
+     "color": "#c6bca9",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/6\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-black-232220",
+    "fields": {
+     "label": "Black",
+     "color": "#232220",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/1\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-olive-6a6a48",
+    "fields": {
+     "label": "Olive",
+     "color": "#6a6a48",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/14\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-rust-a45a3c",
+    "fields": {
+     "label": "Rust",
+     "color": "#a45a3c",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/7\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-navy-2c3448",
+    "fields": {
+     "label": "Navy",
+     "color": "#2c3448",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/2\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-sand-ccb894",
+    "fields": {
+     "label": "Sand",
+     "color": "#ccb894",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/7\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   },
+   {
+    "handle": "blocko-demo-clay-ad6e50",
+    "fields": {
+     "label": "Clay",
+     "color": "#ad6e50",
+     "color_taxonomy_reference": "[\"gid://shopify/TaxonomyValue/7\"]",
+     "pattern_taxonomy_reference": "gid://shopify/TaxonomyValue/2874"
+    }
+   }
+  ]
+ },
+ "page_entries": {
+  "type": "blocko_page",
+  "url": "/pages/blocko_page/<handle>",
+  "definition": {
+   "type": "blocko_page",
+   "name": "Sample page",
+   "displayNameKey": "title",
+   "access": {
+    "storefront": "PUBLIC_READ"
+   },
+   "fieldDefinitions": [
+    {
+     "key": "title",
+     "name": "Title",
+     "type": "single_line_text_field",
+     "required": true
+    },
+    {
+     "key": "body",
+     "name": "Body",
+     "type": "rich_text_field"
+    },
+    {
+     "key": "template",
+     "name": "Template",
+     "type": "single_line_text_field"
+    }
+   ],
+   "capabilities": {
+    "publishable": {
+     "enabled": true
+    },
+    "renderable": {
+     "enabled": true,
+     "data": {
+      "metaTitleKey": "title"
+     }
+    },
+    "onlineStore": {
+     "enabled": true,
+     "data": {
+      "urlHandle": "blocko_page"
+     }
+    }
+   }
+  }
+ },
+ "pages": [
+  {
+   "handle": "about",
+   "title": "About us",
+   "entry": true,
+   "template": "about",
+   "body": "We make a small range of clothes in linen and cotton, cut to wear for years. Every piece lists its cloth, its weight and how it fits."
+  },
+  {
+   "handle": "contact",
+   "title": "Contact",
+   "template": "contact",
+   "body": "Questions about an order, a size or a return? Send us a message with the form on this page."
+  },
+  {
+   "handle": "faq",
+   "title": "FAQ",
+   "entry": true,
+   "template": "faq",
+   "body": "Answers about sizes, orders, delivery and returns."
+  },
+  {
+   "handle": "size-guide",
+   "title": "Size guide",
+   "entry": true,
+   "template": "size-guide",
+   "body": "Body measurements for each size, and how to measure yourself with a soft tape. Each product page also lists the garment measurements."
+  },
+  {
+   "handle": "fit-finder",
+   "title": "Fit finder",
+   "entry": true,
+   "template": "fit-finder",
+   "body": "Tell us your height and the size you wear elsewhere, and we suggest a size for each piece."
+  },
+  {
+   "handle": "care",
+   "title": "Care",
+   "entry": true,
+   "template": "care",
+   "body": "How to wash, dry and iron linen and cotton so they last, and how to mend small holes."
+  },
+  {
+   "handle": "materials",
+   "title": "Materials",
+   "entry": true,
+   "template": "materials",
+   "body": "The cloths we use and how they feel to wear."
+  },
+  {
+   "handle": "lookbook",
+   "title": "Lookbook",
+   "entry": true,
+   "template": "lookbook",
+   "body": "Outfits put together from this season's pieces."
+  },
+  {
+   "handle": "returns",
+   "title": "Returns",
+   "entry": true,
+   "template": "returns",
+   "body": "Want to send something back or swap a size? Fill in the form on this page. The full terms are in our return policy."
+  },
+  {
+   "handle": "wishlist",
+   "title": "Wishlist",
+   "entry": true,
+   "template": "wishlist",
+   "body": "Pieces you saved appear here, so you can come back to them later."
+  },
+  {
+   "handle": "order-tracking",
+   "title": "Track your order",
+   "entry": true,
+   "template": "order-tracking",
+   "body": "Sign in to see where your order is, or use the link in your shipping email."
+  },
+  {
+   "handle": "store-locator",
+   "title": "Where to find us",
+   "entry": true,
+   "template": "store-locator",
+   "body": "Looking for our clothes near you? Write to us."
+  },
+  {
+   "handle": "rewards",
+   "title": "Rewards",
+   "entry": true,
+   "template": "rewards",
+   "body": "Sign in to your account to see your orders and any rewards."
+  },
+  {
+   "handle": "refer",
+   "title": "Refer a friend",
+   "entry": true,
+   "template": "refer",
+   "body": "Know someone who would like the shop? Send them the link."
+  },
+  {
+   "handle": "take-back",
+   "title": "Take back",
+   "entry": true,
+   "template": "take-back",
+   "body": "Have clothes of ours you no longer wear? Tell us about them with the form on this page."
+  },
+  {
+   "handle": "planet",
+   "title": "Packaging and planet",
+   "entry": true,
+   "template": "planet",
+   "body": "How we think about cloth, packing and offcuts."
+  },
+  {
+   "handle": "guarantee",
+   "title": "Our guarantee",
+   "entry": true,
+   "template": "guarantee",
+   "body": "If a seam or a button gives way, write to us and show us a photo."
+  },
+  {
+   "handle": "student",
+   "title": "Student discount",
+   "entry": true,
+   "template": "student",
+   "body": "Are you a student? Write to us from your school email address and ask what we can do."
+  },
+  {
+   "handle": "pro",
+   "title": "For stylists",
+   "entry": true,
+   "template": "pro",
+   "body": "For stylists and costume makers who buy for work. Write to us and tell us about the job."
+  },
+  {
+   "handle": "partners",
+   "title": "Stockists and partners",
+   "entry": true,
+   "template": "partners",
+   "body": "For shops that would like to carry our clothes. Write to us and tell us about yours."
+  },
+  {
+   "handle": "events",
+   "title": "Events",
+   "entry": true,
+   "template": "events",
+   "body": "Dates and places of our events appear here."
+  },
+  {
+   "handle": "promotions",
+   "title": "Offers",
+   "entry": true,
+   "template": "promotions",
+   "body": "Current offers and codes appear here when they run."
+  },
+  {
+   "handle": "sitemap",
+   "title": "Sitemap",
+   "entry": true,
+   "template": "sitemap",
+   "body": "Every page of the shop in one list."
+  },
+  {
+   "handle": "legal",
+   "title": "Legal and policies",
+   "entry": true,
+   "template": "legal",
+   "body": "The terms that apply when you shop here: orders, payment, delivery and returns."
+  },
+  {
+   "handle": "accessibility",
+   "title": "Accessibility",
+   "entry": true,
+   "template": "accessibility",
+   "body": "We want every shopper to be able to browse, choose a size and check out. Tell us if any part of the shop is hard to use."
+  },
+  {
+   "handle": "packing",
+   "title": "How we pack",
+   "entry": true,
+   "body": "We fold every order by hand and pack it to fit."
+  }
+ ],
+ "menus": [
+  {
+   "handle": "main-menu",
+   "title": "Main menu",
+   "items": [
+    {
+     "title": "Women",
+     "link": "collection:women",
+     "items": [
+      {
+       "title": "Shirts",
+       "link": "collection:shirts"
+      },
+      {
+       "title": "Dresses",
+       "link": "collection:dresses"
+      },
+      {
+       "title": "Trousers",
+       "link": "collection:trousers"
+      },
+      {
+       "title": "Overshirts",
+       "link": "collection:overshirts"
+      }
+     ]
+    },
+    {
+     "title": "Men",
+     "link": "collection:men",
+     "items": [
+      {
+       "title": "Shirts",
+       "link": "collection:shirts"
+      },
+      {
+       "title": "Trousers",
+       "link": "collection:trousers"
+      },
+      {
+       "title": "Overshirts",
+       "link": "collection:overshirts"
+      }
+     ]
+    },
+    {
+     "title": "New in",
+     "link": "collection:new"
+    },
+    {
+     "title": "Best sellers",
+     "link": "collection:bestsellers"
+    },
+    {
+     "title": "Sets",
+     "link": "collection:sets"
+    },
+    {
+     "title": "Guide",
+     "link": "page:size-guide",
+     "items": [
+      {
+       "title": "Size guide",
+       "link": "page:size-guide"
+      },
+      {
+       "title": "Fit finder",
+       "link": "page:fit-finder"
+      },
+      {
+       "title": "Care",
+       "link": "page:care"
+      },
+      {
+       "title": "Materials",
+       "link": "page:materials"
+      },
+      {
+       "title": "Lookbook",
+       "link": "page:lookbook"
+      },
+      {
+       "title": "Journal",
+       "link": "blog:journal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "handle": "category-row",
+   "title": "Category row",
+   "items": [
+    {
+     "title": "New in",
+     "link": "collection:new"
+    },
+    {
+     "title": "Shirts",
+     "link": "collection:shirts"
+    },
+    {
+     "title": "Dresses",
+     "link": "collection:dresses"
+    },
+    {
+     "title": "Trousers",
+     "link": "collection:trousers"
+    },
+    {
+     "title": "Overshirts",
+     "link": "collection:overshirts"
+    },
+    {
+     "title": "Sets",
+     "link": "collection:sets"
+    }
+   ]
+  },
+  {
+   "handle": "footer",
+   "title": "Footer menu",
+   "items": [
+    {
+     "title": "Search",
+     "link": "search"
+    },
+    {
+     "title": "About us",
+     "link": "page:about"
+    },
+    {
+     "title": "Contact",
+     "link": "page:contact"
+    },
+    {
+     "title": "FAQ",
+     "link": "page:faq"
+    }
+   ]
+  },
+  {
+   "handle": "footer-shop",
+   "title": "Footer: shop",
+   "items": [
+    {
+     "title": "Shop all",
+     "link": "collection:all"
+    },
+    {
+     "title": "Women",
+     "link": "collection:women"
+    },
+    {
+     "title": "Men",
+     "link": "collection:men"
+    },
+    {
+     "title": "New in",
+     "link": "collection:new"
+    },
+    {
+     "title": "Best sellers",
+     "link": "collection:bestsellers"
+    },
+    {
+     "title": "Sets",
+     "link": "collection:sets"
+    }
+   ]
+  },
+  {
+   "handle": "footer-help",
+   "title": "Footer: help",
+   "items": [
+    {
+     "title": "FAQ",
+     "link": "page:faq"
+    },
+    {
+     "title": "Contact",
+     "link": "page:contact"
+    },
+    {
+     "title": "Size guide",
+     "link": "page:size-guide"
+    },
+    {
+     "title": "Returns",
+     "link": "page:returns"
+    },
+    {
+     "title": "Track your order",
+     "link": "page:order-tracking"
+    },
+    {
+     "title": "Care",
+     "link": "page:care"
+    },
+    {
+     "title": "How we pack",
+     "link": "page:packing"
+    },
+    {
+     "title": "Where to find us",
+     "link": "page:store-locator"
+    }
+   ]
+  },
+  {
+   "handle": "footer-about",
+   "title": "Footer: about",
+   "items": [
+    {
+     "title": "About us",
+     "link": "page:about"
+    },
+    {
+     "title": "Materials",
+     "link": "page:materials"
+    },
+    {
+     "title": "Lookbook",
+     "link": "page:lookbook"
+    },
+    {
+     "title": "Packaging and planet",
+     "link": "page:planet"
+    },
+    {
+     "title": "Journal",
+     "link": "blog:journal"
+    }
+   ]
+  },
+  {
+   "handle": "footer-programs",
+   "title": "Footer: programs",
+   "items": [
+    {
+     "title": "Rewards",
+     "link": "page:rewards"
+    },
+    {
+     "title": "Refer a friend",
+     "link": "page:refer"
+    },
+    {
+     "title": "Take back",
+     "link": "page:take-back"
+    },
+    {
+     "title": "Our guarantee",
+     "link": "page:guarantee"
+    },
+    {
+     "title": "Offers",
+     "link": "page:promotions"
+    },
+    {
+     "title": "Wishlist",
+     "link": "page:wishlist"
+    },
+    {
+     "title": "Student discount",
+     "link": "page:student"
+    },
+    {
+     "title": "For stylists",
+     "link": "page:pro"
+    },
+    {
+     "title": "Stockists and partners",
+     "link": "page:partners"
+    },
+    {
+     "title": "Events",
+     "link": "page:events"
+    }
+   ]
+  },
+  {
+   "handle": "footer-legal",
+   "title": "Footer: legal",
+   "items": [
+    {
+     "title": "Legal and policies",
+     "link": "page:legal"
+    },
+    {
+     "title": "Accessibility",
+     "link": "page:accessibility"
+    },
+    {
+     "title": "Sitemap",
+     "link": "page:sitemap"
+    }
+   ]
+  }
+ ],
+ "blog": {
+  "handle": "journal",
+  "title": "Journal",
+  "articles": [
+   {
+    "handle": "why-linen-gets-softer",
+    "title": "Why linen gets softer",
+    "tags": [
+     "Cloth"
+    ],
+    "body": "Linen fibres are long and stiff when new. Each wash breaks down a little of the stiffness, so the cloth drapes more and feels softer.\n\nWash at 30 and line dry: hot washes and tumble dryers wear it out faster without making it any softer.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/journal--why-linen-gets-softer.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/journal--why-linen-gets-softer--listing.webp",
+     "custom.related_products": [
+      "linen-camp-shirt",
+      "heavy-linen-overshirt"
+     ]
+    }
+   },
+   {
+    "handle": "mending-a-small-hole",
+    "title": "Mending a small hole",
+    "tags": [
+     "Mending"
+    ],
+    "body": "Catch a hole while it is small. Turn the piece inside out, lay a scrap of similar cloth behind the hole and sew around it with small stitches.\n\nA visible mend in a contrast thread is fine too: it shows the piece is worn and kept.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/journal--mending-a-small-hole.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/journal--mending-a-small-hole--listing.webp",
+     "custom.related_products": [
+      "wide-leg-linen-trousers"
+     ]
+    }
+   },
+   {
+    "handle": "three-ways-to-wear-a-shirt-dress",
+    "title": "Three ways to wear a shirt dress",
+    "tags": [
+     "Wear"
+    ],
+    "body": "Closed with the belt for a dress. Open over trousers as a light coat. Tied at the waist over a slip dress when the evening cools down.\n\nThe same piece, three outfits.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/journal--three-ways-to-wear-a-shirt-dress.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/journal--three-ways-to-wear-a-shirt-dress--listing.webp",
+     "custom.related_products": [
+      "linen-shirt-dress",
+      "linen-slip-dress",
+      "wide-leg-linen-trousers"
+     ]
+    }
+   },
+   {
+    "handle": "how-to-iron-linen-or-not",
+    "title": "How to iron linen, or not",
+    "tags": [
+     "Care"
+    ],
+    "body": "Iron linen while it is still damp, on a medium heat, inside out for dark colours.\n\nOr skip it: linen creases, and the creases are part of how it looks.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/journal--how-to-iron-linen-or-not.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/journal--how-to-iron-linen-or-not--listing.webp",
+     "custom.related_products": [
+      "relaxed-linen-shirt",
+      "linen-midi-skirt"
+     ]
+    }
+   }
+  ]
+ },
+ "theme_images": [
+  {
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/lifestyle--hero.webp",
+   "alt": "Person in a linen shirt and wide trousers by a window",
+   "use": "hero, desktop 16:9",
+   "file": "blocko-demo-lifestyle--hero.webp"
+  },
+  {
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/lifestyle--hero--mobile.webp",
+   "alt": "Person in a linen shirt and wide trousers by a window",
+   "use": "hero, phone 4:5",
+   "file": "blocko-demo-lifestyle--hero--mobile.webp"
+  },
+  {
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/lifestyle--campaign.webp",
+   "alt": "Folded linen shirts on a wooden table",
+   "use": "campaign, desktop 16:9",
+   "file": "blocko-demo-lifestyle--campaign.webp"
+  },
+  {
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/fashion/lifestyle--campaign--mobile.webp",
+   "alt": "Folded linen shirts on a wooden table",
+   "use": "campaign, phone 4:5",
+   "file": "blocko-demo-lifestyle--campaign--mobile.webp"
+  }
+ ],
+ "cleanup": {
+  "products_tagged": "blocko-demo",
+  "handle_prefix": "demo-",
+  "collections": [
+   "shirts",
+   "dresses",
+   "trousers",
+   "overshirts",
+   "women",
+   "men",
+   "new",
+   "bestsellers",
+   "sets"
+  ],
+  "pages": [
+   "about",
+   "contact",
+   "faq",
+   "size-guide",
+   "fit-finder",
+   "care",
+   "materials",
+   "lookbook",
+   "returns",
+   "wishlist",
+   "order-tracking",
+   "store-locator",
+   "rewards",
+   "refer",
+   "take-back",
+   "planet",
+   "guarantee",
+   "student",
+   "pro",
+   "partners",
+   "events",
+   "promotions",
+   "sitemap",
+   "legal",
+   "accessibility",
+   "packing"
+  ],
+  "page_entries": "blocko_page",
+  "menus": [
+   "category-row",
+   "footer-shop",
+   "footer-help",
+   "footer-about",
+   "footer-programs",
+   "footer-legal"
+  ],
+  "menus_reset_to_default": [
+   "main-menu",
+   "footer"
+  ],
+  "blogs": [
+   "journal"
+  ],
+  "files_prefix": "blocko-demo-"
+ }
+}

@@ -1,0 +1,139 @@
+{{ 'blko-ln-home-branch.css' | asset_url | stylesheet_tag }}
+{%- comment -%} featured-products-105: people stand under one branch that runs through the whole row. Reach for a piece and it hangs there alone, stirring. {%- endcomment -%}
+{{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
+{%- assign shelves = section.blocks | where: 'type', 'shelf' -%}
+{%- assign many = false -%}{%- if shelves.size > 1 -%}{%- assign many = true -%}{%- endif -%}
+{%- assign rounds = shelves.size | at_least: 1 -%}
+<blko-ln-tabs class="blko-ln-home-branch{% if section.settings.mirror %} blko-ln-home-branch--mirror{% endif %} blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" role="region" aria-labelledby="Branch-{{ section.id }}">
+  <header class="blko-ln-container blko-ln-home-branch-head">
+    <h2 class="blko-ln-h2" id="Branch-{{ section.id }}" data-ln-reveal="up">{{ section.settings.heading | escape }}</h2>
+    {% if many %}<div class="blko-ln-home-branch-tabs" data-tab-list aria-labelledby="Branch-{{ section.id }}">
+      {% for block in shelves %}{% assign shelf = block.settings.collection | default: collections[block.settings.handle] %}<a href="{{ shelf.url | default: routes.all_products_collection_url }}" data-tab="Shelf-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{{ block.settings.label | default: shelf.title | escape }}</a>{% endfor %}
+    </div>{% endif %}
+  </header>
+  {% for i in (1..rounds) %}
+    {%- liquid
+      assign at = i | minus: 1
+      assign block = shelves[at]
+      assign shelf = block.settings.collection
+      if shelf == blank and block.settings.handle != blank
+        assign shelf = collections[block.settings.handle]
+      endif
+      if shelf == blank or shelf.products.size == 0
+        assign shelf = collections.bestsellers
+      endif
+      if shelf == blank or shelf.products.size == 0
+        assign shelf = collections.all
+      endif
+    -%}
+    <div id="Shelf-{{ section.id }}-{{ i }}" data-tab-panel="Shelf-{{ section.id }}-{{ i }}" data-ln-rail-root {{ block.shopify_attributes }}{% unless i == 1 %} hidden{% endunless %}>
+      <ul class="blko-ln-home-branch-row" role="list" data-ln-rail data-ln-reveal="stagger" tabindex="0" aria-label="{{ block.settings.label | default: section.settings.heading | escape }}">
+        {% if shelf.products.size > 0 %}
+          {% for product in shelf.products limit: section.settings.limit %}
+            {% if product.gift_card %}{% continue %}{% endif %}
+            {% capture piece_id %}{{ section.id }}-{{ i }}-{{ product.id }}{% endcapture %}
+            <li>{% render 'blko-ln-piece', product: product, id: piece_id, sizes: '(max-width: 749px) 74vw, 25vw', sway: section.settings.hang %}</li>
+          {% endfor %}
+        {% else %}
+          {% for n in (1..4) %}<li>{% render 'blko-ln-sample-card', n: n %}</li>{% endfor %}
+        {% endif %}
+      </ul>
+      <div class="blko-ln-container blko-ln-home-branch-foot">
+        {% if shelf.products.size > 0 %}{% if section.settings.label != blank %}<a class="blko-ln-text-link" href="{{ shelf.url }}">{{ section.settings.label | escape }}</a>{% endif %}{% else %}<p>{{ 'linen.products_soon' | t }}</p>{% endif %}
+        <span><button type="button" data-ln-rail-prev aria-label="{{ 'linen.ui.earlier_pieces' | t | escape_once }}">{% render 'blko-ln-icon', name: 'chevron' %}</button><button type="button" data-ln-rail-next aria-label="{{ 'linen.ui.more_pieces' | t | escape_once }}">{% render 'blko-ln-icon', name: 'chevron' %}</button></span>
+      </div>
+    </div>
+  {% endfor %}
+</blko-ln-tabs>
+<script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
+{% if many %}<script type="module" src="{{ 'blko-ln-tabs.js' | asset_url }}"></script>{% endif %}
+
+{% schema %}
+{
+  "name": "People under a branch",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Link label",
+      "default": "See all"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Most pieces in a group",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "hang",
+      "label": "Second photo is on a hanger: let it move",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "mirror",
+      "label": "Mirror every second photo",
+      "default": false,
+      "info": "Joins up backgrounds that run from photo to photo. Leave off if your clothes carry words."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "shelf",
+      "name": "Group",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Empty: the collection name."
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection",
+          "info": "Empty: your bestsellers, then all products."
+        },
+        {
+          "type": "text",
+          "id": "handle",
+          "label": "Collection handle",
+          "info": "Used when no collection is picked."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "presets": [
+    {
+      "name": "People under a branch",
+      "blocks": [
+        {
+          "type": "shelf"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

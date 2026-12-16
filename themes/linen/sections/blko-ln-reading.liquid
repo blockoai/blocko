@@ -1,0 +1,54 @@
+{{ 'blko-ln-reading.css' | asset_url | stylesheet_tag }}
+{%- comment -%} page-header-134: the text of any page, set to be read. Long pages get an index at the side. {%- endcomment -%}
+{%- assign title = '' -%}{%- capture tabs -%}{%- for policy in shop.policies -%}{%- if policy.body != blank -%}<a href="{{ policy.url }}"{% if policy.title == title %} aria-current="page"{% endif %}>{{ policy.title | escape }}</a>{%- endif -%}{%- endfor -%}{%- endcapture -%}
+<section class="blko-ln-read blko-ln-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-ln-container">
+    <blko-ln-reading class="blko-ln-read-body">
+      <nav data-index hidden aria-label="{{ 'linen.ui.on_this_page' | t | escape_once }}"><ol></ol></nav>
+      <div class="blko-ln-read-text"><h1 data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}{{ section.settings.text }}{% endif %}<div data-text>{% if page.content != blank %}{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}{% elsif metaobject.body.value != blank %}{{ metaobject.body | metafield_tag }}{% endif %}</div>{% if section.settings.show_policies and tabs != blank %}<ul class="blko-ln-read-list" role="list" data-ln-reveal="stagger">{%- for policy in shop.policies -%}{%- if policy.body != blank -%}<li><a href="{{ policy.url }}"><strong>{{ policy.title | escape }}</strong><span>{{ policy.body | split: '</p>' | first | strip_html | strip | truncatewords: 18 | escape }}</span></a></li>{%- endif -%}{%- endfor -%}{% if pages.accessibility.url != blank or metaobjects.blocko_page['accessibility'] != blank %}<li><a href="{{ pages.accessibility.url | default: metaobjects.blocko_page['accessibility'].system.url }}"><strong>{{ pages.accessibility.title | default: metaobjects.blocko_page['accessibility'].title.value | escape }}</strong></a></li>{% endif %}</ul>{% endif %}{% if pages.contact.url != blank or metaobjects.blocko_page['contact'] != blank %}<div class="blko-ln-read-more"><p>{{ 'linen.ui.something_unclear' | t }}</p><a class="blko-ln-text-link" href="{{ pages.contact.url | default: metaobjects.blocko_page['contact'].system.url }}">{{ 'linen.ui.write_to_us' | t }}</a></div>{% endif %}</div>
+    </blko-ln-reading>
+  </div>
+</section>
+<script type="module" src="{{ 'blko-ln-reading.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Page text",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Opening text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policies",
+      "label": "Show links to your policies",
+      "default": false
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Page text"
+    }
+  ]
+}
+{% endschema %}

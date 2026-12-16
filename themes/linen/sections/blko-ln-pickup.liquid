@@ -1,0 +1,12 @@
+{%- comment -%} Pickup lines for one variant. Fetched by the product page at /variants/<id>/?section_id=blko-ln-pickup. {%- endcomment -%}
+{%- assign spots = product_variant.store_availabilities | where: 'pick_up_enabled', true -%}
+{%- if spots.size > 0 -%}
+  <ul class="blko-ln-pdp-pickup" role="list">
+    {%- for spot in spots limit: 3 -%}
+      <li><span class="blko-ln-pdp-dot" data-on="{{ spot.available }}" aria-hidden="true"></span>{% if spot.available %}{{ 'linen.pickup.ready' | t: shop: spot.location.name }}{% if spot.pick_up_time != blank %}, {{ spot.pick_up_time | downcase }}{% endif %}{% else %}{{ 'linen.pickup.not_here' | t: shop: spot.location.name }}{% endif %}</li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}
+{% schema %}
+{ "name": "Pickup lines", "settings": [] }
+{% endschema %}

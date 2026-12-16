@@ -1,0 +1,6 @@
+{%- doc -%}
+  One line of the collection list: name, count and the photo that shows beside it.
+  @param {collection} item - The collection
+{%- enddoc -%}
+{%- unless item.handle == 'frontpage' or item.products_count == 0 -%}{%- assign photo = item.featured_image -%}
+      <li><a href="{{ item.url }}"><span class="blko-ln-h2">{{ item.title | escape }}</span><span>{{ 'linen.rails.count' | t: count: item.products_count }}</span><span class="blko-ln-rails-photo">{% if photo != blank %}{{ photo | image_url: width: 1400 | image_tag: widths: '240, 720, 1080, 1400', sizes: '(max-width: 749px) 96px, 45vw', alt: '', loading: 'lazy' }}{% else %}{% render 'blko-ln-sample', id: 'product-portrait', sizes: '45vw' %}{% endif %}</span></a></li>{%- endunless -%}

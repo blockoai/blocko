@@ -1,0 +1,30 @@
+{%- doc -%}
+  A contact form: name, email, then the fields you list. Shows what went wrong, or the thank-you text. Needs no JavaScript.
+  @param {string} id - Unique on the page
+  @param {string} subject - First line of the email the shop gets
+  @param {string} fields - One per "~": label | type (text, number, url, tel, area, choice) | options separated with commas, or empty | need or empty
+  @param {string} button
+  @param {string} sent_title
+  @param {string} sent_text
+  @param {boolean} [short] - Leaves out the name
+  @param {string} [email_label]
+{%- enddoc -%}
+{%- assign rows = fields | split: '~' -%}
+{%- form 'contact', id: id, class: 'blko-ln-form' -%}
+  {%- if form.posted_successfully? -%}
+    <div class="blko-ln-form-done" role="status"><h2 class="blko-ln-h2">{{ sent_title | escape }}</h2><p>{{ sent_text | escape }}</p></div>
+  {%- else -%}
+    {% if form.errors %}<div class="blko-ln-form-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+    <input type="hidden" name="contact[subject]" value="{{ subject | escape }}">
+    <div class="blko-ln-fields">
+      {% unless short %}<label>{{ 'linen.form.name' | t }}<input class="blko-ln-input" name="contact[name]" autocomplete="name" required value="{{ form.name | default: customer.name | escape }}"></label>{% endunless %}
+      <label{% if short %} class="is-wide"{% endif %}>{% if email_label != blank %}{{ email_label | escape }}{% else %}{{ 'linen.form.email' | t }}{% endif %}<input class="blko-ln-input" name="contact[email]" type="email" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+      {% for row in rows %}{%- assign cell = row | split: '|' -%}{%- assign label = cell[0] | strip -%}{%- assign kind = cell[1] | strip -%}{%- assign need = cell[3] | strip -%}{%- if label == blank -%}{%- continue -%}{%- endif -%}
+        {% if kind == 'choice' %}{%- assign options = cell[2] | split: ',' -%}<fieldset class="blko-ln-chips is-wide"><legend class="blko-ln-legend">{{ label | escape_once }}</legend>{% for option in options %}<label><input type="radio" name="contact[{{ label | escape_once }}]" value="{{ option | strip | escape }}"{% if need != blank %} required{% endif %}><span>{{ option | strip | escape }}</span></label>{% endfor %}</fieldset>
+        {% elsif kind == 'area' %}<label class="is-wide">{{ label | escape_once }}<textarea class="blko-ln-input" name="contact[{{ label | escape_once }}]" rows="4"{% if need != blank %} required{% endif %}></textarea></label>
+        {% else %}<label>{{ label | escape_once }}<input class="blko-ln-input" name="contact[{{ label | escape_once }}]" type="{{ kind | default: 'text' }}"{% if kind == 'number' %} min="1" inputmode="numeric"{% endif %}{% if need != blank %} required{% endif %}></label>{% endif %}
+      {% endfor %}
+    </div>
+    {% render 'blko-ln-button', type: 'submit', label: button %}
+  {%- endif -%}
+{%- endform -%}

@@ -1,0 +1,60 @@
+{%- doc -%}
+  One piece of an outfit: tick, name, price and a size to choose.
+  @param {product} product
+  @param {string} [colour] - Show only this colour's sizes
+  @param {string} id - Unique on the page
+{%- enddoc -%}
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign match = 0
+  if colour != blank
+    for variant in product.variants
+      if variant.options contains colour
+        assign match = match | plus: 1
+        if match == 1
+          assign current = variant
+        endif
+      endif
+    endfor
+  endif
+-%}
+<li class="blko-ln-look-piece" data-outfit-piece data-cents="{{ current.price }}">
+  <label class="blko-ln-look-tick"><input type="checkbox" checked><span class="blko-ln-visually-hidden">{{ 'linen.look.include' | t: product: product.title | escape_once }}</span></label>
+  <div><h3><a href="{% if current.url contains '?' %}{{ current.url }}&choose=1{% else %}{{ product.url }}{% endif %}">{{ product.title | escape }}</a></h3>{% render 'blko-ln-price', variant: current %}</div>
+  {% if product.has_only_default_variant %}
+    <input type="hidden" value="{{ current.id }}" data-cents="{{ current.price }}" data-outfit-variant>
+  {% else %}
+    {%- liquid
+      assign last = product.options | last
+      assign last_at = product.options.size | minus: 1
+      for option in product.options
+        assign key = option | downcase
+        if key == 'size'
+          assign last = option
+          assign last_at = forloop.index0
+        endif
+      endfor
+      assign shown = match
+      assign flat = false
+      if match == 0
+        assign shown = product.variants.size
+      endif
+      if shown < 8
+        if product.options.size == 1 or product.options.size == 2 and match > 0
+          assign flat = true
+        endif
+      endif
+    -%}
+    {% if flat %}
+      <fieldset class="blko-ln-chips" data-outfit-variant>
+        <legend class="blko-ln-visually-hidden">{{ product.title | escape }}, {{ last | downcase | escape }}</legend>
+        {% for variant in product.variants %}{% if match > 0 %}{% unless variant.options contains colour %}{% continue %}{% endunless %}{% endif %}<label><input type="radio" name="{{ id }}-{{ product.id }}" value="{{ variant.id }}" data-cents="{{ variant.price }}"{% unless variant.available %} disabled{% endunless %}><span>{{ variant.options[last_at] | escape }}</span></label>{% endfor %}
+      </fieldset>
+    {% else %}
+      <select data-outfit-variant aria-label="{{ product.title | escape }}, {{ product.options | join: ', ' | downcase | escape }}">
+        <option value="" data-cents="{{ current.price }}">{{ last | escape }}</option>
+        {% for variant in product.variants %}{% if match > 0 %}{% unless variant.options contains colour %}{% continue %}{% endunless %}{% endif %}<option value="{{ variant.id }}" data-cents="{{ variant.price }}"{% unless variant.available %} disabled{% endunless %}>{{ variant.title | replace: ' / ', ', ' | escape }}{% unless variant.available %}, {{ 'linen.sold_out' | t | downcase }}{% endunless %}</option>{% endfor %}
+      </select>
+    {% endif %}
+  {% endif %}
+</li>

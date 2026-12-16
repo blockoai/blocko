@@ -1,0 +1,90 @@
+{{ 'blko-ln-about-making.css' | asset_url | stylesheet_tag }}
+{%- comment -%} process-steps-52: one thread runs behind every step, in order. It is drawn as the row comes in. 0 KB JavaScript. {%- endcomment -%}
+<section class="blko-ln-making blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Making-{{ section.id }}">
+  <div class="blko-ln-container"><h2 class="blko-ln-h2" id="Making-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h2></div>
+  <div class="blko-ln-making-run">
+    <svg class="blko-ln-making-thread" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-ln-reveal="settle"><path pathLength="1" d="M-10 150C120 60 250 70 330 190S560 360 690 250 900 60 1040 160s190 210 410 60"/></svg>
+    <ol role="list" tabindex="0" data-ln-reveal="stagger">
+      {% for block in section.blocks %}
+        <li {{ block.shopify_attributes }}>
+          <div>{% render 'blko-ln-photo', image: block.settings.image, sample: 'lifestyle-portrait', alt: block.settings.image_alt, sizes: '(max-width: 899px) 62vw, 23vw' %}</div>
+          <h3>{{ block.settings.title | escape }}</h3>
+          {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% assign go = section.settings.link | default: pages.materials.url | default: metaobjects.blocko_page['materials'].system.url %}
+  {% if section.settings.label != blank and go != blank %}<div class="blko-ln-container blko-ln-making-more"><a class="blko-ln-text-link" href="{{ go }}">{{ section.settings.label | escape }}</a></div>{% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "How it is made",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How it is made"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Link label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image description"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Step"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        }
+      ],
+      "limit": 5
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "How it is made"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,72 @@
+{{ 'blko-ln-care-wash.css' | asset_url | stylesheet_tag }}
+{%- comment -%} care-guide-47: one wash, from the basket to the drawer. 0 KB JavaScript. {%- endcomment -%}
+<section class="blko-ln-wash blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Wash-{{ section.id }}">
+  <div class="blko-ln-wash-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '100vw', eager: true, parallax: '8' %}</div>
+  <div class="blko-ln-container blko-ln-wash-grid">
+    <h1 class="blko-ln-h1" id="Wash-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+    <ol data-ln-reveal="stagger">{% for block in section.blocks %}<li {{ block.shopify_attributes }}><h2>{{ block.settings.title | escape }}</h2>{% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}</li>{% endfor %}</ol>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Wash and dry",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Wash"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Follow the label inside the piece.",
+          "info": "How, how warm and how often."
+        }
+      ],
+      "limit": 8
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Wash and dry"
+    }
+  ]
+}
+{% endschema %}

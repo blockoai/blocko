@@ -1,0 +1,110 @@
+{{ 'blko-ln-promise.css' | asset_url | stylesheet_tag }}
+{%- comment -%} policy-54: what we mend for nothing and what we do not, side by side, like two halves of a folded letter. 0 KB JavaScript. {%- endcomment -%}
+{%- assign yes = section.blocks | where: 'type', 'yes' -%}{%- assign no = section.blocks | where: 'type', 'no' -%}
+{%- capture yes_rows -%}{% for block in yes %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{% endfor %}{%- endcapture -%}
+{%- capture no_rows -%}{% for block in no %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{% endfor %}{%- endcapture -%}
+<section class="blko-ln-oath blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Oath-{{ section.id }}">
+  <div class="blko-ln-container">
+    <header><h1 class="blko-ln-h1" id="Oath-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}</header>
+    <div class="blko-ln-oath-letter{% unless yes_rows contains '<li' and no_rows contains '<li' %} blko-ln-oath-letter--one{% endunless %} blko-ln-scheme-paper" data-ln-reveal="settle">
+      {% if yes_rows contains '<li' %}<div><h2 class="blko-ln-h2">{{ section.settings.yes_title | escape }}</h2><ul>{{ yes_rows }}</ul></div>{% endif %}
+      {% if no_rows contains '<li' %}<div><h2 class="blko-ln-h2">{{ section.settings.no_title | escape }}</h2><ul>{{ no_rows }}</ul></div>{% endif %}
+      <footer><p>{{ section.settings.how | escape }}</p>{% assign go = section.settings.link | default: pages.contact.url | default: metaobjects.blocko_page['contact'].system.url %}{% render 'blko-ln-button', label: section.settings.label, url: go %}</footer>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Guarantee",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "rose"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "What we do when something goes wrong.",
+      "info": "What you promise, and for how long."
+    },
+    {
+      "type": "text",
+      "id": "yes_title",
+      "label": "First heading",
+      "default": "What we cover"
+    },
+    {
+      "type": "text",
+      "id": "no_title",
+      "label": "Second heading",
+      "default": "What we do not cover"
+    },
+    {
+      "type": "textarea",
+      "id": "how",
+      "label": "How it works",
+      "default": "Send us a photo and your order number."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button",
+      "default": "Start here"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "yes",
+      "name": "Covered",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "Like \"A seam that opens\". Empty: the line stays hidden."
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "no",
+      "name": "Not covered",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "Like \"Damage from wear\". Empty: the line stays hidden."
+        }
+      ],
+      "limit": 8
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Guarantee"
+    }
+  ]
+}
+{% endschema %}

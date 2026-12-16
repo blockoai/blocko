@@ -1,0 +1,218 @@
+{{ 'blko-ln-steps.css' | asset_url | stylesheet_tag }}
+{{ 'blko-ln-returns-form.css' | asset_url | stylesheet_tag }}
+{%- comment -%} returns-51: order, pieces, swap or refund. A signed-in shopper picks from their own orders. A returns app block takes the place of the form. {%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}{%- assign notes = section.blocks | where: 'type', 'note' -%}{%- assign reasons = section.settings.reasons | split: ',' -%}{%- assign sizes = section.settings.sizes | split: ',' -%}
+<section class="blko-ln-send blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Send-{{ section.id }}">
+  <div class="blko-ln-send-main">
+    <h1 class="blko-ln-h1" id="Send-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+    {% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% else %}
+    {%- assign form_id = 'Return-' | append: section.id -%}
+    {%- form 'contact', id: form_id -%}
+      {%- if form.posted_successfully? -%}
+        <div class="blko-ln-form-done" role="status"><h2 class="blko-ln-h2">{{ section.settings.sent_title | escape }}</h2><p>{{ section.settings.sent_text | escape }}</p></div>
+      {%- else -%}
+        {% if form.errors %}<div class="blko-ln-form-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+        <input type="hidden" name="contact[subject]" value="{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}">
+        <blko-ln-steps class="blko-ln-steps">
+          <ol class="blko-ln-steps-dots" aria-hidden="true"><li data-dot></li><li data-dot></li><li data-dot></li></ol>
+          <div data-step>
+            <h2 data-step-title>{{ section.settings.ask_order | escape }}</h2>
+            {% if customer.orders.size > 0 %}
+              <fieldset class="blko-ln-cards" data-need="{{ 'linen.back.need_order' | t | escape_once }}"><legend class="blko-ln-visually-hidden">{{ section.settings.ask_order | escape }}</legend>
+                {% for order in customer.orders limit: 6 %}<label><input type="radio" name="contact[order]" value="{{ order.name | escape }}" required{% if customer.orders.size == 1 %} checked{% endif %}><span class="blko-ln-send-order"><b>{{ order.name | escape }}</b><small>{{ order.created_at | date: '%B %-d, %Y' }}</small><i>{% for item in order.line_items limit: 4 %}{% if item.image != blank %}{{ item.image | image_url: width: 160 | image_tag: alt: item.title, loading: 'lazy', widths: '80, 160', sizes: '56px' }}{% endif %}{% endfor %}</i></span></label>{% endfor %}
+              </fieldset>
+              <input type="hidden" name="contact[email]" value="{{ customer.email | escape }}">
+            {% else %}
+              <div class="blko-ln-fields">
+                <label>{{ 'linen.form.order' | t }}<input class="blko-ln-input" name="contact[order]" autocomplete="off" placeholder="#1001" required></label>
+                <label>{{ 'linen.form.email' | t }}<input class="blko-ln-input" name="contact[email]" type="email" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+              </div>
+              {% if shop.customer_accounts_enabled and customer == nil %}<p class="blko-ln-send-in"><a class="blko-ln-text-link" href="{{ routes.account_login_url }}?return_url={{ page.url | default: metaobject.system.url | url_encode }}">{{ 'linen.back.sign_in' | t }}</a></p>{% endif %}
+            {% endif %}
+            <div class="blko-ln-steps-foot"><button class="blko-ln-button" type="button" data-next>{{ 'linen.steps.next' | t }}</button></div>
+          </div>
+          <div data-step>
+            <h2 data-step-title>{{ section.settings.ask_piece | escape }}</h2>
+            {% if customer.orders.size > 0 %}
+              {% for order in customer.orders limit: 6 %}<fieldset class="blko-ln-cards blko-ln-send-pieces" data-of="{{ order.name | escape }}" data-need="{{ 'linen.back.need_piece' | t | escape_once }}"><legend class="blko-ln-visually-hidden">{{ order.name | escape }}</legend>
+                {% for item in order.line_items %}<label><input type="checkbox" name="contact[piece_{{ forloop.parentloop.index }}_{{ forloop.index }}]" value="{{ item.title | escape }}"><span class="blko-ln-send-order"><b>{{ item.product.title | default: item.title | escape }}</b><small>{{ item.variant.title | escape }}</small><i>{% if item.image != blank %}{{ item.image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', widths: '80, 160', sizes: '56px' }}{% endif %}</i></span></label>{% endfor %}
+              </fieldset>{% endfor %}
+            {% else %}
+              <div class="blko-ln-fields"><label class="is-wide">{{ 'linen.back.pieces' | t }}<input class="blko-ln-input" name="contact[pieces]" autocomplete="off" required></label></div>
+            {% endif %}
+            {% if reasons.size > 0 %}<fieldset class="blko-ln-chips blko-ln-send-why" data-need="{{ 'linen.back.need_reason' | t | escape_once }}"><legend class="blko-ln-legend">{{ section.settings.ask_why | escape }}</legend>{% for reason in reasons %}<label><input type="radio" name="contact[reason]" value="{{ reason | strip | escape }}" required><span>{{ reason | strip | escape }}</span></label>{% endfor %}</fieldset>{% endif %}
+            <div class="blko-ln-steps-foot"><button class="blko-ln-button" type="button" data-next>{{ 'linen.steps.next' | t }}</button><button class="blko-ln-back" type="button" data-back>{{ 'linen.steps.back' | t }}</button></div>
+          </div>
+          <div data-step>
+            <h2 data-step-title>{{ section.settings.ask_want | escape }}</h2>
+            <fieldset class="blko-ln-cards blko-ln-send-want"><legend class="blko-ln-visually-hidden">{{ section.settings.ask_want | escape }}</legend>
+              <label><input type="radio" name="contact[wants]" value="{{ section.settings.swap | escape }}" checked data-swap><span>{{ section.settings.swap | escape }}<small>{{ section.settings.swap_text | escape }}</small></span></label>
+              <label><input type="radio" name="contact[wants]" value="{{ section.settings.refund | escape }}"><span>{{ section.settings.refund | escape }}<small>{{ section.settings.refund_text | escape }}</small></span></label>
+            </fieldset>
+            {% if sizes.size > 1 %}<fieldset class="blko-ln-chips blko-ln-send-size" data-need="{{ 'linen.look.choose' | t | escape_once }}"><legend class="blko-ln-legend">{{ section.settings.ask_size | escape }}</legend>{% for size in sizes %}<label><input type="radio" name="contact[new_size]" value="{{ size | strip | escape }}"><span>{{ size | strip | escape }}</span></label>{% endfor %}</fieldset>{% endif %}
+            <label class="blko-ln-send-note">{{ 'linen.back.note' | t }}<textarea class="blko-ln-input" name="contact[body]" rows="3"></textarea></label>
+            <div class="blko-ln-steps-foot"><button class="blko-ln-button" type="submit">{{ section.settings.button | escape }}</button><button class="blko-ln-back" type="button" data-back>{{ 'linen.steps.back' | t }}</button></div>
+          </div>
+        </blko-ln-steps>
+      {%- endif -%}
+    {%- endform -%}{% endif %}
+  </div>
+  <aside>
+    <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 40vw', eager: true %}</div>
+    {%- capture told -%}{% for block in notes %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.title | escape }}</dt><dd>{{ block.settings.text | escape }}</dd></div>{% endfor %}{%- endcapture -%}{% if told contains '<div' %}<dl>{{ told }}</dl>{% endif %}
+    {% if shop.refund_policy != blank %}<a class="blko-ln-text-link" href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{% endif %}
+  </aside>
+</section>
+<script type="module" src="{{ 'blko-ln-steps.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-ln-returns-form.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Exchange or return",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "text",
+      "id": "ask_order",
+      "label": "Step 1",
+      "default": "Which order?"
+    },
+    {
+      "type": "text",
+      "id": "ask_piece",
+      "label": "Step 2",
+      "default": "What is coming back?"
+    },
+    {
+      "type": "text",
+      "id": "ask_why",
+      "label": "Reason question",
+      "default": "Why?"
+    },
+    {
+      "type": "text",
+      "id": "reasons",
+      "label": "Reasons",
+      "default": "Too small, Too big, Not for me, Something is wrong",
+      "info": "Separate with commas."
+    },
+    {
+      "type": "text",
+      "id": "ask_want",
+      "label": "Step 3",
+      "default": "What would you like?"
+    },
+    {
+      "type": "text",
+      "id": "swap",
+      "label": "First choice",
+      "default": "Another size"
+    },
+    {
+      "type": "text",
+      "id": "swap_text",
+      "label": "First choice text",
+      "default": "The same piece in another size."
+    },
+    {
+      "type": "text",
+      "id": "refund",
+      "label": "Second choice",
+      "default": "A refund"
+    },
+    {
+      "type": "text",
+      "id": "refund_text",
+      "label": "Second choice text",
+      "default": "Back to the way you paid."
+    },
+    {
+      "type": "text",
+      "id": "ask_size",
+      "label": "Size question",
+      "default": "Which size?"
+    },
+    {
+      "type": "text",
+      "id": "sizes",
+      "label": "Sizes",
+      "default": "XS, S, M, L, XL",
+      "info": "Separate with commas. Leave empty to hide."
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Send the request"
+    },
+    {
+      "type": "text",
+      "id": "sent_title",
+      "label": "Heading after sending",
+      "default": "Your request is with us"
+    },
+    {
+      "type": "text",
+      "id": "sent_text",
+      "label": "Text after sending",
+      "default": "We answer by email with the next step."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Note",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "How long you have"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "How many days, or who pays for the parcel. Empty: the note stays hidden."
+        }
+      ],
+      "limit": 5
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Exchange or return"
+    }
+  ]
+}
+{% endschema %}

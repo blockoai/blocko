@@ -1,0 +1,199 @@
+{{ 'blko-ln-collection-grid.css' | asset_url | stylesheet_tag }}
+{%- comment -%} collection-grid-93: two large, three small, over and over. Sizes are one tap away; photos switch between hanging and worn. {%- endcomment -%}
+{{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign shelf = collection
+  if shelf == blank
+    assign shelf = collections.all
+  endif
+  assign sort = shelf.sort_by | default: shelf.default_sort_by
+  assign action = shelf.url | default: routes.all_products_collection_url
+  assign apps = section.blocks | where: 'type', '@app'
+  assign notes = section.blocks | where: 'type', 'note'
+  assign active = 0
+  for filter in shelf.filters
+    assign active = active | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value or filter.max_value.value
+        assign active = active | plus: 1
+      endif
+    endif
+  endfor
+-%}
+<blko-ln-browse class="blko-ln-browse blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" data-section="{{ section.id }}">
+  {% paginate shelf.products by section.settings.per_page %}
+  <div class="blko-ln-container" data-browse-body>
+    <header class="blko-ln-browse-head">
+      <h1 class="blko-ln-h1" data-ln-reveal="lines">{{ shelf.title | default: section.settings.title | escape }}</h1>
+      {% if shelf.description != blank %}<p>{{ shelf.description | strip_html | truncatewords: 30 }}</p>{% endif %}
+    </header>
+    {% if paginate.items > 0 or active > 0 %}
+      <form class="blko-ln-browse-bar" action="{{ action }}" method="get" id="Browse-{{ section.id }}" data-browse-form>
+        {% for filter in shelf.filters %}
+          {%- assign key = filter.label | downcase -%}
+          {% if key == 'size' %}
+            <fieldset class="blko-ln-browse-sizes">
+              <legend class="blko-ln-visually-hidden">{{ filter.label | escape }}</legend>
+              {% for value in filter.values %}<label><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}"{% if value.active %} checked{% elsif value.count == 0 %} disabled{% endif %}><span>{{ value.label | escape }}</span></label>{% endfor %}
+            </fieldset>
+          {% endif %}
+        {% endfor %}
+        <button class="blko-ln-browse-open" type="button" popovertarget="BrowseMore-{{ section.id }}">{% if shelf.filters.size > 0 %}{{ 'linen.ui.filter_and_sort' | t }}{% else %}{{ 'linen.ui.sort' | t }}{% endif %}{% if active > 0 %} ({{ active }}){% endif %}</button>
+        <div class="blko-ln-browse-more" popover id="BrowseMore-{{ section.id }}">
+          <div class="blko-ln-browse-sheet-top"><strong>{% if shelf.filters.size > 0 %}{{ 'linen.ui.filter_and_sort' | t }}{% else %}{{ 'linen.ui.sort' | t }}{% endif %}</strong><button type="button" popovertarget="BrowseMore-{{ section.id }}" popovertargetaction="hide" aria-label="{{ 'linen.close' | t }}">{% render 'blko-ln-icon', name: 'close' %}</button></div>
+          {% for filter in shelf.filters %}
+            {%- assign key = filter.label | downcase -%}
+            {%- if key == 'size' -%}{%- continue -%}{%- endif -%}
+            <details name="browse-{{ section.id }}" data-browse-group="{{ filter.label | escape }}">
+              <summary>{{ filter.label | escape }}{% if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif %}</summary>
+              <div>
+                {% if filter.type == 'price_range' %}
+                  <label>{{ 'linen.ui.from' | t }}<input class="blko-ln-input" type="number" inputmode="decimal" min="0" step="1" name="{{ filter.min_value.param_name }}" value="{% if filter.min_value.value %}{{ filter.min_value.value | divided_by: 100 }}{% endif %}"></label>
+                  <label>{{ 'linen.ui.to' | t }}<input class="blko-ln-input" type="number" inputmode="decimal" min="0" step="1" name="{{ filter.max_value.param_name }}" value="{% if filter.max_value.value %}{{ filter.max_value.value | divided_by: 100 }}{% endif %}"></label>
+                {% else %}
+                  {% for value in filter.values %}
+                    <label class="blko-ln-browse-tick"><input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}"{% if value.active %} checked{% elsif value.count == 0 %} disabled{% endif %}>
+                      {%- if key == 'colour' or key == 'color' -%}{%- capture paint -%}{% render 'blko-ln-shade-colour', value: value %}{%- endcapture -%}{%- if paint != blank -%}<i style="--swatch: {{ paint | strip }}" aria-hidden="true"></i>{%- endif -%}{%- endif -%}
+                      <span>{{ value.label | escape }}</span> <small>{{ value.count }}</small></label>
+                  {% endfor %}
+                {% endif %}
+              </div>
+            </details>
+          {% endfor %}
+          <label class="blko-ln-browse-sort">{{ 'linen.ui.sort' | t }}
+            <select class="blko-ln-input" name="sort_by">
+              {% if shelf.sort_options.size > 0 %}{% for option in shelf.sort_options %}<option value="{{ option.value | escape }}"{% if option.value == sort %} selected{% endif %}>{{ option.name | escape }}</option>{% endfor %}
+              {% else %}{% assign pairs = 'manual:Featured|best-selling:Best selling|price-ascending:Price, low to high|price-descending:Price, high to low|created-descending:Newest' | split: '|' %}{% for pair in pairs %}{% assign p = pair | split: ':' %}<option value="{{ p[0] }}"{% if p[0] == sort %} selected{% endif %}>{{ p[1] }}</option>{% endfor %}{% endif %}
+            </select></label>
+          <noscript><button class="blko-ln-button" type="submit">{{ 'linen.ui.apply' | t }}</button></noscript>
+          <button class="blko-ln-button blko-ln-browse-done" type="button" popovertarget="BrowseMore-{{ section.id }}" popovertargetaction="hide">{{ 'linen.ui.show' | t }} {{ paginate.items }} {% if paginate.items == 1 %}{{ 'linen.ui.piece' | t }}{% else %}{{ 'linen.ui.pieces' | t }}{% endif %}</button>
+        </div>
+        <div class="blko-ln-browse-view" role="group" aria-label="{{ 'linen.ui.photos' | t | escape_once }}" hidden data-browse-view><button type="button" aria-pressed="true" value="hung">{{ 'linen.ui.hanging' | t }}</button><button type="button" aria-pressed="false" value="worn">{{ 'linen.ui.worn' | t }}</button></div>
+      </form>
+      <p class="blko-ln-browse-count" role="status"><span>{{ paginate.items }} {% if paginate.items == 1 %}{{ 'linen.ui.piece' | t }}{% else %}{{ 'linen.ui.pieces' | t }}{% endif %}</span>
+        {% for filter in shelf.filters %}{% for value in filter.active_values %}<a href="{{ value.url_to_remove | escape }}" data-browse-link aria-label="Remove {{ value.label | escape }}">{{ value.label | escape }} <span aria-hidden="true">×</span></a>{% endfor %}{% if filter.type == 'price_range' %}{% if filter.min_value.value or filter.max_value.value %}<a href="{{ filter.url_to_remove | escape }}" data-browse-link>{{ 'linen.ui.price' | t }} <span aria-hidden="true">×</span></a>{% endif %}{% endif %}{% endfor %}
+        {% if active > 0 %}<a class="blko-ln-browse-clear" href="{{ action }}" data-browse-link>{{ 'linen.ui.clear_all' | t }}</a>{% endif %}
+      </p>
+    {% endif %}
+    {% if shelf.products.size > 0 %}
+      {%- assign cells = 0 -%}
+      <ul class="blko-ln-browse-grid" role="list">
+        {% for item in shelf.products %}
+          {%- assign cells = cells | plus: 1 -%}
+          {%- if paginate.current_page == 1 and active == 0 -%}
+            {%- for block in notes -%}
+              {%- capture dead -%}{% render 'blko-ln-dead-link', url: block.settings.link %}{%- endcapture -%}
+              {%- if block.settings.at == cells and paginate.items > block.settings.at and dead != '1' -%}
+                {%- assign cells = cells | plus: 1 -%}
+                <li class="blko-ln-browse-note" {{ block.shopify_attributes }}>
+                  {% if block.settings.image != blank %}{{ block.settings.image | image_url: width: 1200 | image_tag: widths: '360, 720, 1200', sizes: '(max-width: 749px) 100vw, 50vw', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'lifestyle-portrait', sizes: '50vw' %}{% endif %}
+                  <div><h2>{{ block.settings.title | escape }}</h2>{% if block.settings.link != blank %}<a class="blko-ln-text-link" href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% endif %}</div>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- capture piece_id -%}{{ section.id }}-{{ item.id }}{%- endcapture -%}
+          {%- assign soon = false -%}{%- if forloop.index < 3 -%}{%- assign soon = true -%}{%- endif -%}
+          <li{% unless soon %} data-ln-reveal="up"{% endunless %}>{% render 'blko-ln-piece', product: item, id: piece_id, eager: soon, sizes: '(max-width: 749px) 92vw, 46vw' %}</li>
+        {% endfor %}
+      </ul>
+    {% elsif active > 0 %}
+      <div class="blko-ln-browse-none"><h2 class="blko-ln-h2">{{ 'linen.ui.nothing_in_that_size_and' | t }}</h2><p>{{ 'linen.ui.take_one_filter_off_or' | t }}</p><a class="blko-ln-button" href="{{ action }}" data-browse-link>{{ 'linen.ui.clear_all' | t }}</a></div>
+    {% elsif collections.all.products_count == 0 and settings.show_sample_media != false %}
+      <ul class="blko-ln-browse-grid" role="list">{% for i in (1..5) %}<li>{% render 'blko-ln-sample-card', n: forloop.index %}</li>{% endfor %}</ul>
+    {% else %}
+      <div class="blko-ln-browse-none"><h2 class="blko-ln-h2">{{ 'linen.ui.nothing_here_yet' | t }}</h2>{% unless shelf.handle == 'all' %}<a class="blko-ln-button" href="{{ routes.all_products_collection_url }}">{{ 'linen.ui.shop_all' | t }}</a>{% endunless %}</div>
+    {% endif %}
+    {% if paginate.pages > 1 %}
+      <nav class="blko-ln-browse-pages" aria-label="{{ 'linen.ui.pages' | t | escape_once }}">
+        {% if paginate.previous %}<a href="{{ paginate.previous.url }}" rel="prev">{{ 'linen.ui.back' | t }}</a>{% endif %}
+        {% for part in paginate.parts %}{% if part.is_link %}<a href="{{ part.url }}">{{ part.title }}</a>{% else %}<span{% if part.title == paginate.current_page %} aria-current="page"{% endif %}>{{ part.title }}</span>{% endif %}{% endfor %}
+        {% if paginate.next %}<a href="{{ paginate.next.url }}" rel="next">{{ 'linen.ui.next' | t }}</a>{% endif %}
+      </nav>
+    {% endif %}
+  </div>
+  {% endpaginate %}
+  {% for app in apps %}<div class="blko-ln-container">{% render app %}</div>{% endfor %}
+</blko-ln-browse>
+<script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-ln-collection-grid.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Product grid",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title when there is none",
+      "default": "Shop all"
+    },
+    {
+      "type": "range",
+      "id": "per_page",
+      "label": "Pieces per page",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Note in the grid",
+      "settings": [
+        {
+          "type": "range",
+          "id": "at",
+          "label": "Place in the grid",
+          "min": 2,
+          "max": 30,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Text"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Link label"
+        }
+      ],
+      "limit": 4
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "collection"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Product grid"
+    }
+  ]
+}
+{% endschema %}

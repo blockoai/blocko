@@ -1,0 +1,16 @@
+.blko-ln-tale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.blko-ln-tale-photo { position: relative; overflow: clip; min-height: min(780px, 58vw); }
+.blko-ln-tale-photo :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.blko-ln-tale-words { align-self: end; padding: clamp(40px, 6vw, 96px) max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)) clamp(40px, 5vw, 80px) clamp(32px, 6vw, 104px); }
+.blko-ln-tale-words p { margin: 0 0 16px; max-width: 46ch; font-size: 18px; line-height: 1.6; }
+.blko-ln-tale-words .blko-ln-h1 { margin-block-end: 28px; }
+.blko-ln-tale-words .blko-ln-tale-names { margin: 28px 0 0; font: italic 500 clamp(26px, 2.2vw, 34px)/1.2 var(--blko-ln-font-heading); }
+@media (max-width: 899px) { .blko-ln-tale { grid-template-columns: minmax(0, 1fr); } .blko-ln-tale-photo { min-height: 110vw; } .blko-ln-tale-words { padding: 32px var(--blko-ln-margin) 48px; } .blko-ln-tale-words p { font-size: 17px; } }
+
+.blko-ln-tale-words { min-width: 0; }
+.blko-ln-tale-page :is(img, video) { border-radius: var(--blko-ln-radius-image); }
+.blko-ln-tale-page :is(h2, h3, h4) { margin: 40px 0 14px; font-family: var(--blko-ln-font-heading); line-height: 1.2; }
+.blko-ln-tale-page h2 { font-size: 32px; }
+.blko-ln-tale-page :is(h3, h4) { font-size: 24px; }
+/* A long story scrolls past the photo instead of stretching it. */
+@media (min-width: 900px) { .blko-ln-tale:has(.blko-ln-tale-page) .blko-ln-tale-photo { position: sticky; top: 0; align-self: start; height: min(100vh, 58vw); min-height: 0; } }

@@ -1,0 +1,84 @@
+{{ 'blko-ln-product-outfit.css' | asset_url | stylesheet_tag }}
+{%- comment -%} frequently-bought-together-56: the whole outfit hangs from one branch. Untick a piece and its place on the branch empties. {%- endcomment -%}
+{%- liquid
+  assign picks = section.settings.products
+  if picks == blank
+    assign picks = product.metafields.custom.pair_with.value
+  endif
+  assign auto = false
+  if picks == blank
+    assign auto = true
+    assign picks = collections.all.products
+  endif
+  assign used = product.type | append: '|'
+  assign count = 0
+-%}
+{%- capture rows -%}
+  {%- render 'blko-ln-outfit-piece', product: product, id: section.id, first: true -%}
+  {%- for other in picks -%}
+    {%- if count >= 2 -%}{%- break -%}{%- endif -%}
+    {%- if other.id == product.id or other.available == false or other.gift_card or other.requires_selling_plan -%}{%- continue -%}{%- endif -%}
+    {%- if auto -%}
+      {%- capture key -%}{{ other.type }}|{%- endcapture -%}
+      {%- if used contains key -%}{%- continue -%}{%- endif -%}
+      {%- assign used = used | append: key -%}
+    {%- endif -%}
+    {%- assign count = count | plus: 1 -%}
+    {%- render 'blko-ln-outfit-piece', product: other, id: section.id -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if count > 0 and product.available and product.requires_selling_plan == false and product.gift_card == false -%}
+<blko-ln-outfit class="blko-ln-outfit blko-ln-section blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" role="region" aria-labelledby="Outfit-{{ section.id }}" data-format="{{ 12345 | money | escape }}" data-one="{{ 'linen.pdp.piece_count' | t: count: 1 | escape_once }}" data-many="{{ 'linen.pdp.piece_count' | t: count: 2 | replace: '2', '#' | escape_once }}">
+  <div class="blko-ln-container"><h2 class="blko-ln-h2" data-ln-reveal="lines" id="Outfit-{{ section.id }}">{{ section.settings.heading | escape }}</h2></div>
+  <ul class="blko-ln-outfit-branch" role="list" data-ln-reveal="stagger">{{ rows }}</ul>
+  <div class="blko-ln-container blko-ln-outfit-total" hidden data-outfit-foot>
+    <p role="status" data-outfit-status data-choose="{{ 'linen.look.choose' | t | escape_once }}" data-error="{{ 'linen.cart_error' | t | escape_once }}" data-added="{{ 'linen.added' | t | escape_once }}"></p>
+    <p><span data-outfit-count></span> <strong data-outfit-sum></strong></p>
+    <button class="blko-ln-button" type="button" data-outfit-add>{{ section.settings.label | escape }}</button>
+  </div>
+</blko-ln-outfit>
+{%- endif -%}
+<script type="module" src="{{ 'blko-ln-product-outfit.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "One branch, one outfit",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Wear it with"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button label",
+      "default": "Add the outfit"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Pieces to suggest",
+      "limit": 2,
+      "info": "Empty: the product metafield custom.pair_with, then one piece from each other product type."
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "One branch, one outfit"
+    }
+  ]
+}
+{% endschema %}

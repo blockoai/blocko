@@ -1,0 +1,152 @@
+{{ 'blko-ln-evenings.css' | asset_url | stylesheet_tag }}
+{%- comment -%} events-47: the evenings and the chair you want, in one form. An event with a date leaves by itself the day after. 0 KB JavaScript. {%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}{%- assign events = section.blocks | where: 'type', 'event' -%}{%- assign today = 'now' | date: '%Y%m%d' | plus: 0 -%}{%- assign live = 0 -%}
+{%- for block in events -%}{%- if block.settings.day == blank and block.settings.date == blank -%}{%- unless request.design_mode -%}{%- continue -%}{%- endunless -%}{%- endif -%}{%- assign day = block.settings.date | remove: '-' | plus: 0 -%}{%- if day == 0 or day >= today -%}{%- assign live = live | plus: 1 -%}{%- endif -%}{%- endfor -%}
+<section class="blko-ln-dusk blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Dusk-{{ section.id }}">
+  <div class="blko-ln-container">
+    <header><h1 class="blko-ln-h1" id="Dusk-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}</header>
+    {% if live == 0 %}<p class="blko-ln-dusk-none">{{ section.settings.none | escape }}</p>{% for app in apps %}{% render app %}{% endfor %}{% else %}
+    {%- assign form_id = 'Evening-' | append: section.id -%}
+    {%- form 'contact', id: form_id -%}
+      {%- if form.posted_successfully? -%}<div class="blko-ln-form-done" role="status"><h2 class="blko-ln-h2">{{ section.settings.sent_title | escape }}</h2><p>{{ section.settings.sent_text | escape }}</p></div>{%- else -%}
+      <input type="hidden" name="contact[subject]" value="{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}">
+      <fieldset class="blko-ln-dusk-list"><legend class="blko-ln-visually-hidden">{{ section.settings.form_title | escape }}</legend>
+        {% for block in events %}{%- if block.settings.day == blank and block.settings.date == blank -%}{%- unless request.design_mode -%}{%- continue -%}{%- endunless -%}{%- endif -%}{%- assign day = block.settings.date | remove: '-' | plus: 0 -%}{%- if day > 0 and day < today -%}{%- continue -%}{%- endif -%}
+          <label {{ block.shopify_attributes }}><input type="radio" name="contact[evening]" value="{{ block.settings.title | escape }}, {{ block.settings.when | escape }}, {{ block.settings.place | escape }}" required{% if block.settings.full %} disabled{% endif %}>
+            <span><b>{% if day > 0 %}{{ block.settings.date | date: '%-d %B' }}{% else %}{{ block.settings.day | escape }}{% endif %}</b><span><strong>{{ block.settings.title | escape }}</strong>{{ block.settings.text | escape }}</span><span>{{ block.settings.when | escape }}<br>{{ block.settings.place | escape }}</span><i>{% if block.settings.full %}{{ 'linen.dusk.full' | t }}{% else %}{{ 'linen.dusk.pick' | t }}{% endif %}</i></span></label>
+        {% endfor %}
+      </fieldset>
+      <div class="blko-ln-dusk-form">
+        {% if form.errors %}<div class="blko-ln-form-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+        {% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% else %}
+        <h2 class="blko-ln-h2">{{ section.settings.form_title | escape }}</h2>
+        <div><div class="blko-ln-fields">
+          <label>{{ 'linen.form.name' | t }}<input class="blko-ln-input" name="contact[name]" autocomplete="name" required value="{{ form.name | default: customer.name | escape }}"></label>
+          <label>{{ 'linen.form.email' | t }}<input class="blko-ln-input" name="contact[email]" type="email" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+          <fieldset class="blko-ln-chips is-wide"><legend class="blko-ln-legend">{{ 'linen.dusk.chairs' | t }}</legend>{% for n in (1..4) %}<label><input type="radio" name="contact[chairs]" value="{{ n }}"{% if n == 1 %} checked{% endif %}><span>{{ n }}</span></label>{% endfor %}</fieldset>
+        </div>{% render 'blko-ln-button', type: 'submit', label: section.settings.button %}</div>{% endif %}
+      </div>{%- endif -%}
+    {%- endform -%}{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Events",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sea"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Come by and see the clothes.",
+      "info": "What happens and what to bring."
+    },
+    {
+      "type": "text",
+      "id": "none",
+      "label": "Text without events",
+      "default": "Nothing planned right now."
+    },
+    {
+      "type": "text",
+      "id": "form_title",
+      "label": "Form heading",
+      "default": "Keep me a chair"
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Reserve"
+    },
+    {
+      "type": "text",
+      "id": "sent_title",
+      "label": "Heading after sending",
+      "default": "Your chair is kept"
+    },
+    {
+      "type": "text",
+      "id": "sent_text",
+      "label": "Text after sending",
+      "default": "We write to you by email."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "event",
+      "name": "Event",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Open evening"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Short text"
+        },
+        {
+          "type": "text",
+          "id": "day",
+          "label": "Day in large letters",
+          "info": "Used when there is no date, for events that come back, like \"Thursdays\". Without either the event stays hidden."
+        },
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Date",
+          "info": "Write it as 2026-12-31. The event hides itself the day after."
+        },
+        {
+          "type": "text",
+          "id": "when",
+          "label": "Time",
+          "info": "Like \"18 to 21\"."
+        },
+        {
+          "type": "text",
+          "id": "place",
+          "label": "Place",
+          "info": "Where it is."
+        },
+        {
+          "type": "checkbox",
+          "id": "full",
+          "label": "No chairs left",
+          "default": false
+        }
+      ],
+      "limit": 12
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Events"
+    }
+  ]
+}
+{% endschema %}

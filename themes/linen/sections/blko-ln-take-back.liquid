@@ -1,0 +1,170 @@
+{{ 'blko-ln-take-back.css' | asset_url | stylesheet_tag }}
+{%- comment -%} process-steps-53: what you send, what we pay, where it goes, and the form that starts it. 0 KB JavaScript. {%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}{%- assign steps = section.blocks | where: 'type', 'step' -%}{%- assign pays = section.blocks | where: 'type', 'pay' -%}
+<section class="blko-ln-again blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Again-{{ section.id }}">
+  <div class="blko-ln-again-top">
+    <div class="blko-ln-again-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 50vw', eager: true %}</div>
+    <div class="blko-ln-again-copy">
+      <h1 class="blko-ln-h1" id="Again-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+      {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
+      {%- capture given -%}{% for block in pays %}{% if block.settings.value == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.title | escape }}</dt><dd>{{ block.settings.value | escape }}</dd></div>{% endfor %}{%- endcapture -%}{% if given contains '<div' %}<dl>{{ given }}</dl>{% endif %}
+      <a class="blko-ln-button" href="#Again-form-{{ section.id }}">{{ section.settings.button | escape }}</a>
+    </div>
+  </div>
+  <div class="blko-ln-container">
+    {% if steps.size > 0 %}<ol class="blko-ln-again-steps" data-ln-reveal="stagger">{% for block in steps %}<li {{ block.shopify_attributes }}><h2 class="blko-ln-h3">{{ block.settings.title | escape }}</h2><p>{{ block.settings.text | escape }}</p></li>{% endfor %}</ol>{% endif %}
+    <div class="blko-ln-again-form" id="Again-form-{{ section.id }}">
+      <h2 class="blko-ln-h2">{{ section.settings.form_title | escape }}</h2>
+      {% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% else %}{% assign form_id = 'TakeBack-' | append: section.id %}{% render 'blko-ln-form', id: form_id, subject: section.settings.form_title, fields: section.settings.fields, button: section.settings.button, sent_title: section.settings.sent_title, sent_text: section.settings.sent_text %}{% endif %}
+    </div>
+    {%- assign questions = section.blocks | where: 'type', 'question' -%}{% render 'blko-ln-questions', items: questions, heading: section.settings.questions %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Take-back",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Send back the clothes you no longer wear.",
+      "info": "What you take back."
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Send us a request"
+    },
+    {
+      "type": "text",
+      "id": "form_title",
+      "label": "Form heading",
+      "default": "What are you sending?"
+    },
+    {
+      "type": "textarea",
+      "id": "fields",
+      "label": "Form fields",
+      "default": "How many pieces? | number | | need ~ In what state? | choice | Worn but whole, Stained or torn | need",
+      "info": "Separate with ~. Each one: label | text, number, url, tel, area or choice | options | need."
+    },
+    {
+      "type": "text",
+      "id": "sent_title",
+      "label": "Heading after sending",
+      "default": "We have your note"
+    },
+    {
+      "type": "text",
+      "id": "sent_text",
+      "label": "Text after sending",
+      "default": "We answer by email."
+    },
+    {
+      "type": "text",
+      "id": "questions",
+      "label": "Questions heading",
+      "default": "Good to know"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pay",
+      "name": "What you give",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Piece",
+          "default": "A shirt"
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Credit",
+          "info": "The amount you give. Empty: the line stays hidden."
+        }
+      ],
+      "limit": 6
+    },
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Send it"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Fill in the form. We write back with the next step.",
+          "info": "What happens in this step."
+        }
+      ],
+      "limit": 4
+    },
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Question",
+          "info": "Empty: the question stays hidden."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Answer",
+          "info": "Empty: the question stays hidden."
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Take-back"
+    }
+  ]
+}
+{% endschema %}

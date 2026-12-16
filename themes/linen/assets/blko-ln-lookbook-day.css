@@ -1,0 +1,21 @@
+.blko-ln-day { padding-block: clamp(32px, 4vw, 60px) clamp(56px, 7vw, 104px); overflow: clip; }
+.blko-ln-day-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+.blko-ln-day-head .blko-ln-h1 { margin: 0; }
+.blko-ln-day-turn { display: flex; gap: 8px; }
+.blko-ln-day-turn button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--color-control); border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.blko-ln-day-turn button:hover { background: var(--color-button); border-color: var(--color-button); color: var(--color-button-text); }
+.blko-ln-day-turn [data-ln-rail-prev] svg { rotate: 90deg; }
+.blko-ln-day-turn [data-ln-rail-next] svg { rotate: -90deg; }
+.blko-ln-day-run { --h: clamp(380px, 62vh, 680px); display: flex; gap: clamp(16px, 2.2vw, 36px); margin-block-start: clamp(24px, 3vw, 44px); padding-inline: max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); scroll-padding-inline: max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); }
+.blko-ln-day-run:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.blko-ln-day-scene { flex: none; width: calc(var(--h) * .72); }
+.blko-ln-day-scene--wide { width: min(calc(var(--h) * 1.6), 82vw); }
+.blko-ln-day-scene > div { position: relative; overflow: clip; height: var(--h); border-radius: var(--blko-ln-radius-image); background: var(--color-card); }
+.blko-ln-day-scene > div :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50%) center; }
+.blko-ln-day-scene .blko-ln-h2 { margin: 20px 0 10px; font-size: clamp(24px, 2.2vw, 32px); }
+.blko-ln-day-scene ul { list-style: none; margin: 0; padding: 0; max-width: 420px; }
+.blko-ln-day-scene li { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; border-block-start: 1px solid var(--color-border); }
+.blko-ln-day-scene li a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration-color: transparent; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.blko-ln-day-scene li a:hover { text-decoration-color: var(--color-accent); }
+.blko-ln-day-scene .blko-ln-price { font-weight: 400; }
+@media (max-width: 749px) { .blko-ln-day-turn { display: none; } .blko-ln-day-run { --h: 112vw; gap: 14px; } .blko-ln-day-scene, .blko-ln-day-scene--wide { width: 84vw; } }

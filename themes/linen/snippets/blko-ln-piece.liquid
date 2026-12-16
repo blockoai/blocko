@@ -1,0 +1,141 @@
+{%- doc -%}
+  A piece of clothing: photo, name, price, colours, and one button per size that adds that size.
+  Works on any product: size buttons when there is a size option, one Add button when there is nothing to choose, a link otherwise.
+  @param {product} product
+  @param {string} id - Unique on the page
+  @param {string} [sizes] - Image sizes attribute
+  @param {boolean} [eager]
+  @param {boolean} [pick] - Sizes are chosen first and one button adds (quick view)
+  @param {boolean} [sway] - The second photo shows the garment on a hanger: it stirs when it appears
+  @param {boolean} [mirror] - Flip the photo (used where neighbouring photos share one set)
+{%- enddoc -%}
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign colour_at = -1
+  assign size_at = -1
+  for option in product.options_with_values
+    assign key = option.name | downcase
+    if key == 'colour' or key == 'color'
+      assign colour_at = forloop.index0
+    elsif key == 'size'
+      assign size_at = forloop.index0
+    endif
+  endfor
+  assign simple = true
+  if product.options.size > 2 or product.requires_selling_plan or product.gift_card
+    assign simple = false
+  elsif product.options.size == 2 and colour_at < 0
+    assign simple = false
+  elsif product.options.size == 2 and size_at < 0
+    assign simple = false
+  elsif product.has_only_default_variant == false and size_at < 0 and colour_at < 0
+    assign simple = false
+  endif
+  assign photo = current.featured_image | default: product.featured_image
+  # Second photo: the one right after the colour's own photo, unless that one belongs to another colour.
+  assign owned = product.variants | map: 'featured_media' | map: 'id' | join: ','
+  assign owned = ',' | append: owned | append: ','
+  assign worn = blank
+  assign at = current.featured_media.position | default: 1
+  assign next = product.media[at]
+  if next != blank
+    assign next_id = ',' | append: next.id | append: ','
+    unless owned contains next_id
+      assign worn = next.preview_image
+    endunless
+  endif
+  assign worn = worn | default: product.metafields.custom.on_body.value
+  assign img_sizes = sizes | default: '(max-width: 749px) 70vw, 25vw'
+-%}
+{%- if photo == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, variant: current %}{%- endcapture -%}{%- if file != blank -%}{%- assign photo = images[file] -%}{%- endif -%}{%- endif -%}
+{%- if worn == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, kind: 'on-body' %}{%- endcapture -%}{%- if file != blank -%}{%- assign worn = images[file] -%}{%- endif -%}{%- endif -%}
+<blko-ln-piece class="blko-ln-piece"{% if pick %} data-pick{% endif %}>
+  <div class="blko-ln-piece-media{% if mirror %} blko-ln-piece-media--mirror{% endif %}">
+    <a href="{% if current.url contains '?' %}{{ current.url }}&choose=1{% else %}{{ product.url }}{% endif %}" aria-label="{{ product.title | escape }}" data-piece-link>
+      {%- if photo != blank -%}
+        {%- assign load = 'lazy' -%}{%- if eager -%}{%- assign load = 'eager' -%}{%- endif -%}
+        {{ photo | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-photo', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: load, alt: photo.alt, data-piece-photo: '' }}
+        {%- if worn != blank -%}{{ worn | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-worn', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: 'lazy', alt: '', data-piece-second: '' }}{%- if sway -%}{{ worn | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-sway', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: 'lazy', alt: '', aria-hidden: 'true', data-piece-second: '' }}{%- endif -%}{%- endif -%}
+      {%- else -%}
+        {% render 'blko-ln-sample', id: 'product-portrait', class: 'blko-ln-piece-photo', placeholder: 'product-1' %}
+      {%- endif -%}
+    </a>
+    <a class="blko-ln-piece-quick" href="{{ product.url }}" data-ln-quick-trigger aria-label="{{ 'linen.quick' | t }}, {{ product.title | escape }}">{{ 'linen.quick' | t }}</a>
+    {% render 'blko-ln-wish-heart', product: product, variant: current %}
+  </div>
+  <div class="blko-ln-piece-body">
+    <div class="blko-ln-piece-line">
+      <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+      {% if pick %}<span data-piece-price>{% endif %}{% render 'blko-ln-price', variant: current, range_of: product %}{% if pick %}</span>{% endif %}
+    </div>
+    {%- if simple and colour_at >= 0 -%}
+      <div class="blko-ln-piece-colours" role="group" aria-label="{{ 'linen.piece.colours' | t }}">
+        {%- assign total = product.options_with_values[colour_at].values.size -%}
+        {%- assign room = total -%}{%- if total > 6 and pick != true -%}{%- assign room = 5 -%}{%- endif -%}{%- assign hidden = 0 -%}
+        {%- for value in product.options_with_values[colour_at].values -%}
+          {%- assign name = value.name | default: value -%}
+          {%- if forloop.index > room and current.options[colour_at] != name -%}{%- assign hidden = hidden | plus: 1 -%}{%- continue -%}{%- endif -%}
+          {%- liquid
+            assign name = value.name | default: value
+            assign match = blank
+            for variant in product.variants
+              if variant.options[colour_at] == name
+                assign match = variant
+                break
+              endif
+            endfor
+          -%}
+          {%- liquid
+            assign second = blank
+            assign at = match.featured_media.position
+            if at != blank
+              assign next = product.media[at]
+              assign next_id = ',' | append: next.id | append: ','
+              if next != blank
+                unless owned contains next_id
+                  assign second = next.preview_image
+                endunless
+              endif
+            endif
+          -%}
+          {%- assign own = match.featured_image -%}{%- if own == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, variant: match %}{%- endcapture -%}{%- if file != blank -%}{%- assign own = images[file] -%}{%- endif -%}{%- endif -%}
+          {%- capture colour -%}{% render 'blko-ln-shade-colour', value: value %}{%- endcapture -%}
+          <button type="button" data-piece-colour="{{ name | escape }}" aria-pressed="{% if current.options[colour_at] == name %}true{% else %}false{% endif %}" aria-label="{{ name | escape }}" title="{{ name | escape }}"{% if own != blank %} data-photo="{{ own | image_url: width: 1000 }}"{% endif %}{% if second != blank %} data-second="{{ second | image_url: width: 1000 }}"{% endif %} data-url="{{ match.url }}{% if match.url contains '?' %}&choose=1{% endif %}"><span{% if colour != blank %} style="--swatch: {{ colour | strip }}"{% else %} class="blko-ln-piece-named"{% endif %}>{% if colour == blank %}{{ name | truncate: 14 | escape }}{% endif %}</span></button>
+        {%- endfor -%}
+        {%- if hidden > 0 -%}<a href="{{ product.url }}" aria-label="{{ 'linen.piece.more_colours' | t: count: hidden }}">+{{ hidden }}</a>{%- endif -%}
+      </div>
+    {%- elsif simple == false -%}
+      <p class="blko-ln-piece-note">{{ product.metafields.custom.tagline.value | escape }}</p>
+    {%- endif -%}
+    {%- if simple == false -%}
+      <a class="blko-ln-button blko-ln-button--outline" href="{{ product.url }}">{{ 'linen.choose_options' | t }}</a>
+    {%- else -%}
+      {%- assign form_id = 'Piece-' | append: id -%}
+      {% form 'product', product, id: form_id, class: 'blko-ln-piece-form' %}
+        {%- if size_at >= 0 -%}
+          <span class="blko-ln-piece-add" aria-hidden="true">{{ 'linen.piece.add' | t }}</span>
+          {%- for value in product.options_with_values[size_at].values -%}
+            {%- liquid
+              assign name = value.name | default: value
+              assign match = blank
+              for variant in product.variants
+                if variant.options[size_at] == name
+                  if colour_at < 0 or variant.options[colour_at] == current.options[colour_at]
+                    assign match = variant
+                    break
+                  endif
+                endif
+              endfor
+            -%}
+            <button type="{% if pick %}button{% else %}submit{% endif %}"{% if pick %} aria-pressed="false"{% else %} name="id"{% endif %} value="{{ match.id }}" data-piece-size="{{ name | escape }}"{% if pick and name.size > 3 %} data-piece-word{% endif %}{% unless match.available %} disabled{% endunless %} aria-label="{% if pick and match.available %}{{ name | escape }}{% elsif match.available %}{{ 'linen.piece.add_size' | t: size: name, product: product.title | escape_once }}{% else %}{{ 'linen.piece.size_gone' | t: size: name | escape_once }}{% endif %}" title="{{ name | escape }}">{% if pick %}{{ name | escape }}{% else %}{% render 'blko-ln-size-short', name: name %}{% endif %}</button>
+          {%- endfor -%}
+          {%- if pick -%}<button class="blko-ln-button" type="submit" name="id" value="" data-piece-go data-ask="{{ 'linen.look.choose' | t | escape_once }}" data-label="{{ 'linen.add_plain' | t | escape_once }}" data-gone="{{ 'linen.sold_out' | t | escape_once }}"{% unless product.available %} disabled{% endunless %}>{% if product.available %}{{ 'linen.look.choose' | t }}{% else %}{{ 'linen.sold_out' | t }}{% endif %}</button>{%- endif -%}
+        {%- else -%}
+          <button class="blko-ln-button blko-ln-button--outline" type="submit" name="id" value="{{ current.id }}" data-piece-one{% unless current.available %} disabled{% endunless %}>{% if current.available %}{{ 'linen.add_plain' | t }}{% else %}{{ 'linen.sold_out' | t }}{% endif %}</button>
+        {%- endif -%}
+        <p class="blko-ln-piece-status" role="status" data-piece-status data-added="{{ 'linen.added' | t | escape_once }}" data-error="{{ 'linen.cart_error' | t | escape_once }}"></p>
+      {% endform %}
+      <script type="application/json" data-piece-variants>[{%- for variant in product.variants -%}{"id":{{ variant.id }},"c":{% if colour_at >= 0 %}{{ variant.options[colour_at] | json }}{% else %}""{% endif %},"s":{% if size_at >= 0 %}{{ variant.options[size_at] | json }}{% else %}""{% endif %},"a":{{ variant.available | json }}{% if pick and product.price_varies %},"p":{% capture cash %}{% render 'blko-ln-price', variant: variant %}{% endcapture %}{{ cash | strip | json }}{% endif %}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]</script>
+    {%- endif -%}
+  </div>
+</blko-ln-piece>

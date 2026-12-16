@@ -1,0 +1,63 @@
+{{ 'blko-ln-about-story.css' | asset_url | stylesheet_tag }}
+{%- comment -%} page-header-133: the work fills one half to the edge, the story starts beside it. 0 KB JavaScript. {%- endcomment -%}
+<section class="blko-ln-tale blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Tale-{{ section.id }}">
+  <div class="blko-ln-tale-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 50vw', eager: true, parallax: '6' %}</div>
+  <div class="blko-ln-tale-words">
+    <h1 class="blko-ln-h1" id="Tale-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+    {% if section.settings.text != blank %}<div data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text }}</div>{% endif %}
+    {% if page.content != blank %}<div class="blko-ln-tale-page">{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{% elsif metaobject.body.value != blank %}<div class="blko-ln-tale-page">{{ metaobject.body | metafield_tag }}</div>{% endif %}
+    {% if section.settings.signature != blank %}<p class="blko-ln-tale-names" data-ln-reveal="blur" data-ln-delay="4">{{ section.settings.signature | escape }}</p>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Our story",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Story",
+      "info": "Who you are, where the pieces are made and why you started. The text of the page shows below it."
+    },
+    {
+      "type": "text",
+      "id": "signature",
+      "label": "Signed by"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Our story"
+    }
+  ]
+}
+{% endschema %}

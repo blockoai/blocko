@@ -1,0 +1,41 @@
+.blko-ln-flat { display: block; padding-block: clamp(36px, 4.5vw, 72px) clamp(56px, 7vw, 112px); }
+
+.blko-ln-flat > blko-ln-tabs { display: block; }
+.blko-ln-flat-tabs, .blko-ln-flat-units { display: flex; }
+.blko-ln-flat header { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 40px; padding-block-end: 20px; border-block-end: 1px solid var(--color-border); }
+.blko-ln-flat header .blko-ln-h1 { flex: 1 0 100%; margin: 0; }
+.blko-ln-flat header > p { flex: 1 0 100%; margin: 0 0 12px; font-size: 17px; }
+.blko-ln-flat-tabs { flex: 1; flex-wrap: wrap; gap: 0 28px; }
+.blko-ln-flat-tabs a { display: flex; align-items: center; min-height: 44px; color: var(--color-text-muted); text-decoration: none; border-block-end: 2px solid transparent; }
+.blko-ln-flat-tabs a:is(:hover, [aria-selected="true"]) { color: var(--color-text); }
+.blko-ln-flat-tabs a[aria-selected="true"] { border-color: var(--color-accent); }
+.blko-ln-flat-units[hidden] { display: none; }
+.blko-ln-flat-units button { min-width: 56px; min-height: 44px; border: 1px solid var(--color-control); background: none; color: inherit; font: 400 15px/1 var(--blko-ln-font-body); cursor: pointer; }
+.blko-ln-flat-units button:first-child { border-radius: var(--blko-ln-radius-input) 0 0 var(--blko-ln-radius-input); }
+.blko-ln-flat-units button:last-child { border-radius: 0 var(--blko-ln-radius-input) var(--blko-ln-radius-input) 0; margin-inline-start: -1px; }
+.blko-ln-flat-units [aria-pressed="true"] { background: var(--color-button); border-color: var(--color-button); color: var(--color-button-text); }
+.blko-ln-flat-piece { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 104px); align-items: center; padding-block: clamp(28px, 3vw, 48px); }
+.blko-ln-flat-piece[hidden] { display: none; }
+.blko-ln-flat-draw svg { display: block; width: 100%; max-height: 620px; overflow: visible; color: var(--color-text); }
+.blko-ln-garment-cloth { fill: var(--color-card); }
+.blko-ln-garment [data-line] { color: var(--color-accent); transition: opacity 240ms ease-out; }
+.blko-ln-garment [data-line] path { stroke: currentColor; stroke-width: 2; }
+.blko-ln-garment text { fill: currentColor; stroke: var(--color-background); stroke-width: 7; paint-order: stroke; font: 500 19px/1 var(--blko-ln-font-body); text-anchor: middle; }
+.blko-ln-garment [data-turn] { dominant-baseline: middle; }
+.blko-ln-flat-piece[data-mark] [data-line]:not([data-lit]) { opacity: .25; }
+.ln-motion .blko-ln-flat-piece [data-line][data-drawn] path { stroke-dasharray: 600; animation: blko-ln-tape 700ms ease-out; }
+@keyframes blko-ln-tape { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+.blko-ln-flat-read { min-width: 0; }
+.blko-ln-flat-read .blko-ln-h2 { margin: 0 0 20px; }
+.blko-ln-flat-read .blko-ln-chips { margin-block-end: 24px; }
+.blko-ln-flat-read .blko-ln-chips[hidden] { display: none; }
+.blko-ln-flat th small { display: block; margin-block-start: 2px; font-size: 14px; font-weight: 400; color: var(--color-text-muted); }
+.blko-ln-flat :is(td, thead th:not(:first-child)) { padding-inline: 14px 10px; white-space: nowrap; }
+.blko-ln-flat tbody tr { transition: background-color 160ms ease-out; }
+.blko-ln-flat tbody tr[data-row]:hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+.blko-ln-flat :is(td, th)[data-on] { background: var(--color-card); font-weight: 500; color: var(--color-text); }
+.blko-ln-flat footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px; padding-block-start: 28px; border-block-start: 1px solid var(--color-border); }
+.blko-ln-flat footer p { margin: 0; max-width: 60ch; }
+@media (max-width: 899px) { .blko-ln-flat-piece { grid-template-columns: minmax(0, 1fr); gap: 20px; } .blko-ln-flat-draw svg { max-height: 380px; } .blko-ln-flat-tabs { flex: 1 0 100%; gap: 0 22px; } }
+@media (prefers-reduced-motion: reduce) { .blko-ln-flat * { animation: none !important; transition: none !important; } }
+@media (max-width: 749px) { .blko-ln-size-table table { table-layout: fixed; } .blko-ln-flat .blko-ln-size-table tr > :is(th, td) { white-space: normal; padding-inline: 0 6px; font-size: 15px; vertical-align: top; } .blko-ln-size-table tr > :first-child { width: 33%; } .blko-ln-size-table small { padding-inline-end: 4px; line-height: 1.35; } }

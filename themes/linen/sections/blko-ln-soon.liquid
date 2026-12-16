@@ -1,0 +1,87 @@
+{{ 'blko-ln-soon.css' | asset_url | stylesheet_tag }}
+{%- comment -%} password-44: one photo, the name of the shop, and a line to leave an email. The store password opens under it. 0 KB JavaScript. {%- endcomment -%}
+<section class="blko-ln-soon blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Soon-{{ section.id }}">
+  <div class="blko-ln-soon-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 58vw', eager: true %}</div>
+  <div class="blko-ln-soon-copy">
+    {% render 'blko-ln-logo', class: 'blko-ln-soon-logo' %}
+    <div>
+      <h1 class="blko-ln-h1" id="Soon-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1>
+      <p>{{ shop.password_message | default: section.settings.text | escape }}</p>
+      {% if section.settings.signup %}{%- assign signup_id = 'Soon-mail-' | append: section.id -%}{%- form 'customer', id: signup_id -%}
+        {%- if form.posted_successfully? -%}<p class="blko-ln-form-done" role="status">{{ section.settings.sent | escape }}</p>{%- else -%}
+        {% if form.errors %}<div class="blko-ln-form-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <label>{{ 'linen.form.email' | t }}<input class="blko-ln-input" type="email" name="contact[email]" autocomplete="email" required></label>{% render 'blko-ln-button', type: 'submit', label: section.settings.button %}{%- endif -%}
+      {%- endform -%}{% endif %}
+    </div>
+    {%- assign password_id = 'Soon-key-' | append: section.id -%}{%- assign wrong = false -%}{%- assign enter = 'linen.soon.enter' | t -%}
+    {%- capture key -%}{%- form 'storefront_password', id: password_id -%}{%- if form.errors -%}{%- assign wrong = true -%}<div class="blko-ln-form-error" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <label>{{ 'linen.soon.password' | t }}<input class="blko-ln-input" type="password" name="password" autocomplete="current-password" required></label>{% render 'blko-ln-button', type: 'submit', label: enter, outline: true %}{%- endform -%}{%- endcapture -%}
+    <details{% if wrong %} open{% endif %}><summary>{{ 'linen.soon.have' | t }}</summary>{{ key }}</details>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Password page",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Opening soon"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Leave your email and we write once, on the day we open.",
+      "info": "Replaced by the message you set in Online Store > Preferences."
+    },
+    {
+      "type": "checkbox",
+      "id": "signup",
+      "label": "Email form",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Tell me"
+    },
+    {
+      "type": "text",
+      "id": "sent",
+      "label": "Text after sending",
+      "default": "You are on the list."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "password"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Password page"
+    }
+  ]
+}
+{% endschema %}

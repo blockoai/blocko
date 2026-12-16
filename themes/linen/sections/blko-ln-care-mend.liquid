@@ -1,0 +1,133 @@
+{{ 'blko-ln-care-mend.css' | asset_url | stylesheet_tag }}
+{%- comment -%} returns-50: point at the place on the shirt, then tell us what happened. Needs no JavaScript. {%- endcomment -%}
+{%- assign spots = section.blocks | where: 'type', 'spot' -%}{%- assign apps = section.blocks | where: 'type', '@app' -%}
+<section class="blko-ln-darn blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" id="mend" aria-labelledby="Darn-{{ section.id }}">
+  <div class="blko-ln-container">
+    {%- assign form_id = 'Mend-' | append: section.id -%}
+    {%- form 'contact', id: form_id -%}
+      {%- if form.posted_successfully? -%}
+        <div class="blko-ln-form-done" role="status"><h2 class="blko-ln-h2">{{ section.settings.sent_title | escape }}</h2><p>{{ section.settings.sent_text | escape }}</p></div>
+      {%- else -%}
+        <div class="blko-ln-darn-shirt">
+          <fieldset><legend class="blko-ln-visually-hidden">{{ section.settings.ask | escape }}</legend>
+            {% render 'blko-ln-garment', kind: 'shirt' %}
+            {% for block in spots %}<label style="left: {{ block.settings.x }}%; top: {{ block.settings.y }}%" {{ block.shopify_attributes }}><input type="radio" name="contact[place]" value="{{ block.settings.title | escape }}" required><span>{{ block.settings.title | escape }}</span></label>{% endfor %}
+          </fieldset>
+        </div>
+        <div class="blko-ln-darn-form">
+          <h2 class="blko-ln-h2" id="Darn-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h2>
+          <p>{{ section.settings.text | escape }}</p>
+          {% if form.errors %}<div class="blko-ln-form-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+          <div class="blko-ln-fields">
+            <input type="hidden" name="contact[subject]" value="{{ section.settings.heading | escape }}">
+            <label>{{ 'linen.form.piece' | t }}<input class="blko-ln-input" name="contact[piece]" autocomplete="off" required></label>
+            <label>{{ 'linen.form.email' | t }}<input class="blko-ln-input" name="contact[email]" type="email" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+            <label class="is-wide">{{ 'linen.form.what' | t }}<textarea class="blko-ln-input" name="contact[body]" rows="3" required>{{ form.body | escape }}</textarea></label>
+          </div>
+          {% render 'blko-ln-button', type: 'submit', label: section.settings.button %}
+          {% for app in apps %}{% render app %}{% endfor %}
+        </div>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Send it to be mended",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "olive"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Send it to be mended"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Show us where it gave way. We answer by email.",
+      "info": "Say if you send a price or a label."
+    },
+    {
+      "type": "text",
+      "id": "ask",
+      "label": "Question",
+      "default": "Where is it?"
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Ask for a mend"
+    },
+    {
+      "type": "text",
+      "id": "sent_title",
+      "label": "Heading after sending",
+      "default": "We have your note"
+    },
+    {
+      "type": "text",
+      "id": "sent_text",
+      "label": "Text after sending",
+      "default": "We answer by email."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "spot",
+      "name": "Place on the shirt",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Name",
+          "default": "Elbow"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "label": "From the left",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "From the top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Send it to be mended"
+    }
+  ]
+}
+{% endschema %}

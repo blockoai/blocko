@@ -1,0 +1,25 @@
+.blko-ln-reviews { display: block; }
+.blko-ln-reviews-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 32px; }
+.blko-ln-reviews-head p { margin: 0; }
+.blko-ln-reviews-filter { display: flex; flex-wrap: wrap; gap: 12px 20px; padding-block: 24px; }
+.blko-ln-reviews-filter label { display: grid; gap: 6px; font-size: 15px; flex: 0 1 200px; }
+.blko-ln-reviews [data-reviews-list] { list-style: none; margin: 8px 0 0; padding: 0; columns: 2; column-gap: clamp(32px, 6vw, 104px); }
+.blko-ln-reviews li { break-inside: avoid; padding-block: 24px; border-block-start: 1px solid var(--color-border); }
+.blko-ln-reviews li p { margin: 0; }
+.blko-ln-reviews-stars { color: var(--color-accent); letter-spacing: 2px; font-size: 15px; }
+.blko-ln-reviews-stars [data-off] { opacity: .3; }
+.blko-ln-reviews .blko-ln-reviews-body { margin-block: 10px 14px; font-size: 18px; line-height: 1.5; }
+.blko-ln-reviews-who { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px; color: var(--color-text-muted); }
+.blko-ln-reviews-who strong { font-weight: 500; color: var(--color-text); }
+.blko-ln-reviews [data-reviews-more] { margin-block-start: 20px; }
+.blko-ln-reviews [data-reviews-clear] { min-height: 44px; border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.blko-ln-reviews-write { margin-block-start: 32px; border-block: 1px solid var(--color-border); }
+.blko-ln-reviews-write summary { min-height: 60px; display: flex; align-items: center; font-weight: 500; cursor: pointer; }
+.blko-ln-reviews-write form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; padding-block: 8px 28px; max-width: 760px; }
+.blko-ln-reviews-write form > label { display: grid; gap: 6px; font-size: 15px; }
+.blko-ln-reviews-write textarea { padding-block: 12px; }
+.blko-ln-reviews-write :is(fieldset, .blko-ln-reviews-wide) { grid-column: 1 / -1; }
+.blko-ln-reviews-write fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 18px; }
+.blko-ln-reviews-write fieldset label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.blko-ln-reviews-write .blko-ln-button { justify-self: start; }
+@media (max-width: 749px) { .blko-ln-reviews [data-reviews-list] { columns: 1; } .blko-ln-reviews-write form { grid-template-columns: minmax(0, 1fr); } .blko-ln-reviews-filter label { flex: 1 1 44%; } }

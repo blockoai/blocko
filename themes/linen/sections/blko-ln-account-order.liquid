@@ -1,0 +1,44 @@
+{{ 'blko-ln-account.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%} One order: where it is, what was in it, what it cost. {%- endcomment -%}
+{%- liquid
+  assign sent = false
+  assign there = false
+  if order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'partial'
+    assign sent = true
+  endif
+  if order.fulfillment_status_label == 'Delivered' or order.metafields.custom.delivery_status.value == 'delivered'
+    assign there = true
+  endif
+-%}
+<section class="blko-ln-self blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Order-{{ section.id }}">
+  <div class="blko-ln-container">
+    <div class="blko-ln-self-top"><h1 class="blko-ln-h1" id="Order-{{ section.id }}" data-ln-reveal="lines">{{ 'linen.ui.order' | t }} {{ order.name | escape }}</h1><nav aria-label="{{ 'linen.ui.account' | t | escape_once }}"><a href="{{ routes.account_url }}">{{ 'linen.ui.back_to_your_account' | t }}</a></nav></div>
+    {% if order.cancelled %}<p>{{ 'linen.ui.cancelled_on' | t }} {{ order.cancelled_at | date: '%B %-d, %Y' }}</p>{% else %}
+    <ol class="blko-ln-self-path" data-ln-reveal="stagger"><li data-done>{{ 'linen.ui.ordered' | t }}<br>{{ order.created_at | date: '%B %-d' }}</li><li{% if sent %} data-done{% endif %}>{{ 'linen.ui.sent' | t }}</li><li{% if there %} data-done{% endif %}>{{ 'linen.ui.with_you' | t }}</li></ol>{% endif %}
+    <div class="blko-ln-self-cols">
+      <ul class="blko-ln-self-rows blko-ln-self-rows--order" role="list" data-ln-reveal="stagger">
+        {% for item in order.line_items %}<li>{% if item.image %}{{ item.image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', sizes: '72px', widths: '120, 240' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', class: 'blko-ln-sample', sizes: '72px', placeholder: 'product-1' %}{% endif %}<div>{% if item.url != blank %}<a href="{{ item.url }}">{{ item.product.title | default: item.title | escape }}</a>{% else %}{{ item.title | escape }}{% endif %}<p>{% if item.variant.title != blank and item.variant.title != 'Default Title' %}{{ item.variant.title | replace: ' / ', ', ' | escape }}{% endif %}{% if item.quantity > 1 %}, {{ item.quantity }} {{ 'linen.ui.pieces' | t }}{% endif %}</p>{% if item.variant.available and item.product.requires_selling_plan == false %}<form action="{{ routes.cart_add_url }}" method="post" data-ln-cart-add><input type="hidden" name="id" value="{{ item.variant.id }}"><input type="hidden" name="quantity" value="1"><button class="blko-ln-text-link" type="submit" data-added="Added">{{ 'linen.ui.buy_again' | t }}</button><span role="status" data-cart-status data-error="Could not add this. Try again."></span></form>{% elsif item.variant %}<p>{{ 'linen.ui.sold_out_now' | t }}</p>{% endif %}</div><span>{{ item.final_line_price | default: item.variant.price | money }}</span></li>{% endfor %}
+      </ul>
+      <div class="blko-ln-self-side">
+        <div><h2 class="blko-ln-self-title">{{ 'linen.ui.what_you_paid' | t }}</h2><dl class="blko-ln-self-sum"><div><dt>{{ 'linen.ui.pieces_2' | t }}</dt><dd>{{ order.line_items_subtotal_price | money }}</dd></div>{% for d in order.cart_level_discount_applications %}<div><dt>{{ d.title | escape }}</dt><dd>-{{ d.total_allocated_amount | money }}</dd></div>{% endfor %}{% for m in order.shipping_methods %}<div><dt>{{ m.title | escape }} {{ 'linen.ui.delivery' | t }}</dt><dd>{{ m.price | money }}</dd></div>{% endfor %}{% for t in order.tax_lines %}<div><dt>{{ t.title | escape }}</dt><dd>{{ t.price | money }}</dd></div>{% endfor %}<div><dt>{{ 'linen.ui.total' | t }}</dt><dd>{{ order.total_net_amount | default: order.total_price | money }}</dd></div></dl></div>
+        {% if order.shipping_address %}<div><h2 class="blko-ln-self-title">{{ 'linen.ui.sent_to' | t }}</h2><p>{{ order.shipping_address | format_address }}</p></div>{% endif %}
+        <div class="blko-ln-self-buttons">{% if order.order_status_url != blank %}{%- assign say_track_it = 'linen.ui.track_it' | t -%}{% render 'blko-ln-button', label: say_track_it, url: order.order_status_url %}{% endif %}{% if pages.returns.url != blank or metaobjects.blocko_page['returns'] != blank %}{%- assign to_returns = pages.returns.url | default: metaobjects.blocko_page['returns'].system.url -%}{%- assign say_exchange_or_return = 'linen.ui.exchange_or_return' | t -%}{% render 'blko-ln-button', label: say_exchange_or_return, url: to_returns, outline: true %}{% endif %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Order",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,16 @@
+{%- doc -%}
+  A thread that runs to the end as the bag reaches free delivery.
+  @param {number} [minimum] - In store currency; 0 reads Theme settings
+{%- enddoc -%}
+{%- liquid
+  assign least = minimum | default: 0
+  if least == 0
+    assign least = settings.free_shipping_minimum | default: 0
+  endif
+  assign goal = least | times: 100
+-%}
+{%- if goal > 0 and cart.item_count > 0 -%}
+  {%- assign left = goal | minus: cart.total_price -%}
+  {%- assign share = cart.total_price | times: 100 | divided_by: goal | at_most: 100 -%}
+  <div class="blko-ln-bag-ship" style="--share: {{ share }}%"><p>{% if left > 0 %}{{ 'linen.bag.ship_left' | t: amount: left | money_without_trailing_zeros }}{% else %}{{ 'linen.bag.ship_done' | t }}{% endif %}</p><i aria-hidden="true"></i></div>
+{%- endif -%}

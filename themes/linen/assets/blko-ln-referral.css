@@ -1,0 +1,21 @@
+.blko-ln-pass { padding-block: clamp(36px, 4.5vw, 72px) var(--blko-ln-section-padding); overflow: clip; }
+.blko-ln-pass > .blko-ln-container { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 6vw, 104px); align-items: center; }
+.blko-ln-pass .blko-ln-h1 { margin: 0; }
+.blko-ln-pass-copy > p { margin: 16px 0 0; max-width: 44ch; font-size: 18px; }
+.blko-ln-pass-copy > .blko-ln-small { font-size: 15px; }
+.blko-ln-pass-link { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-block-start: 28px; }
+.blko-ln-pass-link label { flex: 1 0 100%; margin-block-end: -6px; }
+.blko-ln-pass-link input { flex: 1 0 100%; min-width: 0; box-sizing: border-box; text-overflow: ellipsis; }
+.blko-ln-pass-link [data-copy] { min-width: 150px; }
+.blko-ln-pass-tags { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8%; padding-block-start: 24%; }
+.blko-ln-pass-tags > svg { position: absolute; inset: 0 0 auto; width: 100%; height: 40%; overflow: visible; z-index: 1; }
+.blko-ln-pass-tags path { stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
+.ln-motion .blko-ln-pass-tags path { animation: blko-ln-string 1700ms cubic-bezier(.4, 0, .2, 1) both 200ms; }
+@keyframes blko-ln-string { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.blko-ln-pass-tags > div { position: relative; display: grid; align-content: end; gap: 4px; aspect-ratio: 4/5; box-sizing: border-box; padding: clamp(16px, 2vw, 32px); border-radius: 14px; background: radial-gradient(circle at 50% 9%, transparent 9px, var(--color-background) 9.5px); color: var(--color-text); rotate: -3deg; }
+.blko-ln-pass-tags > div:last-child { rotate: 4deg; margin-block-start: 5%; }
+.blko-ln-pass-tags p { margin: 0; }
+.blko-ln-pass-tags b { font: 500 clamp(30px, 3.6vw, 56px)/1.04 var(--blko-ln-font-heading); overflow-wrap: anywhere; font-variant-numeric: lining-nums; }
+.blko-ln-pass .blko-ln-questions { grid-column: 1 / -1; margin-block-start: clamp(24px, 4vw, 64px); }
+@media (max-width: 899px) { .blko-ln-pass > .blko-ln-container { grid-template-columns: minmax(0, 1fr); } .blko-ln-pass-link .blko-ln-button { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .blko-ln-pass-tags path { animation: none !important; } }

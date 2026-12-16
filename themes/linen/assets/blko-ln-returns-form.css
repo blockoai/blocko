@@ -1,0 +1,22 @@
+.blko-ln-send { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 112px); padding: clamp(36px, 4.5vw, 72px) max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)) clamp(64px, 8vw, 128px); align-items: start; }
+.blko-ln-send .blko-ln-h1 { margin: 0 0 clamp(28px, 3vw, 48px); }
+.blko-ln-send-order { grid-template-columns: 1fr auto; align-items: center; column-gap: 20px !important; }
+.blko-ln-send-order b { font-weight: 500; }
+.blko-ln-send-order small { grid-column: 1; }
+.blko-ln-send-order i { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; }
+.blko-ln-send-order img { width: 48px; height: 64px; object-fit: cover; border-radius: 4px; }
+.blko-ln-send-in { margin: 16px 0 0; }
+.blko-ln-send-why, .blko-ln-send-size { margin-block-start: 28px; }
+.blko-ln-send-want { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.blko-ln-send-want label > span { height: 100%; box-sizing: border-box; align-content: start; font-weight: 500; }
+.blko-ln-send-want small { font-weight: 400; }
+.blko-ln-send form:not(:has([data-swap]:checked)) .blko-ln-send-size { display: none; }
+.blko-ln-send-note { display: grid; gap: 6px; margin-block-start: 28px; }
+.blko-ln-send-note textarea { padding-block: 12px; width: 100%; box-sizing: border-box; resize: vertical; }
+.blko-ln-send aside > div { position: relative; overflow: clip; aspect-ratio: 3/2; border-radius: var(--blko-ln-radius-image); background: var(--color-card); }
+.blko-ln-send aside > div :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.blko-ln-send dl { margin: 24px 0 8px; }
+.blko-ln-send dl > div { padding-block: 14px; border-block-end: 1px solid var(--color-border); }
+.blko-ln-send dt { font-weight: 500; }
+.blko-ln-send dd { margin: 2px 0 0; color: var(--color-text-muted); }
+@media (max-width: 899px) { .blko-ln-send { grid-template-columns: minmax(0, 1fr); } .blko-ln-send-want { grid-template-columns: minmax(0, 1fr); } .blko-ln-send aside > div { display: none; } }

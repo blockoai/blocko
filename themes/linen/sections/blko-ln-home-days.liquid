@@ -1,0 +1,101 @@
+{{ 'blko-ln-home-days.css' | asset_url | stylesheet_tag }}
+{%- comment -%} lookbook-60: two days out, two photos that do not line up. Each opens its own pieces. 0 KB JavaScript. {%- endcomment -%}
+{%- assign demo_photos = 'v-ferry,v-table' | split: ',' -%}
+<section class="blko-ln-home-days blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-label="{{ section.settings.name | escape }}">
+  <div class="blko-ln-home-days-row">
+    {% for block in section.blocks %}
+      {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
+      {%- assign go = block.settings.link | default: pages['lookbook'].url | default: metaobjects.blocko_page['lookbook'].system.url | default: routes.all_products_collection_url -%}
+      <article {{ block.shopify_attributes }}>
+        <a href="{{ go }}">
+          <div data-ln-zoom><div data-ln-reveal="image">{%- assign sample_name = 'lifestyle-landscape' -%}{%- if forloop.index > 1 -%}{%- assign sample_name = 'product-set' -%}{%- endif -%}{% render 'blko-ln-photo', image: block.settings.image, demo: demo_name, sample: sample_name, alt: block.settings.alt, sizes: '(max-width: 749px) 100vw, 58vw' %}</div></div>
+          <h2 class="blko-ln-h2" data-ln-reveal="lines">{{ block.settings.heading | escape }}</h2>
+        </a>
+        {% if block.settings.label != blank %}<a class="blko-ln-text-link" href="{{ go }}">{{ block.settings.label | escape }}</a>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Two occasions",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "Section name for screen readers",
+      "default": "Shop by occasion"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "day",
+      "name": "Occasion",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "For every day",
+          "info": "The occasion, in a few words."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Link label",
+          "default": "Shop the pieces"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Empty: the page named 'lookbook'."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image description"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 2,
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Two occasions",
+      "blocks": [
+        {
+          "type": "day"
+        },
+        {
+          "type": "day"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

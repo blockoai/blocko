@@ -1,0 +1,179 @@
+{{ 'blko-ln-contact.css' | asset_url | stylesheet_tag }}
+{%- comment -%} contact-107: pick what it is about first; the form asks only what that needs. The change is CSS. 0 KB JavaScript. {%- endcomment -%}
+{%- assign topics = section.blocks | where: 'type', 'topic' -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+{%- assign mail = section.settings.email | default: shop.email -%}
+<section class="blko-ln-write blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Write-{{ section.id }}">
+  <div class="blko-ln-write-form">
+    <h1 class="blko-ln-h1" id="Write-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1>
+    {%- assign form_id = 'Contact-' | append: section.id -%}
+    {%- form 'contact', id: form_id -%}
+      {%- if form.posted_successfully? -%}
+        <div class="blko-ln-write-sent" role="status" tabindex="-1"><h2 class="blko-ln-h2">{{ section.settings.sent_title | escape }}</h2><p>{{ section.settings.sent_text | escape }}</p></div>
+      {%- else -%}
+        {%- if form.errors -%}<div class="blko-ln-write-error" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+        {% if topics.size > 0 %}
+          <fieldset class="blko-ln-write-topics"><legend>{{ section.settings.topic_label | escape }}</legend>
+            {% for block in topics %}<label {{ block.shopify_attributes }}><input type="radio" name="contact[topic]" value="{{ block.settings.title | escape }}" data-asks="{{ block.settings.asks }}"{% if forloop.first %} checked{% endif %}><span>{{ block.settings.title | escape }}</span></label>{% endfor %}
+          </fieldset>
+          <div class="blko-ln-write-hints">{% for block in topics %}<p>{{ block.settings.text | escape }}{% if block.settings.link != blank and block.settings.label != blank %} <a class="blko-ln-text-link" href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% endif %}</p>{% endfor %}</div>
+        {% endif %}
+        <div class="blko-ln-write-fields">
+          <label>{{ 'linen.ui.name' | t }}<input class="blko-ln-input" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label>
+          <label>{{ 'linen.ui.email' | t }}<input class="blko-ln-input" name="contact[email]" type="email" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+          <label data-field="order"{% if topics.size == 0 %} data-keep{% endif %}>{{ 'linen.ui.order_number_if_you_have' | t }}<input class="blko-ln-input" name="contact[order_number]" autocomplete="off"></label>
+          <label data-field="size">{{ 'linen.ui.your_height' | t }}<input class="blko-ln-input" name="contact[height]" autocomplete="off"></label>
+          <label data-field="size">{{ 'linen.ui.the_size_you_usually_wear' | t }}<input class="blko-ln-input" name="contact[usual_size]" autocomplete="off"></label>
+          <label data-field="mend">{{ 'linen.ui.which_piece_is_it' | t }}<input class="blko-ln-input" name="contact[piece]" autocomplete="off"></label>
+          <label class="blko-ln-write-wide">{{ 'linen.ui.message' | t }}<textarea class="blko-ln-input" name="contact[body]" rows="5" required>{{ form.body | escape }}</textarea></label>
+        </div>
+        {% render 'blko-ln-button', type: 'submit', label: section.settings.button %}
+      {%- endif -%}
+    {%- endform -%}
+    <dl>
+      {% if mail != blank %}<div><dt>{{ 'linen.ui.email' | t }}</dt><dd><a href="mailto:{{ mail | escape }}">{{ mail | escape }}</a></dd></div>{% endif %}
+      {% if section.settings.phone != blank %}<div><dt>{{ 'linen.ui.phone' | t }}</dt><dd><a href="tel:{{ section.settings.phone | remove: ' ' | escape }}">{{ section.settings.phone | escape }}</a></dd></div>{% endif %}
+      {% if section.settings.hours != blank %}<div><dt>{{ 'linen.ui.hours' | t }}</dt><dd>{{ section.settings.hours | escape }}</dd></div>{% endif %}
+    </dl>
+    {% for app in apps %}{% render app %}{% endfor %}
+  </div>
+  <div class="blko-ln-write-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', parallax: '6' %}</div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact us"
+    },
+    {
+      "type": "text",
+      "id": "topic_label",
+      "label": "Topic label",
+      "default": "What is it about?"
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Send"
+    },
+    {
+      "type": "text",
+      "id": "sent_title",
+      "label": "After sending: heading",
+      "default": "Thank you"
+    },
+    {
+      "type": "text",
+      "id": "sent_text",
+      "label": "After sending: text",
+      "default": "Your message is with us. We reply by email."
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email",
+      "info": "Leave empty to use your store email."
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone"
+    },
+    {
+      "type": "text",
+      "id": "hours",
+      "label": "Hours"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "topic",
+      "name": "Topic",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Something else"
+        },
+        {
+          "type": "select",
+          "id": "asks",
+          "label": "Also ask for",
+          "options": [
+            {
+              "value": "none",
+              "label": "Nothing extra"
+            },
+            {
+              "value": "order",
+              "label": "Order number"
+            },
+            {
+              "value": "size",
+              "label": "Order number, height and usual size"
+            },
+            {
+              "value": "mend",
+              "label": "What needs mending"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Help text"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Link label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Contact"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,15 @@
+.blko-ln-versus table { width: 100%; margin-block-start: clamp(24px, 3vw, 44px); border-collapse: collapse; table-layout: fixed; text-align: start; }
+.blko-ln-versus :is(th, td) { padding: 20px 24px 20px 0; border-block-end: 1px solid var(--color-border); text-align: start; vertical-align: top; font-weight: 400; line-height: 1.5; }
+.blko-ln-versus thead th { font: 500 24px/1.2 var(--blko-ln-font-heading); }
+.blko-ln-versus tbody th { color: var(--color-text-muted); }
+.blko-ln-versus :is(thead th, td):nth-child(2) { color: var(--color-text); }
+.blko-ln-versus tbody td:nth-child(2) { font-weight: 500; }
+.blko-ln-versus .blko-ln-container > p { margin: 24px 0 0; }
+@media (max-width: 749px) {
+  .blko-ln-versus table, .blko-ln-versus tbody, .blko-ln-versus tr { display: block; }
+  .blko-ln-versus thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .blko-ln-versus tr { padding-block: 18px; border-block-end: 1px solid var(--color-border); }
+  .blko-ln-versus :is(th, td) { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 4px 0; border: 0; }
+  .blko-ln-versus tbody th { display: block; padding-block-end: 8px; color: var(--color-text); font-weight: 500; font-size: 17px; }
+  .blko-ln-versus td::before { content: attr(data-name); color: var(--color-text-muted); font-weight: 400; }
+}

@@ -1,0 +1,91 @@
+{% comment %} Behavior: popup-09 timed signup, dismissal and Shopify customer form. {% endcomment %}
+{% if section.settings.offer != blank or request.design_mode %}
+  {{ "blko-ln-popup.css" | asset_url | stylesheet_tag }}
+  <script type="module" src="{{ "blko-ln-popup.js" | asset_url }}"></script>
+  <blko-ln-popup data-delay="{{ section.settings.delay }}" data-campaign="{{ section.id }}:{{ section.settings.offer | handleize }}">
+    <dialog class="blko-ln-popup{% if section.settings.image == blank and section.settings.demo != true %} blko-ln-popup--text{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id | default: 'paper' }}" aria-labelledby="blko-ln-popup-title">
+      <form method="dialog" class="blko-ln-popup-close"><button type="submit" aria-label="{{ 'linen.ui.close_signup' | t | escape_once }}" autofocus>{% render 'blko-ln-icon', name: 'close' %}</button></form>
+      {% if section.settings.image != blank %}
+        {{ section.settings.image | image_url: width: 760 | image_tag: widths: '380, 760', sizes: '(max-width: 620px) 90vw, 360px', loading: 'lazy', alt: '' }}
+      {% elsif section.settings.demo %}
+        <img src="{{ 'blko-ln-m-slip.webp' | file_url }}" alt="" width="1000" height="1500" loading="lazy" data-ln-demo-art>
+      {% endif %}
+      <div class="blko-ln-popup-copy">
+        <h2 class="blko-ln-h2" id="blko-ln-popup-title">{{ section.settings.offer | default: 'Add a signup offer' | escape }}</h2>
+        {% if section.settings.body != blank %}<p>{{ section.settings.body | escape }}</p>{% endif %}
+        {% form 'customer', id: 'blko-ln-popup-form' %}
+          {% if form.posted_successfully? %}
+            <p role="status" data-ln-popup-result>{{ 'linen.ui.thanks_for_signing_up' | t }} {{ section.settings.confirmation | escape }}</p>
+          {% else %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label for="blko-ln-popup-email">{{ 'linen.ui.email_address' | t }}</label>
+            <input class="blko-ln-input" id="blko-ln-popup-email" name="contact[email]" type="email" value="{{ form.email | escape }}" autocomplete="email" required {% if form.errors %}aria-invalid="true" aria-describedby="blko-ln-popup-error"{% endif %}>
+            {% if form.errors %}<div id="blko-ln-popup-error" role="alert" data-ln-popup-result>{{ form.errors | default_errors }}</div>{% endif %}
+            {%- assign popup_button = section.settings.button_label | default: 'Sign up' -%}
+            {% render 'blko-ln-button', label: popup_button, type: 'submit' %}
+          {% endif %}
+        {% endform %}
+        {%- if section.settings.decline_label != blank -%}<form method="dialog" class="blko-ln-popup-decline"><button type="submit">{{ section.settings.decline_label | escape }}</button></form>{%- endif -%}
+      </div>
+    </dialog>
+  </blko-ln-popup>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Signup popup",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "offer",
+      "label": "Verified signup offer"
+    },
+    {
+      "type": "text",
+      "id": "body",
+      "label": "Offer details"
+    },
+    {
+      "type": "text",
+      "id": "confirmation",
+      "label": "Confirmation instructions"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Sign up" },
+    { "type": "text", "id": "decline_label", "label": "Decline link", "default": "No thanks", "info": "Closes the popup. Leave empty to hide." },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Signup photo",
+      "info": "Leave empty for a text-only popup."
+    },
+    { "type": "checkbox", "id": "demo", "label": "Show demo photo", "default": false, "info": "Theme demo only. Leave off on a real store." },
+    {
+      "type": "range",
+      "id": "delay",
+      "label": "Show after",
+      "default": 12,
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "unit": "s"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Signup popup"
+    }
+  ]
+}
+{% endschema %}

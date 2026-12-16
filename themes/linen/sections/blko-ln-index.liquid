@@ -1,0 +1,70 @@
+{{ 'blko-ln-index.css' | asset_url | stylesheet_tag }}
+{%- comment -%} sitemap-41: the whole shop from A to Z, like the index at the back of a book. Built from the store's own menus, collections, products and articles. 0 KB JavaScript. {%- endcomment -%}
+{%- assign blog = section.settings.blog | default: blogs.journal | default: blogs.news -%}
+<section class="blko-ln-index blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Index-{{ section.id }}">
+  <div class="blko-ln-container">
+    <h1 class="blko-ln-h1" id="Index-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+    <div>
+      {% if collections.size > 0 %}<section><h2 class="blko-ln-h2">{{ 'linen.index.collections' | t }}</h2><ul role="list">{% for item in collections %}<li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor %}</ul></section>{% endif %}
+      {% if collections.all.products_count > 0 %}<section><h2 class="blko-ln-h2">{{ 'linen.index.products' | t }}</h2><ul role="list">{% for item in collections.all.products limit: 50 %}<li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor %}{% if collections.all.products_count > 50 %}<li><a href="{{ routes.all_products_collection_url }}">{{ 'linen.index.more' | t }}</a></li>{% endif %}</ul></section>{% endif %}
+      {% for block in section.blocks %}{%- assign menu = block.settings.menu -%}{% if menu.links.size > 0 %}<section {{ block.shopify_attributes }}><h2 class="blko-ln-h2">{{ block.settings.title | default: menu.title | escape }}</h2><ul role="list">{% for link in menu.links %}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{% for child in link.links %}<li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>{% endfor %}{% endfor %}</ul></section>{% endif %}{% endfor %}
+      {% if blog.articles.size > 0 %}<section><h2 class="blko-ln-h2">{{ blog.title | escape }}</h2><ul role="list">{% for item in blog.articles limit: 20 %}<li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor %}</ul></section>{% endif %}
+      <section><h2 class="blko-ln-h2">{{ 'linen.index.account' | t }}</h2><ul role="list"><li><a href="{{ routes.account_url }}">{{ 'linen.index.yours' | t }}</a></li><li><a href="{{ routes.cart_url }}">{{ 'linen.index.bag' | t }}</a></li><li><a href="{{ routes.search_url }}">{{ 'linen.index.search' | t }}</a></li>{% for policy in shop.policies %}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{% endfor %}</ul></section>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Sitemap",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ],
+      "limit": 8
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Sitemap"
+    }
+  ]
+}
+{% endschema %}

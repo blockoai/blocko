@@ -1,0 +1,67 @@
+{{ 'blko-ln-product-sizes.css' | asset_url | stylesheet_tag }}
+{%- comment -%} size-compare-43: two sizes side by side, drawn to scale from the garment measurements. Hidden when the product has none. {%- endcomment -%}
+{%- assign chart = product.metafields.custom.garment_measurements.value -%}
+{%- if chart != blank -%}
+{%- assign names = '' -%}{%- for pair in chart -%}{%- unless pair.first == 'rows' -%}{%- assign names = names | append: pair.first | append: ',' -%}{%- endunless -%}{%- endfor -%}
+{%- assign names = names | split: ',' -%}
+<blko-ln-sizes class="blko-ln-sizes blko-ln-section blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" role="region" aria-labelledby="Sizes-{{ section.id }}">
+  <div class="blko-ln-container blko-ln-sizes-grid">
+    <div>
+      <h2 class="blko-ln-h2" data-ln-reveal="lines" id="Sizes-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <p>{{ section.settings.text | escape }}</p>
+      <div class="blko-ln-sizes-pick" data-sizes-pick hidden>
+        {% for side in (0..1) %}
+          <label><span class="blko-ln-visually-hidden">{% if side == 0 %}{{ 'linen.ui.first_size' | t }}{% else %}{{ 'linen.ui.second_size' | t }}{% endif %}</span>
+            <select class="blko-ln-input" data-sizes-side="{{ side }}">{% assign want = side | plus: 2 %}{% for name in names %}<option{% if forloop.index == want %} selected{% endif %}>{{ name | escape }}</option>{% endfor %}</select></label>
+          {% if side == 0 %}<span>{{ section.settings.between | escape }}</span>{% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="blko-ln-sizes-rows" data-ln-reveal="up" data-sizes-rows aria-live="polite">{% render 'blko-ln-size-table', product: product, chart: chart %}</div>
+  </div>
+  <script type="application/json" data-sizes-chart>{{ chart | json }}</script>
+</blko-ln-sizes>
+{%- endif -%}
+<script type="module" src="{{ 'blko-ln-product-sizes.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Compare two sizes",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Between two sizes?"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "These are the measurements of the piece itself, laid flat. Hold them against a shirt you already like."
+    },
+    {
+      "type": "text",
+      "id": "between",
+      "label": "Word between the sizes",
+      "default": "or"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Compare two sizes"
+    }
+  ]
+}
+{% endschema %}

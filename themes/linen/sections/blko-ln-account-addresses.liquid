@@ -1,0 +1,51 @@
+{{ 'blko-ln-account.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%} Saved addresses as a row of labels; one opens to be changed. {%- endcomment -%}
+<section class="blko-ln-self blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Places-{{ section.id }}">
+  <div class="blko-ln-container">
+    <div class="blko-ln-self-top"><h1 class="blko-ln-h1" id="Places-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1><nav aria-label="{{ 'linen.ui.account' | t | escape_once }}"><a href="{{ routes.account_url }}">{{ 'linen.ui.back_to_your_account' | t }}</a></nav></div>
+    {% paginate customer.addresses by 8 %}
+    <ul class="blko-ln-self-places" role="list" data-ln-reveal="stagger">
+      {% for address in customer.addresses %}
+        <li class="blko-ln-scheme-{{ section.settings.card_scheme.id }}">
+          {% if address.id == customer.default_address.id %}<h2 class="blko-ln-self-title">{{ 'linen.ui.we_send_here' | t }}</h2>{% endif %}
+          <p>{{ address | format_address }}</p>
+          <div class="blko-ln-self-acts">
+            <details><summary>{{ 'linen.ui.change' | t }}</summary><blko-ln-account-address>{% form 'customer_address', address, class: 'blko-ln-fields blko-ln-self-fields' %}{% if form.errors != blank %}<div class="blko-ln-self-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}<label>{{ 'linen.ui.first_name' | t }}<input class="blko-ln-input" name="address[first_name]" type="text" autocomplete="given-name" value="{{ form.first_name | escape }}"></label><label>{{ 'linen.ui.last_name' | t }}<input class="blko-ln-input" name="address[last_name]" type="text" autocomplete="family-name" value="{{ form.last_name | escape }}"></label><label>{{ 'linen.ui.address' | t }}<input class="blko-ln-input" name="address[address1]" type="text" autocomplete="address-line1" required value="{{ form.address1 | escape }}"></label><label>{{ 'linen.ui.flat_floor_optional' | t }}<input class="blko-ln-input" name="address[address2]" type="text" autocomplete="address-line2" value="{{ form.address2 | escape }}"></label><label>{{ 'linen.ui.city' | t }}<input class="blko-ln-input" name="address[city]" type="text" autocomplete="address-level2" required value="{{ form.city | escape }}"></label><label>{{ 'linen.ui.country' | t }}<select class="blko-ln-input" data-country data-current="{{ form.country | escape }}" name="address[country]" autocomplete="country-name" required>{{ all_country_option_tags }}</select></label><label data-province-field>{{ 'linen.ui.state_or_province' | t }}<input class="blko-ln-input" name="address[province]" value="{{ form.province | escape }}" autocomplete="address-level1"></label><label>{{ 'linen.ui.postcode' | t }}<input class="blko-ln-input" name="address[zip]" type="text" autocomplete="postal-code" value="{{ form.zip | escape }}"></label><label>{{ 'linen.ui.phone_optional' | t }}<input class="blko-ln-input" name="address[phone]" type="tel" autocomplete="tel" value="{{ form.phone | escape }}"></label><label>{{ 'linen.ui.company_optional' | t }}<input class="blko-ln-input" name="address[company]" type="text" autocomplete="organization" value="{{ form.company | escape }}"></label><label class="blko-ln-fields-check">{{ form.set_as_default_checkbox }} {{ 'linen.ui.send_to_this_address_by' | t }}</label><button class="blko-ln-button" type="submit">{{ 'linen.ui.save_address' | t }}</button>{% endform %}</blko-ln-account-address></details>
+            <details><summary>{{ 'linen.ui.remove' | t }}</summary><form method="post" action="{{ routes.account_addresses_url }}/{{ address.id }}"><input type="hidden" name="_method" value="delete"><button class="blko-ln-button blko-ln-button--outline" type="submit">{{ 'linen.ui.remove_this_address' | t }}</button></form></details>
+          </div>
+        </li>
+      {% endfor %}
+      <li class="blko-ln-scheme-{{ section.settings.card_scheme.id }}"><details{% if customer.addresses.size == 0 %} open{% endif %}><summary>{{ 'linen.ui.add_an_address' | t }}</summary><blko-ln-account-address>{% form 'customer_address', customer.new_address, class: 'blko-ln-fields blko-ln-self-fields' %}{% if form.errors != blank %}<div class="blko-ln-self-error" role="alert">{{ form.errors | default_errors }}</div>{% endif %}<label>{{ 'linen.ui.first_name' | t }}<input class="blko-ln-input" name="address[first_name]" type="text" autocomplete="given-name" value="{{ form.first_name | escape }}"></label><label>{{ 'linen.ui.last_name' | t }}<input class="blko-ln-input" name="address[last_name]" type="text" autocomplete="family-name" value="{{ form.last_name | escape }}"></label><label>{{ 'linen.ui.address' | t }}<input class="blko-ln-input" name="address[address1]" type="text" autocomplete="address-line1" required value="{{ form.address1 | escape }}"></label><label>{{ 'linen.ui.flat_floor_optional' | t }}<input class="blko-ln-input" name="address[address2]" type="text" autocomplete="address-line2" value="{{ form.address2 | escape }}"></label><label>{{ 'linen.ui.city' | t }}<input class="blko-ln-input" name="address[city]" type="text" autocomplete="address-level2" required value="{{ form.city | escape }}"></label><label>{{ 'linen.ui.country' | t }}<select class="blko-ln-input" data-country data-current="{{ form.country | escape }}" name="address[country]" autocomplete="country-name" required>{{ all_country_option_tags }}</select></label><label data-province-field>{{ 'linen.ui.state_or_province' | t }}<input class="blko-ln-input" name="address[province]" value="{{ form.province | escape }}" autocomplete="address-level1"></label><label>{{ 'linen.ui.postcode' | t }}<input class="blko-ln-input" name="address[zip]" type="text" autocomplete="postal-code" value="{{ form.zip | escape }}"></label><label>{{ 'linen.ui.phone_optional' | t }}<input class="blko-ln-input" name="address[phone]" type="tel" autocomplete="tel" value="{{ form.phone | escape }}"></label><label>{{ 'linen.ui.company_optional' | t }}<input class="blko-ln-input" name="address[company]" type="text" autocomplete="organization" value="{{ form.company | escape }}"></label><label class="blko-ln-fields-check">{{ form.set_as_default_checkbox }} {{ 'linen.ui.send_to_this_address_by' | t }}</label><button class="blko-ln-button" type="submit">{{ 'linen.ui.save_address' | t }}</button>{% endform %}</blko-ln-account-address></details></li>
+    </ul>
+    {% if paginate.pages > 1 %}<nav class="blko-ln-self-turn" aria-label="{{ 'linen.ui.pages_of_addresses' | t | escape_once }}">{% if paginate.previous %}<a class="blko-ln-text-link" href="{{ paginate.previous.url }}">{{ 'linen.ui.back' | t }}</a>{% endif %}{% if paginate.next %}<a class="blko-ln-text-link" href="{{ paginate.next.url }}">{{ 'linen.ui.next' | t }}</a>{% endif %}</nav>{% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+<script type="module" src="{{ 'blko-ln-account-addresses.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Addresses",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "color_scheme",
+      "id": "card_scheme",
+      "label": "Color scheme of the labels",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your addresses"
+    }
+  ]
+}
+{% endschema %}

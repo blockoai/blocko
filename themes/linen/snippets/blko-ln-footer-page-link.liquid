@@ -1,0 +1,12 @@
+{%- doc -%}
+  One footer link to a page the store really has; prints nothing when the page is missing or already listed.
+  @param {string} handle - Page handle
+  @param {string} taken - Links already shown, separated by spaces
+{%- enddoc -%}
+{%- liquid
+  assign entry = metaobjects.blocko_page[handle]
+  assign url = pages[handle].url | default: entry.system.url
+  assign name = pages[handle].title | default: entry.title.value
+  assign needle = ' ' | append: url | append: ' '
+-%}
+{%- if url != blank and name != blank -%}{%- unless taken contains needle -%}<li><a href="{{ url }}">{{ name | escape }}</a></li>{%- endunless -%}{%- endif -%}

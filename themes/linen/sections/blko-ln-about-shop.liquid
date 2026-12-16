@@ -1,0 +1,77 @@
+{{ 'blko-ln-about-shop.css' | asset_url | stylesheet_tag }}
+{%- comment -%} store-locator-74: one shop, shown large, with what you need to visit it. 0 KB JavaScript. {%- endcomment -%}
+{%- assign go = section.settings.link | default: pages['store-locator'].url | default: metaobjects.blocko_page['store-locator'].system.url -%}
+{%- if section.settings.address != blank or section.settings.hours != blank or go != blank -%}
+<section class="blko-ln-visit blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Visit-{{ section.id }}">
+  <div class="blko-ln-visit-photo" data-ln-zoom>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '100vw' %}</div>
+  <div class="blko-ln-container blko-ln-visit-words" data-ln-reveal="stagger">
+    <h2 class="blko-ln-h2" id="Visit-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    <div>{{ section.settings.address }}</div>
+    <div>{{ section.settings.hours }}</div>
+    {% if go != blank and section.settings.label != blank %}{% render 'blko-ln-button', label: section.settings.label, url: go %}{% endif %}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Come and see us",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Visit the shop"
+    },
+    {
+      "type": "richtext",
+      "id": "address",
+      "label": "Address"
+    },
+    {
+      "type": "richtext",
+      "id": "hours",
+      "label": "Hours"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button",
+      "default": "Find a shop"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link",
+      "info": "Leave empty to use the store-locator page."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Come and see us"
+    }
+  ]
+}
+{% endschema %}

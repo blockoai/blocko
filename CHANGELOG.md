@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16
+
+- linen: new Linen theme with install rules and ready pages for a store with the sample clothes (`themes/linen/seeded/`)
+- seed/: sample stores `fashion-linen.json` with photos, guide `README-v2.md`; other seed files are unchanged
+
 ## 2026-12-15 (c8ed494482)
 
 - velmae: theme updated (323 files, 1 changed or removed); Sidekick install rules updated (`themes/velmae/install.md`)

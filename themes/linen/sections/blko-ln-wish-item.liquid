@@ -1,0 +1,21 @@
+{%- comment -%}
+  One saved item for the saved items page. Fetched with the Section Rendering API on the
+  product URL under routes.root_url: /products/<handle>?section_id=blko-ln-wish-item[&variant=<id>].
+  Shopify gives this section the product (and the selected variant) of that URL, so preview themes, markets and
+  locales all work, and prices come out in the shopper's currency. A removed product answers 404; a removed
+  variant answers with data-variant="" so the page can forget it.
+{%- endcomment -%}
+{%- if product != blank -%}
+  <li data-wish-item data-handle="{{ product.handle | escape }}" data-variant="{{ product.selected_variant.id }}">
+    {%- assign piece_id = 'saved-' | append: product.id | append: '-' | append: product.selected_variant.id -%}
+    {% render 'blko-ln-piece', product: product, id: piece_id, sizes: '(max-width: 749px) 45vw, 23vw' %}
+  </li>
+{%- else -%}
+  <div data-wish-missing></div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Saved item",
+  "settings": []
+}
+{% endschema %}

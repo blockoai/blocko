@@ -1,0 +1,80 @@
+{{ 'blko-ln-cloth-close.css' | asset_url | stylesheet_tag }}
+{%- comment -%} product-story-105: the same cloth three times, each time nearer and larger. 0 KB JavaScript. {%- endcomment -%}
+<section class="blko-ln-near blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Near-{{ section.id }}">
+  <div class="blko-ln-container blko-ln-near-head"><h1 class="blko-ln-h1" id="Near-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}<p data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text | escape }}</p>{% endif %}</div>
+  <ol role="list">
+    {% for block in section.blocks %}
+      <li {{ block.shopify_attributes }}>
+        <div data-ln-reveal="image">{% render 'blko-ln-photo', image: block.settings.image, sample: 'lifestyle-portrait', alt: block.settings.image_alt, sizes: '(max-width: 749px) 100vw, 50vw' %}</div>
+        <h2>{{ block.settings.title | escape }}</h2>
+        {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% schema %}
+{
+  "name": "Closer to the cloth",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "view",
+      "name": "View",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image description"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Up close"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        }
+      ],
+      "limit": 3
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Closer to the cloth"
+    }
+  ]
+}
+{% endschema %}

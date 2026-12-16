@@ -1,0 +1,40 @@
+{%- doc -%}
+  Footer column links used when the column's menu is empty or missing: the store's own collections, footer menu and pages, nothing invented.
+  @param {string} key - Column key: shop, help, about or programs (by position)
+{%- enddoc -%}
+{%- liquid
+  assign own = linklists['footer'].links
+  assign taken = ' '
+  for link in own
+    assign taken = taken | append: link.url | append: ' '
+  endfor
+-%}
+{%- case key -%}
+  {%- when 'shop' %}<li><a href="{{ routes.all_products_collection_url }}">{{ 'linen.ui.shop_all' | t }}</a></li>
+    {%- assign shown = 0 -%}
+    {%- for collection in collections limit: 30 -%}
+      {%- if collection.handle == 'all' or collection.handle == 'frontpage' or collection.products_count == 0 -%}{%- continue -%}{%- endif -%}
+      {%- assign shown = shown | plus: 1 -%}
+      <li><a href="{{ collection.url }}">{{ collection.title | escape }}</a></li>
+      {%- if shown == 5 -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+  {%- when 'help' -%}
+    {%- assign shown = 0 -%}
+    {%- for link in own -%}
+      {%- if link.url contains '/policies/' or link.url == routes.root_url -%}{%- continue -%}{%- endif -%}
+      {%- assign shown = shown | plus: 1 -%}
+      <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+      {%- if shown == 8 -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+    {%- if shown < 3 -%}
+      {%- assign handles = 'contact,faq,size-guide,returns,order-tracking,shipping' | split: ',' -%}
+      {%- for handle in handles -%}{%- render 'blko-ln-footer-page-link', handle: handle, taken: taken -%}{%- endfor -%}
+      {%- if shop.refund_policy != blank and pages['returns'].url == blank and metaobjects.blocko_page['returns'].system.url == blank %}<li><a href="{{ shop.refund_policy.url }}">{{ 'linen.ui.returns' | t }}</a></li>{% endif -%}
+    {%- endif -%}
+  {%- when 'about' -%}
+    {%- assign handles = 'about,about-us,our-story,materials,care,store-locator,lookbook,accessibility' | split: ',' -%}
+    {%- for handle in handles -%}{%- render 'blko-ln-footer-page-link', handle: handle, taken: taken -%}{%- endfor -%}
+  {%- when 'programs' -%}
+    {%- assign handles = 'refer,student,pro,events,partners' | split: ',' -%}
+    {%- for handle in handles -%}{%- render 'blko-ln-footer-page-link', handle: handle, taken: taken -%}{%- endfor -%}
+{%- endcase -%}

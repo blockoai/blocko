@@ -1,0 +1,138 @@
+{% comment %}Predictive Search API and section rendering. Full-width panel that drops from under the header; products (image, name, price, rating), suggested searches, collections and pages; arrow keys and Enter; popular searches before you type.{% endcomment %}
+{{ 'blko-ln-search-overlay.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-ln-search-overlay.js' | asset_url }}"></script>
+{%- liquid
+  assign finder = section.settings.finder_url | default: pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url
+  assign uid = section.id
+  assign popular_collection = section.settings.popular_collection
+-%}
+{%- capture terms -%}{%- if collections.all.products_count > 0 -%}{% for block in section.blocks %}{% if block.type == 'term' and block.settings.term != blank %}<li role="option" id="SearchTerm-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option {{ block.shopify_attributes }}><a tabindex="-1" href="{{ routes.search_url }}?q={{ block.settings.term | url_encode }}&amp;options%5Bprefix%5D=last">{{ block.settings.term | escape }}</a></li>{% endif %}{% endfor %}{%- endif -%}{%- endcapture -%}
+{%- liquid
+  assign terms = terms | strip
+  assign controls = ''
+  if terms != blank
+    assign controls = 'SearchPopularList-' | append: uid
+  endif
+  if popular_collection != blank and popular_collection.products.size > 0
+    assign controls = controls | append: ' SearchPicksList-' | append: uid | strip
+  endif
+-%}
+<blko-ln-search-overlay data-section="{{ section.id }}" data-suggest="{{ routes.predictive_search_url }}">
+  <dialog class="blko-ln-search-sheet blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="SearchSheet-{{ uid }}">
+    <div class="blko-ln-search-shell">
+      <h2 class="blko-ln-visually-hidden" id="SearchSheet-{{ uid }}">{{ 'linen.ui.search_the_store' | t }}</h2>
+      <form class="blko-ln-search-form" action="{{ routes.search_url }}" method="get" role="search">
+        <div class="blko-ln-search-field">
+          {% render 'blko-ln-icon', name: 'search' %}
+          <label class="blko-ln-visually-hidden" for="Predictive-{{ uid }}">{{ 'linen.ui.search_the_store' | t }}</label>
+          <input autofocus type="search" name="q" id="Predictive-{{ uid }}" autocomplete="off" spellcheck="false" placeholder="{{ section.settings.placeholder | escape }}" required
+            role="combobox" aria-expanded="false" aria-autocomplete="list" {% if controls != blank %}aria-controls="{{ controls }}" {% endif %} aria-haspopup="listbox">
+          <button class="blko-ln-search-clear" type="button" data-search-clear aria-label="{{ 'linen.ui.clear_search' | t | escape_once }}" hidden>{% render 'blko-ln-icon', name: 'close' %}</button>
+        </div>
+        <input type="hidden" name="options[prefix]" value="last">
+        <button class="blko-ln-button" type="submit">{{ 'linen.ui.search' | t }}</button>
+        <button class="blko-ln-search-close" type="button" data-search-close>{{ 'linen.ui.close' | t }}<span class="blko-ln-visually-hidden"> {{ 'linen.ui.search_2' | t }}</span></button>
+      </form>
+      <p class="blko-ln-search-status blko-ln-visually-hidden" role="status"></p>
+      <div data-search-results></div>
+      <div class="blko-ln-search-idle" id="SearchIdle-{{ uid }}">
+        {% if terms != blank or finder != blank %}
+          <div class="blko-ln-search-group">
+            {% if terms != blank %}
+              <h3 id="SearchPopular-{{ uid }}">{{ section.settings.popular_heading | escape }}</h3>
+              <ul class="blko-ln-search-terms" id="SearchPopularList-{{ uid }}" role="listbox" aria-labelledby="SearchPopular-{{ uid }}">{{ terms }}</ul>
+            {% endif %}
+            {% if finder != blank %}<p class="blko-ln-search-finder">{% if section.settings.finder_prompt != blank %}{{ section.settings.finder_prompt | escape }} {% endif %}<a class="blko-ln-link" href="{{ finder }}">{{ section.settings.finder_label | default: 'Open the finder' | escape }}</a></p>{% endif %}
+          </div>
+        {% endif %}
+        {% if popular_collection != blank and popular_collection.products.size > 0 %}
+          <div class="blko-ln-search-group blko-ln-search-group--products">
+            <h3 id="SearchPicks-{{ uid }}">{{ section.settings.picks_heading | default: popular_collection.title | escape }}</h3>
+            <ul class="blko-ln-search-cards" id="SearchPicksList-{{ uid }}" role="listbox" aria-labelledby="SearchPicks-{{ uid }}">
+              {% for item in popular_collection.products limit: 4 %}
+                {% assign option_id = 'SearchPick-' | append: uid | append: '-' | append: forloop.index %}
+                {% render 'blko-ln-search-card', product: item, id: option_id %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </dialog>
+  {% if predictive_search.performed %}
+    {%- liquid
+      assign found = predictive_search.resources
+      assign terms_url = predictive_search.terms | url_encode
+      assign side = found.queries.size | plus: found.collections.size | plus: found.pages.size
+    -%}
+    <template data-search-fragment>
+      <div class="blko-ln-search-results{% if side == 0 %} blko-ln-search-results--products{% endif %}" id="SearchList-{{ uid }}">
+        {% if found.products.size > 0 or side > 0 %}
+          {% if side > 0 %}
+            <div class="blko-ln-search-side">
+              {% if found.queries.size > 0 %}
+                <div class="blko-ln-search-group">
+                  <h3 id="SearchQ-{{ uid }}">{{ 'linen.ui.suggestions' | t }}</h3>
+                  <ul class="blko-ln-search-links" id="SearchQList-{{ uid }}" role="listbox" aria-labelledby="SearchQ-{{ uid }}">
+                    {% for query in found.queries %}<li role="option" id="SearchQ-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ query.url }}">{{ query.styled_text }}</a></li>{% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+              {% if found.collections.size > 0 %}
+                <div class="blko-ln-search-group">
+                  <h3 id="SearchC-{{ uid }}">{{ 'linen.ui.collections' | t }}</h3>
+                  <ul class="blko-ln-search-links" id="SearchCList-{{ uid }}" role="listbox" aria-labelledby="SearchC-{{ uid }}">
+                    {% for item in found.collections %}<li role="option" id="SearchC-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+              {% if found.pages.size > 0 %}
+                <div class="blko-ln-search-group">
+                  <h3 id="SearchP-{{ uid }}">{{ 'linen.ui.pages' | t }}</h3>
+                  <ul class="blko-ln-search-links" id="SearchPList-{{ uid }}" role="listbox" aria-labelledby="SearchP-{{ uid }}">
+                    {% for item in found.pages %}<li role="option" id="SearchP-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if found.products.size > 0 %}
+            <div class="blko-ln-search-group blko-ln-search-group--products">
+              <h3 id="SearchPr-{{ uid }}">{{ 'linen.ui.products' | t }}</h3>
+              <ul class="blko-ln-search-cards" id="SearchPrList-{{ uid }}" role="listbox" aria-labelledby="SearchPr-{{ uid }}">
+                {% for item in found.products %}
+                  {% assign option_id = 'SearchPr-' | append: uid | append: '-' | append: forloop.index %}
+                  {% render 'blko-ln-search-card', product: item, id: option_id %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          <ul class="blko-ln-search-all" id="SearchAllList-{{ uid }}" role="listbox" aria-label="{{ 'linen.ui.all_results' | t | escape_once }}">
+            <li role="option" id="SearchAll-{{ uid }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ routes.search_url }}?q={{ terms_url }}&amp;options%5Bprefix%5D=last">{{ 'linen.ui.show_all_results_for' | t }}{{ predictive_search.terms | escape }}”</a></li>
+          </ul>
+        {% else %}
+          <p class="blko-ln-search-none" data-search-none>{{ 'linen.ui.no_matches_for' | t }}{{ predictive_search.terms | escape }}{{ 'linen.ui.try_another_word' | t }}{% if finder != blank %}{{ 'linen.ui.or' | t }} <a class="blko-ln-link" href="{{ finder }}">{{ section.settings.finder_label | default: 'Open the finder' | downcase | escape }}</a>{% endif %}.</p>
+        {% endif %}
+      </div>
+    </template>
+  {% endif %}
+</blko-ln-search-overlay>
+{% schema %}
+{
+  "name": "Search 02 - predictive",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" },
+    { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "Search products" },
+    { "type": "url", "id": "finder_url", "label": "Finder link" },
+    { "type": "text", "id": "finder_prompt", "label": "Finder prompt", "default": "Looking for a match?" },
+    { "type": "text", "id": "finder_label", "label": "Finder link label", "default": "Use the product finder" },
+    { "type": "text", "id": "popular_heading", "label": "Popular searches heading", "default": "Popular searches" },
+    { "type": "collection", "id": "popular_collection", "label": "Products before you type", "info": "Shows up to 4 products from this collection." },
+    { "type": "text", "id": "picks_heading", "label": "Products heading", "info": "Defaults to the collection title." }
+  ],
+  "blocks": [
+    { "type": "term", "name": "Popular search", "limit": 8, "settings": [{ "type": "text", "id": "term", "label": "Search term" }] }
+  ],
+  "presets": [{ "name": "Search 02 - predictive" }]
+}
+{% endschema %}

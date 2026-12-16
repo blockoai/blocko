@@ -1,0 +1,81 @@
+{{ 'blko-ln-not-found.css' | asset_url | stylesheet_tag }}
+{%- comment -%} not-found-74: a running stitch crosses the page and drops one loop. {%- endcomment -%}
+{{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
+{%- assign shelf = section.settings.collection.products | default: collections.all.products -%}
+<section class="blko-ln-lost blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Lost-{{ section.id }}">
+  <div class="blko-ln-container blko-ln-lost-head">
+    <h1 class="blko-ln-h1" id="Lost-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1>
+    <p data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text | escape }}</p>
+  </div>
+  <svg class="blko-ln-lost-thread" viewBox="0 0 1440 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs><mask id="LostMask-{{ section.id }}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="1480" height="230"><path class="blko-ln-lost-wipe" pathLength="1" d="M-10 34H690C770 34 800 60 800 110S770 176 735 176 676 150 676 110 706 34 786 34H1450"/></mask></defs>
+    <g mask="url(#LostMask-{{ section.id }})"><path class="blko-ln-lost-stitch" d="M-10 34H690"/><path class="blko-ln-lost-loop" d="M690 34C770 34 800 60 800 110S770 176 735 176 676 150 676 110 706 34 786 34"/><path class="blko-ln-lost-stitch" d="M786 34H1450"/></g>
+  </svg>
+  <div class="blko-ln-container">
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <label class="blko-ln-visually-hidden" for="LostSearch-{{ section.id }}">{{ 'linen.ui.search_the_shop' | t }}</label>
+      <input class="blko-ln-input" id="LostSearch-{{ section.id }}" type="search" name="q" placeholder="{{ section.settings.placeholder | escape }}" required>
+      <button class="blko-ln-button" type="submit">{{ 'linen.ui.search' | t }}</button>
+      <a class="blko-ln-text-link" href="{{ routes.root_url }}">{{ 'linen.ui.home' | t }}</a>
+    </form>
+    {% if section.settings.products_heading != blank %}<h2 class="blko-ln-h2" data-ln-reveal="lines">{{ section.settings.products_heading | escape }}</h2>{% endif %}
+    <ul role="list" data-ln-reveal="stagger">
+      {%- for item in shelf limit: 4 -%}{%- capture piece_id -%}{{ section.id }}-{{ item.id }}{%- endcapture -%}<li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 749px) 46vw, 24vw' %}</li>
+      {%- else -%}{%- if settings.show_sample_media != false -%}{%- for i in (1..4) -%}<li>{% render 'blko-ln-sample-card', n: forloop.index %}</li>{%- endfor -%}{%- endif -%}{%- endfor -%}
+    </ul>
+  </div>
+</section>
+<script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Page not found",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "This page is not here"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "It may have moved. Try a search."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Search field",
+      "default": "Search the shop"
+    },
+    {
+      "type": "text",
+      "id": "products_heading",
+      "label": "Pieces: heading",
+      "default": "Shop"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Pieces: collection"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "404"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Page not found"
+    }
+  ]
+}
+{% endschema %}

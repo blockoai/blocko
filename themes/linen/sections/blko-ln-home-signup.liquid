@@ -1,0 +1,105 @@
+{{ 'blko-ln-home-signup.css' | asset_url | stylesheet_tag }}
+{%- comment -%} newsletter-96: a parcel tied with thread on clay, one email field. {%- endcomment -%}
+{%- liquid
+  assign form_id = section.id | prepend: 'Signup-'
+  assign apps = section.blocks | where: 'type', '@app'
+  assign demo_name = ''
+  if section.settings.demo
+    assign demo_name = 'a-parcel'
+  endif
+-%}
+<section class="blko-ln-home-signup blko-ln-scheme-{{ section.settings.color_scheme.id }}"{% if apps.size > 0 %} data-app-on{% endif %} aria-labelledby="Letter-{{ section.id }}">
+  <div class="blko-ln-home-signup-words" data-ln-reveal="copy">
+    <h2 class="blko-ln-h2" id="Letter-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    <p>{{ section.settings.text | escape }}</p>
+    <div data-blko-own>
+      {% form 'customer', id: form_id %}
+        {% if form.posted_successfully? %}
+          <p class="blko-ln-home-signup-done" role="status">{{ section.settings.thanks | escape }}</p>
+        {% else %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <label for="Email-{{ section.id }}">{{ 'linen.ui.email' | t }}</label>
+          <div class="blko-ln-home-signup-field">
+            <input id="Email-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" value="{{ form.email | escape }}" required{% if form.errors %} aria-invalid="true" aria-describedby="Error-{{ section.id }}"{% endif %}>
+            {% render 'blko-ln-button', type: 'submit', label: section.settings.label %}
+          </div>
+          {% if form.errors %}<div id="Error-{{ section.id }}" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+        {% endif %}
+      {% endform %}
+    </div>
+    {% for app in apps %}{% render app %}{% endfor %}
+  </div>
+  <div class="blko-ln-home-signup-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, sample: 'article', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 45vw' %}</div>
+</section>
+
+{% schema %}
+{
+  "name": "Letter and parcel",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "clay"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Join the mailing list"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "New arrivals and restocks, by email."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button label",
+      "default": "Sign up"
+    },
+    {
+      "type": "text",
+      "id": "thanks",
+      "label": "Thank-you line",
+      "default": "Thank you. You are on the list.",
+      "info": "Set up the code in your email app first."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "index",
+      "page"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Letter and parcel"
+    }
+  ]
+}
+{% endschema %}

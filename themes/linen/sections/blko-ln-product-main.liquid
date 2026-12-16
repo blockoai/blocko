@@ -1,0 +1,261 @@
+{{ 'blko-ln-product-main.css' | asset_url | stylesheet_tag }}
+{%- comment -%} product-detail-84: photos run down the left like a bolt of cloth, the order card stays beside them. Works with any set of options. {%- endcomment -%}
+{%- if product != blank -%}
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign facts = product.metafields.custom
+  assign chart = facts.garment_measurements.value
+  assign finder = pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url
+  assign form_id = 'Buy-' | append: section.id
+  assign rate = section.settings.points_per_dollar
+  assign has_size = false
+  for option in product.options_with_values
+    assign key = option.name | downcase
+    if key == 'size'
+      assign has_size = true
+    endif
+  endfor
+  assign app_blocks = section.blocks | where: 'type', '@app'
+  # Nothing but the colour is chosen for the shopper, unless they came by a link to one exact variant.
+  assign open_ask = ''
+  if product.selected_variant == blank
+    for option in product.options_with_values
+      assign key = option.name | downcase
+      if open_ask == '' and option.values.size > 1 and key != 'colour' and key != 'color'
+        assign open_ask = key
+      endif
+    endfor
+  endif
+  assign low_at = section.settings.low_stock
+-%}
+<blko-ln-product class="blko-ln-pdp blko-ln-scheme-{{ section.settings.color_scheme.id }}" data-handle="{{ product.handle }}" data-title="{{ product.title | escape }}" data-url="{{ product.url }}" data-type="{{ product.type | escape }}" data-image="{% if product.featured_image != blank %}{{ product.featured_image | image_url: width: 600 }}{% endif %}" data-low="{{ low_at }}">
+  <div class="blko-ln-container blko-ln-pdp-grid">
+    <div class="blko-ln-pdp-roll" data-pdp-roll>
+      {%- assign seed = '' -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, variant: current %}{%- endcapture -%}{%- if file != blank -%}{%- assign seed = images[file] -%}{%- endif -%}
+      {% if current.featured_image != blank %}
+        <button type="button" class="blko-ln-pdp-shot" data-pdp-shot>{{ current.featured_image | image_url: width: 1800 | image_tag: widths: '480, 720, 1080, 1800', sizes: '(max-width: 899px) 100vw, 56vw', fetchpriority: 'high', loading: 'eager', alt: current.featured_image.alt, data-pdp-main: '' }}</button>
+      {% elsif product.featured_image != blank %}
+        <button type="button" class="blko-ln-pdp-shot" data-pdp-shot>{{ product.featured_image | image_url: width: 1800 | image_tag: widths: '480, 720, 1080, 1800', sizes: '(max-width: 899px) 100vw, 56vw', fetchpriority: 'high', loading: 'eager', alt: product.featured_image.alt, data-pdp-main: '' }}</button>
+      {% elsif seed != blank %}
+        <button type="button" class="blko-ln-pdp-shot" data-pdp-shot>{{ seed | image_url: width: 1800 | image_tag: widths: '480, 720, 1080, 1800', sizes: '(max-width: 899px) 100vw, 56vw', fetchpriority: 'high', loading: 'eager', alt: product.title, data-pdp-main: '' }}</button>
+        {%- assign kinds = 'on-body,detail' | split: ',' -%}
+        {%- for kind in kinds -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, kind: kind %}{%- endcapture -%}{%- assign extra = images[file] -%}{%- if extra != blank -%}<button type="button" class="blko-ln-pdp-shot" data-pdp-shot>{{ extra | image_url: width: 1400 | image_tag: widths: '360, 540, 900, 1400', sizes: '(max-width: 899px) 100vw, 28vw', loading: 'lazy', alt: product.title }}</button>{%- endif -%}{%- endfor -%}
+      {% else %}
+        <div class="blko-ln-pdp-shot">{% render 'blko-ln-sample', id: 'product-portrait', eager: true, placeholder: 'product-1' %}</div>
+      {% endif %}
+      {%- comment -%} A photo belongs to a colour when its alt text names that colour; only the chosen colour's photos and the shared ones show. {%- endcomment -%}
+      {%- capture colour_photos -%}{%- for variant in product.variants -%}|{{ variant.featured_image.src }}|{%- endfor -%}{%- endcapture -%}
+      {%- assign colours = '' -%}{%- assign chosen = '' -%}
+      {%- for option in product.options_with_values -%}{%- assign key = option.name | downcase -%}{%- if key == 'colour' or key == 'color' -%}{%- assign colours = option.values -%}{%- assign chosen = option.selected_value -%}{%- endif -%}{%- endfor -%}
+      {%- for media in product.media -%}
+        {%- if media.media_type == 'image' -%}
+          {%- capture key -%}|{{ media.preview_image.src }}|{%- endcapture -%}
+          {%- if colour_photos contains key -%}{%- continue -%}{%- endif -%}
+          {%- if current.featured_image == blank and forloop.first -%}{%- continue -%}{%- endif -%}
+          {%- assign alt = media.alt | downcase -%}{%- assign owner = '' -%}
+          {%- for value in colours -%}{%- assign name = value.name | default: value -%}{%- assign word = name | downcase -%}{%- if alt contains word and word.size > owner.size -%}{%- assign owner = name -%}{%- endif -%}{%- endfor -%}
+          <button type="button" class="blko-ln-pdp-shot" data-pdp-shot{% if owner != blank %} data-colour="{{ owner | escape }}"{% if owner != chosen %} hidden{% endif %}{% endif %}>{{ media.preview_image | image_url: width: 1400 | image_tag: widths: '360, 540, 900, 1400', sizes: '(max-width: 899px) 100vw, 28vw', loading: 'lazy', alt: media.alt }}</button>
+        {%- elsif media.media_type == 'video' -%}
+          <div class="blko-ln-pdp-shot">{{ media | video_tag: controls: true, playsinline: true, preload: 'none', image_size: '1080x' }}</div>
+        {%- elsif media.media_type == 'external_video' -%}
+          <div class="blko-ln-pdp-shot blko-ln-pdp-shot--frame">{{ media | external_video_tag }}</div>
+        {%- elsif media.media_type == 'model' -%}
+          <div class="blko-ln-pdp-shot">{{ media | model_viewer_tag }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <div class="blko-ln-pdp-buy">
+      <div class="blko-ln-pdp-card">
+        <div class="blko-ln-pdp-name">
+          <h1>{{ product.title | escape }}</h1>
+          {% render 'blko-ln-wish-heart', product: product, variant: current %}
+        </div>
+        {% if facts.tagline.value != blank %}<p class="blko-ln-pdp-line">{{ facts.tagline.value | escape }}</p>{% endif %}
+        <div class="blko-ln-pdp-price"><span data-pdp-price>{% render 'blko-ln-price', variant: current, large: true %}</span>{% render 'blko-ln-rating', product: product, url: '#Reviews' %}</div>
+        {% form 'product', product, id: form_id, data-ln-cart-add: '' %}
+          <input type="hidden" name="id" value="{% if open_ask == '' %}{{ current.id }}{% endif %}" data-pdp-id>
+          {% if section.settings.payment_terms %}<div class="blko-ln-pdp-terms">{{ form | payment_terms }}</div>{% endif %}
+          {% unless product.has_only_default_variant %}
+            <div data-pdp-options>
+              {% for option in product.options_with_values %}
+                {%- assign at = forloop.index0 -%}{%- assign key = option.name | downcase -%}
+                {%- assign is_colour = false -%}{%- if key == 'colour' or key == 'color' -%}{%- assign is_colour = true -%}{%- endif -%}
+                {%- assign waits = false -%}{%- if open_ask != '' and is_colour == false and option.values.size > 1 -%}{%- assign waits = true -%}{%- endif -%}
+                {%- assign wordy = false -%}{%- for value in option.values -%}{%- assign name = value.name | default: value -%}{%- if name.size > 7 -%}{%- assign wordy = true -%}{%- endif -%}{%- endfor -%}
+                <fieldset class="blko-ln-pdp-option{% if wordy %} blko-ln-pdp-option--words{% endif %}{% if key == 'colour' or key == 'color' %} blko-ln-pdp-option--colour{% endif %}" data-pdp-option="{{ at }}"{% if is_colour %} data-pdp-colour{% elsif option.values.size > 1 %} data-ask="{{ 'linen.look.ask' | t: option: key | escape_once }}"{% endif %}>
+                  <legend>{{ option.name | escape }} <span data-pdp-picked>{% unless waits %}{{ option.selected_value | escape }}{% endunless %}</span></legend>
+                  <div>
+                    {% for value in option.values %}
+                      {%- assign name = value.name | default: value -%}
+                      <label{% if key == 'colour' or key == 'color' %} title="{{ name | escape }}"{% endif %}>
+                        <input type="radio" name="pdp-{{ section.id }}-{{ at }}" value="{{ name | escape }}"{% if option.selected_value == name and waits == false %} checked{% endif %}>
+                        {% if key == 'colour' or key == 'color' %}
+                          {%- capture paint -%}{% render 'blko-ln-shade-colour', value: value %}{%- endcapture -%}
+                          <span{% if paint != blank %} style="--swatch: {{ paint | strip }}"{% else %} class="blko-ln-pdp-named"{% endif %}>{% if paint == blank %}{{ name | escape }}{% else %}<span class="blko-ln-visually-hidden">{{ name | escape }}</span>{% endif %}</span>
+                        {% else %}<span>{{ name | escape }}</span>{% endif %}
+                      </label>
+                    {% endfor %}
+                  </div>
+                </fieldset>
+              {% endfor %}
+            </div>
+            <noscript><ul>{% for variant in product.variants %}<li><a href="{{ variant.url }}">{{ variant.title | escape }}</a></li>{% endfor %}</ul></noscript>
+          {% endunless %}
+          {% if has_size %}
+            <div class="blko-ln-pdp-fit">
+              {% if facts.fit_note.value != blank %}<p>{{ facts.fit_note.value | escape }}</p>{% endif %}
+              <p hidden data-pdp-mine data-text="{{ 'linen.size.yours' | t: size: '#' | escape_once }}"></p>
+              <div>
+                {% if chart != blank %}<button type="button" data-pdp-chart>{{ 'linen.size.guide' | t }}</button>{% elsif pages['size-guide'] != blank or metaobjects.blocko_page['size-guide'] != blank %}<a href="{{ pages['size-guide'].url | default: metaobjects.blocko_page['size-guide'].system.url }}">{{ 'linen.size.guide' | t }}</a>{% endif %}
+                {% if finder != blank %}<a href="{{ finder }}?product={{ product.handle }}">{{ 'linen.size.find' | t }}</a>{% endif %}
+              </div>
+            </div>
+          {% endif %}
+          {% if product.selling_plan_groups.size > 0 %}
+            <label class="blko-ln-pdp-plan">{{ 'linen.pdp.plan' | t }}
+              <select name="selling_plan">{% unless product.requires_selling_plan %}<option value="">{{ 'linen.pdp.once' | t }}</option>{% endunless %}{% for group in product.selling_plan_groups %}{% for plan in group.selling_plans %}<option value="{{ plan.id }}">{{ plan.name | escape }}</option>{% endfor %}{% endfor %}</select>
+            </label>
+          {% endif %}
+          <p class="blko-ln-pdp-low" role="status" data-pdp-low data-text="{{ 'linen.pdp.low' | t: count: '#' | escape_once }}"{% unless open_ask == '' and current.inventory_management and current.inventory_policy == 'deny' and current.inventory_quantity > 0 and current.inventory_quantity <= low_at %} hidden{% endunless %}>{{ 'linen.pdp.low' | t: count: current.inventory_quantity }}</p>
+          <button class="blko-ln-button blko-ln-pdp-add" type="submit" data-pdp-add data-added="{{ 'linen.added' | t | escape_once }}" data-label="{{ 'linen.add_plain' | t | escape_once }}" data-gone="{{ 'linen.sold_out' | t | escape_once }}" data-none="{{ 'linen.pdp.none' | t | escape_once }}"{% unless current.available %} disabled{% endunless %}>{% if current.available and open_ask != '' %}{{ 'linen.look.ask' | t: option: open_ask }}{% elsif current.available %}{{ 'linen.add_plain' | t }}{% else %}{{ 'linen.sold_out' | t }}{% endif %}</button>
+          <div class="blko-ln-pdp-status" role="status" data-cart-status data-error="{{ 'linen.cart_error' | t | escape_once }}"></div>
+        {% endform %}
+        {%- comment -%} Sold-out sizes cannot be chosen above, so the email form lists them itself. {%- endcomment -%}
+        {% if section.settings.restock %}
+          {%- assign any_gone = false -%}{%- for variant in product.variants -%}{%- unless variant.available -%}{%- assign any_gone = true -%}{%- endunless -%}{%- endfor -%}
+          <details class="blko-ln-pdp-notify" data-pdp-notify{% unless current.available %} open{% endunless %}{% unless any_gone %} hidden{% endunless %}>
+            <summary>{{ 'linen.pdp.notify' | t }}</summary>
+            {% assign notify_id = 'Restock-' | append: section.id %}
+            {% form 'contact', id: notify_id %}
+              {% if form.posted_successfully? %}<p role="status">{{ 'linen.pdp.notify_done' | t }}</p>{% else %}
+                {% unless product.has_only_default_variant %}<fieldset class="blko-ln-chips" data-pdp-gone><legend class="blko-ln-visually-hidden">{{ 'linen.sold_out' | t }}</legend>
+                  {% for variant in product.variants %}{% unless variant.available %}<label data-gone-id="{{ variant.id }}"><input type="radio" name="contact[variant]" value="{{ variant.title | escape }}" required><span>{{ variant.title | escape }}</span></label>{% endunless %}{% endfor %}
+                </fieldset>{% endunless %}
+                <label for="RestockEmail-{{ section.id }}">{{ 'linen.pdp.notify_email' | t }}</label>
+                <div><input class="blko-ln-input" id="RestockEmail-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" required>{%- assign say_tell_me = 'linen.ui.tell_me' | t -%}{% render 'blko-ln-button', type: 'submit', outline: true, label: say_tell_me %}</div>
+                <input type="hidden" name="contact[body]" value="Back in stock: {{ product.title | escape }}">
+                {{ form.errors | default_errors }}
+              {% endif %}
+            {% endform %}
+          </details>
+        {% endif %}
+        <ul class="blko-ln-pdp-facts" role="list">
+          <li data-pdp-when data-min="{{ section.settings.days_min }}" data-max="{{ section.settings.days_max }}" data-text="{{ 'linen.pdp.arrives' | t: from: '#a', to: '#b' | escape_once }}"{% unless current.available and product.gift_card == false and section.settings.days_max > 0 %} hidden{% endunless %}>{% render 'blko-ln-icon', name: 'truck' %}<span>{{ 'linen.pdp.days' | t: min: section.settings.days_min, max: section.settings.days_max }}</span></li>
+          {% if section.settings.swap_note != blank %}<li>{% render 'blko-ln-icon', name: 'swap' %}{% assign swap = pages['returns'].url | default: metaobjects.blocko_page['returns'].system.url | default: shop.refund_policy.url %}{% if swap != blank %}<a href="{{ swap }}">{{ section.settings.swap_note | escape }}</a>{% else %}<span>{{ section.settings.swap_note | escape }}</span>{% endif %}</li>{% endif %}
+          {% if rate > 0 %}<li data-pdp-points data-rate="{{ rate }}" data-text="{{ 'linen.pdp.points' | t: count: '#' | escape_once }}">{% render 'blko-ln-icon', name: 'leaf' %}{% assign points = current.price | times: rate | divided_by: 100 %}<a href="{{ pages['rewards'].url | default: metaobjects.blocko_page['rewards'].system.url | default: routes.account_url }}">{{ 'linen.pdp.points' | t: count: points }}</a></li>{% endif %}
+        </ul>
+        <div data-pdp-pickup></div>
+        {% for block in app_blocks %}<div>{% render block %}</div>{% endfor %}
+        <div class="blko-ln-pdp-more">
+          {% if product.description != blank %}<details open data-ln-accordion><summary>{{ 'linen.pdp.about' | t }}</summary><div data-merchant>{{ product.description }}</div></details>{% endif %}
+          {% if facts.fabric.value != blank or facts.weight.value != blank %}<details data-ln-accordion><summary>{{ 'linen.pdp.cloth' | t }}</summary><div><p>{{ facts.fabric.value | escape }}{% if facts.weight.value != blank %}, {{ facts.weight.value | escape }}{% endif %}</p>{% if facts.care.value != blank %}<p>{{ facts.care.value | escape }}</p>{% endif %}</div></details>{% endif %}
+          {% if facts.model_info.value != blank %}<details data-ln-accordion><summary>{{ 'linen.pdp.worn' | t }}</summary><div><p>{{ facts.model_info.value | escape }}</p></div></details>{% endif %}
+          {% if shop.shipping_policy.url != blank or shop.refund_policy.url != blank %}<details data-ln-accordion><summary>{{ 'linen.pdp.delivery' | t }}</summary><div>{% if settings.free_shipping_note != blank %}<p>{{ settings.free_shipping_note | escape }}</p>{% endif %}<p>{% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title | escape }}</a>{% endif %} {% if shop.refund_policy.url != blank %}<a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{% endif %}</p></div></details>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="blko-ln-pdp-bar" data-pdp-bar inert>
+    <div class="blko-ln-container">
+      <p><span>{{ product.title | escape }}</span> <span data-pdp-bar-label>{% unless product.has_only_default_variant or open_ask != '' %}{{ current.title | escape }}{% endunless %}</span></p>
+      {% unless product.has_only_default_variant %}<button type="button" class="blko-ln-text-link" data-pdp-change{% if open_ask != '' %} hidden{% endif %}>{{ 'linen.pdp.change' | t }}</button>{% endunless %}
+      <button class="blko-ln-button" type="submit" form="{{ form_id }}" data-pdp-bar-add{% unless current.available %} disabled{% endunless %}>{% if current.available and open_ask != '' %}{{ 'linen.look.ask' | t: option: open_ask }}{% elsif current.available %}{{ 'linen.add_plain' | t }}{% else %}{{ 'linen.sold_out' | t }}{% endif %}</button>
+    </div>
+  </div>
+  {% if chart != blank %}
+    <dialog class="blko-ln-pdp-dialog" aria-labelledby="Chart-{{ section.id }}" data-pdp-chart-dialog>
+      <div class="blko-ln-pdp-dialog-top"><h2 id="Chart-{{ section.id }}">{{ 'linen.size.chart' | t }}</h2><button type="button" data-pdp-close aria-label="{{ 'linen.close' | t }}">{% render 'blko-ln-icon', name: 'close' %}</button></div>
+      {% render 'blko-ln-size-table', product: product, chart: chart %}
+      <p>{{ 'linen.size.how' | t }}</p>
+    </dialog>
+  {% endif %}
+  <dialog class="blko-ln-pdp-zoom" aria-label="{{ product.title | escape }}" data-pdp-zoom><button type="button" data-pdp-close aria-label="{{ 'linen.close' | t }}">{% render 'blko-ln-icon', name: 'close' %}</button><img src="data:," alt="" width="1200" height="1800"></dialog>
+  <script type="application/json" data-pdp-variants>[{%- for variant in product.variants -%}{%- assign own = variant.featured_image -%}{%- if own == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, variant: variant %}{%- endcapture -%}{%- if file != blank -%}{%- assign own = images[file] -%}{%- endif -%}{%- endif -%}{"id":{{ variant.id }},"o":{{ variant.options | json }},"a":{{ variant.available | json }},"c":{{ variant.price | default: 0 }},"q":{% if variant.inventory_management and variant.inventory_policy == 'deny' %}{{ variant.inventory_quantity | default: 0 }}{% else %}null{% endif %},"p":{% capture cash %}{% render 'blko-ln-price', variant: variant, large: true %}{% endcapture %}{{ cash | strip | json }},"i":{% if own != blank %}{{ own | image_url: width: 1400 | json }},"l":{{ own.alt | default: product.title | json }}{% else %}null{% endif %},"t":{{ variant.title | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]</script>
+</blko-ln-product>
+{% if settings.product_jsonld %}<script type="application/ld+json">{{ product | structured_data }}</script>{% endif %}
+{%- endif -%}
+<script type="module" src="{{ 'blko-ln-product-main.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "checkbox",
+      "id": "payment_terms",
+      "label": "Show Shop Pay Installments",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "days_min",
+      "label": "Delivery, earliest working day",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "days_max",
+      "label": "Delivery, latest working day",
+      "info": "0 hides the delivery line.",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "low_stock",
+      "label": "Say how many are left from",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "swap_note",
+      "label": "Exchange line"
+    },
+    {
+      "type": "range",
+      "id": "points_per_dollar",
+      "label": "Points per dollar",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "restock",
+      "label": "Offer a restock email form",
+      "default": true,
+      "info": "Requests arrive in your store inbox."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Product"
+    }
+  ]
+}
+{% endschema %}

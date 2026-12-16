@@ -1,0 +1,29 @@
+{%- doc -%}
+  Prints a size the short way for a small card (Medium becomes M). Any other name is printed as it is.
+  @param {string} name - The size name
+{%- enddoc -%}
+{%- liquid
+  assign key = name | downcase | remove: '-' | remove: ' ' | remove: '.'
+  case key
+    when 'xxsmall', 'extraextrasmall'
+      echo 'XXS'
+    when 'xsmall', 'extrasmall'
+      echo 'XS'
+    when 'petite'
+      echo 'P'
+    when 'small', 'sm'
+      echo 'S'
+    when 'medium', 'med'
+      echo 'M'
+    when 'large', 'lg'
+      echo 'L'
+    when 'xlarge', 'extralarge'
+      echo 'XL'
+    when 'xxlarge', 'extraextralarge', '2xlarge'
+      echo 'XXL'
+    when 'xxxlarge', '3xlarge'
+      echo '3XL'
+    else
+      echo name | escape
+  endcase
+-%}

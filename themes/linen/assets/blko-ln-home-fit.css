@@ -1,0 +1,14 @@
+.blko-ln-home-fit { padding-block-end: clamp(40px, 5vw, 72px); }
+.blko-ln-home-fit header { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px 32px; padding-block-end: clamp(24px, 3vw, 40px); }
+.blko-ln-home-fit h2 { margin: 0; max-width: 20ch; }
+.blko-ln-home-fit-photo { overflow: clip; aspect-ratio: 16/9; max-height: 900px; width: 100%; }
+.blko-ln-home-fit-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.blko-ln-home-fit ul { position: relative; list-style: none; margin: 18px 0 0; padding: 0; height: 52px; }
+.blko-ln-home-fit li { position: absolute; inset-inline-start: var(--at); transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.4; color: var(--color-text-muted); }
+.blko-ln-home-fit li b { display: block; font-weight: 500; font-size: 18px; color: var(--color-text); }
+@media (max-width: 899px) {
+  .blko-ln-home-fit-view { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .blko-ln-home-fit-view::-webkit-scrollbar { display: none; }
+  .blko-ln-home-fit-line { width: 230vw; }
+  .blko-ln-home-fit li { scroll-snap-align: center; }
+}

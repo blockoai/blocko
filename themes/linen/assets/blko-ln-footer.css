@@ -1,0 +1,65 @@
+/* Linen footer: brown ground, large logo, four link columns, one signup line. Tokens only. */
+.blko-ln-footer { padding-block: clamp(40px, 5vw, 72px) 24px; font-size: 15px; }
+.blko-ln-footer ul { list-style: none; margin: 0; padding: 0; }
+.blko-ln-footer a, .blko-ln-footer-base button[data-ln-cookie-trigger] { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--blko-ln-micro) ease-out; }
+.blko-ln-footer a:hover, .blko-ln-footer-base button[data-ln-cookie-trigger]:hover { text-decoration-color: currentColor; }
+
+/* 1. Signup card: the one thing the footer asks for, set apart on the page surface. */
+.blko-ln-footer-signup {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 24px clamp(24px, 4vw, 72px);
+  padding-block-end: clamp(32px, 4vw, 56px); border-block-end: 1px solid var(--color-border);
+}
+.blko-ln-footer-signup-title { margin: 0 0 8px; font: 500 clamp(28px, 2.8vw, 40px)/1.1 var(--blko-ln-font-heading); letter-spacing: var(--blko-ln-tracking-tight, -.02em); }
+.blko-ln-footer-signup-copy p { margin: 0; max-width: 42ch; color: var(--color-text-muted); }
+.blko-ln-footer-form { display: grid; gap: 8px; min-width: 0; }
+.blko-ln-footer-label { font-size: 14px; color: var(--color-text-muted); }
+.blko-ln-footer-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.blko-ln-footer-field .blko-ln-input { min-height: 48px; width: 100%; }
+.blko-ln-footer-field .blko-ln-button { min-height: 48px; padding-inline: 28px; }
+.blko-ln-footer-note { margin: 0; font-size: 15px; }
+
+/* 2. Brand column + link columns. */
+.blko-ln-footer-main {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px clamp(24px, 4vw, 72px);
+  padding-block: clamp(40px, 4.5vw, 64px);
+}
+.blko-ln-footer-logo { display: block; width: clamp(180px, 20vw, 280px); height: auto; }
+/* Fixed width for the demo artwork only; text sizes to its content, an image uses Logo width. */
+.blko-ln-footer-logo.blko-ln-logo-text { width: fit-content; max-width: 100%; }
+.blko-ln-footer-logo.blko-ln-logo-img { width: var(--blko-ln-logo-w, 140px); max-width: 100%; }
+.blko-ln-footer-line { margin: 16px 0 0; max-width: 28ch; font: 400 22px/1.2 var(--blko-ln-font-heading); }
+.blko-ln-footer-promises { display: grid; gap: 4px; margin-block-start: 24px !important; }
+.blko-ln-footer-promises li { font-size: 15px; line-height: 1.5; color: var(--color-text-muted); }
+.blko-ln-footer-promises a { color: var(--color-text); }
+.blko-ln-footer-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(16px, 2vw, 32px); }
+.blko-ln-footer-heading { margin: 0 0 8px; font: 500 15px/1.4 var(--blko-ln-font-body); }
+.blko-ln-footer-col li a { display: inline-flex; align-items: center; min-height: 34px; font-size: 15px; line-height: 1.3; }
+.blko-ln-footer-apps { grid-column: 1 / -1; }
+
+/* 3. Legal row. */
+.blko-ln-footer-base {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding-block-start: 16px; font-size: 13px;
+}
+.blko-ln-footer-legal ul { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.blko-ln-footer-legal a, .blko-ln-footer-base button[data-ln-cookie-trigger] { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; }
+.blko-ln-footer-base button[data-ln-cookie-trigger] { background: none; border: 0; cursor: pointer; padding: 0; font: inherit; }
+.blko-ln-footer-localization { display: flex; align-items: center; gap: 16px; margin-inline-start: auto; }
+.blko-ln-footer-picker { position: relative; display: flex; }
+.blko-ln-theme .blko-ln-footer-picker select { min-height: 44px; padding-inline: 0 24px; border: 0; background-color: transparent; background-position: right 8px top calc(50% + 1px), right 2px top calc(50% + 1px); color: inherit; font-size: 13px; }
+.blko-ln-footer-update { min-height: 36px; padding: 0; border: 0; background: none; color: inherit; font: 500 13px/1 var(--blko-ln-font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.blko-ln-footer-payments { display: flex; flex-wrap: wrap; gap: 6px; }
+.blko-ln-footer-payments svg { display: block; width: 34px; height: auto; }
+.blko-ln-footer-base > :first-child { margin-inline-end: 8px; }
+.blko-ln-footer-base:not(:has(.blko-ln-footer-localization)) .blko-ln-footer-payments { margin-inline-start: auto; }
+
+@media (max-width: 1000px) {
+  .blko-ln-footer-signup, .blko-ln-footer-main { grid-template-columns: minmax(0, 1fr); }
+  .blko-ln-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .blko-ln-footer-field { grid-template-columns: minmax(0, 1fr); }
+  .blko-ln-footer-field .blko-ln-button { width: 100%; }
+  .blko-ln-footer-localization { margin-inline-start: 0; }
+}
+.blko-ln-footer-copy { font-size: 14px; }

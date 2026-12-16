@@ -1,0 +1,48 @@
+{%- doc -%}
+  Up to two small pieces that are not in the bag yet.
+  @param {object} [picks]
+  @param {string} id
+  @param {number} count
+{%- enddoc -%}
+{%- liquid
+  assign shelf = picks
+  if shelf == blank
+    assign shelf = collections.all.products
+  endif
+  assign have = ''
+  for item in cart.items
+    assign have = have | append: ',' | append: item.product_id | append: ','
+  endfor
+  assign n = 0
+-%}
+{%- capture rows -%}
+  {%- for product in shelf limit: 20 -%}
+    {%- assign pid = ',' | append: product.id | append: ',' -%}
+    {%- if have contains pid or product.available == false or product.requires_selling_plan or product.gift_card or n >= count -%}{%- continue -%}{%- endif -%}
+    {%- assign n = n | plus: 1 -%}
+    {%- liquid
+  assign last = product.options | last
+  for option in product.options
+    assign key = option | downcase
+    if key == 'size'
+      assign last = option
+    endif
+  endfor
+  assign last = last | downcase | escape
+-%}
+    {%- assign current = product.selected_or_first_available_variant -%}
+    {%- assign photo = product.featured_image -%}{%- if photo == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, variant: current %}{%- endcapture -%}{%- if file != blank -%}{%- assign photo = images[file] -%}{%- endif -%}{%- endif -%}
+    <li>
+      <a class="blko-ln-bag-image" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% if photo != blank %}{{ photo | image_url: width: 300 | image_tag: widths: '100, 200, 300', sizes: '72px', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', sizes: '72px', placeholder: 'product-1' %}{% endif %}</a>
+      <form action="{{ routes.cart_add_url }}" method="post" data-bag-action="pairing">
+        <p><a href="{{ product.url }}">{{ product.title | escape }}</a> {% render 'blko-ln-price', variant: current %}</p>
+        <div>
+          {% if product.has_only_default_variant %}<input type="hidden" name="id" value="{{ current.id }}">
+          {% else %}<label><span class="blko-ln-visually-hidden">{{ product.options | join: ', ' | escape }}</span><select name="id" id="BagAlso-{{ id }}-{{ product.id }}" data-ask="{{ 'linen.look.ask' | t: option: last | escape_once }}"><option value="" selected>{{ 'linen.look.pick' | t: option: last }}</option>{% for variant in product.variants %}<option value="{{ variant.id }}"{% unless variant.available %} disabled{% endunless %}>{{ variant.title | replace: ' / ', ', ' | escape }}{% unless variant.available %}, {{ 'linen.sold_out' | t | downcase }}{% endunless %}</option>{% endfor %}</select></label>{% endif %}
+          <button type="submit" class="blko-ln-button blko-ln-button--outline">{{ 'linen.bag.add' | t }}</button>
+        </div>
+      </form>
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if n > 0 -%}<div class="blko-ln-bag-also"><h3>{{ 'linen.bag.also' | t }}</h3><ul role="list">{{ rows }}</ul></div>{%- endif -%}

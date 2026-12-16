@@ -1,0 +1,110 @@
+{{ 'blko-ln-lookbook-day.css' | asset_url | stylesheet_tag }}
+{%- comment -%} lookbook-47: one day, read sideways. Each scene lists what is worn; a press opens the piece without leaving. {%- endcomment -%}
+{%- assign shelf = collections.all.products -%}
+<section class="blko-ln-day blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Day-{{ section.id }}" data-ln-rail-root>
+  <div class="blko-ln-container blko-ln-day-head">
+    <h1 class="blko-ln-h1" id="Day-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+    <div class="blko-ln-day-turn"><button type="button" data-ln-rail-prev aria-label="{{ 'linen.prev' | t }}">{% render 'blko-ln-icon', name: 'chevron' %}</button><button type="button" data-ln-rail-next aria-label="{{ 'linen.next' | t }}">{% render 'blko-ln-icon', name: 'chevron' %}</button></div>
+  </div>
+  <div class="blko-ln-day-run" data-ln-rail tabindex="0" role="region" aria-labelledby="Day-{{ section.id }}">
+    {% for block in section.blocks %}
+      {%- assign worn = block.settings.products -%}{%- assign skip = forloop.index0 | times: 2 -%}
+      <article class="blko-ln-day-scene blko-ln-day-scene--{{ block.settings.shape }}" {{ block.shopify_attributes }}>
+        <div data-ln-reveal="image" style="--focus: {{ block.settings.focus }}%">{% render 'blko-ln-photo', image: block.settings.image, sample: 'lifestyle-portrait', alt: block.settings.image_alt, sizes: '(max-width: 749px) 86vw, 60vw', eager: forloop.first %}</div>
+        <h2 class="blko-ln-h2">{{ block.settings.title | escape }}</h2>
+        <ul role="list">
+          {% if worn.count > 0 %}{% for product in worn limit: 4 %}<li><a href="{{ product.url }}" data-ln-quick-trigger>{{ product.title | escape }}</a>{% render 'blko-ln-price', variant: product.selected_or_first_available_variant, range_of: product %}</li>{% endfor %}
+          {% else %}{% for product in shelf offset: skip limit: 2 %}<li><a href="{{ product.url }}" data-ln-quick-trigger>{{ product.title | escape }}</a>{% render 'blko-ln-price', variant: product.selected_or_first_available_variant, range_of: product %}</li>{% endfor %}{% endif %}
+        </ul>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lookbook",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "scene",
+      "name": "Scene",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image description"
+        },
+        {
+          "type": "select",
+          "id": "shape",
+          "label": "Photo shape",
+          "options": [
+            {
+              "value": "tall",
+              "label": "Tall"
+            },
+            {
+              "value": "wide",
+              "label": "Wide"
+            }
+          ],
+          "default": "tall"
+        },
+        {
+          "type": "range",
+          "id": "focus",
+          "label": "What to keep in view on a phone, from the left",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Morning"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "What is worn",
+          "limit": 4
+        }
+      ],
+      "limit": 9
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Lookbook"
+    }
+  ]
+}
+{% endschema %}

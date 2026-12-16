@@ -1,0 +1,30 @@
+.blko-ln-years { padding-block: clamp(36px, 4.5vw, 72px) var(--blko-ln-section-padding); }
+.blko-ln-years-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 6vw, 104px); align-items: center; }
+.blko-ln-years-top > div:last-child { position: relative; overflow: clip; aspect-ratio: 3/2; border-radius: var(--blko-ln-radius-image); background: var(--color-card); }
+.blko-ln-years-top > div:last-child :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.blko-ln-years .blko-ln-h1 { margin: 0; }
+.blko-ln-years-top p { margin: 16px 0 0; max-width: 42ch; font-size: 18px; }
+.blko-ln-years-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-block-start: 28px; }
+.blko-ln-years-card p { flex: 1 0 100%; margin: 0; }
+.blko-ln-years-points b { font: 500 52px/1 var(--blko-ln-font-heading); font-variant-numeric: lining-nums; }
+.blko-ln-years-tiers { list-style: none; margin: var(--blko-ln-section-padding) 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.blko-ln-years-tiers li { padding: 0 clamp(16px, 2vw, 32px); border-inline-start: 1px solid var(--color-border); }
+.blko-ln-years-tiers li:first-child { border: 0; padding-inline-start: 0; }
+.blko-ln-years-stitch svg { display: block; width: 100%; height: 72px; overflow: visible; }
+.blko-ln-years-stitch path { fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-dasharray: 4 2.6; vector-effect: non-scaling-stroke; }
+.blko-ln-years-stitch path { stroke-dasharray: 11 8; }
+.blko-ln-years-tiers .blko-ln-h3 { margin: 22px 0 0; }
+.blko-ln-years-when { margin: 2px 0 14px; color: var(--color-text-muted); }
+.blko-ln-years-tiers li > :is(p, ul) { max-width: 34ch; }
+.blko-ln-years-tiers li > p:last-child { margin: 0; }
+.blko-ln-years-tiers [aria-current] { background: var(--color-card); }
+.blko-ln-years-how { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px clamp(28px, 6vw, 104px); margin-block-start: var(--blko-ln-section-padding); }
+.blko-ln-years-how .blko-ln-h2 { margin: 0 0 16px; }
+.blko-ln-years-how dl { margin: 0; }
+.blko-ln-years-how dl > div { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 56px; border-block-end: 1px solid var(--color-border); }
+.blko-ln-years-how dd { margin: 0; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 749px) {
+  .blko-ln-years-top, .blko-ln-years-how { grid-template-columns: minmax(0, 1fr); }
+  .blko-ln-years-tiers { grid-auto-flow: row; gap: 36px; }
+  .blko-ln-years-tiers li { padding: 0; border: 0; }
+}

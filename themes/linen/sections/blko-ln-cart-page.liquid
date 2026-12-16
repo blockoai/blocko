@@ -1,0 +1,92 @@
+{{ 'blko-ln-cart.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'blko-ln-cart.js' | asset_url }}"></script>
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+{%- comment -%} cart-page-79: pieces on the left, the delivery slip on the right. {%- endcomment -%}
+{%- assign empty_url = section.settings.empty_link | default: routes.all_products_collection_url -%}
+<blko-ln-bag class="blko-ln-bag blko-ln-bag--page blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" data-section="{{ section.id }}" data-root="{{ routes.root_url }}" data-bag-mode="page">
+  <div class="blko-ln-container">
+    <h1 class="blko-ln-h1" data-ln-reveal="lines">{{ 'linen.bag.title' | t }}</h1>
+    <p class="blko-ln-bag-status" role="status" data-bag-status></p>
+    <div data-bag-content>
+      {% if cart.item_count == 0 %}<div class="blko-ln-bag-empty blko-ln-bag-empty--page"><div><p>{{ 'linen.bag.empty' | t }}</p>{% render 'blko-ln-button', label: section.settings.empty_label, url: empty_url %}</div>{% if section.settings.empty_image != blank %}{{ section.settings.empty_image | image_url: width: 1600 | image_tag: widths: '480, 800, 1200, 1600', sizes: '(max-width: 899px) 100vw, 58vw', alt: section.settings.empty_alt }}{% endif %}</div>{% else %}
+        <div class="blko-ln-bag-layout">
+          <form action="{{ routes.cart_url }}" method="post" id="BagForm-{{ section.id }}" data-bag-action="quantities">
+            <ul class="blko-ln-bag-lines" role="list">{% for item in cart.items %}{% render 'blko-ln-bag-line', item: item, at: forloop.index, id: section.id %}{% endfor %}</ul>
+            <details class="blko-ln-bag-fold"{% if cart.note != blank %} open{% endif %}><summary>{{ 'linen.bag.note' | t }}</summary><div><textarea class="blko-ln-input" name="note" id="BagNote-{{ section.id }}" rows="3" aria-label="{{ 'linen.bag.note' | t }}">{{ cart.note | escape }}</textarea><button class="blko-ln-button blko-ln-button--outline" type="submit" name="save-note">{{ 'linen.bag.save' | t }}</button></div></details>
+            <noscript><button class="blko-ln-button blko-ln-button--outline" type="submit" name="update">{{ 'linen.bag.update' | t }}</button></noscript>
+          </form>
+          <aside class="blko-ln-bag-slip" aria-label="{{ 'linen.bag.slip' | t }}">
+            {% render 'blko-ln-bag-ship', minimum: section.settings.shipping_minimum %}
+            {% render 'blko-ln-bag-codes', id: section.id %}
+            <dl>
+              <div><dt>{{ 'linen.bag.pieces' | t }}</dt><dd>{{ cart.items_subtotal_price | money }}</dd></div>
+              {% for discount in cart.cart_level_discount_applications %}<div><dt>{{ discount.title | escape }}</dt><dd>−{{ discount.total_allocated_amount | money }}</dd></div>{% endfor %}
+              <div class="blko-ln-bag-total"><dt>{{ 'linen.bag.total' | t }}</dt><dd>{{ cart.total_price | money_with_currency }}</dd></div>
+            </dl>
+            <p class="blko-ln-bag-tax">{{ 'linen.bag.tax' | t }}</p>
+            <button class="blko-ln-button" type="submit" name="checkout" form="BagForm-{{ section.id }}">{{ 'linen.bag.checkout' | t }}</button>
+            {% if additional_checkout_buttons %}<div class="blko-ln-bag-express">{{ content_for_additional_checkout_buttons }}</div>{% endif %}
+            {% if section.settings.swap_note != blank %}<p>{{ section.settings.swap_note | escape }}</p>{% endif %}
+            {% if apps.size > 0 %}<div data-app-on>{% for app in apps %}{% render app %}{% endfor %}</div>{% endif %}
+          </aside>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</blko-ln-bag>
+{% schema %}
+{
+  "name": "Bag",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "empty_label",
+      "label": "Empty bag: button",
+      "default": "Shop all"
+    },
+    {
+      "type": "url",
+      "id": "empty_link",
+      "label": "Empty bag: link"
+    },
+    {
+      "type": "image_picker",
+      "id": "empty_image",
+      "label": "Empty bag: photo"
+    },
+    {
+      "type": "text",
+      "id": "empty_alt",
+      "label": "Empty bag: image description"
+    },
+    {
+      "type": "number",
+      "id": "shipping_minimum",
+      "label": "Free delivery from",
+      "default": 0,
+      "info": "0 uses Theme settings, Free shipping minimum."
+    },
+    {
+      "type": "text",
+      "id": "swap_note",
+      "label": "Exchange line"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bag"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,13 @@
+{%- doc -%}
+  Local wishlist control. Call with a variant to remember the shade.
+  @param {product} product - Product to save
+  @param {variant} [variant] - Selected variant
+{%- enddoc -%}
+{% if product != blank %}
+  <blko-ln-wish-heart data-handle="{{ product.handle | escape }}"{% if variant != blank %} data-variant="{{ variant.id }}"{% endif %} data-save-label="{{ 'linen.save' | t | escape_once }}" data-remove-label="{{ 'linen.remove' | t | escape_once }}" data-error="{{ 'linen.wishlist_error' | t | escape_once }}">
+    <button class="blko-ln-button blko-ln-button--outline blko-ln-wish-button" type="button" aria-pressed="false" aria-label="{{ 'linen.save' | t | escape_once }}" hidden>
+      {% render 'blko-ln-icon', name: 'heart' %}
+    </button>
+    <span class="blko-ln-visually-hidden" role="status"></span>
+  </blko-ln-wish-heart>
+{% endif %}

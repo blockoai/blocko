@@ -1,0 +1,12 @@
+{%- doc -%}
+  Short questions under a program page. Native details, no JavaScript needed.
+  @param items - Question blocks with title and text
+  @param {string} heading
+{%- enddoc -%}
+{%- capture asked -%}{% for block in items %}{% if block.settings.title == blank or block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<details data-ln-accordion {{ block.shopify_attributes }}><summary>{{ block.settings.title | escape }}{% render 'blko-ln-icon', name: 'chevron' %}</summary><div>{{ block.settings.text }}</div></details>{% endfor %}{%- endcapture -%}
+{%- if asked contains '<details' -%}
+  <div class="blko-ln-questions">
+    {% if heading != blank %}<h2 class="blko-ln-h2">{{ heading | escape }}</h2>{% endif %}
+    <div>{{ asked }}</div>
+  </div>
+{%- endif -%}

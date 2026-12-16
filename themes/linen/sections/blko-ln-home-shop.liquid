@@ -1,0 +1,122 @@
+{{ 'blko-ln-home-shop.css' | asset_url | stylesheet_tag }}
+{%- comment -%} returns-49: the three things people ask before they buy, beside the shop where all of them happen. {%- endcomment -%}
+{%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = 'd-room' -%}{%- endif -%}
+<section class="blko-ln-home-shop blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Shop-{{ section.id }}">
+  <div class="blko-ln-home-shop-words">
+    <h2 class="blko-ln-h2" id="Shop-{{ section.id }}" data-ln-reveal="up">{{ section.settings.heading | escape }}</h2>
+    <ul role="list" data-ln-reveal="stagger">
+      {% for block in section.blocks %}
+        {% assign go = block.settings.link | default: pages[block.settings.page_handle].url | default: metaobjects.blocko_page[block.settings.page_handle].system.url %}
+        <li {{ block.shopify_attributes }}>
+          <h3>{% if go != blank %}<a href="{{ go }}">{{ block.settings.title | escape }}</a>{% else %}{{ block.settings.title | escape }}{% endif %}</h3>
+          <p>{{ block.settings.text | escape }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="blko-ln-home-shop-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, sample: 'refill', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 62vw' %}</div>
+</section>
+
+{% schema %}
+{
+  "name": "Swap, collect, mend",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Help after you buy"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Shop photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "job",
+      "name": "Job",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "page_handle",
+          "label": "Page handle",
+          "info": "Used when no link is set."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ],
+      "limit": 4
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "index",
+      "page"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Swap, collect, mend",
+      "blocks": [
+        {
+          "type": "job",
+          "settings": {
+            "title": "Swap a size",
+            "text": "",
+            "page_handle": "returns"
+          }
+        },
+        {
+          "type": "job",
+          "settings": {
+            "title": "Collect it in a shop",
+            "text": "Order online and try it on before you take it home.",
+            "page_handle": "store-locator"
+          }
+        },
+        {
+          "type": "job",
+          "settings": {
+            "title": "Have it mended",
+            "text": "Send us a torn seam or a lost button.",
+            "page_handle": "care"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

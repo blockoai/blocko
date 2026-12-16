@@ -1,0 +1,149 @@
+{{ 'blko-ln-trade-slip.css' | asset_url | stylesheet_tag }}
+{%- comment -%} form-layout-48: the price list and the order slip on one sheet. 0 KB JavaScript. {%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}{%- assign rates = section.blocks | where: 'type', 'rate' -%}{%- assign perks = section.blocks | where: 'type', 'perk' -%}
+<section class="blko-ln-slip blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Slip-{{ section.id }}">
+  <div class="blko-ln-container">
+    <div class="blko-ln-slip-side">
+      <h1 class="blko-ln-h1" id="Slip-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+      {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
+      {%- capture prices -%}{% for block in rates %}{% if block.settings.value == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.title | escape }}</dt><dd>{{ block.settings.value | escape }}</dd></div>{% endfor %}{%- endcapture -%}{% if prices contains '<div' %}<dl>{{ prices }}</dl>{% endif %}
+      {%- capture extras -%}{% for block in perks %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{% endfor %}{%- endcapture -%}{% if extras contains '<li' %}<ul>{{ extras }}</ul>{% endif %}
+    </div>
+    <div class="blko-ln-slip-form blko-ln-scheme-paper">
+      <h2 class="blko-ln-h2">{{ section.settings.form_title | escape }}</h2>
+      {% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% else %}{% assign form_id = 'Trade-' | append: section.id %}{% render 'blko-ln-form', id: form_id, subject: section.settings.form_title, fields: section.settings.fields, button: section.settings.button, sent_title: section.settings.sent_title, sent_text: section.settings.sent_text %}{% endif %}
+    </div>
+    {%- assign questions = section.blocks | where: 'type', 'question' -%}{% render 'blko-ln-questions', items: questions, heading: section.settings.questions %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Trade account",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "For shops, studios and teams. Tell us about yours.",
+      "info": "Who it is for."
+    },
+    {
+      "type": "text",
+      "id": "form_title",
+      "label": "Form heading",
+      "default": "Open an account"
+    },
+    {
+      "type": "textarea",
+      "id": "fields",
+      "label": "Form fields",
+      "default": "Company | text | | need ~ Website or portfolio | url ~ What do you work on? | area",
+      "info": "Separate with ~. Each one: label | text, number, url, tel, area or choice | options | need."
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Send"
+    },
+    {
+      "type": "text",
+      "id": "sent_title",
+      "label": "Heading after sending",
+      "default": "We have your note"
+    },
+    {
+      "type": "text",
+      "id": "sent_text",
+      "label": "Text after sending",
+      "default": "We answer by email."
+    },
+    {
+      "type": "text",
+      "id": "questions",
+      "label": "Questions heading",
+      "default": "Good to know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "rate",
+      "name": "Price step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "How much",
+          "default": "5 pieces or more"
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Price",
+          "info": "Like \"10%\". Empty: the line stays hidden."
+        }
+      ],
+      "limit": 6
+    },
+    {
+      "type": "perk",
+      "name": "What you get",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "Something extra they get. Empty: the line stays hidden."
+        }
+      ],
+      "limit": 6
+    },
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Question",
+          "info": "Empty: the question stays hidden."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Answer",
+          "info": "Empty: the question stays hidden."
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Trade account"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,125 @@
+{{ 'blko-ln-home-hero.css' | asset_url | stylesheet_tag }}
+{%- comment -%} hero-100: one photo edge to edge, one sentence, one button. The water in the photo moves (blko-ln-ripple.js, after load, optional). {%- endcomment -%}
+{%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = 'v-hero' -%}{%- endif -%}
+{%- assign tall_demo = '' -%}{%- if section.settings.demo -%}{%- assign tall_demo = 'v-hero-m' -%}{%- endif -%}
+{%- assign tall = false -%}{%- if section.settings.image_mobile != blank or tall_demo != blank -%}{%- assign tall = true -%}{%- endif -%}
+{%- assign wrap = 'div' -%}{%- if section.settings.ripple -%}{%- assign wrap = 'blko-ln-ripple' -%}{%- endif -%}
+<section class="blko-ln-home-hero{% if tall %} blko-ln-home-hero--tall{% endif %}{% if section.settings.words_side == 'right' %} blko-ln-home-hero--right{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Hero-{{ section.id }}">
+  <div class="blko-ln-home-hero-photo">{% if section.settings.ripple %}<script type="module" src="{{ 'blko-ln-ripple.js' | asset_url }}"></script>{% endif %}<{{ wrap }}>{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, sample: 'hero-wide', alt: section.settings.image_alt, eager: true, sizes: '100vw' %}</{{ wrap }}>{% if tall %}<{{ wrap }} class="blko-ln-home-hero-tall">{% render 'blko-ln-photo', image: section.settings.image_mobile, demo: tall_demo, sample: 'hero-wide', alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 1px' %}</{{ wrap }}>{% endif %}</div>
+  <div class="blko-ln-home-hero-words">
+    <h1 class="blko-ln-h1" id="Hero-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+    {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
+    <div>
+      {% assign go = section.settings.link | default: routes.all_products_collection_url %}
+      {% if section.settings.label != blank %}{% render 'blko-ln-button', label: section.settings.label, url: go %}{% endif %}
+      {% if section.settings.label_2 != blank and section.settings.link_2 != blank %}{% render 'blko-ln-button', label: section.settings.label_2, url: section.settings.link_2, outline: true %}{% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Opening photo",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "brown",
+      "info": "Choose one with light text for a dark photo."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "New for the season"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "info": "One short line about what you make. Empty: no line."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button label",
+      "default": "Shop all"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "label_2",
+      "label": "Second button label",
+      "default": "Size guide"
+    },
+    {
+      "type": "url",
+      "id": "link_2",
+      "label": "Second button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Wide, with calm space on one side for the words."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Photo for phones",
+      "info": "Tall, with calm space at the bottom for the words."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    },
+    {
+      "type": "select",
+      "id": "words_side",
+      "label": "Side of the words",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left",
+      "info": "Put the words on the calm side of the photo. Phones show them at the bottom."
+    },
+    {
+      "type": "checkbox",
+      "id": "ripple",
+      "label": "Move the water in the photo",
+      "default": true,
+      "info": "Ripples the lower left of the photo. Turn off if there is no water there."
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Opening photo"
+    }
+  ]
+}
+{% endschema %}

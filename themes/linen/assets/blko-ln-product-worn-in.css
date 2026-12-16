@@ -1,0 +1,14 @@
+.blko-ln-worn-in { display: block; --at: 50%; }
+.blko-ln-worn-in-scene { position: relative; height: clamp(420px, 50vw, 720px); overflow: clip; }
+.blko-ln-worn-in-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.blko-ln-worn-in-new { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.blko-ln-worn-in-scene i { position: absolute; inset-block: 0; left: var(--at); width: 2px; margin-left: -1px; background: var(--color-card); pointer-events: none; }
+.blko-ln-worn-in-scene i::after { content: ''; position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: var(--color-card); }
+.blko-ln-worn-in-scene i::before { content: ''; position: absolute; z-index: 1; top: 50%; left: 50%; width: 18px; height: 8px; margin: -4px -9px; border: solid var(--color-text); border-width: 0 1.5px; }
+.blko-ln-worn-in-scene input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.blko-ln-worn-in-scene:has(input:focus-visible) i::after { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.blko-ln-worn-in-tag { position: absolute; bottom: 20px; left: 20px; padding: 8px 14px; border-radius: 40px; background: var(--color-card); color: var(--color-text); font-size: 15px; }
+.blko-ln-worn-in-tag + .blko-ln-worn-in-tag { left: auto; right: 20px; }
+.blko-ln-worn-in-words { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 12px 40px; align-items: end; padding-block: clamp(24px, 3vw, 40px) clamp(40px, 5vw, 72px); }
+.blko-ln-worn-in-words p { margin: 0; max-width: 46ch; }
+@media (max-width: 749px) { .blko-ln-worn-in-scene { height: 110vw; } .blko-ln-worn-in-words { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,85 @@
+{{ 'blko-ln-product-people.css' | asset_url | stylesheet_tag }}
+{%- comment -%} ugc-gallery-64: customers' own photos with height and size. Hidden until there is a photo. 0 KB JavaScript. {%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+{%- capture photos -%}
+  {%- for block in section.blocks -%}
+    {%- if block.type != 'photo' or block.settings.image == blank -%}{%- continue -%}{%- endif -%}
+    {%- if block.settings.product != blank and block.settings.product.id != product.id -%}{%- continue -%}{%- endif -%}
+    <li {{ block.shopify_attributes }}>{{ block.settings.image | image_url: width: 900 | image_tag: widths: '300, 600, 900', sizes: '(max-width: 749px) 60vw, 24vw', loading: 'lazy', alt: block.settings.alt }}<p><strong>{{ block.settings.who | escape }}</strong> {{ block.settings.body | escape }}</p></li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if photos contains '<li' or apps.size > 0 -%}
+<section class="blko-ln-people blko-ln-section blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="People-{{ section.id }}">
+  <div class="blko-ln-container"><h2 class="blko-ln-h2" data-ln-reveal="lines" id="People-{{ section.id }}">{{ section.settings.heading | escape }}</h2></div>
+  {% if photos contains '<li' %}<ul role="list" data-ln-reveal="stagger" data-ln-rail tabindex="0" aria-label="{{ section.settings.heading | escape }}">{{ photos }}</ul>{% endif %}
+  {% for app in apps %}<div class="blko-ln-container">{% render app %}</div>{% endfor %}
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Worn by customers",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Out in it"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Customer photo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo",
+          "info": "With the customer’s permission."
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image description"
+        },
+        {
+          "type": "text",
+          "id": "who",
+          "label": "Name"
+        },
+        {
+          "type": "text",
+          "id": "body",
+          "label": "Height and size"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Only on this product"
+        }
+      ],
+      "limit": 12
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Worn by customers"
+    }
+  ]
+}
+{% endschema %}

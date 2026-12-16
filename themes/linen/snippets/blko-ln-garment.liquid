@@ -1,0 +1,18 @@
+{%- doc -%}
+  A piece of clothing laid flat, drawn as an outline. Measuring lines are numbered in the order: shirt = chest, length, sleeve; trousers = waist, hip, inside leg; dress = chest, waist, length.
+  @param {string} kind - shirt, trousers or dress
+  @param {boolean} [lines] - Show the measuring lines
+{%- enddoc -%}
+<svg class="blko-ln-garment" viewBox="0 0 400 440" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">
+  {%- case kind -%}
+    {%- when 'trousers' -%}
+      <path class="blko-ln-garment-cloth" d="M122 34h156l8 70 16 306h-84l-18-232-18 232H98l16-306z"/><path d="M120 54h160M200 54v120M200 54c14 26 12 60 0 78M134 56c0 24-8 38-20 46M266 56c0 24 8 38 20 46M98 396h84M218 396h84"/>
+      {% if lines %}<g data-line="0"><path d="M122 20h156m-156-7v14m156-14v14"/><text x="200" y="11"></text></g><g data-line="1"><path d="M112 118h176m-176-7v14m176-14v14"/><text x="200" y="108"></text></g><g data-line="2"><path d="M200 184l22 224m-29-223 14-2m8 226 14-2"/><text x="250" y="306"></text></g>{% endif %}
+    {%- when 'dress' -%}
+      <path class="blko-ln-garment-cloth" d="M152 44 112 60 58 138l40 24 26-28 8 62-58 222q126 22 252 0l-58-222 8-62 26 28 40-24-54-78-40-16q-48 44-96 0z"/><path d="M152 44q48 70 96 0M132 196h136M160 198l-26 226M200 198v232M240 198l26 226"/>
+      {% if lines %}<g data-line="0"><path d="M126 138h148m-148-7v14m148-14v14"/><text x="200" y="128"></text></g><g data-line="1"><path d="M132 196h136m-136-7v14m136-14v14"/><text x="200" y="218"></text></g><g data-line="2"><path d="M362 44v382m-7-382h14m-14 382h14"/><text x="362" y="240" data-turn></text></g>{% endif %}
+    {%- else -%}
+      <path class="blko-ln-garment-cloth" d="M162 40 110 60 26 156l48 46 36-36-3 244h186l-3-244 36 36 48-46-84-96-52-20q-38 22-76 0z"/><path d="M162 40l-18 34 40 26 16-40 16 40 40-26-18-34M200 60v350M110 166l4-60M290 166l-4-60M130 146h44v50h-44zM38 168l46 44M362 168l-46 44"/><path d="M200 130h.1M200 200h.1M200 270h.1M200 340h.1" stroke-width="5"/>
+      {% if lines %}<g data-line="0"><path d="M109 232h182m-182-7v14m182-14v14"/><text x="200" y="222"></text></g><g data-line="1"><path d="M252 48v360m-7-360h14m-14 360h14"/><text x="252" y="336" data-turn></text></g><g data-line="2"><path d="M294 46l84 96m-89-92 10-8m74 100 10-8"/><text x="368" y="76"></text></g>{% endif %}
+  {%- endcase -%}
+</svg>

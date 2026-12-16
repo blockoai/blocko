@@ -1,0 +1,197 @@
+{{ 'blko-ln-home-scene.css' | asset_url | stylesheet_tag }}
+{%- comment -%} shoppable-image-59: one outfit fills the photo, its pieces sit beside it, one button adds them all. {%- endcomment -%}
+{%- assign demo_photos = 'v-look-her,v-look-him,v-look-two' | split: ',' -%}
+{%- assign looks = section.blocks | where: 'type', 'look' -%}
+<section class="blko-ln-home-scene blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Scene-{{ section.id }}">
+<blko-ln-tabs>
+  <header class="blko-ln-home-scene-head">
+    <h2 class="blko-ln-h2" id="Scene-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h2>
+    {% if looks.size > 1 %}<div class="blko-ln-home-scene-tabs" data-tab-list aria-labelledby="Scene-{{ section.id }}">
+      {% for block in looks %}{%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
+      {%- liquid
+        assign shot = block.settings.image
+        if shot == blank and demo_name == blank
+          assign at = forloop.index0 | times: 2
+          assign lead = block.settings.product_1 | default: all_products[block.settings.handle_1] | default: collections.all.products[at]
+          assign shot = lead.featured_image
+        endif
+      -%}
+      {%- if demo_name == blank -%}{%- if shot == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: lead, kind: 'on-body' %}{%- endcapture -%}{%- if file != blank -%}{%- assign shot = images[file] -%}{%- endif -%}{%- endif -%}{%- endif -%}
+      <button type="button" data-tab="Look-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"><span>{% render 'blko-ln-photo', image: shot, demo: demo_name, sample: 'lifestyle-portrait', alt: '', sizes: '190px' %}</span>{{ block.settings.name | escape }}</button>{% endfor %}
+    </div>{% endif %}
+  </header>
+  {% for block in looks %}
+    {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
+      {%- liquid
+        assign shot = block.settings.image
+        if shot == blank and demo_name == blank
+          assign at = forloop.index0 | times: 2
+          assign lead = block.settings.product_1 | default: all_products[block.settings.handle_1] | default: collections.all.products[at]
+          assign shot = lead.featured_image
+        endif
+      -%}
+      {%- if demo_name == blank -%}{%- if shot == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: lead, kind: 'on-body' %}{%- endcapture -%}{%- if file != blank -%}{%- assign shot = images[file] -%}{%- endif -%}{%- endif -%}{%- endif -%}
+    {%- assign look_at = forloop.index0 -%}
+    {%- capture pieces -%}
+      {%- for n in (1..3) -%}
+        {%- liquid
+          assign key = 'product_' | append: n
+          assign item = block.settings[key]
+          assign key = 'handle_' | append: n
+          if item == blank and block.settings[key] != blank
+            assign item = all_products[block.settings[key]]
+          endif
+          if item == blank and n < 3 and block.settings.handle_1 == blank and block.settings.product_1 == blank
+            assign at = look_at | times: 2 | plus: n | minus: 1
+            assign item = collections.all.products[at]
+          endif
+          assign key = 'colour_' | append: n
+          assign only = block.settings[key]
+        -%}
+        {%- capture piece_id -%}{{ section.id }}-{{ look_at }}-{{ n }}{%- endcapture -%}
+        {%- if item != blank and item.title != blank -%}{% render 'blko-ln-look-piece', product: item, colour: only, id: piece_id %}{%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    <div class="blko-ln-home-scene-look" id="Look-{{ section.id }}-{{ forloop.index }}" data-tab-panel="Look-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}{% unless forloop.first %} hidden{% endunless %}>
+      <div class="blko-ln-home-scene-photo"{% if forloop.first %} data-ln-unveil{% endif %}>{% render 'blko-ln-photo', image: shot, demo: demo_name, sample: 'lifestyle-portrait', alt: block.settings.alt, sizes: '(max-width: 989px) 100vw, 56vw' %}</div>
+      {% if pieces contains '<li' %}
+        <blko-ln-outfit class="blko-ln-home-scene-words" data-one="{{ 'linen.pdp.piece_count' | t: count: 1 | escape_once }}" data-many="{{ 'linen.pdp.piece_count' | t: count: 2 | replace: '2', '#' | escape_once }}" data-format="{{ 12345 | money }}">
+          <ul role="list">{{ pieces }}</ul>
+          <div class="blko-ln-home-scene-foot" data-outfit-foot hidden>
+            <button class="blko-ln-button" type="button" data-outfit-add>{{ 'linen.look.add' | t }} <span data-outfit-sum></span></button>
+            <span class="blko-ln-visually-hidden" data-outfit-count></span>
+            <p role="status" data-outfit-status data-added="{{ 'linen.added' | t | escape_once }}" data-choose="{{ 'linen.look.choose' | t | escape_once }}" data-error="{{ 'linen.cart_error' | t | escape_once }}"></p>
+          </div>
+        </blko-ln-outfit>
+      {% else %}<p class="blko-ln-home-scene-words">{{ 'linen.products_soon' | t }}</p>{% endif %}
+    </div>
+  {% endfor %}
+</blko-ln-tabs>
+</section>
+<script type="module" src="{{ 'blko-ln-product-outfit.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-ln-tabs.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Whole outfits",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the outfit"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Outfit",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Outfit"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo",
+          "info": "Tall, one person head to feet."
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image description"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Piece 1"
+        },
+        {
+          "type": "text",
+          "id": "handle_1",
+          "label": "Piece 1 handle",
+          "info": "Used when no product is picked."
+        },
+        {
+          "type": "text",
+          "id": "colour_1",
+          "label": "Piece 1 colour in the photo",
+          "info": "Shows only the sizes of this colour."
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Piece 2"
+        },
+        {
+          "type": "text",
+          "id": "handle_2",
+          "label": "Piece 2 handle",
+          "info": "Used when no product is picked."
+        },
+        {
+          "type": "text",
+          "id": "colour_2",
+          "label": "Piece 2 colour in the photo",
+          "info": "Shows only the sizes of this colour."
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Piece 3"
+        },
+        {
+          "type": "text",
+          "id": "handle_3",
+          "label": "Piece 3 handle",
+          "info": "Used when no product is picked."
+        },
+        {
+          "type": "text",
+          "id": "colour_3",
+          "label": "Piece 3 colour in the photo",
+          "info": "Shows only the sizes of this colour."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Whole outfits",
+      "blocks": [
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        },
+        {
+          "type": "look"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

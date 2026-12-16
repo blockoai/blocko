@@ -1,0 +1,117 @@
+{{ 'blko-ln-home-frames.css' | asset_url | stylesheet_tag }}
+{%- comment -%} collection-list-115: tall photos in one row, names on one line. 0 KB JavaScript. {%- endcomment -%}
+{%- assign demo_photos = 'v-c-shirts,v-c-dresses,v-c-trousers,v-c-overshirts,v-c-sets' | split: ',' -%}
+{%- assign own = collections | map: 'handle' -%}
+<section class="blko-ln-home-frames blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Frames-{{ section.id }}">
+  <div class="blko-ln-container">
+    <h2 class="blko-ln-h2" id="Frames-{{ section.id }}" data-ln-reveal="up">{{ section.settings.heading | escape }}</h2>
+    <ul role="list" data-ln-reveal="stagger">
+      {% for block in section.blocks %}
+        {%- liquid
+          assign target = block.settings.collection
+          if target == blank and block.settings.handle != blank
+            assign target = collections[block.settings.handle]
+          endif
+          if target == blank
+            assign key = own[forloop.index0]
+            assign target = collections[key]
+          endif
+          assign tall = 'blocko-demo-collection--' | append: target.handle | append: '--mobile.webp'
+          assign photo = block.settings.image | default: target.metafields.custom.mobile_image.value | default: images[tall] | default: target.featured_image
+          assign demo_name = ''
+          if section.settings.demo
+            assign photo = block.settings.image
+            assign demo_name = demo_photos[forloop.index0]
+          endif
+          assign name = block.settings.label | default: target.title
+        -%}
+        {%- if name != blank -%}
+          <li {{ block.shopify_attributes }}><a href="{{ target.url | default: routes.all_products_collection_url }}"><span data-ln-zoom>{% render 'blko-ln-photo', image: photo, demo: demo_name, sample: 'lifestyle-portrait', alt: '', sizes: '(max-width: 749px) 46vw, 24vw' %}</span>{{ name | escape }}</a></li>
+        {%- endif -%}
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop by kind",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by category"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "frame",
+      "name": "Frame",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "handle",
+          "label": "Collection handle",
+          "info": "Used when no collection is picked."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Name",
+          "info": "Empty: the collection name."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo",
+          "info": "Empty: the collection photo."
+        }
+      ],
+      "limit": 5
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Shop by kind",
+      "blocks": [
+        {
+          "type": "frame"
+        },
+        {
+          "type": "frame"
+        },
+        {
+          "type": "frame"
+        },
+        {
+          "type": "frame"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

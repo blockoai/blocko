@@ -1,0 +1,20 @@
+.blko-ln-making { overflow: clip; }
+.blko-ln-making-run { position: relative; margin-block-start: clamp(28px, 4vw, 56px); }
+.blko-ln-making-thread { position: absolute; inset: 0 0 auto; width: 100%; height: min(34vw, 520px); fill: none; stroke: var(--color-accent); stroke-width: 2; opacity: 1 !important; filter: none !important; }
+.blko-ln-making-thread path { vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ln-motion .blko-ln-making-thread path { stroke-dashoffset: 1; }
+.ln-motion .blko-ln-making-thread.ln-in path { stroke-dashoffset: 0; transition: stroke-dashoffset 2200ms cubic-bezier(.5,.1,.3,1); }
+.blko-ln-making ol { position: relative; list-style: none; margin: 0 auto; padding: 0; width: min(calc(100% - 2 * var(--blko-ln-margin)), var(--blko-ln-page-width, 1400px)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: start; }
+.blko-ln-making li:nth-child(even) { padding-block-start: clamp(40px, 7vw, 112px); }
+.blko-ln-making li > div { position: relative; overflow: clip; aspect-ratio: 4/5; border-radius: var(--blko-ln-radius-image); background: var(--color-card); }
+.blko-ln-making li > div :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.blko-ln-making h3 { margin: 18px 0 4px; font: 500 18px/1.35 var(--blko-ln-font-body); }
+.blko-ln-making p { margin: 0; max-width: 32ch; }
+.blko-ln-making-more { margin-block-start: 36px; }
+@media (max-width: 899px) {
+  .blko-ln-making-thread { height: 92vw; }
+  .blko-ln-making ol { width: auto; grid-auto-columns: 62vw; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: var(--blko-ln-margin); scroll-padding-inline: var(--blko-ln-margin); }
+  .blko-ln-making li { scroll-snap-align: start; }
+  .blko-ln-making li:nth-child(even) { padding-block-start: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .blko-ln-making-thread path { transition: none !important; stroke-dashoffset: 0 !important; } }

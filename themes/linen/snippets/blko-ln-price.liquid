@@ -1,0 +1,35 @@
+{%- doc -%}
+  Outputs money for a concrete variant or amount. Use plain output inside button labels.
+  @param {variant} [variant] - Selected variant
+  @param {number} [amount] - Amount in Shopify currency subunits
+  @param {number} [compare_at] - Optional previous price in subunits
+  @param {product} [range_of] - The product. Pass it before a size is chosen: reads "From" the lowest price when sizes or colours cost different amounts
+  @param {boolean} [plain] - Output just the current formatted money
+  @param {boolean} [large] - Product page price size
+{%- enddoc -%}
+{%- liquid
+  assign current_price = amount | default: variant.price
+  assign previous_price = compare_at | default: variant.compare_at_price
+  assign from = false
+  if range_of != blank and range_of.price_varies
+    assign from = true
+    if range_of.price_min != current_price
+      assign current_price = range_of.price_min
+      assign previous_price = nil
+    endif
+  endif
+-%}
+{%- if current_price != nil -%}
+  {%- capture formatted -%}{{ current_price | money_without_trailing_zeros }}{%- endcapture -%}
+  {%- if plain -%}
+    {{- formatted -}}
+  {%- else -%}
+    <span class="blko-ln-price{% if large %} blko-ln-price--product{% endif %}{% if previous_price > current_price %} blko-ln-price--sale{% endif %}">
+      {% if previous_price > current_price %}<span class="blko-ln-visually-hidden">{{ 'linen.sale_price' | t }}</span>{% endif %}
+      {% if from %}{{ 'linen.ui.from' | t }} {% endif %}{{ formatted }}
+      {% if previous_price > current_price %}
+        <span class="blko-ln-visually-hidden">{{ 'linen.regular_price' | t }}</span><s class="blko-ln-price-compare">{{ previous_price | money_without_trailing_zeros }}</s>
+      {% endif %}
+    </span>
+  {%- endif -%}
+{%- endif -%}

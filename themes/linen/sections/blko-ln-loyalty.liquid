@@ -1,0 +1,208 @@
+{{ 'blko-ln-loyalty.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  loyalty-59: one row of stitches for every summer you have been with the shop.
+  Points and tier come from the customer metafields rewards.points and rewards.tier, written by a loyalty app. The app block takes the place of the card.
+{%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+{%- assign tiers = section.blocks | where: 'type', 'tier' -%}{%- assign earns = section.blocks | where: 'type', 'earn' -%}{%- assign gifts = section.blocks | where: 'type', 'reward' -%}
+{%- assign points = customer.metafields.rewards.points.value -%}{%- assign tier = customer.metafields.rewards.tier.value -%}
+<section class="blko-ln-years blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Years-{{ section.id }}">
+  <div class="blko-ln-container">
+    <div class="blko-ln-years-top">
+      <div>
+        <h1 class="blko-ln-h1" id="Years-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+        {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
+        <div class="blko-ln-years-card">
+          {% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}
+          {% elsif customer %}
+            {% if points != blank %}<p class="blko-ln-years-points"><b>{{ points }}</b> {{ 'linen.years.points' | t }}</p>{% if tier != blank %}<p>{{ tier | escape }}</p>{% endif %}{% else %}<p>{{ 'linen.years.joined' | t: name: customer.first_name }}</p>{% endif %}
+            <a class="blko-ln-text-link" href="{{ routes.account_url }}">{{ 'linen.years.account' | t }}</a>
+          {% elsif shop.customer_accounts_enabled %}
+            {% render 'blko-ln-button', label: section.settings.label, url: routes.account_register_url %}<a class="blko-ln-text-link" href="{{ routes.account_login_url }}?return_url={{ page.url | default: metaobject.system.url | url_encode }}">{{ 'linen.years.sign_in' | t }}</a>
+          {% endif %}
+        </div>
+      </div>
+      <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>
+    </div>
+    {%- capture levels -%}{% for block in tiers %}{% if block.settings.when == blank and block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}{% if tier != blank and tier == block.settings.title %} aria-current="true"{% endif %}>
+      <div class="blko-ln-years-stitch" style="--n: {{ block.settings.rows }}" aria-hidden="true"><svg viewBox="0 0 300 72" preserveAspectRatio="none">{% for n in (1..block.settings.rows) %}<path d="M0 {{ forloop.rindex | times: -13 | plus: 70 }}H300" pathLength="100"/>{% endfor %}</svg></div>
+      <h2 class="blko-ln-h3">{{ block.settings.title | escape }}</h2><p class="blko-ln-years-when">{{ block.settings.when | escape }}</p>{{ block.settings.text }}
+    </li>{% endfor %}{%- endcapture -%}
+    {% if levels contains '<li' %}<ol class="blko-ln-years-tiers" role="list">{{ levels }}</ol>{% endif %}
+    {%- capture earn_rows -%}{% for block in earns %}{% if block.settings.title == blank or block.settings.value == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.title | escape }}</dt><dd>{{ block.settings.value | escape }}</dd></div>{% endfor %}{%- endcapture -%}
+    {%- capture gift_rows -%}{% for block in gifts %}{% if block.settings.title == blank or block.settings.value == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.title | escape }}</dt><dd>{{ block.settings.value | escape }}</dd></div>{% endfor %}{%- endcapture -%}
+    {% if earn_rows contains '<div' or gift_rows contains '<div' %}<div class="blko-ln-years-how">
+      {% if earn_rows contains '<div' %}<div><h2 class="blko-ln-h2">{{ section.settings.earn_title | escape }}</h2><dl>{{ earn_rows }}</dl></div>{% endif %}
+      {% if gift_rows contains '<div' %}<div><h2 class="blko-ln-h2">{{ section.settings.reward_title | escape }}</h2><dl>{{ gift_rows }}</dl></div>{% endif %}
+    </div>{% endif %}
+    {%- assign questions = section.blocks | where: 'type', 'question' -%}{% render 'blko-ln-questions', items: questions, heading: section.settings.questions %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Rewards",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Create an account to keep your orders in one place.",
+      "info": "What regulars get, in one line."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button",
+      "default": "Join"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    },
+    {
+      "type": "text",
+      "id": "earn_title",
+      "label": "Earning heading",
+      "default": "How points add up"
+    },
+    {
+      "type": "text",
+      "id": "reward_title",
+      "label": "Rewards heading",
+      "default": "What they buy"
+    },
+    {
+      "type": "text",
+      "id": "questions",
+      "label": "Questions heading",
+      "default": "Before you join"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Level",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Name",
+          "default": "First level"
+        },
+        {
+          "type": "range",
+          "id": "rows",
+          "label": "Rows of stitches",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "text",
+          "id": "when",
+          "label": "When",
+          "info": "Like \"From the first order\". A level without this and without a text stays hidden."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "What you get",
+          "info": "What this level gets."
+        }
+      ],
+      "limit": 4
+    },
+    {
+      "type": "earn",
+      "name": "Way to earn",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "What",
+          "info": "Like \"Every $1 you spend\"."
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Points",
+          "info": "Like \"1 point\". Empty: the line stays hidden."
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "reward",
+      "name": "Reward",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Reward",
+          "info": "The name of the reward. Empty: the line stays hidden."
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Points",
+          "info": "Like \"100 points\"."
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Question",
+          "info": "Empty: the question stays hidden."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Answer",
+          "info": "Empty: the question stays hidden."
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Rewards"
+    }
+  ]
+}
+{% endschema %}

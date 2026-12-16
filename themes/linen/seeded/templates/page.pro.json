@@ -1,0 +1,81 @@
+{
+  "sections": {
+    "slip": {
+      "type": "blko-ln-trade-slip",
+      "settings": {
+        "heading": "For people who dress other people",
+        "text": "Stylists, costume makers and small hotels buy at a trade price and borrow before they decide.",
+        "fields": "Company or name you work under | text | | need ~ Website or portfolio | url ~ What do you do? | choice | Styling, Costume, Hotel or restaurant, Something else | need ~ What are you working on? | area",
+        "sent_text": "We answer by email, usually within two days."
+      },
+      "blocks": {
+        "slip-1": {
+          "type": "rate",
+          "settings": {
+            "title": "From the first piece",
+            "value": "20% off"
+          }
+        },
+        "slip-2": {
+          "type": "rate",
+          "settings": {
+            "title": "From 10 pieces",
+            "value": "30% off"
+          }
+        },
+        "slip-3": {
+          "type": "rate",
+          "settings": {
+            "title": "From 40 pieces",
+            "value": "35% off"
+          }
+        },
+        "slip-4": {
+          "type": "perk",
+          "settings": {
+            "text": "Borrow samples for seven days"
+          }
+        },
+        "slip-5": {
+          "type": "perk",
+          "settings": {
+            "text": "Swatches of every colour, posted free"
+          }
+        },
+        "slip-6": {
+          "type": "perk",
+          "settings": {
+            "text": "Pay within 30 days"
+          }
+        },
+        "slip-7": {
+          "type": "question",
+          "settings": {
+            "title": "How long does it take?",
+            "text": "<p>We read every note and answer within two working days.</p>"
+          }
+        },
+        "slip-8": {
+          "type": "question",
+          "settings": {
+            "title": "Can you make a colour for us?",
+            "text": "<p>From 60 pieces, and it takes about nine weeks.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "slip-1",
+        "slip-2",
+        "slip-3",
+        "slip-4",
+        "slip-5",
+        "slip-6",
+        "slip-7",
+        "slip-8"
+      ]
+    }
+  },
+  "order": [
+    "slip"
+  ]
+}

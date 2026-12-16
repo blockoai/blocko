@@ -1,0 +1,29 @@
+.blko-ln-home-branch { display: block; padding-block-start: clamp(8px, 1.5vw, 24px); }
+.blko-ln-home-branch-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px 32px; padding-block-end: clamp(20px, 2.4vw, 32px); }
+.blko-ln-home-branch-head h2 { margin: 0; }
+.blko-ln-home-branch-tabs { display: flex; gap: 28px; }
+.blko-ln-home-branch-tabs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-muted); font-size: 17px; text-decoration: none; border-block-end: 2px solid transparent; }
+.blko-ln-home-branch-tabs a:hover { color: var(--color-text); }
+.blko-ln-home-branch-tabs [aria-selected="true"] { color: var(--color-text); border-color: var(--color-accent); font-weight: 500; }
+.blko-ln-home-branch-row { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 25%; }
+.blko-ln-home-branch-row > li { min-width: 0; }
+/* Mirrored neighbours: the branch leaves one photo where it enters the next. */
+.blko-ln-home-branch--mirror li:nth-child(even) .blko-ln-piece-media img { scale: -1 1; }
+.blko-ln-home-branch :is(.blko-ln-piece-media, .blko-ln-card-media) { border-radius: 0; }
+.blko-ln-home-branch .blko-ln-piece-body { padding: 16px 20px 0; }
+.blko-ln-home-branch-foot { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-block-start: 20px; }
+.blko-ln-home-branch-foot p { margin: 0; }
+.blko-ln-home-branch-foot span { display: flex; gap: 4px; margin-inline-start: auto; }
+.blko-ln-home-branch-foot button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 50%; }
+.blko-ln-home-branch-foot button:hover { background: var(--color-bg-alt); }
+.blko-ln-home-branch-foot [data-ln-rail-prev] svg { rotate: 90deg; }
+.blko-ln-home-branch-foot [data-ln-rail-next] svg { rotate: -90deg; }
+.blko-ln-home-branch .blko-ln-card--sample > :is(h3, div:last-child) { padding-inline: 20px; }
+.blko-ln-home-branch .blko-ln-card--sample > h3 { padding-block-start: 18px; }
+@media (max-width: 1100px) { .blko-ln-home-branch-row { grid-auto-columns: 36%; } }
+@media (max-width: 749px) {
+  .blko-ln-home-branch-row { grid-auto-columns: 74%; }
+  .blko-ln-home-branch-foot span { display: none; }
+  .blko-ln-home-branch .blko-ln-piece-body { padding-inline: 16px; }
+}
+.blko-ln-home-branch .blko-ln-piece-media > blko-ln-wish-heart { inset: auto auto 8px 8px; }

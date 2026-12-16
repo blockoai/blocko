@@ -53,6 +53,7 @@ Without the plugin: every item in the live catalog (https://blocko.ai/browse/) a
 - `twist`: 215 sections/blocks as Liquid, 10 gaps (see `catalog.json`). Demo: `demo/twist/`.
 - `veil`: 205 sections/blocks as Liquid, 10 gaps (see `catalog.json`). Demo: `demo/veil/`.
 - `velmae`: Velmae (beauty): complete Liquid theme, 94 sections/blocks in `sections/velmae/`, 33 page templates in `pages/velmae/`. Preview: https://blocko.ai/themes/velmae/
+- `linen`: Linen (linen clothing): complete Liquid theme, files in `themes/linen/`, Sidekick install rules in `themes/linen/install.md`, sample store in `seed/fashion-linen.json`.
 
 Each theme lives in `themes/<theme>/` and is a complete OS2 theme folder (layout, templates, sections, blocks, snippets,
 assets, config, locales). Sections that are not yet available as Liquid are listed as gaps in `catalog.json`

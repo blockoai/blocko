@@ -1,0 +1,83 @@
+{{ 'blko-ln-product-worn-in.css' | asset_url | stylesheet_tag }}
+{%- comment -%} before-after-55: drag the fold from new cloth to worn-in cloth. Needs two photos, from the section or the product metafield custom.wash_photos. {%- endcomment -%}
+{%- liquid
+  assign washes = product.metafields.custom.wash_photos.value
+  assign before = section.settings.before | default: washes.first
+  assign after = section.settings.after | default: washes.last
+-%}
+{%- if before == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, kind: 'wash-new' %}{%- endcapture -%}{%- if file != blank -%}{%- assign before = images[file] -%}{%- endif -%}{%- endif -%}
+{%- if after == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, kind: 'wash-40' %}{%- endcapture -%}{%- if file != blank -%}{%- assign after = images[file] -%}{%- endif -%}{%- endif -%}
+{%- if before != blank and after != blank -%}
+<blko-ln-worn-in class="blko-ln-worn-in blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" role="region" aria-labelledby="WornIn-{{ section.id }}">
+  <div class="blko-ln-worn-in-scene">
+    {{ after | image_url: width: 2000 | image_tag: widths: '600, 1000, 1500, 2000', sizes: '100vw', loading: 'lazy', alt: section.settings.after_label }}
+    <div class="blko-ln-worn-in-new">{{ before | image_url: width: 2000 | image_tag: widths: '600, 1000, 1500, 2000', sizes: '100vw', loading: 'lazy', alt: section.settings.before_label }}</div>
+    <span class="blko-ln-worn-in-tag">{{ section.settings.before_label | escape }}</span><span class="blko-ln-worn-in-tag">{{ section.settings.after_label | escape }}</span>
+    <i aria-hidden="true"></i>
+    <input type="range" min="0" max="100" value="50" aria-label="{{ section.settings.before_label | escape }}, {{ section.settings.after_label | escape }}">
+  </div>
+  <div class="blko-ln-container blko-ln-worn-in-words"><h2 class="blko-ln-h2" data-ln-reveal="lines" id="WornIn-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}</div>
+</blko-ln-worn-in>
+{%- endif -%}
+<script type="module" src="{{ 'blko-ln-product-worn-in.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "New and worn in",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "New, and worn in"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "info": "What really changes with wear."
+    },
+    {
+      "type": "image_picker",
+      "id": "before",
+      "label": "Photo when new",
+      "info": "Empty: the first photo in the product metafield custom.wash_photos."
+    },
+    {
+      "type": "image_picker",
+      "id": "after",
+      "label": "Photo worn in",
+      "info": "Empty: the last photo in that metafield."
+    },
+    {
+      "type": "text",
+      "id": "before_label",
+      "label": "Label, new",
+      "default": "New"
+    },
+    {
+      "type": "text",
+      "id": "after_label",
+      "label": "Label, worn in",
+      "default": "Worn in",
+      "info": "Like \"After 40 washes\", if you counted them."
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "New and worn in"
+    }
+  ]
+}
+{% endschema %}

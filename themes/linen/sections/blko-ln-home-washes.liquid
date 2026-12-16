@@ -1,0 +1,127 @@
+{{ 'blko-ln-home-washes.css' | asset_url | stylesheet_tag }}
+{%- comment -%} image-with-text: the same shirt twice, new and worn in, and one sentence. 0 KB JavaScript. {%- endcomment -%}
+{%- assign names = ',' | split: ',' -%}{%- if section.settings.demo -%}{%- assign names = 'w-01,w-40' | split: ',' -%}{%- endif -%}
+{%- assign go = section.settings.link | default: section.settings.product.url -%}
+{%- if go == blank and section.settings.demo -%}{%- assign go = all_products['camp-shirt'].url -%}{%- endif -%}
+<section class="blko-ln-home-washes blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Washes-{{ section.id }}">
+  <div class="blko-ln-home-washes-pair">
+    <figure data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image_new, demo: names[0], sample: 'texture-wide', alt: section.settings.alt_new, sizes: '50vw' %}{% if section.settings.new_label != blank %}<figcaption>{{ section.settings.new_label | escape }}</figcaption>{% endif %}</figure>
+    <figure data-ln-reveal="image" style="--ln-i: 1">{% render 'blko-ln-photo', image: section.settings.image_worn, demo: names[1], sample: 'empty-bag', alt: section.settings.alt_worn, sizes: '50vw' %}{% if section.settings.worn_label != blank %}<figcaption>{{ section.settings.worn_label | escape }}</figcaption>{% endif %}</figure>
+  </div>
+  <div class="blko-ln-container blko-ln-home-washes-words">
+    <div data-ln-reveal="copy"><h2 class="blko-ln-h2" id="Washes-{{ section.id }}">{{ section.settings.heading | escape }}</h2>{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}{% if go != blank and section.settings.label != blank %}<a class="blko-ln-text-link" href="{{ go }}">{{ section.settings.label | escape }}</a>{% endif %}</div>
+    {%- capture facts -%}{% for block in section.blocks %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.figure | escape }}</dt><dd>{{ block.settings.text | escape }}</dd></div>{% endfor %}{%- endcapture -%}{% if facts contains '<div' %}<dl class="blko-ln-home-washes-facts" data-ln-reveal="stagger">{{ facts }}</dl>{% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "New and worn in",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See how it wears in"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "info": "Best with one piece shown new and after real use, in the same light."
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product shown"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link",
+      "info": "Empty: the product above."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Link label",
+      "default": "See the piece"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_new",
+      "label": "Photo when new"
+    },
+    {
+      "type": "text",
+      "id": "alt_new",
+      "label": "Image description, new"
+    },
+    {
+      "type": "text",
+      "id": "new_label",
+      "label": "Label, new",
+      "default": "New"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_worn",
+      "label": "Photo worn in",
+      "info": "Same piece, same framing."
+    },
+    {
+      "type": "text",
+      "id": "alt_worn",
+      "label": "Image description, worn in"
+    },
+    {
+      "type": "text",
+      "id": "worn_label",
+      "label": "Label, worn in",
+      "default": "Worn in"
+    },
+    {
+      "type": "checkbox",
+      "id": "demo",
+      "label": "Use the demo store photos",
+      "default": false,
+      "info": "Only for the Linen demo. Leave off in a real store."
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "presets": [
+    {
+      "name": "New and worn in"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Fact",
+      "settings": [
+        {
+          "type": "text",
+          "id": "figure",
+          "label": "Figure"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "What it means"
+        }
+      ],
+      "limit": 3
+    }
+  ]
+}
+{% endschema %}

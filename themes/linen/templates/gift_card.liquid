@@ -1,0 +1,34 @@
+{% layout 'theme' %}
+{{ 'blko-ln-gift-card.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign live = false
+  if gift_card.enabled and gift_card.expired == false
+    assign live = true
+  endif
+  assign ground = gift_card.product.featured_image
+-%}
+<section class="blko-ln-gift blko-ln-gift-issued blko-ln-scheme-oat">
+  <div class="blko-ln-gift-table">
+    {% if ground != blank %}{{ ground | image_url: width: 1600 | image_tag: alt: '', loading: 'eager', widths: '600, 1000, 1600', sizes: '(max-width: 899px) 100vw, 55vw' }}{% endif %}
+    <div class="blko-ln-gift-tag" aria-hidden="true">{% render 'blko-ln-gift-string' %}<span class="blko-ln-gift-shop">{{ settings.logo_text | default: shop.name | escape }}</span><b>{{ gift_card.initial_value | money_without_trailing_zeros }}</b><span data-gift-name></span></div>
+  </div>
+  <div class="blko-ln-gift-form">
+    <h1 class="blko-ln-h1">{% if gift_card.expired %}{{ 'linen.gift.expired' | t }}{% elsif live %}{{ 'linen.gift.yours' | t }}{% else %}{{ 'linen.gift.off' | t }}{% endif %}</h1>
+    {% if gift_card.message != blank %}<p class="blko-ln-gift-text">{{ gift_card.message | escape | newline_to_br }}</p>{% endif %}
+    {% if live %}
+      <p class="blko-ln-gift-text">{{ 'linen.gift.left' | t }} <strong>{{ gift_card.balance | money_with_currency }}</strong></p>
+      <blko-ln-copy data-done="{{ 'linen.copy.done' | t | escape_once }}" data-failed="{{ 'linen.copy.failed' | t | escape_once }}">
+        <p>{{ 'linen.gift.use' | t }}</p>
+        <p class="blko-ln-gift-code"><strong>{{ gift_card.code | format_code }}</strong><button type="button" class="blko-ln-button blko-ln-button--outline" data-copy="{{ gift_card.code | remove: ' ' | escape }}" hidden>{{ 'linen.copy.code' | t }}</button></p>
+        <span class="blko-ln-visually-hidden" role="status"></span>
+      </blko-ln-copy>
+      {% if gift_card.qr_identifier != blank %}<blko-ln-gift-issued><div class="blko-ln-gift-qr" data-qr="{{ gift_card.qr_identifier | escape }}" role="img" aria-label="{{ 'linen.gift.qr' | t }}" hidden></div></blko-ln-gift-issued>{% endif %}
+    {% endif %}
+    <p class="blko-ln-gift-go">{% assign shop_label = 'linen.shop_all' | t %}{% render 'blko-ln-button', label: shop_label, url: routes.all_products_collection_url %}{% if live and gift_card.pass_url != blank %}<a class="blko-ln-text-link" href="{{ gift_card.pass_url }}">{{ 'linen.gift.wallet' | t }}</a>{% endif %}</p>
+  </div>
+</section>
+{% if live %}
+  <script type="module" src="{{ 'blko-ln-copy.js' | asset_url }}"></script>
+  <script defer src="{{ 'vendor/qrcode.js' | shopify_asset_url }}"></script>
+  <script defer src="{{ 'blko-ln-gift-issued.js' | asset_url }}"></script>
+{% endif %}

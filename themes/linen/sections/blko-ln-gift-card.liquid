@@ -1,0 +1,69 @@
+{{ 'blko-ln-gift-card.css' | asset_url | stylesheet_tag }}
+{%- comment -%} gift-card-52: the amount and the name are written on the tag while you fill in the form. {%- endcomment -%}
+{%- assign current = product.selected_or_first_available_variant -%}{%- assign ground = section.settings.image | default: product.featured_image -%}
+<section class="blko-ln-gift blko-ln-scheme-{{ section.settings.color_scheme.id }}">
+  {% if product.gift_card? %}<blko-ln-gift-recipient>
+    <div class="blko-ln-gift-table">
+      {% if ground != blank %}{{ ground | image_url: width: 1600 | image_tag: alt: '', loading: 'eager', widths: '600, 1000, 1600', sizes: '(max-width: 899px) 100vw, 55vw' }}{% endif %}
+      <div class="blko-ln-gift-tag" data-ln-reveal="settle" aria-hidden="true">{% render 'blko-ln-gift-string' %}<span class="blko-ln-gift-shop">{{ settings.logo_text | default: shop.name | escape }}</span><b data-gift-amount>{{ current.price | money_without_trailing_zeros }}</b><span data-gift-name data-before="{{ 'linen.gift.for' | t: name: '#' | escape_once }}"></span></div>
+    </div>
+    <div class="blko-ln-gift-form">
+      <h1 class="blko-ln-h1" data-ln-reveal="lines">{{ section.settings.heading | default: product.title | escape }}</h1>
+      {% if product.description != blank %}<div class="blko-ln-gift-text">{{ product.description }}</div>{% endif %}
+      {% form 'product', product, data-ln-cart-add: '' %}
+        <fieldset class="blko-ln-chips"><legend class="blko-ln-legend">{{ product.options.first | escape }}</legend>{% for variant in product.variants %}<label><input type="radio" name="id" value="{{ variant.id }}" data-money="{{ variant.price | money_without_trailing_zeros | escape }}"{% if variant == current %} checked{% endif %}{% unless variant.available %} disabled{% endunless %} required><span>{{ variant.price | money_without_trailing_zeros }}</span></label>{% endfor %}</fieldset>
+        <div hidden data-gift-recipient>
+          <label class="blko-ln-gift-send"><input type="checkbox" name="properties[__shopify_send_gift_card_to_recipient]" value="true"> {{ 'linen.gift.send' | t }}</label>
+          <fieldset class="blko-ln-fields" data-gift-fields disabled hidden>
+            <legend class="blko-ln-visually-hidden">{{ 'linen.gift.send' | t }}</legend>
+            <label>{{ 'linen.gift.name' | t }}<input class="blko-ln-input" name="properties[Recipient name]" maxlength="60"></label>
+            <label>{{ 'linen.gift.email' | t }}<input class="blko-ln-input" type="email" name="properties[Recipient email]" required></label>
+            <label class="is-wide">{{ 'linen.gift.message' | t }}<textarea class="blko-ln-input" name="properties[Message]" maxlength="200" rows="3"></textarea></label>
+            <label>{{ 'linen.gift.on' | t }}<input class="blko-ln-input" type="date" name="properties[Send on]"></label>
+            <input type="hidden" name="properties[__shopify_offset]">
+          </fieldset>
+        </div>
+        <button class="blko-ln-button" type="submit" data-added="{{ 'linen.added' | t | escape_once }}"{% unless product.available %} disabled{% endunless %}>{% if product.available %}{{ 'linen.add_plain' | t }}{% else %}{{ 'linen.sold_out' | t }}{% endif %}</button>
+        <span role="status" data-cart-status data-error="{{ 'linen.cart_error' | t | escape_once }}"></span>
+      {% endform %}
+    </div>
+  </blko-ln-gift-recipient>
+  {% else %}<div class="blko-ln-container blko-ln-gift-none"><h1 class="blko-ln-h1">{{ section.settings.heading | default: product.title | escape }}</h1><p>{{ 'linen.gift.none' | t }}</p>{% assign shop_label = 'linen.shop_all' | t %}{% render 'blko-ln-button', label: shop_label, url: routes.all_products_collection_url %}</div>{% endif %}
+</section>
+<script type="module" src="{{ 'blko-ln-gift-recipient.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Gift card",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the product name."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Cloth behind the tag",
+      "info": "Leave empty to use the product photo."
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Gift card"
+    }
+  ]
+}
+{% endschema %}

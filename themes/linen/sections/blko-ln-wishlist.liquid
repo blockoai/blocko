@@ -1,0 +1,80 @@
+{{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
+{{ 'blko-ln-wishlist.css' | asset_url | stylesheet_tag }}
+{%- comment -%} wishlist-46: saved pieces on a rail, each with its sizes. Saved in the browser, rendered by the store. A wishlist app block takes its place. {%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+<section class="blko-ln-kept blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Kept-{{ section.id }}">
+  <div class="blko-ln-container">
+    <h1 class="blko-ln-h1" id="Kept-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+    {% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% else %}
+    <blko-ln-wishlist-page data-root="{{ routes.root_url | escape }}" data-loading="{{ 'linen.kept.loading' | t | escape_once }}" data-failed="{{ 'linen.kept.failed' | t | escape_once }}" data-retry="{{ 'linen.kept.retry' | t | escape_once }}">
+      <p data-list-status role="status"></p>
+      <ul class="blko-ln-kept-list" role="list" data-list></ul>
+      <div class="blko-ln-kept-empty" data-empty hidden>
+        <div data-ln-reveal="settle">{% render 'blko-ln-garment', kind: 'shirt' %}</div>
+        <div><h2 class="blko-ln-h2">{{ section.settings.empty_title | escape }}</h2><p>{{ section.settings.empty_text | escape }}</p>{% assign go = section.settings.link | default: routes.all_products_collection_url %}{% render 'blko-ln-button', label: section.settings.label, url: go %}</div>
+      </div>
+      <noscript><p>{{ 'linen.kept.noscript' | t }}</p></noscript>
+    </blko-ln-wishlist-page>{% endif %}
+  </div>
+</section>
+<script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
+<script type="module" src="{{ 'blko-ln-wishlist-main.js' | asset_url }}"></script>
+
+{% schema %}
+{
+  "name": "Saved pieces",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "text",
+      "id": "empty_title",
+      "label": "Heading when empty",
+      "default": "Nothing saved yet"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Text when empty",
+      "default": "Press the heart on a piece and it waits for you here."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button",
+      "default": "Shop everything"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Saved pieces"
+    }
+  ]
+}
+{% endschema %}

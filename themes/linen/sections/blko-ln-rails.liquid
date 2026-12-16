@@ -1,0 +1,48 @@
+{{ 'blko-ln-rails.css' | asset_url | stylesheet_tag }}
+{%- comment -%} collection-list-116: every collection by name; the photo beside the list follows the name under the pointer. 0 KB JavaScript. {%- endcomment -%}
+<section class="blko-ln-rails blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Rails-{{ section.id }}">
+  <div class="blko-ln-container">
+    <h1 class="blko-ln-h1" id="Rails-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1>
+    <ul role="list">{% if section.settings.collections.size > 0 %}{% for item in section.settings.collections %}{% render 'blko-ln-rails-item', item: item %}{% endfor %}
+      {% else %}{% paginate collections by 50 %}{% for item in collections %}{% render 'blko-ln-rails-item', item: item %}{% endfor %}{% endpaginate %}{% endif %}
+      <li><a href="{{ routes.all_products_collection_url }}"><span class="blko-ln-h2">{{ 'linen.index.more' | t }}</span></a></li>
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "All collections",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Collections"
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "Collections",
+      "info": "Empty shows every collection that has products.",
+      "limit": 30
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "list-collections"
+    ]
+  },
+  "presets": [
+    {
+      "name": "All collections"
+    }
+  ]
+}
+{% endschema %}

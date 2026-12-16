@@ -1,0 +1,136 @@
+{{ 'blko-ln-student-card.css' | asset_url | stylesheet_tag }}
+{%- comment -%} coupon-61: ask for the code with a school address. A verification app takes the place of the form. {%- endcomment -%}
+{%- assign apps = section.blocks | where: 'type', '@app' -%}
+<section class="blko-ln-term blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Term-{{ section.id }}">
+  <div class="blko-ln-container">
+    <div class="blko-ln-term-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 40vw', eager: true %}</div>
+    <div class="blko-ln-term-card blko-ln-scheme-paper">
+      {% if section.settings.off != blank %}<p class="blko-ln-term-off" aria-hidden="true">{{ section.settings.off | escape }}</p>{% endif %}
+      <h1 class="blko-ln-h1" id="Term-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+      {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
+      {% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% else %}{% assign form_id = 'Student-' | append: section.id %}{% render 'blko-ln-form', id: form_id, short: true, email_label: section.settings.email_label, subject: section.settings.subject, fields: section.settings.fields, button: section.settings.button, sent_title: section.settings.sent_title, sent_text: section.settings.sent_text %}{% endif %}
+    </div>
+    {%- assign questions = section.blocks | where: 'type', 'question' -%}{% render 'blko-ln-questions', items: questions, heading: section.settings.questions %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Student price",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sea"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave empty to use the page title."
+    },
+    {
+      "type": "text",
+      "id": "off",
+      "label": "Large number",
+      "info": "Like \"15%\". Empty: not shown."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "For students. Tell us where you study and we write back.",
+      "info": "Who it is for."
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "School email"
+    },
+    {
+      "type": "text",
+      "id": "subject",
+      "label": "Email subject",
+      "default": "Student price"
+    },
+    {
+      "type": "textarea",
+      "id": "fields",
+      "label": "Form fields",
+      "default": "School | text | | need ~ Last year of study | number",
+      "info": "Separate with ~. Each one: label | text, number, url, tel, area or choice | options | need."
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Send me the code"
+    },
+    {
+      "type": "text",
+      "id": "sent_title",
+      "label": "Heading after sending",
+      "default": "We have your note"
+    },
+    {
+      "type": "text",
+      "id": "sent_text",
+      "label": "Text after sending",
+      "default": "We answer by email."
+    },
+    {
+      "type": "text",
+      "id": "questions",
+      "label": "Questions heading",
+      "default": "Good to know"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Question",
+          "info": "Empty: the question stays hidden."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Answer",
+          "info": "Empty: the question stays hidden."
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "page",
+      "metaobject"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Student price"
+    }
+  ]
+}
+{% endschema %}

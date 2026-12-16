@@ -1,0 +1,5 @@
+{%- doc -%}
+  Laundry symbol.
+  @param {string} name - wash, line, iron, soft or mend
+{%- enddoc -%}
+<svg class="blko-ln-care-icon" viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{%- case name -%}{%- when 'wash' -%}<path d="M4 12h32l-4 20H8zM4 12c3 4 6 4 8 0 3 4 6 4 8 0 3 4 6 4 8 0 3 4 6 4 8 0"/><path d="M17 22v5M23 22v5" />{%- when 'line' -%}<path d="M6 8h28v26H6zM6 8c5 10 23 10 28 0"/><path d="M12 14l-5 6M17 16l-9 10"/>{%- when 'iron' -%}<path d="M4 30c0-9 5-13 13-13h17l3 13zM13 17c0-4 2-6 6-6h12l1 6"/><path d="M19 24h.1M25 24h.1"/>{%- when 'soft' -%}<path d="M20 6l16 27H4z"/><path d="M8 36L32 6M32 36L8 6"/>{%- when 'mend' -%}<path d="M32 6L10 30M32 6c4 4 0 8-3 7M10 30c-4 5-6 4-6 4s0-4 6-4"/><path d="M14 34c8 4 14-2 20-8" stroke-dasharray="4 3"/>{%- endcase -%}</svg>

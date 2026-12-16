@@ -1,0 +1,66 @@
+{{ 'blko-ln-journal.css' | asset_url | stylesheet_tag }}
+{%- comment -%} blog-138: the newest letter large, the older ones hung in two uneven columns. 0 KB JavaScript. {%- endcomment -%}
+{%- assign per = section.settings.per_page | default: 9 -%}
+{%- paginate blog.articles by per -%}
+{%- assign lead = false -%}{%- if current_tags == blank and paginate.current_page == 1 and blog.articles.size > 0 -%}{%- assign lead = true -%}{%- endif -%}
+<section class="blko-ln-post blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Post-{{ section.id }}">
+  <div class="blko-ln-container">
+    <header>
+      <h1 class="blko-ln-h1" id="Post-{{ section.id }}" data-ln-reveal="lines">{{ blog.title | escape }}</h1>
+      {% if blog.all_tags.size > 1 %}<nav aria-label="{{ 'linen.post.topics' | t }}"><a href="{{ blog.url }}"{% if current_tags == blank %} aria-current="page"{% endif %}>{{ 'linen.post.all' | t }}</a>{% for tag in blog.all_tags limit: 8 %}<a href="{{ blog.url }}/tagged/{{ tag | handleize }}"{% if current_tags contains tag %} aria-current="page"{% endif %}>{{ tag | escape }}</a>{% endfor %}</nav>{% endif %}
+    </header>
+    {% if blog.articles.size == 0 %}<div class="blko-ln-post-none"><p>{{ section.settings.none | escape }}</p>{% render 'blko-ln-button', label: section.settings.label, url: routes.all_products_collection_url %}</div>{% else %}
+    <ul role="list">{% for article in blog.articles %}
+      <li{% if lead and forloop.first %} class="is-lead"{% endif %}><article>
+        <a href="{{ article.url }}" tabindex="-1" aria-hidden="true"><div data-ln-reveal="image">{% if article.image != blank %}{% if lead and forloop.first %}{{ article.image | image_url: width: 2000 | image_tag: widths: '480, 900, 1400, 2000', sizes: '(max-width: 899px) 100vw, 66vw', alt: '', loading: 'eager', fetchpriority: 'high' }}{% else %}{{ article.image | image_url: width: 1400 | image_tag: widths: '360, 720, 1080, 1400', sizes: '(max-width: 749px) 100vw, 46vw', alt: '', loading: 'lazy' }}{% endif %}{% else %}{% render 'blko-ln-sample', id: 'article', sizes: '50vw' %}{% endif %}</div></a>
+        <div><h2 class="blko-ln-h2"><a href="{{ article.url }}">{{ article.title | escape }}</a></h2>{% if article.excerpt_or_content != blank %}<p>{{ article.excerpt_or_content | strip_html | truncatewords: 26 | escape }}</p>{% endif %}<time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%B %-d, %Y' }}</time></div>
+      </article></li>{% endfor %}</ul>
+    {% if paginate.pages > 1 %}<nav class="blko-ln-post-pages" aria-label="{{ 'linen.post.pages' | t }}">{% if paginate.previous %}<a class="blko-ln-button blko-ln-button--outline" rel="prev" href="{{ paginate.previous.url }}">{{ 'linen.post.newer' | t }}</a>{% endif %}{% if paginate.next %}<a class="blko-ln-button blko-ln-button--outline" rel="next" href="{{ paginate.next.url }}">{{ 'linen.post.older' | t }}</a>{% endif %}</nav>{% endif %}{% endif %}
+  </div>
+</section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Journal",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "paper"
+    },
+    {
+      "type": "range",
+      "id": "per_page",
+      "label": "Articles on each page",
+      "min": 3,
+      "max": 21,
+      "step": 2,
+      "default": 9
+    },
+    {
+      "type": "text",
+      "id": "none",
+      "label": "Text without articles",
+      "default": "The first letter is still being written."
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Button without articles",
+      "default": "See the clothes"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "blog"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Journal"
+    }
+  ]
+}
+{% endschema %}
