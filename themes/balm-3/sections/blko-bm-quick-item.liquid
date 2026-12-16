@@ -1,0 +1,9 @@
+{%- comment -%} The product inside the quick look. Asked for on the product's own address; never placed on a page. {%- endcomment -%}
+{%- if product != blank -%}{%- assign m = product.metafields.custom -%}{%- assign v = product.selected_or_first_available_variant -%}{%- assign uid = 'qv-' | append: product.id -%}{%- assign choose = false -%}{%- if product.gift_card? or product.options.size > 1 or product.requires_selling_plan -%}{%- assign choose = true -%}{%- endif -%}
+<blko-bm-buy class="blko-bm-qi"><div class="blko-bm-pic">{% render 'blko-bm-pack', product: product, sizes: '520px' %}</div><div class="blko-bm-qi-in"><div><h2 class="blko-bm-h2">{{ product.title | escape }}</h2><p class="blko-bm-muted">{{ m.tagline.value | default: product.type | escape }}</p></div>
+<p class="blko-bm-qi-top"><span data-price>{% if choose %}{% render 'blko-bm-price', whole: product %}{% else %}{% render 'blko-bm-price', variant: v %}{% endif %}</span>{% render 'blko-bm-heart', product: product %}</p>
+<dl>{%- if m.good_for.value != blank -%}<div><dt>{{ 'balm.good_for' | t }}</dt><dd>{{ m.good_for.value | escape }}</dd></div>{%- endif -%}{%- if m.skip_if.value != blank -%}<div><dt>{{ 'balm.skip_if' | t }}</dt><dd>{{ m.skip_if.value | escape }}</dd></div>{%- endif -%}</dl>
+<form method="post" action="{{ routes.cart_add_url }}" data-bm-add>{%- if choose -%}<a class="blko-bm-btn blko-bm-btn--full" href="{{ product.url }}">{{ 'balm.choose' | t }}</a>{%- else -%}{% render 'blko-bm-sizes', product: product, uid: uid %}<div>{% render 'blko-bm-add', product: product, class: 'blko-bm-btn--full' %}</div>{%- endif -%}</form><p><a class="blko-bm-link" href="{{ product.url }}">{{ 'balm.full_page' | t }}</a></p></div></blko-bm-buy>{%- endif -%}
+{% schema %}
+{ "name": "Quick look product", "enabled_on": { "templates": ["product"] }, "settings": [] }
+{% endschema %}

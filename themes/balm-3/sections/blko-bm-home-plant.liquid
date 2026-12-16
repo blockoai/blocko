@@ -1,0 +1,43 @@
+{%- comment -%} Signature: one big photo the scroll brings into focus, one sentence, one link. 0 KB JS. {%- endcomment -%}
+{%- assign p = section.settings.product -%}
+{%- assign go = section.settings.button_link | default: section.settings.button_page.url | default: p.url -%}{%- assign dead_end = false -%}{%- if go == blank and section.settings.button_label != blank and section.settings.image == blank -%}{%- assign dead_end = true -%}{%- endif -%}{%- if section.settings.image == blank and section.settings.heading == blank -%}{%- assign dead_end = true -%}{%- endif -%}
+{%- if dead_end == false -%}
+<section class="blko-bm-one{% if section.settings.image != blank %} blko-bm-one--rack{% endif %} blko-bm-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} blko-bm-one--plain{% endif %}">
+  <div class="blko-bm-one-stage">{%- if section.settings.image != blank -%}<div class="blko-bm-one-pic" data-bm-still style="--at:{{ section.settings.focus }}%">{{ section.settings.image | image_url: width: 2000 | image_tag: class: 'blko-bm-cover', loading: 'lazy', widths: '700,1100,1600,2000', sizes: '100vw' }}</div>{%- endif -%}
+  <div class="blko-bm-wrap"><div class="blko-bm-one-text{% if section.settings.image == blank %} blko-bm-bare{% else %} blko-bm-veil{% endif %}" data-bm-still>
+    <h2 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+    {%- if section.settings.text != blank -%}<p class="blko-bm-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+    {%- if section.settings.button_label != blank and go != blank -%}<a class="blko-bm-btn" href="{{ go }}">{{ section.settings.button_label | escape }}</a>{%- endif -%}
+  </div></div></div>
+</section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-one { position: relative; isolation: isolate; overflow: hidden; background: var(--color-bg); min-height: min(760px, 84vh); display: grid; align-items: center; }
+.blko-bm-one-stage { position: relative; isolation: isolate; align-self: stretch; display: grid; align-items: center; overflow: hidden; }
+/* Signature: the photo holds while the scroll brings it into focus; the words arrive once it is sharp. */
+@supports (animation-timeline: view()) {
+  html.bm-motion .blko-bm-one--rack { overflow: clip; overflow: visible; min-height: 190vh; view-timeline: --rack block; }
+  html.bm-motion .blko-bm-one--rack .blko-bm-one-stage { position: sticky; top: 0; height: 100vh; align-self: start; }
+  html.bm-motion .blko-bm-one--rack .blko-bm-one-pic > img { animation: bm-rackin linear both; animation-timeline: --rack; animation-range: entry 45% contain 45%; }
+  html.bm-motion .blko-bm-one--rack .blko-bm-one-text > * { animation: bm-rackwords linear both; animation-timeline: --rack; animation-range: contain 18% contain 62%; }
+  html.bm-motion .blko-bm-one--rack .blko-bm-one-text > :nth-child(2) { animation-range: contain 30% contain 72%; }
+  html.bm-motion .blko-bm-one--rack .blko-bm-one-text > :nth-child(3) { animation-range: contain 42% contain 80%; }
+  @keyframes bm-rackin { from { filter: blur(12px); transform: scale(1.16); } to { filter: blur(0); transform: none; } }
+  @keyframes bm-rackwords { from { opacity: 0; filter: blur(9px); transform: translateY(.5em); } to { opacity: 1; filter: blur(0); transform: none; } }
+}
+.blko-bm-one--plain { min-height: 0; padding-block: clamp(16px, 4vw, 64px); }
+.blko-bm-one-pic { position: absolute; inset: 0; z-index: -2; }
+.blko-bm-theme .blko-bm-one-pic .blko-bm-cover { object-position: var(--at) 52%; }
+.blko-bm-one-text { display: grid; gap: 20px; justify-items: start; max-width: 480px; padding-block: 72px; }
+.blko-bm-one-text .blko-bm-lead { max-width: 19em; }
+@media (max-width: 749px) { .blko-bm-one { min-height: 620px; } .blko-bm-one-stage { align-items: end; } .blko-bm-one-text { padding-block: 40px; gap: 14px; } .blko-bm-one-text.blko-bm-veil { --veil-end: -110px; } }
+.blko-bm-one--plain .blko-bm-one-text { max-width: none; padding-block: 0; } .blko-bm-one--plain .blko-bm-one-text h2 { max-width: 14ch; }
+@media (max-width: 749px) { .blko-bm-one--plain { min-height: 0; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Big photo story", "settings": [
+  { "type": "image_picker", "id": "image", "label": "Photo", "info": "The left side should be calm: the text stands there." }, { "type": "range", "id": "focus", "label": "Part of the photo to keep on phones", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 60 }, { "type": "text", "id": "heading", "label": "Heading", "default": "Not sure where to *start*?", "info": "Put one word between asterisks to set it in italics." }, { "type": "textarea", "id": "text", "label": "Text" },
+  { "type": "product", "id": "product", "label": "Product", "info": "The button links here when it has no link of its own." }, { "type": "text", "id": "button_label", "label": "Button label" }, { "type": "url", "id": "button_link", "label": "Button link" }, { "type": "page", "id": "button_page", "label": "Button page", "info": "Used when the link is empty. The button hides when the page does not exist." },
+  { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "oat" }
+], "presets": [ { "name": "Big photo story" } ] }
+{% endschema %}

@@ -1,0 +1,16 @@
+{%- comment -%} Test results. Shows only when the panel, the length and the source are all filled in. 0 KB JS. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- if s.panel != blank and s.length != blank and s.source != blank and section.blocks.size > 0 -%}
+<section class="blko-bm-section blko-bm-proof blko-bm-scheme-{{ s.color_scheme.id }}"><div class="blko-bm-wrap">
+  <h2 class="blko-bm-h2">{{ s.heading | escape }}</h2>
+  <ul>{%- for b in section.blocks -%}<li {{ b.shopify_attributes }}><span class="blko-bm-num">{{ b.settings.value | escape }}</span><p>{{ b.settings.text | escape }}</p></li>{%- endfor -%}</ul>
+  <p class="blko-bm-small blko-bm-muted">{{ s.panel | escape }}, {{ s.length | escape }}. {{ s.source | escape }}</p>
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-proof ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin: 36px 0 28px; } .blko-bm-proof li span { font-size: 56px; font-weight: 600; line-height: 1; } .blko-bm-proof li p { margin-top: 10px; max-width: 28ch; }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Test results", "enabled_on": { "templates": ["product"] }, "max_blocks": 4, "settings": [ { "type": "paragraph", "content": "Only real results. The section stays hidden until the panel, length and source are filled in." }, { "type": "text", "id": "heading", "label": "Heading", "default": "What people noticed" }, { "type": "text", "id": "panel", "label": "Who took part", "info": "For example: 42 people with dry skin" }, { "type": "text", "id": "length", "label": "How long" }, { "type": "text", "id": "source", "label": "Who ran it, and when" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ],
+ "blocks": [ { "type": "result", "name": "Result", "settings": [ { "type": "text", "id": "value", "label": "Number" }, { "type": "text", "id": "text", "label": "What it means" } ] } ], "presets": [ { "name": "Test results" } ] }
+{% endschema %}

@@ -1,0 +1,11 @@
+{%- comment -%} About, close: the whole range on one ledge and one way in. 0 KB JS. {%- endcomment -%}
+<section class="blko-bm-ag blko-bm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-bm-wrap"><h2 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h2><a class="blko-bm-btn" href="{{ section.settings.collection.url | default: routes.all_products_collection_url }}">{{ section.settings.button | escape }}</a></div>
+  {%- if section.settings.image != blank -%}<div class="blko-bm-ag-pic">{{ section.settings.image | image_url: width: 2400 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '100vw', widths: '600,1000,1600,2400' }}</div>{%- endif -%}
+</section>
+{% stylesheet %}
+.blko-bm-ag { background: var(--color-bg); padding-top: var(--bm-space); } .blko-bm-ag .blko-bm-wrap { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 24px; padding-bottom: 48px; } .blko-bm-ag-pic { position: relative; overflow: hidden; height: clamp(300px, 44vw, 720px); } .blko-bm-ag-pic img { object-position: 50% 85% !important; }
+{% endstylesheet %}
+{% schema %}
+{"name": "The whole range", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "See the whole *range*"}, {"type": "text", "id": "button", "label": "Button", "default": "Shop everything"}, {"type": "collection", "id": "collection", "label": "Links to", "info": "All products when empty."}, {"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "presets": [{"name": "The whole range"}]}
+{% endschema %}

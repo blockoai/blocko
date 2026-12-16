@@ -1,0 +1,14 @@
+{%- doc -%}
+  Gift card recipient fields, posted as Shopify's own line item properties.
+  @param {string} uid
+{%- enddoc -%}
+<blko-bm-gift class="blko-bm-gf">
+  <label class="blko-bm-check"><input type="checkbox" name="properties[__shopify_send_gift_card_to_recipient]" value="on" data-gift-on><span>{{ 'balm.gift_other' | t }}</span></label>
+  <div class="blko-bm-gf-in" data-gift-fields hidden>
+    <div class="blko-bm-field"><label for="ge-{{ uid }}">{{ 'balm.gift_email' | t }}</label><input class="blko-bm-input" id="ge-{{ uid }}" type="email" name="properties[Recipient email]" autocomplete="off" required disabled></div>
+    <div class="blko-bm-form-row"><div class="blko-bm-field"><label for="gn-{{ uid }}">{{ 'balm.gift_name' | t }}</label><input class="blko-bm-input" id="gn-{{ uid }}" name="properties[Recipient name]" maxlength="255" autocomplete="off" disabled></div>
+    <div class="blko-bm-field"><label for="gd-{{ uid }}">{{ 'balm.gift_day' | t }}</label><input class="blko-bm-input" id="gd-{{ uid }}" type="date" name="properties[Send on]" data-day disabled></div></div>
+    <div class="blko-bm-field"><label for="gm-{{ uid }}">{{ 'balm.gift_note' | t }}</label><textarea class="blko-bm-input" id="gm-{{ uid }}" name="properties[Message]" maxlength="200" rows="3" disabled></textarea></div>
+    <input type="hidden" name="properties[__shopify_offset]" data-offset disabled>
+  </div>
+</blko-bm-gift>

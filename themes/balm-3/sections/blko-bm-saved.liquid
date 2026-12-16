@@ -1,0 +1,34 @@
+{%- comment -%} Saved items, kept on this device. Each card is asked for from its own product page, so price, size and stock are today's. {%- endcomment -%}
+{%- assign finder_page_url = section.settings.finder_page.url | default: metaobjects.blocko_page['skin-finder'].system.url -%}{%- assign finder_page_title = section.settings.finder_page.title | default: metaobjects.blocko_page['skin-finder'].title.value -%}
+<blko-bm-saved class="blko-bm-section blko-bm-sv blko-bm-scheme-{{ section.settings.color_scheme.id }}" data-root="{{ routes.root_url }}"><div class="blko-bm-wrap">
+  <h1 class="blko-bm-giant" tabindex="-1">{% render 'blko-bm-title', text: section.settings.heading %}</h1>
+  <p class="blko-bm-vh" role="status" data-say data-text="{{ 'balm.saved_count' | t: n: '#' }}"></p>
+  <div class="blko-bm-cards" data-list aria-busy="true"></div>
+  <div class="blko-bm-sv-none" data-none hidden>{%- if section.settings.image != blank -%}<div class="blko-bm-pic">{{ section.settings.image | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 750px) 60vw, 100vw', widths: '600,1000,1600', alt: '' }}</div>{%- endif -%}<div><p class="blko-bm-h2">{{ section.settings.empty_text | escape }}</p><p class="blko-bm-sv-act"><a class="blko-bm-btn" href="{{ routes.all_products_collection_url }}">{{ 'balm.shop_all' | t }}</a>{%- if finder_page_url != blank -%}<a class="blko-bm-link" href="{{ finder_page_url }}">{{ finder_page_title | escape }}</a>{%- endif -%}</p></div></div>
+  <noscript><p><a class="blko-bm-link" href="{{ routes.all_products_collection_url }}">{{ 'balm.shop_all' | t }}</a></p></noscript>
+</div></blko-bm-saved>
+{% stylesheet %}
+.blko-bm-sv { display: block; padding-top: 72px; min-height: 60vh; } .blko-bm-sv h1 { margin-bottom: 48px; outline: 0; } .blko-bm-sv-none { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px clamp(32px, 6vw, 96px); align-items: end; } .blko-bm-sv-none .blko-bm-pic { aspect-ratio: 16 / 10; } .blko-bm-sv-none > div:last-child { display: grid; gap: 28px; } .blko-bm-sv-act { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; } html.bm-motion .blko-bm-sv .blko-bm-card { animation: bm-tile .9s var(--bm-e) calc(var(--i, 0) * 80ms) backwards; }
+@media (max-width: 749px) { .blko-bm-sv { padding-top: 40px; } .blko-bm-sv h1 { margin-bottom: 28px; } .blko-bm-sv-none { grid-template-columns: minmax(0, 1fr); } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-saved')) return;
+  const KEY = 'blko-wishlist', read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string').map(x => x.split(':')[0]))] : []; } catch (e) { return []; } };
+  customElements.define('blko-bm-saved', class extends HTMLElement {
+    async connectedCallback() {
+      this.off = new AbortController(); const list = this.querySelector('[data-list]'), say = this.querySelector('[data-say]'), none = this.querySelector('[data-none]');
+      const tell = () => { const n = list.children.length; none.hidden = n > 0; list.hidden = !n; say.textContent = say.dataset.text.replace('#', n); };
+      document.addEventListener('blko:wishlist', e => { const c = list.querySelector(`[data-product="${CSS.escape(e.detail.handle)}"]`); if (c && !e.detail.list.includes(e.detail.handle)) { const had = c.contains(document.activeElement); c.remove(); tell(); if (had) this.querySelector('h1').focus(); } }, { signal: this.off.signal });
+      const root = this.dataset.root.replace(/\/?$/, '/'), gone = [];
+      const got = await Promise.all(read().reverse().map(async h => { try { const r = await (window.blkoBm?.get || fetch)(`${root}products/${encodeURIComponent(h)}?section_id=blko-bm-saved-item`); if (r.status === 404) { gone.push(h); return null; } return new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('.blko-bm-card'); } catch (e) { return null; } }));
+      if (gone.length) try { localStorage.setItem(KEY, JSON.stringify(read().filter(x => !gone.includes(x)))); } catch (e) { /* kept in memory only */ }
+      list.replaceChildren(...got.filter(Boolean)); [...list.children].forEach((c, i) => c.style.setProperty('--i', i)); list.removeAttribute('aria-busy'); tell(); document.dispatchEvent(new Event('blko:hearts'));
+    }
+    disconnectedCallback() { this.off?.abort(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Saved items", "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Things you *liked*" }, { "type": "text", "id": "empty_text", "label": "When empty", "default": "Tap the heart on anything and it waits for you here." }, { "type": "image_picker", "id": "image", "label": "Photo when empty" }, { "type": "page", "id": "finder_page", "label": "Second link when empty" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ], "presets": [ { "name": "Saved items" } ] }
+{% endschema %}

@@ -1,0 +1,37 @@
+{%- comment -%} Account home: what is about to run out comes first, then orders. End dates come from each size's amount and dose. {%- endcomment -%}
+<section class="blko-bm-section blko-bm-me blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <header><h1 class="blko-bm-h1">{% if customer.first_name != blank %}{{ 'balm.hello' | t: name: customer.first_name | escape_once }}{% else %}{{ 'balm.account' | t }}{% endif %}</h1>
+    <nav aria-label="{{ 'balm.account' | t }}"><ul><li><a class="blko-bm-link" href="{{ routes.account_addresses_url }}">{{ 'balm.addresses' | t }}</a></li>{%- for b in section.blocks -%}{%- assign go_url = b.settings.page.url | default: metaobjects.blocko_page[b.settings.page_handle].system.url -%}{%- assign go_title = b.settings.page.title | default: metaobjects.blocko_page[b.settings.page_handle].title.value -%}{%- if b.type == 'link' and go_url != blank -%}<li {{ b.shopify_attributes }}><a class="blko-bm-link" href="{{ go_url }}">{{ go_title | escape }}</a></li>{%- endif -%}{%- endfor -%}<li><a class="blko-bm-link" href="{{ routes.account_logout_url }}">{{ 'balm.sign_out' | t }}</a></li></ul></nav></header>
+  {%- for b in section.blocks -%}{%- if b.type == '@app' -%}<div {{ b.shopify_attributes }}>{% render b %}</div>{%- endif -%}{%- endfor -%}
+  {%- if customer.orders.size > 0 -%}
+  {%- capture low -%}
+    {%- assign seen = ',' -%}{%- assign shown = 0 -%}{%- assign now = 'now' | date: '%s' | plus: 0 -%}
+    {%- for order in customer.orders limit: 6 -%}{%- for item in order.line_items -%}
+      {%- assign key = ',' | append: item.product_id | append: ',' -%}{%- assign m = item.product.metafields.custom -%}
+      {%- if seen contains key or shown == 3 or m.dose_ml.value == blank or item.variant.metafields.custom.amount.value == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign seen = seen | append: item.product_id | append: ',' -%}
+      {%- assign per_day = m.dose_ml.value | times: 1.0 | times: m.uses_per_day.value -%}
+      {%- if per_day == 0 -%}{%- continue -%}{%- endif -%}
+      {%- assign days = item.variant.metafields.custom.amount.value | times: item.quantity | divided_by: per_day | round -%}
+      {%- assign ends = order.created_at | date: '%s' | plus: 0 -%}{%- assign add = days | times: 86400 -%}{%- assign ends = ends | plus: add -%}
+      {%- assign left = ends | minus: now | divided_by: 86400 -%}{%- assign pct = left | times: 100 | divided_by: days | at_least: 0 | at_most: 100 -%}
+      {%- if left > 30 -%}{%- continue -%}{%- endif -%}{%- assign shown = shown | plus: 1 -%}
+      <li><a class="blko-bm-low-pic" href="{{ item.product.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: item.product, sizes: '(min-width: 750px) 30vw, 90vw' %}</a>
+        <div><h3 class="blko-bm-h3"><a href="{{ item.product.url }}">{{ item.product.title | escape }}</a></h3><p class="blko-bm-small blko-bm-muted">{% if left > 0 %}{%- assign day = ends | date: '%B %-d' -%}{{ 'balm.lasts_until' | t: date: day }}{% else %}{{ 'balm.should_be_empty' | t }}{% endif %}</p>
+        <span class="blko-bm-low-bar" aria-hidden="true"><i data-bm-draw style="width:{{ pct }}%"></i></span>
+        {%- if item.variant.available -%}<form method="post" action="{{ routes.cart_add_url }}" data-bm-add><input type="hidden" name="id" value="{{ item.variant.id }}"><button type="submit" class="blko-bm-btn blko-bm-btn--soft" data-adding="{{ 'balm.adding' | t }}" data-added="{{ 'balm.added' | t }}" aria-label="{{ 'balm.add_name' | t: name: item.product.title | escape_once }}">{%- assign pr = item.variant.price | money_without_trailing_zeros -%}{{ 'balm.add_price' | t: price: pr }}</button><p class="blko-bm-vh" role="status" data-add-msg data-error="{{ 'balm.cart_error' | t }}"></p></form>{%- endif -%}</div></li>
+    {%- endfor -%}{%- endfor -%}
+  {%- endcapture -%}
+  {%- if low contains '<li>' -%}<h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.low_heading %}</h2><ul class="blko-bm-low">{{ low }}</ul>{%- endif -%}
+  {%- endif -%}
+  <h2 class="blko-bm-h2">{{ 'balm.orders' | t }}</h2>
+  {%- if customer.orders.size == 0 -%}<div class="blko-bm-me-none"><p class="blko-bm-lead">{{ 'balm.no_orders' | t }}</p><a class="blko-bm-btn" href="{{ routes.all_products_collection_url }}">{{ 'balm.shop_all' | t }}</a></div>
+  {%- else -%}{% paginate customer.orders by 8 %}<div class="blko-bm-me-orders">
+    {%- for order in customer.orders -%}<details{% if forloop.first %} open{% endif %} data-bm-soft><summary><span><b>{{ order.name | escape }}</b></span><span class="blko-bm-muted">{{ order.created_at | date: '%B %-d, %Y' }}</span><span>{{ order.fulfillment_status_label | escape }}</span><span class="blko-bm-num">{{ order.total_price | money_without_trailing_zeros }}</span>{% render 'blko-bm-icon', name: 'down', small: true %}</summary>
+      <ul>{%- for item in order.line_items -%}{% render 'blko-bm-again', item: item %}{%- endfor -%}</ul><p><a class="blko-bm-link" href="{{ order.customer_url }}">{{ 'balm.order_details' | t }}</a></p></details>{%- endfor -%}
+  </div>{%- if paginate.pages > 1 -%}<nav class="blko-bm-pages" aria-label="{{ 'balm.pages' | t }}">{%- if paginate.previous -%}<a class="blko-bm-link" href="{{ paginate.previous.url }}">{{ 'balm.previous' | t }}</a>{%- endif -%}{%- if paginate.next -%}<a class="blko-bm-link" href="{{ paginate.next.url }}">{{ 'balm.next' | t }}</a>{%- endif -%}</nav>{%- endif -%}{% endpaginate %}{%- endif -%}
+</div></section>
+{{ 'blko-bm-account.css' | asset_url | stylesheet_tag }}
+{% schema %}
+{ "name": "Account", "enabled_on": { "templates": ["customers/account"] }, "settings": [ { "type": "text", "id": "low_heading", "label": "Running low heading", "default": "Running *low?*" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ], "blocks": [ { "type": "link", "name": "Link", "settings": [ { "type": "page", "id": "page", "label": "Page" }, {"type": "text", "id": "page_handle", "label": "Page handle", "info": "Used when no page is picked."} ] }, { "type": "@app" } ] }
+{% endschema %}

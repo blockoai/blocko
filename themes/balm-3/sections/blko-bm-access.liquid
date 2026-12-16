@@ -1,0 +1,48 @@
+{%- comment -%} Sign in, create account, reset and activate: one form beside one tall photo; each page has its own photo. Native Shopify customer forms. 0 KB JS. {%- endcomment -%}
+{%- assign uid = section.id -%}{%- assign page_kind = request.page_type | remove: 'customers/' -%}
+<section class="blko-bm-ac blko-bm-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} blko-bm-ac--one{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-bm-ac-pic">{{ section.settings.image | image_url: width: 1800 | image_tag: class: 'blko-bm-cover', loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 990px) 50vw, 100vw', widths: '500,900,1400,1800', alt: '' }}</div>{%- endif -%}
+  <div class="blko-bm-ac-in">
+    <h1 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h1>
+    {%- if section.settings.text != blank -%}<p class="blko-bm-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+    {%- case page_kind -%}
+    {%- when 'login' -%}
+      {% form 'customer_login', id: 'login-form', class: 'blko-bm-form' %}
+        {%- if form.errors -%}<p class="blko-bm-msg" data-state="error" role="alert" id="login-err">{{ 'balm.login_error' | t }}</p>{%- endif -%}
+        <div class="blko-bm-field"><label for="le-{{ uid }}">{{ 'balm.email' | t }}</label><input class="blko-bm-input" id="le-{{ uid }}" type="email" name="customer[email]" autocomplete="email" required{% if form.errors %} aria-invalid="true" aria-describedby="login-err"{% endif %}></div>
+        {%- if form.password_needed -%}<div class="blko-bm-field"><label for="lp-{{ uid }}">{{ 'balm.password' | t }}</label><input class="blko-bm-input" id="lp-{{ uid }}" type="password" name="customer[password]" autocomplete="current-password" required></div>{%- endif -%}
+        <button class="blko-bm-btn blko-bm-btn--full" type="submit">{{ 'balm.sign_in' | t }}</button>
+      {% endform %}
+      {% form 'recover_customer_password', id: 'recover', class: 'blko-bm-ac-recover' %}
+        <details{% if form.errors or form.posted_successfully? %} open{% endif %}><summary class="blko-bm-link">{{ 'balm.forgot' | t }}</summary>
+        {%- if form.posted_successfully? -%}<p class="blko-bm-msg" data-state="ok" role="status">{{ 'balm.reset_sent' | t }}</p>{%- else -%}
+        {%- if form.errors -%}<p class="blko-bm-msg" data-state="error" role="alert">{{ 'balm.reset_error' | t }}</p>{%- endif -%}
+        <div class="blko-bm-inline"><label class="blko-bm-vh" for="re-{{ uid }}">{{ 'balm.email' | t }}</label><input class="blko-bm-input" id="re-{{ uid }}" type="email" name="email" autocomplete="email" required placeholder="{{ 'balm.email' | t }}"><button class="blko-bm-btn blko-bm-btn--soft" type="submit">{{ 'balm.send_link' | t }}</button></div>{%- endif -%}</details>
+      {% endform %}
+      <p class="blko-bm-ac-alt">{{ 'balm.new_here' | t }} <a class="blko-bm-link" href="{{ routes.account_register_url }}">{{ 'balm.create_account' | t }}</a></p>
+    {%- when 'register' -%}
+      {% form 'create_customer', id: 'register-form', class: 'blko-bm-form' %}
+        {%- if form.errors -%}<p class="blko-bm-msg" data-state="error" role="alert" id="reg-err">{{ form.errors | default_errors }}</p>{%- endif -%}
+        <div class="blko-bm-form-row"><div class="blko-bm-field"><label for="rf-{{ uid }}">{{ 'balm.first_name' | t }}</label><input class="blko-bm-input" id="rf-{{ uid }}" name="customer[first_name]" autocomplete="given-name" value="{{ form.first_name | escape }}"></div><div class="blko-bm-field"><label for="rl-{{ uid }}">{{ 'balm.last_name' | t }}</label><input class="blko-bm-input" id="rl-{{ uid }}" name="customer[last_name]" autocomplete="family-name" value="{{ form.last_name | escape }}"></div></div>
+        <div class="blko-bm-field"><label for="rm-{{ uid }}">{{ 'balm.email' | t }}</label><input class="blko-bm-input" id="rm-{{ uid }}" type="email" name="customer[email]" autocomplete="email" required value="{{ form.email | escape }}"{% if form.errors %} aria-invalid="true" aria-describedby="reg-err"{% endif %}></div>
+        <div class="blko-bm-field"><label for="rp-{{ uid }}">{{ 'balm.password' | t }}</label><input class="blko-bm-input" id="rp-{{ uid }}" type="password" name="customer[password]" autocomplete="new-password" minlength="5" required></div>
+        <label class="blko-bm-check"><input type="checkbox" name="customer[accepts_marketing]" value="true"><span>{{ 'balm.marketing' | t }}</span></label>
+        <button class="blko-bm-btn blko-bm-btn--full" type="submit">{{ 'balm.create_account' | t }}</button>
+      {% endform %}
+      <p class="blko-bm-ac-alt">{{ 'balm.have_account' | t }} <a class="blko-bm-link" href="{{ routes.account_login_url }}">{{ 'balm.sign_in' | t }}</a></p>
+    {%- when 'reset_password' -%}
+      {% form 'reset_customer_password', id: 'reset-form', class: 'blko-bm-form' %}{%- render 'blko-bm-passwords', uid: uid, bad: form.errors -%}<button class="blko-bm-btn blko-bm-btn--full" type="submit">{{ 'balm.save_password' | t }}</button>{% endform %}
+    {%- when 'activate_account' -%}
+      {% form 'activate_customer_password', id: 'activate-form', class: 'blko-bm-form' %}{%- render 'blko-bm-passwords', uid: uid, bad: form.errors -%}<button class="blko-bm-btn blko-bm-btn--full" type="submit">{{ 'balm.activate' | t }}</button><button class="blko-bm-link" type="submit" name="decline" formnovalidate>{{ 'balm.decline' | t }}</button>{% endform %}
+    {%- endcase -%}
+  </div>
+</section>
+{% stylesheet %}
+.blko-bm-ac { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: min(820px, calc(100vh - 78px)); background: var(--color-bg); } .blko-bm-ac--one { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.blko-bm-ac-pic { position: relative; overflow: hidden; } .blko-bm-ac-pic img { object-position: 50% 75% !important; } .blko-bm-ac-in { align-self: center; width: calc(100% - clamp(0px, 5vw, 80px)); max-width: 560px; padding: 72px var(--bm-pad); margin-left: clamp(0px, 5vw, 80px); } .blko-bm-ac--one .blko-bm-ac-in { width: 100%; margin: 0; }
+.blko-bm-ac .blko-bm-lead { margin-top: 12px; } .blko-bm-ac .blko-bm-form { margin-top: 32px; } .blko-bm-ac .blko-bm-btn--full { justify-self: stretch; } .blko-bm-ac-recover { margin-top: 18px; } .blko-bm-ac-recover summary { display: inline-block; padding: 8px 0; } .blko-bm-ac-recover details > :not(summary) { margin-top: 10px; } .blko-bm-ac-alt { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--color-border); }
+@media (max-width: 989px) { .blko-bm-ac { grid-template-columns: minmax(0, 1fr); min-height: 0; } .blko-bm-ac-pic { aspect-ratio: 1; } .blko-bm-ac-pic img { object-position: 50% 55% !important; } .blko-bm-ac-in { width: 100%; padding: 36px var(--bm-pad) 56px; margin: 0 auto; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Account access", "enabled_on": { "templates": ["customers/login", "customers/register", "customers/reset_password", "customers/activate_account"] }, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Sign in" }, { "type": "text", "id": "text", "label": "Text" }, { "type": "image_picker", "id": "image", "label": "Photo" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ] }
+{% endschema %}

@@ -1,0 +1,35 @@
+{%- comment -%} Three ways to start small or pay less: the trial set to buy now, then quiet links with the real terms. 0 KB JS. {%- endcomment -%}
+{%- assign set = section.settings.set -%}
+{%- capture ways -%}{%- for b in section.blocks -%}{%- assign go_url = b.settings.page.url | default: metaobjects.blocko_page[b.settings.page_handle].system.url -%}{%- if go_url != blank -%}1{%- endif -%}{%- endfor -%}{%- endcapture -%}
+{%- if set != blank or ways != blank -%}
+<section class="blko-bm-section blko-bm-tr blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap blko-bm-tr-in{% if section.settings.image == blank and set == blank %} blko-bm-tr-in--plain{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-bm-tr-pic">{{ section.settings.image | image_url: width: 1400 | image_tag: class: 'blko-bm-cover', loading: 'lazy', widths: '600,1000,1400', sizes: '(min-width: 990px) 50vw, 100vw' }}</div>{%- elsif set != blank -%}<a class="blko-bm-tr-pic" href="{{ set.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: set, sizes: '(min-width: 990px) 50vw, 100vw' %}</a>{%- endif -%}
+  <div class="blko-bm-tr-text">
+    <h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+    {%- if section.settings.text != blank -%}<p class="blko-bm-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+    {%- if set != blank -%}{%- assign sv = set.selected_or_first_available_variant -%}
+    <form method="post" action="{{ routes.cart_add_url }}" data-bm-add><input type="hidden" name="id" value="{{ sv.id }}"><p><a href="{{ set.url }}">{{ set.title | escape }}</a>{% render 'blko-bm-price', variant: sv %}</p>{%- render 'blko-bm-add', product: set -%}</form>
+    {%- endif -%}
+    {%- if ways != blank -%}<ul>
+    {%- for b in section.blocks -%}{%- assign go_url = b.settings.page.url | default: metaobjects.blocko_page[b.settings.page_handle].system.url -%}{%- if go_url != blank -%}
+      <li {{ b.shopify_attributes }}><a href="{{ go_url }}"><b>{{ b.settings.title | escape }}</b><span class="blko-bm-muted">{{ b.settings.text | escape }}</span>{% render 'blko-bm-icon', name: 'right', small: true %}</a></li>
+    {%- endif -%}{%- endfor -%}
+    </ul>{%- endif -%}
+  </div>
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-tr-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(40px, 7vw, 112px); align-items: center; }
+.blko-bm-tr-pic { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--bm-r-img); }
+.blko-bm-tr-text .blko-bm-lead { margin-top: 18px; }
+.blko-bm-tr form { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-top: 32px; } .blko-bm-tr form p:first-of-type { display: grid; } .blko-bm-tr form p a { font-weight: 500; font-size: 17px; text-decoration: none; } .blko-bm-tr form p a:hover { text-decoration: underline; } .blko-bm-tr form .blko-bm-msg:empty { display: none; } .blko-bm-tr form .blko-bm-btn { min-width: 190px; }
+.blko-bm-tr ul { margin-top: 44px; border-top: 1px solid var(--color-border); } .blko-bm-tr li { border-bottom: 1px solid var(--color-border); }
+.blko-bm-tr li a { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 2px 20px; align-items: center; padding: 18px 0; text-decoration: none; } .blko-bm-tr li b { font-weight: 500; font-size: 17px; } .blko-bm-tr li a:hover b { text-decoration: underline; text-underline-offset: 4px; } .blko-bm-tr li svg { grid-area: 1 / 2 / 3; } .blko-bm-tr li span { font-size: 15px; }
+@media (max-width: 989px) { .blko-bm-tr-in { grid-template-columns: minmax(0, 1fr); gap: 32px; } .blko-bm-tr-pic { aspect-ratio: 5 / 4; } }
+@media (max-width: 749px) { .blko-bm-tr-pic { margin-inline: calc(var(--bm-pad) * -1); border-radius: 0; } .blko-bm-tr form .blko-bm-btn { flex: 1 1 100%; } .blko-bm-tr form { margin-top: 24px; } .blko-bm-tr ul { margin-top: 32px; } }
+.blko-bm-tr-in--plain { grid-template-columns: minmax(0, 1fr); } .blko-bm-tr-in--plain ul { margin-top: 32px; } .blko-bm-tr a.blko-bm-tr-pic { display: block; }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Start small", "max_blocks": 4, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Try it *small* first", "info": "Put one word between asterisks to set it in italics." }, { "type": "textarea", "id": "text", "label": "Text" }, { "type": "image_picker", "id": "image", "label": "Photo" }, { "type": "product", "id": "set", "label": "Trial set" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ],
+ "blocks": [ { "type": "way", "name": "Link", "settings": [ { "type": "page", "id": "page", "label": "Page" }, {"type": "text", "id": "page_handle", "label": "Page handle", "info": "Used when no page is picked."}, { "type": "text", "id": "title", "label": "Title" }, { "type": "text", "id": "text", "label": "Text" } ] } ], "presets": [ { "name": "Start small" } ] }
+{% endschema %}

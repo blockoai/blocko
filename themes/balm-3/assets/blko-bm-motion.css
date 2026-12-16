@@ -1,0 +1,49 @@
+/* Balm motion: rack focus. Things start slightly blurred and sharpen, like a lens finding them. Runs only under html.bm-motion.
+   Four reveals: focus (headings, line by line), soft (leads, links, forms), blur-in (tiles, one after another), pull (photos).
+   Signature: the pinned photo that the scroll brings into focus. Without motion everything below is simply in place. */
+html.bm-motion { --bm-e: cubic-bezier(.16, 1, .3, 1); }
+@keyframes bm-focus { from { opacity: 0; filter: blur(8px); transform: translateY(.42em); } }
+@keyframes bm-soft { from { opacity: 0; filter: blur(6px); transform: translateY(14px); } }
+@keyframes bm-tile { from { opacity: 0; filter: blur(10px); transform: translateY(26px); } }
+@keyframes bm-pull { from { filter: blur(12px); transform: scale(1.06); } }
+@keyframes bm-rack { from { filter: blur(12px) brightness(1.05); transform: scale(1.05); } }
+
+@keyframes bm-draw { from { transform: scaleX(0); } }
+
+/* Waiting: only the script adds this class, so nothing stays hidden without it. */
+html.bm-motion .bm-wait:not([data-bm-kind="pull"]) { opacity: 0; }
+html.bm-motion .bm-wait[data-bm-kind="pull"] { filter: blur(12px); transform: scale(1.06); }
+html.bm-motion .bm-show { animation: bm-soft .8s var(--bm-e) backwards; animation-delay: calc(var(--bm-n, 0) * 80ms); }
+html.bm-motion .bm-show[data-bm-kind="tile"] { animation-name: bm-tile; animation-duration: 1s; }
+html.bm-motion .bm-show[data-bm-kind="pull"] { animation: bm-pull 1.2s var(--bm-e) backwards; }
+html.bm-motion .bm-show[data-bm-kind="focus"] { animation: none; }
+html.bm-motion .bm-show[data-bm-kind="draw"] { animation: bm-draw 1.1s var(--bm-e) .1s backwards; transform-origin: left; }
+html.bm-motion .bm-show[data-bm-kind="soft"] { --bm-n: 3; }
+.blko-bm-word { display: inline-block; }
+html.bm-motion .bm-show .blko-bm-word { animation: bm-focus 1s var(--bm-e) calc(var(--bm-l, 0) * 110ms) backwards; }
+
+/* First screen, from the first paint: the picture racks into focus, then heading, lead and buttons. */
+html.bm-motion .blko-bm-main > .shopify-section:first-child h1 { animation: bm-focus 1s var(--bm-e) .08s backwards; }
+html.bm-motion .blko-bm-main > .shopify-section:first-child .blko-bm-lead { animation: bm-soft .8s var(--bm-e) .34s backwards; }
+html.bm-motion .blko-bm-main > .shopify-section:first-child .blko-bm-lead ~ .blko-bm-btn { animation: bm-soft .8s var(--bm-e) .5s backwards; }
+html.bm-motion .blko-bm-main > .shopify-section:first-child .blko-bm-cover:not(.blko-bm-co-help-pic > *) { animation: bm-rack 1.4s var(--bm-e) backwards; }
+html.bm-motion .blko-bm-main > .shopify-section:first-child .bm-wait { animation: none; }
+
+/* Buttons never move: a warm light rises inside from the bottom edge, a press darkens. */
+@property --bm-g { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+html.bm-motion .blko-bm-theme .blko-bm-btn { background-image: radial-gradient(var(--bm-g) calc(var(--bm-g) * .9) at 50% 100%, color-mix(in oklab, var(--bm-glow, #A8611C) 46%, transparent), transparent); transition: --bm-g .52s var(--bm-e), background-color .4s var(--bm-e), filter .18s; }
+html.bm-motion .blko-bm-theme .blko-bm-btn:focus-visible { --bm-g: 170%; }
+html.bm-motion .blko-bm-theme .blko-bm-btn:active { filter: brightness(.92); }
+
+/* Links: the underline settles from below. */
+html.bm-motion .blko-bm-link { text-underline-offset: 4px; transition: text-underline-offset .36s var(--bm-e), text-decoration-thickness .2s; }
+@media (hover: hover) {
+  html.bm-motion .blko-bm-theme .blko-bm-btn:hover:not(:disabled) { --bm-g: 170%; }
+  html.bm-motion .blko-bm-link:hover { text-underline-offset: 7px; text-decoration-thickness: 2px; }
+  /* Photos and packs come a little closer; the card stays put. */
+  html.bm-motion :is(.blko-bm-card, a) .blko-bm-cover { transition: scale .9s var(--bm-e); transform-origin: 50% 70%; }
+  html.bm-motion :is(.blko-bm-card, a):hover .blko-bm-cover { scale: 1.035; }
+}
+/* Something swapped in place (a photo, a size, a review) comes into focus. */
+html.bm-motion .bm-swap { animation: bm-rack .7s var(--bm-e); }
+@media print { html.bm-motion .bm-wait { opacity: 1 !important; filter: none !important; transform: none !important; } }

@@ -1,0 +1,32 @@
+{%- comment -%} Two sets, photographed on the same shelf morning and evening. Set data: custom.set_items. 0 KB JS. {%- endcomment -%}
+{%- assign page_url = section.settings.page.url | default: metaobjects.blocko_page['routine'].system.url -%}{%- assign page_title = section.settings.page.title | default: metaobjects.blocko_page['routine'].title.value -%}
+{%- capture has -%}{%- for b in section.blocks -%}{%- if b.settings.set != blank -%}1{%- endif -%}{%- endfor -%}{%- endcapture -%}
+{%- if has != blank -%}
+<section class="blko-bm-section blko-bm-day blko-bm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-bm-wrap">
+    <div class="blko-bm-head"><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>{%- if page_url != blank -%}<a class="blko-bm-link" href="{{ page_url }}">{{ section.settings.link_label | default: page_title | escape }}</a>{%- endif -%}</div>
+    <div class="blko-bm-day-two">
+    {%- for b in section.blocks -%}{%- assign set = b.settings.set -%}{%- if set == blank -%}{%- continue -%}{%- endif -%}{%- assign items = set.metafields.custom.set_items.value -%}{%- assign sv = set.selected_or_first_available_variant -%}
+      <article {{ b.shopify_attributes }}>
+        <a class="blko-bm-day-pic" href="{{ set.url }}" tabindex="-1" aria-hidden="true">{%- if b.settings.image != blank -%}{{ b.settings.image | image_url: width: 1300 | image_tag: class: 'blko-bm-cover', loading: 'lazy', widths: '500,900,1300', sizes: '(min-width: 750px) 46vw, 100vw', alt: '' }}{%- else -%}{% render 'blko-bm-pack', product: set, sizes: '(min-width: 750px) 46vw, 100vw' %}{%- endif -%}</a>
+        <h3><a href="{{ set.url }}">{{ set.title | escape }}</a></h3>
+        <p class="blko-bm-muted">{%- if items.size > 0 -%}{%- for p in items -%}<a href="{{ p.url }}">{{ p.title | escape }}</a>{% unless forloop.last %}, {% endunless %}{%- endfor -%}{%- else -%}{{ set.metafields.custom.tagline.value | default: set.type | escape }}{%- endif -%}</p>
+        <form method="post" action="{{ routes.cart_add_url }}" data-bm-add><input type="hidden" name="id" value="{{ sv.id }}"><p>{% render 'blko-bm-price', variant: sv %}</p>{%- render 'blko-bm-add', product: set -%}</form>
+      </article>
+    {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-day-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 0 24px; grid-template-rows: auto auto 1fr auto; }
+.blko-bm-day-two article { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+.blko-bm-day-pic { position: relative; display: block; overflow: hidden; aspect-ratio: 5 / 4; background: var(--color-bg-alt); border-radius: var(--bm-r-img); }
+.blko-bm-day h3 { font: 400 30px/1.15 var(--bm-display); letter-spacing: -.01em; padding-top: 24px; } .blko-bm-day h3 a, .blko-bm-day article p a { text-decoration: none; } .blko-bm-day h3 a:hover, .blko-bm-day article p a:hover { text-decoration: underline; }
+.blko-bm-day article > p { padding-top: 8px; }
+.blko-bm-day form { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; padding-top: 20px; } .blko-bm-day form .blko-bm-price { font-size: 18px; } .blko-bm-day form .blko-bm-btn { min-width: 190px; } .blko-bm-day form .blko-bm-msg:empty { display: none; }
+@media (max-width: 749px) { .blko-bm-day-two { grid-auto-flow: row; grid-template: none / minmax(0, 1fr); gap: 48px; } .blko-bm-day-two article { display: block; } .blko-bm-day-pic { margin-inline: calc(var(--bm-pad) * -1); border-radius: 0; } .blko-bm-day form { justify-content: space-between; } .blko-bm-day form .blko-bm-btn { flex: 1; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Morning and evening", "max_blocks": 2, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Sets to *start* with", "info": "Put one word between asterisks to set it in italics."}, {"type": "page", "id": "page", "label": "Routine page"}, {"type": "text", "id": "link_label", "label": "Link label"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "half", "name": "Set", "settings": [{"type": "product", "id": "set", "label": "Set", "info": "The set_items metafield lists what's inside."}, {"type": "image_picker", "id": "image", "label": "Photo", "info": "Empty uses the product photo."}]}], "presets": [{"name": "Morning and evening", "blocks": [{"type": "half"}, {"type": "half"}]}]}
+{% endschema %}

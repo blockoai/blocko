@@ -1,0 +1,5 @@
+{%- comment -%} One saved card. The saved items page asks for it on the product's own address; it is never placed on a page. {%- endcomment -%}
+{%- if product != blank -%}{%- assign uid = 'sv-' | append: product.id -%}{% render 'blko-bm-card', product: product, uid: uid %}{%- endif -%}
+{% schema %}
+{ "name": "Saved item", "enabled_on": { "templates": ["product"] }, "settings": [] }
+{% endschema %}

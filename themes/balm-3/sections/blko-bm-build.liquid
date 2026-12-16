@@ -1,0 +1,61 @@
+{%- comment -%} Build a set: tap a pack and it stands in the next empty place on the ledge. The total and the saving follow. Prices are the store's; the saving is taken by an automatic discount you set up in Shopify. Without JavaScript the section stays out and the sets below do the job. {%- endcomment -%}
+{%- liquid
+  assign src = section.settings.collection
+  if src == blank or src.products_count == 0
+    assign src = collections.all
+  endif
+  assign uid = section.id
+-%}
+<blko-bm-build class="blko-bm-section blko-bm-bd blko-bm-scheme-{{ section.settings.color_scheme.id }}" hidden data-max="{{ section.settings.places }}" data-tiers="{{ section.settings.three }},{{ section.settings.five }}" data-money-full="{{ shop.money_format | escape }}" data-take="{{ 'balm.remove' | t }}"><div class="blko-bm-wrap">
+  <div class="blko-bm-bd-top"><div><h2 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h2><p class="blko-bm-lead">{{ section.settings.text | escape }}</p></div>
+    <div class="blko-bm-bd-bar"><ol data-places aria-label="{{ 'balm.your_set' | t }}"></ol>
+      <div class="blko-bm-bd-sum"><p class="blko-bm-h2 blko-bm-num"><s class="blko-bm-muted" data-was hidden></s> <span data-now></span></p><p role="status" data-say data-more="{{ 'balm.set_more' | t: n: '#', percent: '%%' }}" data-have="{{ 'balm.set_have' | t: percent: '%%' }}" data-full="{{ 'balm.set_full' | t }}"></p><button type="button" class="blko-bm-btn blko-bm-btn--full" data-add disabled data-adding="{{ 'balm.adding' | t }}" data-added="{{ 'balm.added' | t }}" data-label="{{ 'balm.add_set' | t }}">{{ 'balm.add_set' | t }}</button><p class="blko-bm-msg" role="alert" data-err data-text="{{ 'balm.cart_error' | t }}"></p></div></div></div>
+  <ul data-bm-tiles>{%- for p in src.products limit: 24 -%}{%- liquid
+    assign v = false
+    for x in p.variants
+      if v == false and x.available
+        unless x.title contains 'Refill' or x.title contains 'Trial' or x.requires_selling_plan
+          assign v = x
+        endunless
+      endif
+    endfor
+    if v == false or p.gift_card? or p.metafields.custom.set_items.value != blank
+      continue
+    endif
+  -%}<li><button type="button" data-id="{{ v.id }}" data-price="{{ v.price }}" data-name="{{ p.title | escape }}" aria-label="{{ 'balm.add_named' | t: name: p.title }}"><span class="blko-bm-pic">{% render 'blko-bm-pack', product: p, sizes: '(min-width: 990px) 16vw, 33vw' %}<b aria-hidden="true">{% render 'blko-bm-icon', name: 'plus', small: true %}</b></span><span class="blko-bm-bd-name">{{ p.title | escape }}</span><span class="blko-bm-muted blko-bm-num">{% unless p.has_only_default_variant %}{{ v.title | escape }}, {% endunless %}{{ v.price | money_without_trailing_zeros }}</span></button></li>{%- endfor -%}</ul>
+</div></blko-bm-build>
+{% stylesheet %}
+.blko-bm-bd:not([hidden]) { display: block; } .blko-bm-bd-top { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px clamp(32px, 5vw, 80px); align-items: end; } .blko-bm-bd-top .blko-bm-lead { margin-top: 14px; max-width: 30ch; } .blko-bm-bd-bar { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 32px; align-items: end; }
+.blko-bm-bd ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .blko-bm-bd ol li { position: relative; aspect-ratio: 3 / 4; background: var(--color-bg-alt); border-bottom: 1px solid var(--color-text); overflow: hidden; } .blko-bm-bd ol img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .blko-bm-bd ol button { position: absolute; inset: 0; z-index: 1; width: 100%; background: none; border: 0; cursor: pointer; color: inherit; display: grid; place-items: start end; padding: 6px; } .blko-bm-bd ol button svg { width: 24px; height: 24px; padding: 4px; background: var(--color-bg); } html.bm-motion .blko-bm-bd ol .is-new img { animation: bm-tile .6s var(--bm-e); }
+.blko-bm-bd-sum { display: grid; gap: 10px; } .blko-bm-bd-sum s { font-size: .6em; } .blko-bm-bd-sum [data-say] { min-height: 3em; } .blko-bm-bd ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 32px 16px; margin-top: 56px; } .blko-bm-bd ul button { display: grid; gap: 2px; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; font-size: 15px; cursor: pointer; align-content: start; } .blko-bm-bd ul .blko-bm-pic { aspect-ratio: 4 / 5; margin-bottom: 10px; display: block; } .blko-bm-bd ul b { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; background: var(--color-bg); transition: background .2s, color .2s; } .blko-bm-bd ul button:hover b { background: var(--color-text); color: var(--color-bg); } .blko-bm-bd-name { font-weight: 500; } .blko-bm-bd ul [aria-disabled="true"] { opacity: .45; cursor: default; }
+@media (max-width: 989px) { .blko-bm-bd-top { grid-template-columns: minmax(0, 1fr); } .blko-bm-bd ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 749px) { .blko-bm-bd-bar { grid-template-columns: minmax(0, 1fr); gap: 16px; } .blko-bm-bd ol { gap: 4px; } .blko-bm-bd-sum { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 16px; } .blko-bm-bd-sum [data-say] { min-height: 0; text-align: right; font-size: 15px; } .blko-bm-bd-sum :is(.blko-bm-btn, .blko-bm-msg) { grid-column: 1 / -1; } .blko-bm-bd ul { gap: 24px 8px; margin-top: 32px; } .blko-bm-bd ul button { font-size: 14px; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-build')) return;
+  customElements.define('blko-bm-build', class extends HTMLElement {
+    connectedCallback() {
+      this.hidden = false; const $ = s => this.querySelector(s), d = this.dataset, max = Number(d.max), [three, five] = d.tiers.split(',').map(Number), picks = [], list = $('[data-places]'), add = $('[data-add]'), err = $('[data-err]');
+      const money = c => { const n = (c / 100).toFixed(2); const t = c % 100 ? n : n.slice(0, -3); return d.moneyFull.replace(/\{\{.*?\}\}/, /comma/.test(d.moneyFull) ? t.replace('.', ',') : t); };
+      const draw = fresh => {
+        list.replaceChildren(...Array.from({ length: max }, (_, i) => { const li = document.createElement('li'), p = picks[i]; if (p) { const b = document.createElement('button'); b.type = 'button'; b.dataset.out = i; b.setAttribute('aria-label', `${d.take} ${p.name}`); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; li.append(p.img.cloneNode(), b); if (i === fresh) li.className = 'is-new'; } return li; }));
+        const n = picks.length, sum = picks.reduce((s, p) => s + p.price, 0), pct = n >= 5 ? five : n >= 3 ? three : 0, say = $('[data-say]'), next = n < 3 ? [3 - n, three] : n < 5 && max >= 5 ? [5 - n, five] : null;
+        $('[data-now]').textContent = !n ? '' : money(sum - picks.reduce((s, p) => s + Math.round(p.price * pct / 100), 0)); $('[data-was]').hidden = !pct; $('[data-was]').textContent = pct ? money(sum) : '';
+        say.textContent = next && next[1] ? say.dataset.more.replace('#', next[0]).replace('%%', next[1] + '%') : pct ? say.dataset.have.replace('%%', pct + '%') : n >= max ? say.dataset.full : '';
+        add.disabled = !n; this.querySelectorAll('ul button').forEach(b => b.setAttribute('aria-disabled', n >= max));
+      };
+      this.off = new AbortController(); this.addEventListener('click', async e => {
+        const b = e.target.closest('button'); if (!b) return; err.textContent = '';
+        if (b.dataset.id) { if (picks.length < max) { const src = b.querySelector('img, svg').cloneNode(true); src.removeAttribute?.('loading'); src.setAttribute('alt', ''); picks.push({ id: b.dataset.id, name: b.dataset.name, price: Number(b.dataset.price), img: src }); draw(picks.length - 1); } }
+        else if (b.dataset.out) { const i = Number(b.dataset.out); picks.splice(i, 1); draw(); (list.querySelector(`[data-out="${Math.min(i, picks.length - 1)}"]`) || this.querySelector('ul button')).focus(); }
+        else if (b === add && !this.busy) { this.busy = true; add.textContent = add.dataset.adding; const q = {}; picks.forEach(p => { q[p.id] = (q[p.id] || 0) + 1; }); try { await document.querySelector('blko-bm-store').add({ items: Object.entries(q).map(([id, quantity]) => ({ id, quantity })) }, { trigger: add }); picks.length = 0; draw(); add.textContent = add.dataset.added; await new Promise(r => setTimeout(r, 1300)); } catch (x) { err.dataset.state = 'error'; err.textContent = x.customer || err.dataset.text; } add.textContent = add.dataset.label; this.busy = false; }
+      }, { signal: this.off.signal }); draw();
+    }
+    disconnectedCallback() { this.off?.abort(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Build a set", "enabled_on": { "templates": ["collection", "page", "index"] }, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Build *your own*" }, { "type": "textarea", "id": "text", "label": "Text" }, { "type": "collection", "id": "collection", "label": "Pick from" }, { "type": "range", "id": "places", "label": "Places", "min": 3, "max": 5, "step": 1, "default": 5 }, { "type": "header", "content": "Saving", "info": "Only shown here. Make matching automatic discounts in Shopify, or set both to 0." }, { "type": "number", "id": "three", "label": "Percent off from 3 packs", "default": 0 }, { "type": "number", "id": "five", "label": "Percent off from 5 packs", "default": 0 }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ], "presets": [ { "name": "Build a set" } ] }
+{% endschema %}

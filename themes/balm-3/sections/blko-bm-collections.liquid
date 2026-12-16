@@ -1,0 +1,27 @@
+{%- comment -%} Every collection as one long list: its name large on the left, three of its products on the right. 0 KB JS. {%- endcomment -%}
+<section class="blko-bm-cs blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <h1 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h1>
+  {% paginate collections by 30 %}
+  <ul class="blko-bm-cs-list">
+  {%- for c in collections -%}
+    {%- if c.products_count == 0 or c.handle == 'frontpage' -%}{%- continue -%}{%- endif -%}
+    <li data-bm-soft><a href="{{ c.url }}"><span class="blko-bm-cs-name"><b>{{ c.title | escape }}</b><span class="blko-bm-small blko-bm-muted">{{ 'balm.products' | t: count: c.products_count }}</span></span>
+      <span class="blko-bm-cs-pics" aria-hidden="true">{%- for p in c.products limit: 3 -%}<span class="blko-bm-pic">{% render 'blko-bm-pack', product: p, sizes: '(min-width: 750px) 150px, 88px' %}</span>{%- endfor -%}</span></a></li>
+  {%- endfor -%}
+  </ul>
+  {%- if paginate.pages > 1 -%}<nav class="blko-bm-pages" aria-label="{{ 'balm.pages' | t }}">{%- if paginate.previous -%}<a class="blko-bm-link" href="{{ paginate.previous.url }}" rel="prev">{{ 'balm.previous' | t }}</a>{%- endif -%}{%- if paginate.next -%}<a class="blko-bm-link" href="{{ paginate.next.url }}" rel="next">{{ 'balm.next' | t }}</a>{%- endif -%}</nav>{%- endif -%}
+  {% endpaginate %}
+</div></section>
+{% stylesheet %}
+.blko-bm-cs { background: var(--color-bg); padding: clamp(40px, 5vw, 80px) 0 var(--bm-space); }
+.blko-bm-cs-list { margin-top: clamp(28px, 4vw, 56px); border-top: 1px solid var(--color-border); }
+.blko-bm-cs-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; padding: 20px 0; border-bottom: 1px solid var(--color-border); color: inherit; text-decoration: none; }
+.blko-bm-cs-name { display: grid; gap: 6px; min-width: 0; } .blko-bm-cs-name b { font: 400 clamp(32px, 3.6vw, 52px)/1.1 var(--bm-display); letter-spacing: -.01em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 8px; transition: text-decoration-color .3s; }
+.blko-bm-cs-list a:is(:hover, :focus-visible) b { text-decoration-color: currentColor; }
+.blko-bm-cs-pics { display: flex; justify-content: flex-end; gap: 12px; } .blko-bm-cs-pics .blko-bm-pic { display: block; width: 150px; aspect-ratio: 4 / 5; }
+@media (max-width: 989px) { .blko-bm-cs-pics .blko-bm-pic { width: 120px; } .blko-bm-cs-pics > :nth-child(3) { display: none; } }
+@media (max-width: 749px) { .blko-bm-cs-list a { gap: 16px; padding: 12px 0; } .blko-bm-cs-name b { font-size: 28px; } .blko-bm-cs-pics .blko-bm-pic { width: 88px; } .blko-bm-cs-pics > :nth-child(n + 2) { display: none; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "All collections", "enabled_on": { "templates": ["list-collections"] }, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "All *collections*", "info": "Put one word between asterisks to set it in italics." }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ] }
+{% endschema %}

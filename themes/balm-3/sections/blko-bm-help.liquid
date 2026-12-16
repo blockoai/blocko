@@ -1,0 +1,46 @@
+{%- comment -%} Help: type a word and the questions narrow down; groups stay in view at the side. Plain details without JavaScript. {%- endcomment -%}
+{%- assign contact_page_url = section.settings.contact_page.url | default: metaobjects.blocko_page['contact'].system.url -%}{%- assign contact_page_title = section.settings.contact_page.title | default: metaobjects.blocko_page['contact'].title.value -%}
+{%- assign uid = section.id -%}
+<blko-bm-help class="blko-bm-section blko-bm-hp blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <header><h1 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h1>
+    <div class="blko-bm-hp-find"><label class="blko-bm-vh" for="hq-{{ uid }}">{{ 'balm.search_help' | t }}</label><input class="blko-bm-input" type="search" id="hq-{{ uid }}" placeholder="{{ section.settings.placeholder | escape }}">{% render 'blko-bm-icon', name: 'search' %}</div>
+    <p class="blko-bm-vh" role="status" data-say data-text="{{ 'balm.answers' | t: count: '#' }}"></p></header>
+  <div class="blko-bm-hp-in">
+    <nav aria-label="{{ 'balm.on_this_page' | t }}"><ul data-bm-still>{%- for b in section.blocks -%}{%- if b.type == 'group' -%}<li><a class="blko-bm-foot" href="#g-{{ b.id }}">{{ b.settings.title | escape }}</a></li>{%- endif -%}{%- endfor -%}</ul></nav>
+    <div data-list>
+    {%- assign open = false -%}
+    {%- for b in section.blocks -%}{%- assign go_url = b.settings.page.url | default: metaobjects.blocko_page[b.settings.page_handle].system.url -%}{%- assign go_title = b.settings.page.title | default: metaobjects.blocko_page[b.settings.page_handle].title.value -%}
+      {%- if b.type == 'group' -%}{%- if open -%}</div></section>{%- endif -%}{%- assign open = true -%}<section id="g-{{ b.id }}" data-group {{ b.shopify_attributes }}><h2 class="blko-bm-h2">{{ b.settings.title | escape }}</h2><div class="blko-bm-acc">
+      {%- elsif b.settings.answer != blank or go_url != blank -%}<details data-q {{ b.shopify_attributes }}><summary>{{ b.settings.question | escape }}{% render 'blko-bm-icon', name: 'down', small: true %}</summary><div class="blko-bm-rte">{{ b.settings.answer }}{%- if go_url != blank -%}<p><a class="blko-bm-link" href="{{ go_url }}">{{ go_title | escape }}</a></p>{%- endif -%}</div></details>{%- endif -%}
+    {%- endfor -%}{%- if open -%}</div></section>{%- endif -%}
+      <div class="blko-bm-hp-none" data-none hidden><h2 class="blko-bm-h2">{{ 'balm.no_answer' | t }}</h2></div>
+      {%- if contact_page_url != blank -%}<p class="blko-bm-lead blko-bm-hp-ask">{{ section.settings.ask_text | escape }} <a class="blko-bm-link" href="{{ contact_page_url }}">{{ contact_page_title | escape }}</a></p>{%- endif -%}
+    </div>
+  </div>
+</div></blko-bm-help>
+{% stylesheet %}
+.blko-bm-hp { display: block; } .blko-bm-theme .blko-bm-hp { padding-top: 72px; } .blko-bm-hp header { display: grid; gap: 28px; padding-bottom: 72px; } .blko-bm-hp-find { position: relative; max-width: 720px; } .blko-bm-hp-find input { min-height: 64px; padding-left: 56px; font-size: 18px !important; } .blko-bm-hp-find svg { position: absolute; left: 18px; top: 21px; pointer-events: none; }
+.blko-bm-hp-in { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 24px clamp(32px, 5vw, 80px); align-items: start; } .blko-bm-hp nav { position: sticky; top: calc(110px + var(--bm-row, 0px)); } .blko-bm-hp nav ul { display: grid; gap: 4px; justify-items: start; } .blko-bm-hp nav a { display: block; padding: 8px 0; text-decoration: none; font-size: 17px; }
+.blko-bm-hp [data-group] { scroll-margin-top: 110px; } .blko-bm-hp [data-group] + [data-group] { margin-top: 72px; } .blko-bm-hp [data-group] h2 { margin-bottom: 22px; } .blko-bm-hp-ask { margin-top: 56px; } .blko-bm-hp-none { padding-bottom: 12px; }
+@media (max-width: 749px) { .blko-bm-theme .blko-bm-hp { padding-top: 44px; } .blko-bm-hp header { padding-bottom: 28px; } .blko-bm-hp-in { grid-template-columns: minmax(0, 1fr); gap: 32px; } .blko-bm-hp nav { position: static; margin-inline: calc(var(--bm-pad) * -1); } .blko-bm-hp nav ul { position: relative; display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; padding-inline: var(--bm-pad); border-bottom: 1px solid var(--color-border); } .blko-bm-hp nav a { white-space: nowrap; padding: 12px 0; } .blko-bm-hp [data-group] + [data-group] { margin-top: 52px; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-help')) return;
+  customElements.define('blko-bm-help', class extends HTMLElement {
+    connectedCallback() {
+      const $ = s => this.querySelector(s), $$ = (s, r = this) => [...r.querySelectorAll(s)], input = $('input'), say = $('[data-say]'), nav = $('nav');
+      input.addEventListener('input', () => {
+        const words = input.value.toLowerCase().split(/\s+/).filter(w => w.length > 1); let n = 0;
+        $$('[data-q]').forEach(d => { const t = d.textContent.toLowerCase(), hit = words.every(w => t.includes(w)); d.hidden = !hit; if (hit) n++; d.open = hit && words.length > 0 && n === 1; });
+        $$('[data-group]').forEach(g => { g.hidden = !$$('[data-q]', g).some(d => !d.hidden); }); $('[data-none]').hidden = n > 0; nav.style.visibility = words.length ? 'hidden' : ''; say.textContent = words.length ? say.dataset.text.replace('#', n) : '';
+      });
+      const links = $$('nav a'); this.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + e.target.id)); }), { rootMargin: '-20% 0px -70% 0px' }); $$('[data-group]').forEach(g => this.io.observe(g));
+    }
+    disconnectedCallback() { this.io.disconnect(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{"name": "Help", "max_blocks": 50, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "How can we *help?*"}, {"type": "text", "id": "placeholder", "label": "Search placeholder", "default": "Try shipping or returns"}, {"type": "text", "id": "ask_text", "label": "Last line", "default": "Still stuck?"}, {"type": "page", "id": "contact_page", "label": "Contact page"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "group", "name": "Group", "settings": [{"type": "text", "id": "title", "label": "Title", "default": "Orders"}]}, {"type": "question", "name": "Question", "settings": [{"type": "text", "id": "question", "label": "Question", "default": "Where is my order?"}, {"type": "richtext", "id": "answer", "label": "Answer", "info": "One or two sentences."}, {"type": "page", "id": "page", "label": "Link to a page"}, {"type": "text", "id": "page_handle", "label": "Page handle", "info": "Used when no page is picked."}]}], "presets": [{"name": "Help", "blocks": [{"type": "group"}, {"type": "question"}]}]}
+{% endschema %}

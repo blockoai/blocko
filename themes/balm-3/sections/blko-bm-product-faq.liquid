@@ -1,0 +1,16 @@
+{%- comment -%} Questions before buying. Heading left, answers right, one photo-free column. 0 KB JS. {%- endcomment -%}
+{%- assign page_url = section.settings.page.url | default: metaobjects.blocko_page['contact'].system.url -%}{%- assign page_title = section.settings.page.title | default: metaobjects.blocko_page['contact'].title.value -%}
+{%- if section.blocks.size > 0 -%}
+<section id="questions" class="blko-bm-section blko-bm-pq blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap blko-bm-pq-in">
+  <div><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>{%- if page_url != blank -%}<p>{{ section.settings.text | escape }} <a class="blko-bm-link" href="{{ page_url }}">{{ section.settings.link_label | default: page_title | escape }}</a></p>{%- endif -%}</div>
+  <div class="blko-bm-acc">{%- for b in section.blocks -%}<details {{ b.shopify_attributes }}{% if forloop.first %} open{% endif %}><summary>{{ b.settings.question | escape }}{% render 'blko-bm-icon', name: 'down', small: true %}</summary><div class="blko-bm-rte">{{ b.settings.answer }}</div></details>{%- endfor -%}</div>
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-pq-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 80px; } .blko-bm-pq-in > div:first-child p { margin-top: 18px; max-width: 30ch; }
+@media (max-width: 989px) { .blko-bm-pq-in { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Product questions", "max_blocks": 12, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Before you *buy*" }, { "type": "text", "id": "text", "label": "Line under the heading" }, { "type": "page", "id": "page", "label": "Contact page" }, { "type": "text", "id": "link_label", "label": "Link label" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ],
+ "blocks": [ { "type": "question", "name": "Question", "settings": [ { "type": "text", "id": "question", "label": "Question" }, { "type": "richtext", "id": "answer", "label": "Answer" } ] } ], "presets": [ { "name": "Product questions" } ] }
+{% endschema %}

@@ -1,0 +1,195 @@
+{%- comment -%} Header: small centred wordmark, a hairline under the current link, and a shop panel with one photo for each job. {%- endcomment -%}
+{%- assign saved_page_url = section.settings.saved_page.url | default: metaobjects.blocko_page['wishlist'].system.url -%}
+{%- assign menu = section.settings.menu -%}
+{%- comment -%} Room the menu and the logo need on one line. On narrower screens the links take their own row under the logo. {%- endcomment -%}
+{%- liquid
+  assign brand = settings.logo_text | default: shop.name | strip
+  if settings.logo != blank
+    assign logo_w = settings.logo_width
+    assign tallest = settings.logo.aspect_ratio | times: 52 | round
+    if logo_w > tallest
+      assign logo_w = tallest
+    endif
+  elsif brand == 'Balm' or brand == 'balm' or brand == 'BALM'
+    assign logo_w = 104
+  else
+    assign logo_w = brand.size | times: 20
+  endif
+  assign nav_w = 0
+  for link in menu.links
+    assign nav_w = link.title.size | times: 9 | plus: 32 | plus: nav_w
+  endfor
+  if nav_w < 190
+    assign nav_w = 190
+  endif
+  assign need = nav_w | times: 2 | plus: logo_w | plus: 112
+-%}
+{%- if need > 990 -%}<style>@media (min-width: 990px) and (max-width: {{ need }}px) { .blko-bm-theme { --bm-row: 24px; } .blko-bm-header .blko-bm-hd { row-gap: 0; padding-block: 8px; } .blko-bm-header .blko-bm-hd-nav { grid-area: 2 / 1 / 3 / -1; } .blko-bm-header .blko-bm-hd-nav > ul { justify-content: center; gap: 0 clamp(14px, 1.95vw, 28px); } .blko-bm-header .blko-bm-hd-nav summary, .blko-bm-header .blko-bm-hd-nav > ul > li > a { padding: 8px 0; } .blko-bm-hd-logo { grid-area: 1 / 2; } .blko-bm-hd-tools { grid-area: 1 / 3; } .blko-bm-header .blko-bm-hd-nav li:nth-child(n + 4):nth-last-child(-n + 2) .blko-bm-mega:not(.blko-bm-mega--packs) { left: auto; right: -28px; } }</style>{%- endif -%}
+<blko-bm-header class="blko-bm-header blko-bm-scheme-{{ section.settings.color_scheme.id }}">
+  <header class="blko-bm-hd">
+    <button type="button" class="blko-bm-iconbtn blko-bm-hd-burger" data-open="blko-bm-menu" aria-haspopup="dialog" aria-label="{{ 'balm.menu' | t }}">{% render 'blko-bm-icon', name: 'menu' %}</button>
+    <nav class="blko-bm-hd-nav" aria-label="{{ 'balm.main_menu' | t }}">
+      <ul>
+      {%- for link in menu.links -%}
+        <li>
+        {%- if link.links.size > 0 -%}
+          <details class="blko-bm-hd-drop" name="blko-bm-mega" data-drop>
+            <summary class="blko-bm-foot"{% if link.active or link.child_active %} aria-current="true"{% endif %}>{{ link.title | escape }}</summary>
+            <div class="blko-bm-mega{% if forloop.first and section.blocks.size > 0 %} blko-bm-mega--packs{% endif %}">
+            {%- if forloop.first and section.blocks.size > 0 -%}
+              {%- assign seen = '|' -%}
+              <div class="blko-bm-mega-jobs">
+              {%- for block in section.blocks -%}
+                {%- assign col = block.settings.collection -%}
+                {%- if col == blank or col.products_count == 0 -%}{%- continue -%}{%- endif -%}
+                {%- liquid
+                  assign lead = col.products.first
+                  for q in col.products limit: 12
+                    if q.featured_image == blank
+                      continue
+                    endif
+                    assign key = q.featured_image.src | split: '?' | first
+                    assign mark = key | prepend: '|' | append: '|'
+                    unless seen contains mark
+                      assign lead = q
+                      assign seen = seen | append: key | append: '|'
+                      break
+                    endunless
+                  endfor
+                -%}
+                <div class="blko-bm-mega-job" style="{% render 'blko-bm-plant' %}" {{ block.shopify_attributes }}>
+                  <a class="blko-bm-mega-face" href="{{ col.url }}">
+                    <span class="blko-bm-mega-pack">{% render 'blko-bm-pack', product: lead, sizes: '20vw' %}</span>
+                    <b>{{ block.settings.title | default: col.title | escape }}</b>
+                  </a>
+                  <ul>{%- for p in col.products limit: 4 -%}<li><a href="{{ p.url }}">{{ p.title | escape }}</a></li>{%- endfor -%}</ul>
+                </div>
+              {%- endfor -%}
+              </div>
+            {%- endif -%}
+              <ul class="blko-bm-mega-links">{%- for c in link.links -%}<li><a href="{{ c.url }}"{% if c.active %} aria-current="page"{% endif %}>{{ c.title | escape }}</a></li>{%- endfor -%}</ul>
+            </div>
+          </details>
+        {%- else -%}
+          <a class="blko-bm-foot" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        {%- endif -%}
+        </li>
+      {%- endfor -%}
+      </ul>
+    </nav>
+    <a class="blko-bm-hd-logo" href="{{ routes.root_url }}">{% render 'blko-bm-logo' %}</a>
+    <div class="blko-bm-hd-tools">
+      <a class="blko-bm-iconbtn" href="{{ routes.search_url }}" data-open="blko-bm-search" aria-label="{{ 'balm.search' | t }}">{% render 'blko-bm-icon', name: 'search' %}</a>
+      {%- if shop.customer_accounts_enabled -%}<a class="blko-bm-iconbtn blko-bm-hd-wide" href="{{ routes.account_url }}" aria-label="{{ 'balm.account' | t }}">{% render 'blko-bm-icon', name: 'user' %}</a>{%- endif -%}
+      {%- if saved_page_url != blank -%}<a class="blko-bm-iconbtn blko-bm-hd-wide" href="{{ saved_page_url }}" aria-label="{{ 'balm.saved' | t }}">{% render 'blko-bm-icon', name: 'heart' %}<span class="blko-bm-hd-count" data-wish-count hidden></span></a>{%- endif -%}
+      <a class="blko-bm-iconbtn" href="{{ routes.cart_url }}" data-cart-open data-cart-label="{{ 'balm.bag_label' | t: count: '#' }}" aria-label="{{ 'balm.bag_label' | t: count: cart.item_count }}">{% render 'blko-bm-icon', name: 'bag' %}<span class="blko-bm-hd-count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span></a>
+    </div>
+  </header>
+  <dialog class="blko-bm-sheet blko-bm-sheet--left blko-bm-menu" id="blko-bm-menu" aria-label="{{ 'balm.main_menu' | t }}">
+    <div class="blko-bm-sheet-head"><span class="blko-bm-menu-logo">{% render 'blko-bm-logo' %}</span><button type="button" class="blko-bm-iconbtn" data-close aria-label="{{ 'balm.close' | t }}">{% render 'blko-bm-icon', name: 'close' %}</button></div>
+    {%- assign seen = '|' -%}
+    <div class="blko-bm-menu-jobs">
+    {%- for block in section.blocks -%}
+      {%- assign col = block.settings.collection -%}
+      {%- if col == blank or col.products_count == 0 -%}{%- continue -%}{%- endif -%}
+      {%- liquid
+                  assign lead = col.products.first
+                  for q in col.products limit: 12
+                    if q.featured_image == blank
+                      continue
+                    endif
+                    assign key = q.featured_image.src | split: '?' | first
+                    assign mark = key | prepend: '|' | append: '|'
+                    unless seen contains mark
+                      assign lead = q
+                      assign seen = seen | append: key | append: '|'
+                      break
+                    endunless
+                  endfor
+                -%}
+      <a href="{{ col.url }}" style="{% render 'blko-bm-plant' %}"><span class="blko-bm-menu-pic">{% render 'blko-bm-pack', product: lead, sizes: '140px' %}</span><b>{{ block.settings.title | default: col.title | escape }}</b></a>
+    {%- endfor -%}
+    </div>
+    <ul class="blko-bm-menu-links">
+    {%- for link in menu.links -%}
+      <li>{%- if link.links.size > 0 -%}<details><summary>{{ link.title | escape }}{% render 'blko-bm-icon', name: 'down', small: true %}</summary><ul>{%- for c in link.links -%}<li><a href="{{ c.url }}">{{ c.title | escape }}</a></li>{%- endfor -%}</ul></details>{%- else -%}<a href="{{ link.url }}">{{ link.title | escape }}</a>{%- endif -%}</li>
+    {%- endfor -%}
+      {%- if shop.customer_accounts_enabled -%}<li><a href="{{ routes.account_url }}">{{ 'balm.account' | t }}</a></li>{%- endif -%}
+      {%- if saved_page_url != blank -%}<li><a href="{{ saved_page_url }}">{{ 'balm.saved' | t }}</a></li>{%- endif -%}
+    </ul>
+  </dialog>
+</blko-bm-header>
+{% stylesheet %}
+.blko-bm-header { display: block; position: sticky; top: 0; z-index: 30; background: var(--color-bg); }
+.shopify-section:has(> .blko-bm-header) { position: sticky; top: 0; z-index: 30; }
+.blko-bm-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 14px var(--bm-edge); }
+.blko-bm-hd-nav > ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.blko-bm-hd-nav summary, .blko-bm-hd-nav > ul > li > a { display: block; font-size: 16px; text-decoration: none; padding: 12px 0; }
+.blko-bm-hd-burger { display: none !important; }
+.blko-bm-hd-logo { display: block; text-decoration: none; }
+.blko-bm-logo-svg svg { width: 104px; height: auto; display: block; }
+.blko-bm-hd .blko-bm-logo-svg svg { transition: width .35s var(--ease); }
+.blko-bm-header.is-small .blko-bm-hd .blko-bm-logo-svg svg { width: 88px; }
+.blko-bm-logo-img { display: block; height: auto; }
+.blko-bm-logo-text { font-family: var(--bm-display); font-weight: 400; font-size: 32px; letter-spacing: -.02em; line-height: 1; }
+.blko-bm-hd-tools { display: flex; justify-content: end; gap: 4px; margin-right: -11px; }
+.blko-bm-hd-tools .blko-bm-iconbtn { position: relative; }
+.blko-bm-hd-count { position: absolute; right: 0; top: 1px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--color-button); color: var(--color-button-text); font-size: 13px; font-weight: 500; line-height: 18px; text-align: center; padding: 0 4px; }
+.blko-bm-mega { position: absolute; left: 0; right: 0; top: 100%; background: var(--color-bg); padding: 12px var(--bm-edge) 32px; }
+.blko-bm-hd-drop:has(> .blko-bm-mega:not(.blko-bm-mega--packs)) { position: relative; } .blko-bm-mega:not(.blko-bm-mega--packs) { right: auto; left: -28px; width: max-content; max-width: 340px; padding: 24px 28px 26px; }
+.blko-bm-mega-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 20px; }
+.blko-bm-mega-face { display: block; text-decoration: none; }
+.blko-bm-mega-pack { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--color-bg-alt); border-radius: var(--bm-r-card); }
+.blko-bm-mega-face b { display: block; font-size: 17px; font-weight: 500; padding: 16px 0 4px; }
+.blko-bm-mega-job li a { display: block; padding: 4px 0; font-size: 15px; color: var(--color-text-muted); text-decoration: none; }
+.blko-bm-mega-face:hover b, .blko-bm-mega-job li a:hover, .blko-bm-mega-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.blko-bm-mega-links { display: grid; gap: 4px 28px; }
+.blko-bm-mega--packs .blko-bm-mega-links { display: flex; flex-wrap: wrap; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.blko-bm-mega-links a { display: block; text-decoration: none; padding: 6px 0; font-size: 16px; }
+.blko-bm-menu { padding: 14px 20px 32px !important; overflow-y: auto !important; }
+.blko-bm-menu-logo svg { width: 88px !important; }
+.blko-bm-menu-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; margin: 18px 0 18px; }
+.blko-bm-menu-jobs a { display: grid; gap: 8px; text-decoration: none; } .blko-bm-menu-jobs a:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .blko-bm-menu-jobs b { font-weight: 500; font-size: 17px; }
+.blko-bm-menu-pic { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; background: var(--color-bg-alt); } .blko-bm-menu-jobs a:first-child:nth-last-child(odd) .blko-bm-menu-pic { aspect-ratio: 2 / 1; }
+.blko-bm-menu-links > li > a, .blko-bm-menu-links summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-size: 18px; border-top: 1px solid var(--color-border); text-decoration: none; }
+.blko-bm-menu-links details li a { display: block; padding: 10px 0 10px 16px; text-decoration: none; }
+.blko-bm-menu-links details[open] summary svg { rotate: 180deg; }
+@media (max-width: 989px) {
+  .blko-bm-hd { grid-template-columns: 1fr auto 1fr; padding: 8px 12px; gap: 8px; }
+  .blko-bm-hd-nav, .blko-bm-hd-wide { display: none !important; }
+  .blko-bm-hd-burger { display: grid !important; } .blko-bm-hd-tools { margin-right: 0; }
+  .blko-bm-hd .blko-bm-logo-svg svg { width: 88px; }
+  .blko-bm-hd .blko-bm-logo-img { max-width: calc(100vw - 216px); }
+  .blko-bm-hd .blko-bm-logo-text { display: block; max-width: calc(100vw - 216px); text-align: center; text-wrap: balance; font-size: clamp(17px, calc((100vw - 216px) / (var(--bm-n, 6) * .52)), 32px); }
+}
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-header')) return;
+  customElements.define('blko-bm-header', class extends HTMLElement {
+    connectedCallback() {
+      this.ctl = new AbortController(); const o = { signal: this.ctl.signal }; const drops = [...this.querySelectorAll('[data-drop]')];
+      const small = () => this.classList.toggle('is-small', scrollY > 80); addEventListener('scroll', small, { passive: true, signal: o.signal }); small();
+      const hover = matchMedia('(hover: hover) and (min-width: 990px)'); let t;
+      drops.forEach(d => {
+        d.addEventListener('pointerenter', () => { if (!hover.matches) return; clearTimeout(t); t = setTimeout(() => { drops.forEach(x => { x.open = x === d; }); }, 90); }, o);
+        d.addEventListener('pointerleave', () => { if (!hover.matches) return; clearTimeout(t); t = setTimeout(() => { d.open = false; }, 180); }, o);
+        d.querySelector('summary').addEventListener('click', e => { if (hover.matches && d.open && e.detail) e.preventDefault(); }, o);
+      });
+      document.addEventListener('click', e => drops.forEach(d => { if (!d.contains(e.target)) d.open = false; }), o);
+      this.addEventListener('keydown', e => { if (e.key === 'Escape') drops.forEach(d => { if (d.open) { d.open = false; d.querySelector('summary').focus(); } }); }, o);
+    }
+    disconnectedCallback() { this.ctl.abort(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Header", "enabled_on": { "groups": ["header"] }, "max_blocks": 6, "settings": [
+  { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+  { "type": "page", "id": "saved_page", "label": "Saved items page" },
+  { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" }
+], "blocks": [ { "type": "job", "name": "Pack column", "settings": [
+  { "type": "collection", "id": "collection", "label": "Collection" },
+  { "type": "text", "id": "title", "label": "Title", "info": "Empty uses the collection name." }
+] } ] }
+{% endschema %}

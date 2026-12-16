@@ -1,0 +1,33 @@
+{%- comment -%} Saved addresses: edit in place, delete after a second tap, add a new one. Native customer_address forms. {%- endcomment -%}
+<blko-bm-addresses class="blko-bm-section blko-bm-me blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <header><h1 class="blko-bm-h1">{{ 'balm.addresses' | t }}</h1><nav aria-label="{{ 'balm.account' | t }}"><ul><li><a class="blko-bm-link" href="{{ routes.account_url }}">{{ 'balm.account' | t }}</a></li></ul></nav></header>
+  {% paginate customer.addresses by 10 %}
+  <ul class="blko-bm-ad">
+  {%- for address in customer.addresses -%}
+    <li><address>{{ address | format_address }}</address>{%- if address.id == customer.default_address.id -%}<p class="blko-bm-small blko-bm-muted">{{ 'balm.default_address' | t }}</p>{%- endif -%}
+      <div class="blko-bm-ad-do"><details data-edit><summary class="blko-bm-link">{{ 'balm.edit' | t }}</summary>{%- assign uid = 'ad' | append: address.id -%}{% form 'customer_address', address, class: 'blko-bm-form' %}{% render 'blko-bm-address', form: form, uid: uid %}{% endform %}</details>
+      <details><summary class="blko-bm-link">{{ 'balm.remove' | t }}</summary><form method="post" action="{{ routes.account_addresses_url }}/{{ address.id }}"><input type="hidden" name="_method" value="delete"><button class="blko-bm-btn blko-bm-btn--soft" type="submit">{{ 'balm.remove_sure' | t }}</button></form></details></div></li>
+  {%- endfor -%}
+  </ul>
+  {%- if paginate.pages > 1 -%}<nav class="blko-bm-pages">{%- if paginate.previous -%}<a class="blko-bm-link" href="{{ paginate.previous.url }}">{{ 'balm.previous' | t }}</a>{%- endif -%}{%- if paginate.next -%}<a class="blko-bm-link" href="{{ paginate.next.url }}">{{ 'balm.next' | t }}</a>{%- endif -%}</nav>{%- endif -%}
+  {% endpaginate %}
+  <details class="blko-bm-ad-new"{% if customer.addresses.size == 0 %} open{% endif %}><summary class="blko-bm-btn">{{ 'balm.add_address' | t }}</summary>{% form 'customer_address', customer.new_address, class: 'blko-bm-form' %}{% render 'blko-bm-address', form: form, uid: 'adnew' %}{% endform %}</details>
+</div></blko-bm-addresses>
+{{ 'blko-bm-account.css' | asset_url | stylesheet_tag }}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-addresses')) return;
+  customElements.define('blko-bm-addresses', class extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll('[data-country]').forEach(c => {
+        const p = c.closest('form').querySelector('[data-province]'), box = p.closest('[data-province-box]'); if (c.dataset.now) [...c.options].forEach(o => { if (o.value === c.dataset.now) o.selected = true; });
+        const fill = () => { let list = []; try { list = JSON.parse(c.selectedOptions[0]?.dataset.provinces || '[]'); } catch (e) { /* no list for this country */ } p.replaceChildren(...list.map(([v, t]) => new Option(t, v, false, v === p.dataset.now))); box.hidden = !list.length; p.disabled = !list.length; };
+        c.addEventListener('change', fill); fill();
+      });
+    }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Addresses", "enabled_on": { "templates": ["customers/addresses"] }, "settings": [ { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ] }
+{% endschema %}

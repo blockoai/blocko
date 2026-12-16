@@ -12,6 +12,7 @@ these steps.
 | Beauty (makeup with shades) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/beauty.json | Velmae | 23 |
 | Bodycare (washes, creams, bars and refills) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/bodycare.json | Lather | 24 |
 | Fashion (apparel with sizes and colours) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/fashion-linen.json | Linen | 26 |
+| Skincare (face formulas, trial sizes, refills and sets) | https://raw.githubusercontent.com/blockoai/blocko/main/seed/skincare.json | Balm | 26 |
 <!-- /seed-table -->
 
 No file fits the store: ask the merchant which of these is closest, or add nothing.

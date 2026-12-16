@@ -1,0 +1,25 @@
+{%- comment -%} Recently viewed packs on one line. The browser keeps the list; hides while it is empty. Section rendering on a product URL returns one item. {%- endcomment -%}
+<blko-bm-recent class="blko-bm-seen blko-bm-scheme-{{ section.settings.color_scheme.id }}" data-handle="{{ product.handle }}" data-section="{{ section.id }}" hidden><div class="blko-bm-wrap">
+  <h2 class="blko-bm-h3">{{ section.settings.heading | escape }}</h2>
+  <ul data-list></ul>
+  {%- if product != blank -%}<template data-item><li style="{% render 'blko-bm-plant' %}"><a href="{{ product.url }}"><span class="blko-bm-tile">{% render 'blko-bm-pack', product: product, sizes: '160px' %}</span><b>{{ product.title | escape }}</b><span class="blko-bm-muted">{% render 'blko-bm-price', whole: product %}</span></a></li></template>{%- endif -%}
+</div></blko-bm-recent>
+{% stylesheet %}
+.blko-bm-seen { display: block; background: var(--color-bg); padding: 8px 0 88px; } .blko-bm-seen ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 18px; } .blko-bm-seen a { display: grid; gap: 2px; text-decoration: none; font-size: 15px; line-height: 1.35; } .blko-bm-seen b { font-weight: 500; } .blko-bm-seen .blko-bm-tile { aspect-ratio: 1; margin-bottom: 8px; }
+@media (max-width: 749px) { .blko-bm-seen ul { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--bm-pad)); padding-inline: var(--bm-pad); } .blko-bm-seen li { flex: 0 0 38%; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-recent')) return; const KEY = 'blko-bm-recent';
+  customElements.define('blko-bm-recent', class extends HTMLElement {
+    async connectedCallback() {
+      let l = []; try { l = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { /* storage is off */ } const me = this.dataset.handle; const show = l.filter(h => h !== me).slice(0, 6); try { localStorage.setItem(KEY, JSON.stringify([me, ...l.filter(h => h !== me)].slice(0, 8))); } catch (e) { /* storage is off */ } if (!show.length) return;
+      const base = window.blkoBm?.root?.() || '/'; const items = await Promise.all(show.map(h => (window.blkoBm?.get || fetch)(`${base}products/${encodeURIComponent(h)}?section_id=${this.dataset.section}`).then(r => r.ok ? r.text() : '').then(t => new DOMParser().parseFromString(t, 'text/html').querySelector('template[data-item]')?.content.firstElementChild).catch(() => null)));
+      const good = items.filter(Boolean); if (!good.length) return; this.querySelector('[data-list]').replaceChildren(...good.map(n => document.importNode(n, true))); this.hidden = false;
+    }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Recently viewed", "enabled_on": { "templates": ["product"] }, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "You looked at" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ], "presets": [ { "name": "Recently viewed" } ] }
+{% endschema %}

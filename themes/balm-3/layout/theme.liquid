@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% if settings.favicon != blank %}<link rel="icon" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">{% endif %}
+    {%- liquid
+      assign brand = settings.logo_text | default: shop.name
+      assign doc_title = page_title
+      if page_title == blank or page_title == shop.name
+        assign doc_title = brand
+      endif
+    -%}
+    <title>{{ doc_title | escape }}{% if current_tags %}, {{ current_tags | join: ', ' | escape }}{% endif %}{% if current_page != 1 and current_page %}, page {{ current_page }}{% endif %}{% unless doc_title contains brand %} | {{ brand | escape }}{% endunless %}</title>
+    {% if page_description != blank %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
+    {% render 'blko-bm-social-meta' %}
+    {{ 'blko-bm-base.css' | asset_url | stylesheet_tag }}
+    {{ 'blko-bm-motion.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+    {% render 'blko-bm-tokens' %}
+    <script>
+      (function (root) {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]motion=off\b/.test(location.search) || !('IntersectionObserver' in window)) return;
+        root.classList.add('bm-motion');
+        setTimeout(function () { if (!window.blkoBmReady) root.classList.remove('bm-motion'); }, 1500);
+      })(document.documentElement);
+    </script>
+    <script type="module" src="{{ 'blko-bm-base.js' | asset_url }}"></script>
+  </head>
+  <body class="blko-bm-theme blko-bm-scheme-{{ settings.page_color_scheme.id | default: 'paper' }}">
+    <blko-bm-store data-root="{{ routes.root_url }}">
+      <a class="blko-bm-skip" href="#blko-bm-main">{{ 'balm.skip' | t }}</a>
+      {% sections 'header-group' %}
+      <main id="blko-bm-main" class="blko-bm-main" tabindex="-1">
+        {% if request.page_type == 'policy' %}
+          {% render 'blko-bm-policy', content: content_for_layout, title: page_title %}
+        {% else %}
+          {{ content_for_layout }}
+        {% endif %}
+      </main>
+      {% sections 'footer-group' %}
+      {% sections 'overlay-group' %}
+    </blko-bm-store>
+  </body>
+</html>

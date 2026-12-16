@@ -1,0 +1,12 @@
+{%- doc -%}
+  Shopify policy pages: the store's own text in one reading column, its other policies beside it.
+  @param {string} content
+  @param {string} title
+{%- enddoc -%}
+<div class="blko-bm-section blko-bm-policy blko-bm-scheme-{{ settings.page_color_scheme.id | default: settings.page_color_scheme }}"><div class="blko-bm-wrap">
+  <h1 class="blko-bm-h1">{{ title | escape }}</h1>
+  <div class="blko-bm-policy-in">
+    <nav aria-label="{{ 'balm.policies' | t }}"><ul data-bm-still>{%- for p in shop.policies -%}<li><a class="blko-bm-foot" href="{{ p.url }}"{% if p.title == title %} aria-current="page"{% endif %}>{{ p.title | escape }}</a></li>{%- endfor -%}</ul></nav>
+    <div class="blko-bm-rte">{{ content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>
+  </div>
+</div></div>

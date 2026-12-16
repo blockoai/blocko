@@ -1,0 +1,17 @@
+{%- comment -%} What we leave out and the plain reason, as one run of large words. 0 KB JS. {%- endcomment -%}
+{%- assign page_url = section.settings.page.url | default: metaobjects.blocko_page['guarantee'].system.url -%}{%- assign page_title = section.settings.page.title | default: metaobjects.blocko_page['guarantee'].title.value -%}
+{%- assign has = false -%}{%- for b in section.blocks -%}{%- if b.settings.name != blank -%}{%- assign has = true -%}{%- endif -%}{%- endfor -%}
+{%- if has -%}
+<section class="blko-bm-section blko-bm-lo blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <h2 class="blko-bm-h3">{{ section.settings.heading | escape }}</h2>
+  <dl data-bm-tiles>{%- for b in section.blocks -%}{%- if b.settings.name == blank -%}{%- continue -%}{%- endif -%}<div {{ b.shopify_attributes }}><dt>{{ b.settings.name | escape }}</dt><dd class="blko-bm-muted">{{ b.settings.why | escape }}</dd></div>{%- endfor -%}</dl>
+  {%- if page_url != blank -%}<p><a class="blko-bm-link" href="{{ page_url }}">{{ page_title | escape }}</a></p>{%- endif -%}
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-lo dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 6vw, 96px); margin: 28px 0 32px; } .blko-bm-lo dl > div { display: grid; gap: 4px; padding: 24px 0; border-top: 1px solid var(--color-border); } .blko-bm-lo dt { font: 400 clamp(28px, 2.800vw, 40px)/1.15 var(--bm-display); letter-spacing: -.01em; } .blko-bm-lo dd { max-width: 46ch; }
+@media (max-width: 749px) { .blko-bm-lo dl { grid-template-columns: minmax(0, 1fr); } .blko-bm-lo dl > div { padding: 18px 0; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "What we leave out", "max_blocks": 10, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "What we leave out, and why"}, {"type": "page", "id": "page", "label": "Link"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "thing", "name": "Left out", "settings": [{"type": "text", "id": "name", "label": "Name", "info": "What you leave out."}, {"type": "text", "id": "why", "label": "Why", "info": "One sentence."}]}], "presets": [{"name": "What we leave out", "blocks": [{"type": "thing"}, {"type": "thing"}]}]}
+{% endschema %}

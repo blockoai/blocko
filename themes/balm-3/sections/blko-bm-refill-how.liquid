@@ -1,0 +1,13 @@
+{%- comment -%} How a refill works: one wide photo, the steps laid along its foot. Then what you can change later. 0 KB JS. {%- endcomment -%}
+{%- assign told = false -%}{%- for b in section.blocks -%}{%- if b.settings.text != blank -%}{%- assign told = true -%}{%- endif -%}{%- endfor -%}
+{%- if told -%}
+<section class="blko-bm-section blko-bm-rh blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap"><h2 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+  {%- if section.settings.image != blank -%}<div class="blko-bm-pic">{{ section.settings.image | image_url: width: 2400 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '100vw', widths: '800,1400,2000,2400', alt: '' }}</div>{%- endif -%}
+  <ol data-bm-tiles>{%- for b in section.blocks -%}{%- if b.settings.text == blank -%}{%- continue -%}{%- endif -%}<li {{ b.shopify_attributes }}><h3 class="blko-bm-h3">{{ b.settings.title | escape }}</h3><p class="blko-bm-muted">{{ b.settings.text | escape }}</p></li>{%- endfor -%}</ol></div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-rh h2 { margin-bottom: 40px; } .blko-bm-rh .blko-bm-pic { aspect-ratio: 21 / 9; } .blko-bm-rh ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 64px); padding-top: 28px; } .blko-bm-rh p { padding-top: 6px; max-width: 34ch; } @media (max-width: 749px) { .blko-bm-rh h2 { margin-bottom: 24px; } .blko-bm-rh .blko-bm-pic { aspect-ratio: 4 / 3; } .blko-bm-rh ol { grid-template-columns: minmax(0, 1fr); } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "How a refill works", "max_blocks": 3, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Pour, close, *done*" }, { "type": "image_picker", "id": "image", "label": "Photo" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ], "blocks": [ { "type": "step", "name": "Step", "settings": [ { "type": "text", "id": "title", "label": "Title", "default": "Rinse and dry" }, { "type": "textarea", "id": "text", "label": "Text" } ] } ], "presets": [ { "name": "How a refill works", "blocks": [ { "type": "step" }, { "type": "step" }, { "type": "step" } ] } ] }
+{% endschema %}

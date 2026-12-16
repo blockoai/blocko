@@ -2,6 +2,8 @@
 
 ## 2026-12-16
 
+- balm-3: new Balm theme with install rules and ready pages for a store with the sample products (`themes/balm-3/seeded/`); `themes/balm` is unchanged
+- seed/: sample stores `skincare.json` with photos, guide `README-v2.md`; other seed files are unchanged
 - linen: fixes from the install test, licence texts of the fonts
 - linen: long words, blank fields, text over photos, outfit pairing, hero photos
 - lather-4: new Lather theme with install rules; `themes/lather` is unchanged

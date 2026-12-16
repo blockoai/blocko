@@ -1,0 +1,33 @@
+{% layout none %}<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+  <title>{{ 'balm.gc_title' | t }} | {{ shop.name | escape }}</title>
+  {% render 'blko-bm-tokens' %}{{ 'blko-bm-base.css' | asset_url | stylesheet_tag }}<script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+  <style>
+    .blko-bm-gc { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--color-bg); } .blko-bm-gc-pic { position: relative; overflow: hidden; } .blko-bm-gc-pic:empty { display: none; } .blko-bm-gc-pic:empty + .blko-bm-gc-in { grid-column: 1 / -1; justify-self: center; width: min(100%, 720px); } .blko-bm-gc-in { align-self: center; padding: 64px clamp(24px, 7vw, 112px); display: grid; gap: 18px; justify-items: start; } .blko-bm-gc-sum { font-size: clamp(64px, 8vw, 120px); line-height: 1; font-family: var(--bm-display); } .blko-bm-gc-code { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; width: 100%; } .blko-bm-gc-code input { flex: 1 1 220px; font-variant-numeric: tabular-nums; letter-spacing: .04em; } .blko-bm-gc-qr { width: 120px; } .blko-bm-gc-qr img { width: 120px; height: 120px; } .blko-bm-gc-more { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+    @media (max-width: 749px) { .blko-bm-gc { grid-template-columns: minmax(0, 1fr); } .blko-bm-gc-pic { aspect-ratio: 4 / 3; } .blko-bm-gc-in { padding: 36px 20px 56px; } } @media print { .blko-bm-gc-pic, .blko-bm-gc-more, .blko-bm-gc-code button { display: none; } }
+  </style>
+</head>
+<body class="blko-bm-theme"><main class="blko-bm-gc blko-bm-scheme-{{ settings.page_color_scheme.id | default: settings.page_color_scheme }}">
+  <div class="blko-bm-gc-pic">{%- if settings.gift_image != blank -%}{{ settings.gift_image | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', sizes: '(min-width: 750px) 50vw, 100vw', widths: '600,1000,1600', alt: '' }}{%- elsif gift_card.product.featured_image -%}{{ gift_card.product.featured_image | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', alt: '' }}{%- endif -%}</div>
+  <div class="blko-bm-gc-in">
+    <a href="{{ shop.url }}" class="blko-bm-h3">{{ shop.name | escape }}</a>
+    <h1 class="blko-bm-h2">{% if gift_card.recipient.name != blank %}{{ 'balm.gc_for' | t: name: gift_card.recipient.name | escape_once }}{% else %}{{ 'balm.gc_title' | t }}{% endif %}</h1>
+    {%- if gift_card.message != blank -%}<p class="blko-bm-lead">{{ gift_card.message | escape }}</p>{%- endif -%}
+    <p class="blko-bm-gc-sum">{{ gift_card.balance | money_without_trailing_zeros }}</p>
+    {%- if gift_card.enabled == false -%}<p class="blko-bm-msg" data-state="error">{{ 'balm.gc_disabled' | t }}</p>{%- elsif gift_card.expired -%}<p class="blko-bm-msg" data-state="error">{{ 'balm.gc_expired' | t }}</p>
+    {%- else -%}
+    {%- if gift_card.balance < gift_card.initial_value -%}{%- assign first = gift_card.initial_value | money_without_trailing_zeros -%}<p class="blko-bm-muted">{{ 'balm.gc_left' | t: amount: first }}</p>{%- endif -%}
+    <div class="blko-bm-gc-code"><label class="blko-bm-vh" for="gc-code">{{ 'balm.gc_code' | t }}</label><input class="blko-bm-input" id="gc-code" readonly value="{{ gift_card.code | format_code }}"><button class="blko-bm-btn blko-bm-btn--soft" type="button" id="gc-copy" data-done="{{ 'balm.copied' | t }}">{{ 'balm.copy' | t }}</button></div>
+    {%- if gift_card.expires_on -%}<p class="blko-bm-small">{%- assign end = gift_card.expires_on | date: '%-d %B %Y' -%}{{ 'balm.gc_until' | t: date: end }}</p>{%- endif -%}
+    <div class="blko-bm-gc-more"><a class="blko-bm-btn" href="{{ shop.url }}{{ routes.all_products_collection_url }}">{{ 'balm.shop_all' | t }}</a>{%- if gift_card.pass_url -%}<a class="blko-bm-link" href="{{ gift_card.pass_url }}">{{ 'balm.gc_wallet' | t }}</a>{%- endif -%}<button class="blko-bm-link" type="button" id="gc-print">{{ 'balm.print' | t }}</button></div>
+    <div class="blko-bm-gc-qr" id="gc-qr" data-id="{{ gift_card.qr_identifier }}"></div>
+    {%- endif -%}
+  </div>
+</main>
+<script>
+  document.getElementById('gc-copy')?.addEventListener('click', async e => { const i = document.getElementById('gc-code'); try { await navigator.clipboard.writeText(i.value); } catch (x) { i.select(); document.execCommand('copy'); } e.target.textContent = e.target.dataset.done; });
+  document.getElementById('gc-print')?.addEventListener('click', () => window.print());
+  addEventListener('load', () => { const q = document.getElementById('gc-qr'); if (q && window.QRCode) new QRCode(q, { text: q.dataset.id, width: 120, height: 120, imageAltText: 'QR' }); });
+</script></body></html>

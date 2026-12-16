@@ -1,0 +1,24 @@
+{%- comment -%} One order: where it is, what's in it, what it cost. 0 KB JS. {%- endcomment -%}
+{%- assign contact_page_url = section.settings.contact_page.url | default: metaobjects.blocko_page['contact'].system.url -%}
+<section class="blko-bm-section blko-bm-me blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <header><h1 class="blko-bm-h1">{{ 'balm.order' | t: name: order.name | escape_once }}</h1><nav aria-label="{{ 'balm.account' | t }}"><ul><li><a class="blko-bm-link" href="{{ routes.account_url }}">{{ 'balm.all_orders' | t }}</a></li></ul></nav></header>
+  <div class="blko-bm-od">
+    <div>
+      <p class="blko-bm-h3">{{ order.fulfillment_status_label | escape }}</p><p class="blko-bm-muted">{{ order.created_at | date: '%B %-d, %Y' }}{% if order.cancelled %}, {{ 'balm.cancelled' | t }}{% endif %}</p>
+      {%- if order.order_status_url != blank -%}<p><a class="blko-bm-btn blko-bm-od-track" href="{{ order.order_status_url }}">{{ 'balm.track' | t }}</a></p>{%- endif -%}
+      <ul class="blko-bm-od-lines">{%- for item in order.line_items -%}{% render 'blko-bm-again', item: item %}{%- if item.fulfillment.tracking_number != blank -%}<li class="blko-bm-small blko-bm-od-ship">{{ item.fulfillment.tracking_company | escape }} {% if item.fulfillment.tracking_url != blank %}<a class="blko-bm-link" href="{{ item.fulfillment.tracking_url }}">{{ item.fulfillment.tracking_number | escape }}</a>{% else %}{{ item.fulfillment.tracking_number | escape }}{% endif %}</li>{%- endif -%}{%- endfor -%}</ul>
+    </div>
+    <aside><dl class="blko-bm-od-sum">
+      <div><dt>{{ 'balm.subtotal' | t }}</dt><dd>{{ order.line_items_subtotal_price | money }}</dd></div>
+      {%- for d in order.discount_applications -%}<div><dt>{{ d.title | escape }}</dt><dd>-{{ d.total_allocated_amount | money }}</dd></div>{%- endfor -%}
+      {%- for s in order.shipping_methods -%}<div><dt>{{ s.title | escape }}</dt><dd>{% if s.price == 0 %}{{ 'balm.free' | t }}{% else %}{{ s.price | money }}{% endif %}</dd></div>{%- endfor -%}
+      {%- if order.tax_price > 0 -%}<div><dt>{{ 'balm.tax' | t }}</dt><dd>{{ order.tax_price | money }}</dd></div>{%- endif -%}
+      <div class="blko-bm-h3"><dt>{{ 'balm.total' | t }}</dt><dd>{{ order.total_price | money }}</dd></div></dl>
+      {%- if order.shipping_address -%}<h2 class="blko-bm-od-h">{{ 'balm.ship_to' | t }}</h2><address>{{ order.shipping_address | format_address }}</address>{%- endif -%}
+      {%- if contact_page_url != blank -%}<p><a class="blko-bm-link" href="{{ contact_page_url }}">{{ 'balm.order_help' | t }}</a></p>{%- endif -%}</aside>
+  </div>
+</div></section>
+{{ 'blko-bm-account.css' | asset_url | stylesheet_tag }}
+{% schema %}
+{ "name": "Order", "enabled_on": { "templates": ["customers/order"] }, "settings": [ { "type": "page", "id": "contact_page", "label": "Contact page" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ] }
+{% endschema %}

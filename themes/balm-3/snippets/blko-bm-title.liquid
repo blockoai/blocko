@@ -1,0 +1,6 @@
+{%- doc -%}
+  Heading text. The word between two asterisks is set in italics: "Skin care, *nothing* hidden".
+  @param {string} text
+{%- enddoc -%}
+{%- assign bits = text | escape | split: '*' -%}
+{%- for b in bits -%}{%- assign odd = forloop.index0 | modulo: 2 -%}{%- if odd == 1 -%}<em>{{ b }}</em>{%- else -%}{{ b }}{%- endif -%}{%- endfor -%}

@@ -1,0 +1,18 @@
+{%- doc -%}
+  A program page with nothing set up: the page's own title, the store's own text and one next step.
+  Text the sample pack wrote (it says so) is never shown.
+
+  @param {object} [page] - the page
+  @param {object} [entry] - the blocko_page entry, when the page is one
+  @param {string} [heading] - used only when the page has no title
+  @param {string} [link] - the next step
+  @param {string} [label] - its words
+
+  @example
+  {% render 'blko-bm-next', page: page, entry: metaobject, heading: section.settings.heading, link: routes.all_products_collection_url, label: shop.name %}
+{%- enddoc -%}
+{%- assign title = page.title | default: entry.title.value -%}
+<div class="blko-bm-next"><h1 class="blko-bm-giant">{%- if title != blank -%}{{ title | escape }}{%- else -%}{% render 'blko-bm-title', text: heading %}{%- endif -%}</h1>
+{%- assign words = page.content | default: entry.body.value | strip_html -%}{%- assign sample = false -%}{%- if words contains 'sample content' or words contains 'sample text' -%}{%- assign sample = true -%}{%- endif -%}
+{%- if sample -%}{%- elsif page.content != blank -%}<div class="blko-bm-rte blko-bm-lead">{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{%- elsif entry.body.value != blank -%}<div class="blko-bm-rte blko-bm-lead">{{ entry.body | metafield_tag | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{%- endif -%}
+{%- if link != blank -%}<a class="blko-bm-btn" href="{{ link }}">{{ label | escape }}</a>{%- endif -%}</div>

@@ -1,0 +1,32 @@
+{%- comment -%} Privacy choices through Shopify's Customer Privacy API. It shows only where the law asks for it, steps aside for a consent app, and gives yes and no the same weight. {%- endcomment -%}
+{%- if section.settings.enabled or request.design_mode -%}
+<blko-bm-consent data-app="{{ section.settings.app | escape }}"><aside class="blko-bm-ck blko-bm-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="bm-ck-t" hidden><h2 class="blko-bm-h3" id="bm-ck-t" tabindex="-1">{{ 'balm.ck_title' | t }}</h2><p>{{ 'balm.ck_text' | t }}{%- if shop.privacy_policy != blank %} <a class="blko-bm-link" href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title | escape }}</a>{%- endif -%}</p>
+<details><summary class="blko-bm-link">{{ 'balm.ck_choose' | t }}</summary>{%- assign kinds = 'preferences,analytics,marketing,sale_of_data' | split: ',' -%}{%- for k in kinds -%}{%- capture t -%}balm.ck_{{ k }}{%- endcapture -%}<label class="blko-bm-check"><input type="checkbox" name="{{ k }}"><span>{{ t | t }}</span></label>{%- endfor -%}<button type="button" class="blko-bm-btn blko-bm-btn--soft blko-bm-btn--full" data-say="custom">{{ 'balm.ck_save' | t }}</button></details>
+<div class="blko-bm-ck-two"><button type="button" class="blko-bm-btn blko-bm-btn--soft" data-say="none">{{ 'balm.ck_no' | t }}</button><button type="button" class="blko-bm-btn blko-bm-btn--soft" data-say="all">{{ 'balm.ck_yes' | t }}</button></div><p class="blko-bm-msg" role="alert" data-err data-text="{{ 'balm.ck_error' | t }}"></p></aside></blko-bm-consent>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-ck { position: fixed; z-index: 40; left: 20px; bottom: 20px; width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 24px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); display: grid; gap: 14px; font-size: 16px; } .blko-bm-ck[hidden] { display: none; } .blko-bm-ck h2 { outline: 0; } .blko-bm-ck-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .blko-bm-ck-two .blko-bm-btn { padding-inline: 10px; white-space: nowrap; } .blko-bm-ck summary { display: inline-flex; align-items: center; min-height: 44px; } .blko-bm-ck details label { padding: 8px 0; } .blko-bm-ck .blko-bm-msg:empty { display: none; } @media (max-width: 749px) { .blko-bm-ck { left: 12px; bottom: 12px; padding: 18px; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-consent')) return;
+  const KINDS = ['preferences', 'analytics', 'marketing', 'sale_of_data'], APPS = '#shopify-pc__banner, [data-cookie-consent-app], #onetrust-banner-sdk, #CybotCookiebotDialog, .cky-consent-container, #pandectes-banner, [id^="avada-cookie"]';
+  customElements.define('blko-bm-consent', class extends HTMLElement {
+    connectedCallback() {
+      this.off = new AbortController(); const o = { signal: this.off.signal }, box = this.querySelector('aside'), err = box.querySelector('[data-err]'), S = window.Shopify, links = () => document.querySelectorAll('button[data-consent-open]'); let api, from;
+      const app = () => { try { return !!document.querySelector(APPS + (this.dataset.app ? ', ' + this.dataset.app : '')); } catch (e) { return !!document.querySelector(APPS); } };
+      const show = t => { from = t; const now = api?.currentVisitorConsent?.() || {}; KINDS.forEach(k => { box.querySelector(`[name="${k}"]`).checked = now[k] === 'yes'; }); err.textContent = ''; box.hidden = false; if (t) box.querySelector('h2').focus(); };
+      document.addEventListener('click', e => { const t = e.target.closest('[data-consent-open]'); if (t && api && !app()) { e.preventDefault(); show(t); } }, o);
+      document.addEventListener('shopify:section:select', e => { if (e.target.contains(this)) show(); }, o); document.addEventListener('shopify:section:deselect', e => { if (e.target.contains(this)) box.hidden = true; }, o);
+      document.addEventListener('visitorConsentCollected', () => { box.hidden = true; }, o);
+      box.addEventListener('click', e => { const say = e.target.closest('[data-say]')?.dataset.say; if (!say) return; if (S?.designMode) { box.hidden = true; return; } const want = Object.fromEntries(KINDS.map(k => [k, say === 'all' || (say === 'custom' && box.querySelector(`[name="${k}"]`).checked)])); const fail = () => { err.dataset.state = 'error'; err.textContent = err.dataset.text; }; if (!api) return fail(); try { api.setTrackingConsent(want, r => { if (r?.error) return fail(); box.hidden = true; from?.focus(); }); } catch (x) { fail(); } }, o);
+      const ready = () => { api = S?.customerPrivacy; if (!api || this.off.signal.aborted) return; links().forEach(b => { b.hidden = app(); }); if (!S.designMode && !app() && api.shouldShowBanner?.()) show(); };
+      if (S?.customerPrivacy) ready(); else S?.loadFeatures?.([{ name: 'consent-tracking-api', version: '0.1' }], e => { if (!e) ready(); });
+    }
+    disconnectedCallback() { this.off?.abort(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Cookie choices", "enabled_on": { "groups": ["custom.overlay"] }, "limit": 1, "settings": [ { "type": "checkbox", "id": "enabled", "label": "Use Shopify's privacy settings", "info": "Regions are set in Settings, Customer privacy.", "default": true }, { "type": "text", "id": "app", "label": "Consent app selector", "info": "Only if your app's banner isn't recognized." }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ] }
+{% endschema %}

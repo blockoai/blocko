@@ -1,0 +1,23 @@
+{%- comment -%} The bag on its own page. Same markup and behavior as the drawer (snippet blko-bm-bag). {%- endcomment -%}
+<section class="blko-bm-section blko-bm-cp blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <h1 class="blko-bm-h1">{{ 'balm.your' | t }} <em>{{ 'balm.bag' | t }}</em></h1>
+  <div class="blko-bm-bag" data-bm-bag="{{ section.id }}">{% render 'blko-bm-bag', id: section.id, where: 'page' %}</div>
+  {%- if section.settings.image != blank and cart.item_count == 0 -%}<div class="blko-bm-cp-pic blko-bm-pic">{{ section.settings.image | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', loading: 'eager', sizes: '(min-width: 990px) 50vw, 100vw', widths: '600,1000,1600', alt: '' }}</div>{%- endif -%}
+  {%- if section.settings.returns_text != blank -%}<p class="blko-bm-cp-note blko-bm-muted">{{ section.settings.returns_text | escape }}</p>{%- endif -%}
+  {%- for block in section.blocks -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endfor -%}
+</div></section>
+{{ 'blko-bm-bag.css' | asset_url | stylesheet_tag }}
+{% stylesheet %}
+.blko-bm-theme .blko-bm-cp { padding-top: 64px; } .blko-bm-cp .blko-bm-bag { margin-top: 32px; } .blko-bm-cp .blko-bm-bag-empty { max-width: 640px; } .blko-bm-cp .blko-bm-bag-empty .blko-bm-h2 { font: 400 17px/1.6 var(--bm-body); letter-spacing: 0; }
+@media (min-width: 990px) {
+  .blko-bm-cp .blko-bm-bag:has(.blko-bm-bag-body) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px clamp(48px, 7vw, 112px); align-items: start; } .blko-bm-cp .blko-bm-undo { grid-column: 1 / -1; }
+  .blko-bm-cp .blko-bm-bag-foot { position: sticky; top: calc(110px + var(--bm-row, 0px)); background: var(--color-bg-alt); padding: 28px; } .blko-bm-cp .blko-bm-bag-lines .blko-bm-bag-item { grid-template-columns: 150px minmax(0, 1fr); gap: 24px; padding-bottom: 22px; border-bottom: 1px solid var(--color-border); }
+}
+.blko-bm-cp-pic { display: none; } .blko-bm-cp-pic img { object-position: 84% 50% !important; }
+@media (min-width: 990px) { .blko-bm-cp .blko-bm-wrap:has(.blko-bm-bag-empty) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 clamp(48px, 8vw, 120px); } .blko-bm-cp .blko-bm-wrap:has(.blko-bm-bag-empty) > * { grid-column: 1; } .blko-bm-cp .blko-bm-wrap:has(.blko-bm-bag-empty) > .blko-bm-cp-pic { display: block; grid-column: 2; grid-row: 1 / 5; min-height: 560px; } }
+.blko-bm-cp-note { margin-top: 36px; font-size: 15px; }
+@media (max-width: 749px) { .blko-bm-theme .blko-bm-cp { padding-top: 36px; } .blko-bm-cp .blko-bm-bag { margin-top: 20px; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Bag page", "enabled_on": {"templates": ["cart"]}, "settings": [{"type": "image_picker", "id": "image", "label": "Photo for an empty bag"}, {"type": "text", "id": "returns_text", "label": "Line under the bag"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "@app"}]}
+{% endschema %}

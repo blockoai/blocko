@@ -1,0 +1,18 @@
+{%- comment -%} Where the plant ends up: the formula it goes into and how much of it, on the dark side. Reads the recipe metafield for the share. 0 KB JS. {%- endcomment -%}
+{%- assign p = section.settings.product -%}
+{%- if p == blank -%}{%- assign p = collections.all.products | where: 'available' | first -%}{%- endif -%}
+{%- if p != blank -%}{%- assign v = p.selected_or_first_available_variant -%}
+<section class="blko-bm-oi blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <a class="blko-bm-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: p, sizes: '(min-width: 750px) 40vw, 100vw' %}</a>
+  <blko-bm-buy class="blko-bm-oi-text"><h2 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+    {%- assign top = p.metafields.custom.recipe.value | first -%}{%- if top != blank -%}<p class="blko-bm-lead">{{ 'balm.share_of' | t: share: top.share, name: top.name, product: p.title }}</p>{%- endif -%}
+    <form method="post" action="{{ routes.cart_add_url }}" data-bm-add><p class="blko-bm-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></p>{%- assign uid = section.id | append: '-oi' -%}{%- if p.gift_card? or p.options.size > 1 or p.requires_selling_plan -%}<p class="blko-bm-num">{% render 'blko-bm-price', whole: p %}</p><a class="blko-bm-btn" href="{{ p.url }}">{{ 'balm.choose' | t }}</a>{%- else -%}{% render 'blko-bm-sizes', product: p, uid: uid %}<p class="blko-bm-num" data-price>{% render 'blko-bm-price', variant: v %}</p>{% render 'blko-bm-add', product: p %}{%- endif -%}</form></blko-bm-buy>
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-oi { background: var(--color-bg); } .blko-bm-oi > .blko-bm-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(40px, 8vw, 128px); align-items: center; padding-right: var(--bm-pad); padding-left: 0; max-width: none; } .blko-bm-oi .blko-bm-pic { display: block; aspect-ratio: 4 / 5; max-height: 780px; width: 100%; } .blko-bm-oi-text { display: grid; gap: 24px; max-width: 560px; } .blko-bm-oi form { display: grid; gap: 14px; justify-items: start; padding-top: 16px; } .blko-bm-oi form .blko-bm-btn { min-width: 220px; }
+@media (max-width: 749px) { .blko-bm-oi > .blko-bm-wrap { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; } .blko-bm-oi .blko-bm-pic { aspect-ratio: 1; } .blko-bm-oi-text { padding: 40px var(--bm-pad) 56px; } .blko-bm-oi form { justify-items: stretch; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Plant, then product", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "See it for *yourself*"}, {"type": "product", "id": "product", "label": "Product"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cocoa"}], "presets": [{"name": "Plant, then product"}]}
+{% endschema %}

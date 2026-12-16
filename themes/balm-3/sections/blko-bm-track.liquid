@@ -1,0 +1,52 @@
+{%- comment -%} Where is my order. Signed in: the latest order on one line with four stops, then what's in the parcel. Guest: sign in, the shipping email, or an app block. Shopify has no carrier status in Liquid, so the last two stops need the order metafield custom.delivery_status. 0 KB JS. {%- endcomment -%}
+{%- assign contact_page_url = section.settings.contact_page.url | default: metaobjects.blocko_page['contact'].system.url -%}
+{%- liquid
+  assign o = customer.orders.first
+  assign step = 1
+  if o.fulfillment_status == 'fulfilled' or o.fulfillment_status == 'partial'
+    assign step = 2
+  endif
+  assign far = o.metafields.custom.delivery_status.value | default: ''
+  if far == 'out_for_delivery'
+    assign step = 3
+  elsif far == 'delivered'
+    assign step = 4
+  endif
+  for item in o.line_items
+    if link == blank and item.fulfillment.tracking_url != blank
+      assign link = item.fulfillment.tracking_url
+      assign by = item.fulfillment.tracking_company
+      assign code = item.fulfillment.tracking_number
+      if step == 1
+        assign step = 2
+      endif
+    endif
+  endfor
+-%}
+<section class="blko-bm-section blko-bm-tk blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+{%- if customer and o != blank -%}
+  <h1 class="blko-bm-giant">{%- case step -%}{%- when 1 -%}{% render 'blko-bm-title', text: section.settings.t1 %}{%- when 2 -%}{% render 'blko-bm-title', text: section.settings.t2 %}{%- when 3 -%}{% render 'blko-bm-title', text: section.settings.t3 %}{%- else -%}{% render 'blko-bm-title', text: section.settings.t4 %}{%- endcase -%}</h1>
+  <ol class="blko-bm-tk-line" style="--at:{{ step | minus: 1 }}">{%- for i in (1..4) -%}<li{% if i <= step %} class="is-done"{% endif %}{% if i == step %} aria-current="step"{% endif %}>{%- case i -%}{%- when 1 -%}{{ 'balm.packed_soon' | t }}<span class="blko-bm-small blko-bm-muted">{{ o.created_at | date: '%B %-d' }}</span>{%- when 2 -%}{{ 'balm.sent_out' | t }}{%- when 3 -%}{{ 'balm.nearly_there' | t }}{%- when 4 -%}{{ 'balm.arrived' | t }}{%- endcase -%}</li>{%- endfor -%}<i data-bm-draw aria-hidden="true"></i></ol>
+  <div class="blko-bm-tk-two"><div><p class="blko-bm-h3">{{ 'balm.order' | t: name: o.name }}</p>{%- if code != blank -%}<p class="blko-bm-muted blko-bm-num">{{ by | escape }} {{ code | escape }}</p>{%- endif -%}<div class="blko-bm-tk-act">{%- if link != blank -%}<a class="blko-bm-btn" href="{{ link }}" target="_blank" rel="noopener">{{ 'balm.track_parcel' | t }}</a>{%- endif -%}<a class="blko-bm-link" href="{{ o.customer_url }}">{{ 'balm.order_details' | t }}</a></div></div>
+  <ul>{%- for item in o.line_items limit: 5 -%}<li><span class="blko-bm-pic">{%- if item.image != blank -%}{{ item.image | image_url: width: 240 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '80px', widths: '120,240', alt: '' }}{%- endif -%}</span><a href="{{ item.url }}">{{ item.product.title | default: item.title | escape }}</a><span class="blko-bm-muted">{% if item.variant.title != 'Default Title' %}{{ item.variant.title | escape }}{% endif %}</span></li>{%- endfor -%}</ul></div>
+{%- else -%}
+  <div class="blko-bm-tk-guest">{%- if section.settings.image != blank -%}<div class="blko-bm-pic">{{ section.settings.image | image_url: width: 1400 | image_tag: class: 'blko-bm-cover', loading: 'eager', sizes: '(min-width: 750px) 42vw, 100vw', widths: '500,900,1400', alt: '' }}</div>{%- endif -%}
+  <div><h1 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h1>
+    {%- if customer -%}<p class="blko-bm-lead">{{ 'balm.no_orders' | t }}</p><a class="blko-bm-btn" href="{{ routes.all_products_collection_url }}">{{ 'balm.shop_all' | t }}</a>
+    {%- else -%}
+    <dl><div><dt class="blko-bm-h3">{{ section.settings.email_title | escape }}</dt><dd class="blko-bm-muted">{{ section.settings.email_text | escape }}</dd></div>{%- if shop.customer_accounts_enabled -%}<div><dt class="blko-bm-h3">{{ section.settings.account_title | escape }}</dt><dd><a class="blko-bm-btn" href="{{ routes.account_login_url }}">{{ 'balm.sign_in' | t }}</a></dd></div>{%- endif -%}</dl>
+    {%- for b in section.blocks -%}<div {{ b.shopify_attributes }}>{% render b %}</div>{%- endfor -%}
+    {%- endif -%}
+    {%- if contact_page_url != blank -%}<p><a class="blko-bm-link" href="{{ contact_page_url }}">{{ 'balm.cant_find' | t }}</a></p>{%- endif -%}
+  </div></div>
+{%- endif -%}
+</div></section>
+{% stylesheet %}
+.blko-bm-tk { padding-top: 72px; } .blko-bm-tk-line { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 72px 0 80px; border-top: 1px solid var(--color-border); } .blko-bm-tk-line li { position: relative; padding-top: 26px; font-size: 18px; color: var(--color-text-muted); display: grid; gap: 2px; } .blko-bm-tk-line .is-done { color: var(--color-text); } .blko-bm-tk-line [aria-current] { font-weight: 500; } .blko-bm-tk-line li::before { content: ""; position: absolute; z-index: 1; left: 0; top: -6px; width: 11px; height: 11px; border-radius: 50%; background: var(--color-bg); box-shadow: inset 0 0 0 1px var(--color-control); } .blko-bm-tk-line .is-done::before { background: var(--color-text); } .blko-bm-tk-line i { position: absolute; left: 0; top: -1px; height: 1px; width: calc(var(--at) * 25%); background: var(--color-text); }
+.blko-bm-tk-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(32px, 6vw, 96px); } .blko-bm-tk-act { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; padding-top: 24px; } .blko-bm-tk-two li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-border); } .blko-bm-tk-two li .blko-bm-pic { aspect-ratio: 4 / 5; } .blko-bm-tk-two li a { font-size: 17px; font-weight: 500; text-decoration: none; }
+.blko-bm-tk-guest { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(40px, 8vw, 128px); align-items: center; } .blko-bm-tk-guest .blko-bm-pic { aspect-ratio: 4 / 5; max-height: 720px; width: 100%; } .blko-bm-tk-guest > div:last-child { display: grid; gap: 28px; justify-items: start; } .blko-bm-tk-guest dl { width: 100%; max-width: 520px; } .blko-bm-tk-guest dl > div { padding: 22px 0; border-top: 1px solid var(--color-border); } .blko-bm-tk-guest dd { padding-top: 6px; } .blko-bm-tk-guest dd .blko-bm-btn { margin-top: 8px; }
+@media (max-width: 749px) { .blko-bm-tk { padding-top: 40px; } .blko-bm-tk-line { grid-template-columns: 1fr; margin: 36px 0 48px; border: 0; } .blko-bm-tk-line li { padding: 0 0 26px 30px; } .blko-bm-tk-line li::before { top: 8px; } .blko-bm-tk-line li:not(:last-of-type)::after { content: ""; position: absolute; left: 5px; top: 22px; bottom: -6px; width: 1px; background: var(--color-border); } .blko-bm-tk-line i { display: none; } .blko-bm-tk-two, .blko-bm-tk-guest { grid-template-columns: minmax(0, 1fr); } .blko-bm-tk-guest .blko-bm-pic { aspect-ratio: 4 / 3; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Order tracking", "max_blocks": 1, "settings": [{"type": "header", "content": "Signed in"}, {"type": "text", "id": "t1", "label": "Order placed", "default": "We're *packing* it"}, {"type": "text", "id": "t2", "label": "Sent", "default": "It's on its *way*"}, {"type": "text", "id": "t3", "label": "Out for delivery", "default": "It's *nearly* there"}, {"type": "text", "id": "t4", "label": "Delivered", "default": "It's *yours*"}, {"type": "header", "content": "Guests"}, {"type": "text", "id": "heading", "label": "Heading", "default": "Where is my *order?*"}, {"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "text", "id": "email_title", "label": "Email title", "default": "Check your email"}, {"type": "textarea", "id": "email_text", "label": "Email text", "default": "The tracking link comes with your shipping email. Check the spam folder too."}, {"type": "text", "id": "account_title", "label": "Account title", "default": "Have an account?"}, {"type": "page", "id": "contact_page", "label": "Contact page"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "@app"}], "presets": [{"name": "Order tracking"}]}
+{% endschema %}

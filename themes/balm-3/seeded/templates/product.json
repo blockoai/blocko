@@ -1,0 +1,147 @@
+{
+  "sections": {
+    "main": {
+      "type": "blko-bm-product-main",
+      "settings": {
+        "finder_page": "skin-finder"
+      }
+    },
+    "subnav": {
+      "type": "blko-bm-product-subnav",
+      "blocks": {
+        "recipe": {
+          "type": "link",
+          "settings": {
+            "label": "Recipe",
+            "target": "recipe"
+          }
+        },
+        "feel": {
+          "type": "link",
+          "settings": {
+            "label": "Feel",
+            "target": "feel"
+          }
+        },
+        "use": {
+          "type": "link",
+          "settings": {
+            "label": "How to use",
+            "target": "use"
+          }
+        },
+        "reviews": {
+          "type": "link",
+          "settings": {
+            "label": "Reviews",
+            "target": "reviews"
+          }
+        },
+        "questions": {
+          "type": "link",
+          "settings": {
+            "label": "Questions",
+            "target": "questions"
+          }
+        }
+      },
+      "block_order": [
+        "recipe",
+        "feel",
+        "use",
+        "reviews",
+        "questions"
+      ],
+      "settings": {}
+    },
+    "recipe": {
+      "type": "blko-bm-product-recipe",
+      "settings": {
+        "page": "ingredients"
+      }
+    },
+    "feel": {
+      "type": "blko-bm-product-feel",
+      "settings": {
+        "page": "feel",
+        "link_label": "Compare them"
+      }
+    },
+    "use": {
+      "type": "blko-bm-product-use",
+      "settings": {
+        "image": "shopify://shop_images/blocko-demo-use--palms.webp"
+      }
+    },
+    "proof": {
+      "type": "blko-bm-product-proof",
+      "settings": {},
+      "disabled": true
+    },
+    "worn": {
+      "type": "blko-bm-product-worn",
+      "settings": {}
+    },
+    "reviews": {
+      "type": "blko-bm-product-reviews",
+      "settings": {}
+    },
+    "faq": {
+      "type": "blko-bm-product-faq",
+      "blocks": {
+        "b0": {
+          "type": "question",
+          "settings": {
+            "question": "What does delivery cost?",
+            "answer": "<p>Your options and prices show at checkout, before you pay.</p>"
+          }
+        },
+        "b1": {
+          "type": "question",
+          "settings": {
+            "question": "What if it isn't right for me?",
+            "answer": "<p>Write to us with your order number and the reason.</p>"
+          }
+        },
+        "b2": {
+          "type": "question",
+          "settings": {
+            "question": "Can I change my order?",
+            "answer": "<p>Write to us with your order number.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b0",
+        "b1",
+        "b2"
+      ],
+      "settings": {
+        "text": "Something else on your mind?",
+        "page": "contact",
+        "link_label": "Ask us"
+      }
+    },
+    "recs": {
+      "type": "blko-bm-product-recs",
+      "settings": {}
+    },
+    "recent": {
+      "type": "blko-bm-product-recent",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "subnav",
+    "recipe",
+    "feel",
+    "use",
+    "proof",
+    "worn",
+    "reviews",
+    "faq",
+    "recs",
+    "recent"
+  ]
+}

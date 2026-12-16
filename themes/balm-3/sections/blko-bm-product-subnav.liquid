@@ -1,0 +1,29 @@
+{%- comment -%} In-page menu. Links whose target is not on the page are removed; the level foot marks the place. {%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<blko-bm-subnav class="blko-bm-sub blko-bm-scheme-{{ section.settings.color_scheme.id }}"><nav aria-label="{{ 'balm.on_this_page' | t }}"><ul data-bm-still>
+{%- for b in section.blocks -%}<li {{ b.shopify_attributes }}><a class="blko-bm-foot" href="#{{ b.settings.target | handleize }}">{{ b.settings.label | escape }}</a></li>{%- endfor -%}
+</ul></nav></blko-bm-subnav>
+{%- endif -%}
+{% stylesheet %}
+.shopify-section:has(> .blko-bm-sub) { position: sticky; top: calc(76px + var(--bm-row, 0px)); z-index: 20; }
+.blko-bm-sub { display: block; background: var(--color-bg); border-bottom: 1px solid var(--color-border); } .blko-bm-sub ul { position: relative; display: flex; gap: 34px; max-width: calc(var(--bm-width) + 2 * var(--bm-pad)); margin: auto; padding-inline: var(--bm-pad); overflow-x: auto; scrollbar-width: none; }
+.blko-bm-sub a { display: block; padding: 18px 0 16px; font-weight: 400; font-size: 16px; text-decoration: none; white-space: nowrap; }
+[id="recipe"], [id="feel"], [id="use"], [id="reviews"], [id="questions"] { scroll-margin-top: 130px; }
+@media (max-width: 989px) { .shopify-section:has(> .blko-bm-sub) { top: 60px; } .blko-bm-sub ul { gap: 24px; } .blko-bm-sub a { padding: 14px 0 12px; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-subnav')) return;
+  customElements.define('blko-bm-subnav', class extends HTMLElement {
+    connectedCallback() {
+      this.off = new AbortController(); const links = [...this.querySelectorAll('a')]; const go = () => { let on = null; for (const a of links) { const t = document.getElementById(a.hash.slice(1)); a.parentNode.hidden = !t; if (t && t.getBoundingClientRect().top < innerHeight * .4) on = a; } links.forEach(a => a === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
+      let t; const tick = () => { if (!t) t = requestAnimationFrame(() => { t = 0; go(); }); }; addEventListener('scroll', tick, { passive: true, signal: this.off.signal }); go(); setTimeout(go, 400);
+    }
+    disconnectedCallback() { this.off.abort(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Product page menu", "enabled_on": { "templates": ["product"] }, "max_blocks": 7, "settings": [ { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ],
+ "blocks": [ { "type": "link", "name": "Link", "settings": [ { "type": "text", "id": "label", "label": "Label" }, { "type": "text", "id": "target", "label": "Section id", "info": "recipe, feel, use, reviews or questions" } ] } ] }
+{% endschema %}

@@ -1,0 +1,16 @@
+{%- comment -%} Order of use in one sentence per rule, beside a tall photo. 0 KB JS. {%- endcomment -%}
+{%- assign page_url = section.settings.page.url | default: metaobjects.blocko_page['skin-finder'].system.url -%}{%- assign page_title = section.settings.page.title | default: metaobjects.blocko_page['skin-finder'].title.value -%}
+{%- if section.settings.text != blank -%}
+<section class="blko-bm-section blko-bm-do blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <div class="blko-bm-do-text"><h2 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h2><div data-bm-soft class="blko-bm-rte blko-bm-lead">{{ section.settings.text }}</div>{%- if page_url != blank -%}<a class="blko-bm-link" href="{{ page_url }}">{{ page_title | escape }}</a>{%- endif -%}</div>
+  {%- if section.settings.image != blank -%}<div class="blko-bm-pic">{{ section.settings.image | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 750px) 50vw, 100vw', widths: '500,900,1600' }}</div>{%- endif -%}
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-do .blko-bm-wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(40px, 8vw, 128px); align-items: center; } .blko-bm-do .blko-bm-pic { aspect-ratio: 1; } .blko-bm-do-text { display: grid; gap: 24px; justify-items: start; } @media (max-width: 749px) { .blko-bm-do .blko-bm-wrap { grid-template-columns: minmax(0, 1fr); } .blko-bm-do .blko-bm-pic { order: -1; aspect-ratio: 4 / 3; } }
+.blko-bm-do-text:only-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px clamp(40px, 8vw, 128px); }
+@media (max-width: 749px) { .blko-bm-do-text:only-child { grid-template-columns: minmax(0, 1fr); } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Order of use", "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Thin first, thick *last*" }, { "type": "richtext", "id": "text", "label": "Text" }, { "type": "page", "id": "page", "label": "Link" }, { "type": "image_picker", "id": "image", "label": "Photo" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ], "presets": [ { "name": "Order of use" } ] }
+{% endschema %}

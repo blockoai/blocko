@@ -1,0 +1,17 @@
+{%- comment -%} Not sure where to start: a hand feeling the texture across the width, three plain answers on the dark side. 0 KB JS. {%- endcomment -%}
+{%- assign page_url = section.settings.page.url | default: metaobjects.blocko_page['skin-finder'].system.url -%}{%- assign page_title = section.settings.page.title | default: metaobjects.blocko_page['skin-finder'].title.value -%}
+{%- capture has -%}{%- for b in section.blocks -%}{%- if b.settings.product != blank or b.settings.text != blank -%}1{%- endif -%}{%- endfor -%}{%- endcapture -%}
+{%- if has != blank -%}
+<section class="blko-bm-ff{% if section.settings.image == blank %} blko-bm-ff--plain{% endif %} blko-bm-scheme-{{ section.settings.color_scheme.id }}">
+  {%- if section.settings.image != blank -%}<div class="blko-bm-ff-pic">{{ section.settings.image | image_url: width: 2000 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 750px) 60vw, 100vw', widths: '600,1000,1500,2000', alt: '' }}</div>{%- endif -%}
+  <div class="blko-bm-ff-text"><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2><dl data-bm-soft>{%- for b in section.blocks -%}{%- if b.settings.product == blank and b.settings.text == blank -%}{%- continue -%}{%- endif -%}<div {{ b.shopify_attributes }}><dt class="blko-bm-muted">{{ b.settings.when | escape }}</dt><dd>{%- if b.settings.product != blank -%}<a href="{{ b.settings.product.url }}">{{ b.settings.product.title | escape }}</a>{%- else -%}{{ b.settings.text | escape }}{%- endif -%}</dd></div>{%- endfor -%}</dl>{%- if page_url != blank -%}<a class="blko-bm-btn" href="{{ page_url }}">{{ section.settings.button | default: page_title | escape }}</a>{%- endif -%}</div>
+</section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-ff { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); background: var(--color-bg); } .blko-bm-ff-pic { position: relative; overflow: hidden; min-height: 560px; } .blko-bm-ff-text { display: grid; align-content: center; justify-items: start; gap: 32px; padding: 72px clamp(32px, 6vw, 96px); } .blko-bm-ff dl { width: 100%; } .blko-bm-ff dl > div { display: grid; gap: 2px; padding: 16px 0; border-top: 1px solid var(--color-border); } .blko-bm-ff dd { font-size: 19px; font-weight: 500; }
+@media (max-width: 749px) { .blko-bm-ff { grid-template-columns: minmax(0, 1fr); } .blko-bm-ff-pic { min-height: 0; aspect-ratio: 4 / 3; } .blko-bm-ff-text { padding: 48px var(--bm-pad) 56px; } }
+.blko-bm-ff--plain { grid-template-columns: minmax(0, 1fr); } .blko-bm-ff--plain .blko-bm-ff-text { max-width: 760px; }
+{% endstylesheet %}
+{% schema %}
+{"name": "Where to start", "max_blocks": 4, "settings": [{"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "text", "id": "heading", "label": "Heading", "default": "Not sure *which?*"}, {"type": "page", "id": "page", "label": "Button page"}, {"type": "text", "id": "button", "label": "Button label"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cocoa"}], "blocks": [{"type": "answer", "name": "Answer", "settings": [{"type": "text", "id": "when", "label": "When", "default": "For every day"}, {"type": "product", "id": "product", "label": "Product"}, {"type": "text", "id": "text", "label": "Text when no product is set"}]}], "presets": [{"name": "Where to start", "blocks": [{"type": "answer"}, {"type": "answer"}]}]}
+{% endschema %}

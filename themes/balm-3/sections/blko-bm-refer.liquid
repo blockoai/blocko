@@ -1,0 +1,23 @@
+{%- comment -%} Refer a friend: the link sits in the photo's calm side. The personal link comes from your referral app (app block) or customer.metafields.custom.referral_link. {%- endcomment -%}
+{%- assign link = customer.metafields.custom.referral_link.value -%}{%- unless section.settings.personal -%}{%- assign link = shop.url -%}{%- endunless -%}
+<blko-bm-refer class="blko-bm-rr{% if section.settings.image == blank %} blko-bm-rr--plain{% endif %} blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <h1 class="blko-bm-giant">{% render 'blko-bm-title', text: section.settings.heading %}</h1><div class="blko-bm-rr-side"><p class="blko-bm-lead">{{ section.settings.text | escape }}</p>
+  {%- if section.blocks.size > 0 -%}{%- for b in section.blocks -%}<div {{ b.shopify_attributes }}>{% render b %}</div>{%- endfor -%}
+  {%- elsif link != blank -%}<div class="blko-bm-field"><label for="rr-{{ section.id }}">{% if section.settings.personal %}{{ 'balm.your_link' | t }}{% else %}{{ 'balm.shop_link' | t }}{% endif %}</label><div class="blko-bm-inline"><input class="blko-bm-input" id="rr-{{ section.id }}" readonly value="{{ link | escape }}"><button type="button" class="blko-bm-btn" data-copy data-done="{{ 'balm.copied' | t }}">{{ 'balm.copy_link' | t }}</button></div></div><p><a class="blko-bm-link" href="mailto:?subject={{ section.settings.mail_subject | url_param_escape }}&body={{ link | url_param_escape }}">{{ 'balm.send_email' | t }}</a></p>
+  {%- elsif customer -%}<p><a class="blko-bm-btn" href="{{ routes.account_url }}">{{ 'balm.account' | t }}</a></p>
+  {%- else -%}<p><a class="blko-bm-btn" href="{{ routes.account_login_url }}">{{ 'balm.get_link' | t }}</a></p>{%- endif -%}</div></div>
+  {%- if section.settings.image != blank -%}<div class="blko-bm-rr-pic">{{ section.settings.image | image_url: width: 2400 | image_tag: class: 'blko-bm-cover', loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '800,1400,2000,2400', alt: '' }}</div>{%- endif -%}
+</blko-bm-refer>
+{% stylesheet %}
+.blko-bm-rr { display: block; background: var(--color-bg); padding-top: 72px; } .blko-bm-rr .blko-bm-wrap { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 32px 64px; } .blko-bm-rr h1 { max-width: 11ch; } .blko-bm-rr-side { display: grid; gap: 22px; width: min(460px, 100%); } .blko-bm-rr-pic { position: relative; overflow: hidden; height: clamp(320px, 48vw, 720px); margin-top: 56px; } @media (max-width: 749px) { .blko-bm-rr { padding-top: 40px; } .blko-bm-rr-pic { margin-top: 36px; height: 78vw; } }
+.blko-bm-rr--plain { padding-bottom: 56px; }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-refer')) return;
+  customElements.define('blko-bm-refer', class extends HTMLElement { connectedCallback() { this.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const i = this.querySelector('input'), t = b.textContent; i.select(); navigator.clipboard?.writeText(i.value).then(() => { b.textContent = b.dataset.done; setTimeout(() => { b.textContent = t; }, 1600); }, () => {}); }); } });
+})();
+{% endjavascript %}
+{% schema %}
+{"name": "Refer a friend", "max_blocks": 1, "settings": [{"type": "checkbox", "id": "personal", "label": "Personal links", "info": "Turn on when a referral app fills each customer's link. Off shares the shop address.", "default": false}, {"type": "text", "id": "heading", "label": "Heading", "default": "Know someone who'd *like* it?"}, {"type": "textarea", "id": "text", "label": "Text"}, {"type": "text", "id": "mail_subject", "label": "Email subject", "default": "You might like this"}, {"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "@app"}], "presets": [{"name": "Refer a friend"}]}
+{% endschema %}

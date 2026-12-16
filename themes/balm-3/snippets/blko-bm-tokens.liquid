@@ -1,0 +1,56 @@
+{%- liquid
+  assign heading_font = '"Balm Bodoni", "Bodoni Moda", Didot, Georgia, serif'
+  assign body_font = '"Balm Karla", Karla, system-ui, sans-serif'
+  if settings.font_source == 'shopify'
+    assign heading_font = settings.font_heading.family | append: ', ' | append: settings.font_heading.fallback_families
+    assign body_font = settings.font_body.family | append: ', ' | append: settings.font_body.fallback_families
+  endif
+-%}
+{% if settings.font_source != 'shopify' %}{{ 'blko-bm-bodoni.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}{% endif %}
+{% style %}
+  {% if settings.font_source == 'shopify' %}
+    {{ settings.font_heading | font_face: font_display: 'swap' }}
+    {{ settings.font_body | font_face: font_display: 'swap' }}
+  {% else %}
+    @font-face { font-family: "Balm Bodoni"; src: url({{ 'blko-bm-bodoni.woff2' | asset_url }}) format("woff2"); font-weight: 400 600; font-display: swap; }
+    @font-face { font-family: "Balm Bodoni"; src: url({{ 'blko-bm-bodoni-italic.woff2' | asset_url }}) format("woff2"); font-weight: 400 600; font-style: italic; font-display: swap; }
+    @font-face { font-family: "Balm Karla"; src: url({{ 'blko-bm-karla.woff2' | asset_url }}) format("woff2"); font-weight: 400 800; font-display: swap; }
+  {% endif %}
+  .blko-bm-theme {
+    --bm-display: {{ heading_font }};
+    --bm-body: {{ body_font }};
+    --bm-scale: {{ settings.type_scale | divided_by: 100.0 }};
+    --bm-width: {{ settings.page_width }}px;
+    --bm-space: {{ settings.section_spacing }}px;
+    --bm-btn-case: {{ settings.button_case }};
+    --bm-btn-track: {{ settings.button_tracking | divided_by: 100.0 }}em;
+    --bm-btn-weight: {{ settings.button_weight }};
+    --bm-r-btn: {{ settings.radius_button }}px;
+    --bm-r-card: {{ settings.radius_card }}px;
+    --bm-r-img: {{ settings.radius_image }}px;
+    --bm-r-input: {{ settings.radius_input }}px;
+    --color-input-bg: {{ settings.color_input_bg }};
+    --bm-photo-text: {{ settings.color_photo_text }};
+    --bm-photo-shade: {{ settings.color_photo_shade }};
+    --color-input-text: {{ settings.color_input_text }};
+  }
+  {% for scheme in settings.color_schemes %}
+  .blko-bm-scheme-{{ scheme.id }} {
+    --color-bg: {{ scheme.settings.background }};
+    --color-ground: {{ scheme.settings.background_gradient | default: scheme.settings.background }};
+    --color-bg-alt: {{ scheme.settings.background_alt }};
+    --color-text: {{ scheme.settings.text }};
+    --color-text-muted: {{ scheme.settings.text_muted }};
+    --color-border: {{ scheme.settings.border }};
+    --color-accent: {{ scheme.settings.accent }};
+    --color-button: {{ scheme.settings.button }};
+    --color-button-hover: {{ scheme.settings.button_hover }};
+    --color-card: {{ scheme.settings.card }};
+    --color-control: {{ scheme.settings.control }};
+    --color-sale: {{ scheme.settings.sale }};
+    --color-success: {{ scheme.settings.success }};
+    --color-error: {{ scheme.settings.error }};
+    --color-button-text: {{ scheme.settings.button_label }};
+  }
+  {% endfor %}
+{% endstyle %}

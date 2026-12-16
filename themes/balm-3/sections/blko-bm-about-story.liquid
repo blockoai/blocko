@@ -1,0 +1,29 @@
+{%- comment -%} About, the story: chapters, each a photo at its own size with two sentences, stepping left and right. 0 KB JS. {%- endcomment -%}
+{%- assign has = false -%}{%- for b in section.blocks -%}{%- if b.settings.text != blank or b.settings.image != blank -%}{%- assign has = true -%}{%- endif -%}{%- endfor -%}
+{%- if has or section.settings.statement != blank or page.content != blank or metaobject.body.value != blank -%}
+<section class="blko-bm-section blko-bm-as blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  {%- if section.settings.statement != blank -%}<p class="blko-bm-h1 blko-bm-as-say" data-bm-soft>{% render 'blko-bm-title', text: section.settings.statement %}</p>{%- endif -%}
+  {%- if page.content != blank -%}<div class="blko-bm-rte blko-bm-lead blko-bm-as-page">{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{%- elsif has == false and section.settings.statement == blank and metaobject.body.value != blank -%}<div class="blko-bm-rte blko-bm-lead blko-bm-as-page">{{ metaobject.body | metafield_tag | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{%- endif -%}
+  {%- for b in section.blocks -%}{%- if b.settings.text == blank and b.settings.image == blank -%}{%- continue -%}{%- endif -%}
+  <div class="blko-bm-as-row{% if b.settings.image == blank %} blko-bm-as-row--plain{% endif %}" {{ b.shopify_attributes }}>
+    {%- if b.settings.image != blank -%}<div class="blko-bm-pic">{{ b.settings.image | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 50vw, 100vw', widths: '500,900,1300,1600' }}</div>{%- endif -%}
+    <div class="blko-bm-as-text"><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: b.settings.heading %}</h2><div class="blko-bm-rte blko-bm-lead">{{ b.settings.text }}</div></div>
+  </div>
+  {%- endfor -%}
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-as-say { font-family: var(--bm-display); max-width: 22ch; margin: 24px 0 clamp(72px, 9vw, 136px); } .blko-bm-as-say em { font-style: italic; }
+.blko-bm-as-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; } .blko-bm-as-row + .blko-bm-as-row { margin-top: clamp(72px, 9vw, 136px); }
+.blko-bm-as-row .blko-bm-pic { grid-column: 1 / 8; aspect-ratio: 5 / 4; } .blko-bm-as-text { grid-column: 9 / 13; display: grid; gap: 16px; padding-bottom: 8px; }
+.blko-bm-as-row:nth-of-type(2n) .blko-bm-pic { grid-column: 8 / 13; order: 2; aspect-ratio: 4 / 5; } .blko-bm-as-row:nth-of-type(2n) .blko-bm-as-text { grid-column: 1 / 6; }
+.blko-bm-as-row:nth-of-type(3n) .blko-bm-pic { grid-column: 1 / 6; aspect-ratio: 4 / 5; }
+@media (max-width: 749px) { .blko-bm-as-say { margin: 0 0 56px; } .blko-bm-as-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; } .blko-bm-as-row > * { grid-column: 1 !important; order: 0 !important; } .blko-bm-as-row:nth-of-type(n) .blko-bm-pic { margin-inline: calc(var(--bm-pad) * -1); aspect-ratio: 1; } .blko-bm-as-row:nth-of-type(3n) .blko-bm-pic { aspect-ratio: 4 / 5; } }
+.blko-bm-as-page { max-width: 62ch; margin-bottom: clamp(56px, 7vw, 104px); }
+.blko-bm-as-row.blko-bm-as-row--plain { border-top: 1px solid var(--color-border); padding-top: 32px; } .blko-bm-as-row--plain + .blko-bm-as-row--plain { margin-top: 56px; } .blko-bm-as-row.blko-bm-as-row--plain .blko-bm-as-text { grid-column: 1 / -1; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px clamp(32px, 6vw, 96px); }
+@media (max-width: 749px) { .blko-bm-as-row.blko-bm-as-row--plain .blko-bm-as-text { grid-template-columns: minmax(0, 1fr); } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Story chapters", "max_blocks": 6, "settings": [ { "type": "textarea", "id": "statement", "label": "Opening sentence", "info": "Put one word between asterisks to set it in italics." }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ],
+ "blocks": [ { "type": "chapter", "name": "Chapter", "settings": [ { "type": "image_picker", "id": "image", "label": "Photo" }, { "type": "text", "id": "heading", "label": "Heading", "default": "How it *started*" }, { "type": "richtext", "id": "text", "label": "Text", "info": "Two or three sentences in your own words." } ] } ], "presets": [ { "name": "Story chapters", "blocks": [ { "type": "chapter" }, { "type": "chapter" } ] } ] }
+{% endschema %}

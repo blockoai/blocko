@@ -1,0 +1,22 @@
+{%- comment -%} People who use this formula: photos or clips in their own words. Only blocks for this product show; hides with none. {%- endcomment -%}
+{%- capture has -%}{%- for b in section.blocks -%}{%- if b.settings.product == blank or b.settings.product.id == product.id -%}{%- if b.settings.image != blank or b.settings.video != blank -%}1{%- endif -%}{%- endif -%}{%- endfor -%}{%- endcapture -%}
+{%- if has != blank -%}
+<section class="blko-bm-section blko-bm-worn blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <div class="blko-bm-head"><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>{%- if section.settings.sample -%}<p class="blko-bm-small blko-bm-muted">{{ 'balm.sample_reviews' | t }}</p>{%- endif -%}</div>
+  <ul class="blko-bm-rail">
+  {%- for b in section.blocks -%}{%- unless b.settings.product == blank or b.settings.product.id == product.id -%}{%- continue -%}{%- endunless -%}
+    <li {{ b.shopify_attributes }}><figure><div class="blko-bm-pic">
+      {%- if b.settings.video != blank -%}{{ b.settings.video | video_tag: controls: true, preload: 'none', playsinline: true, class: 'blko-bm-cover' }}
+      {%- elsif b.settings.image != blank -%}{{ b.settings.image | image_url: width: 1200 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 750px) 33vw, 78vw', widths: '400,700,1200' }}{%- endif -%}</div>
+      <figcaption>{{ b.settings.text | escape }}{% if b.settings.name != blank %} <span class="blko-bm-muted">{{ b.settings.name | escape }}</span>{% endif %}</figcaption></figure></li>
+  {%- endfor -%}
+  </ul>
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-worn .blko-bm-rail { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 24px; align-items: end; } .blko-bm-worn .blko-bm-pic { height: clamp(380px, 38vw, 560px); } .blko-bm-worn figcaption { padding-top: 14px; font-size: 17px; line-height: 1.45; min-height: 86px; } .blko-bm-worn figcaption span { display: block; font-size: 15px; }
+@media (max-width: 749px) { .blko-bm-worn .blko-bm-rail { display: flex; margin-inline: calc(-1 * var(--bm-pad)); padding-inline: var(--bm-pad); gap: 12px; } .blko-bm-worn li { width: 78%; } .blko-bm-worn .blko-bm-pic { height: auto; aspect-ratio: 4 / 5; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Worn by", "enabled_on": {"templates": ["product"]}, "max_blocks": 12, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "On *real* skin", "info": "Put one word between asterisks to set it in italics."}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}, {"type": "checkbox", "id": "sample", "label": "Mark as sample reviews", "info": "Turn off once these are your customers' own words.", "default": false}], "blocks": [{"type": "person", "name": "Person", "settings": [{"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "video", "id": "video", "label": "Clip"}, {"type": "text", "id": "text", "label": "What they said", "info": "Only real words, with their permission."}, {"type": "text", "id": "name", "label": "Name"}, {"type": "product", "id": "product", "label": "Product", "info": "Empty shows it on every product."}]}], "presets": [{"name": "Worn by"}]}
+{% endschema %}

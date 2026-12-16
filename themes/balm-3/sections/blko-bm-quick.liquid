@@ -1,0 +1,24 @@
+{%- comment -%} Quick look: opens a product beside the page you're on. The markup comes from the product's own address, so price and stock are today's. Without JavaScript the link goes to the product. {%- endcomment -%}
+<blko-bm-quick><dialog class="blko-bm-sheet blko-bm-qv blko-bm-scheme-{{ section.settings.color_scheme.id }}" id="blko-bm-quick" aria-label="{{ 'balm.quick_look' | t }}"><div class="blko-bm-sheet-head"><span></span><button type="button" class="blko-bm-iconbtn" data-close aria-label="{{ 'balm.close' | t }}">{% render 'blko-bm-icon', name: 'close' %}</button></div><div data-in aria-live="polite"></div></dialog></blko-bm-quick>
+{% stylesheet %}
+.blko-bm-qv { overflow-y: auto !important; } .blko-bm-qv .blko-bm-sheet-head { position: absolute; z-index: 3; right: 8px; top: 8px; } .blko-bm-qv .blko-bm-sheet-head .blko-bm-iconbtn { background: var(--color-bg); } .blko-bm-qv [data-in]:empty { min-height: 100%; background: var(--color-bg-alt); } .blko-bm-qi .blko-bm-pic { aspect-ratio: 5 / 4; } .blko-bm-qi-in { display: grid; gap: 18px; padding: 28px 28px 36px; } .blko-bm-qi-top { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; font-size: 18px; } .blko-bm-qi dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--color-border); } .blko-bm-qi form { display: grid; gap: 14px; }
+@media (max-width: 749px) { .blko-bm-qi-in { padding: 22px 20px 28px; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-quick')) return;
+  customElements.define('blko-bm-quick', class extends HTMLElement {
+    connectedCallback() {
+      this.off = new AbortController(); const d = this.querySelector('dialog'), box = d.querySelector('[data-in]');
+      document.addEventListener('click', async e => {
+        const a = e.target.closest('[data-quick]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); box.replaceChildren(); d.showModal(); d.addEventListener('close', () => a.isConnected && a.focus(), { once: true });
+        const url = a.getAttribute('href'); try { const r = await (window.blkoBm?.get || fetch)(`${url.split('?')[0]}?section_id=blko-bm-quick-item`); const p = r.ok && new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('.blko-bm-qi'); if (!p) throw 0; box.replaceChildren(p); document.dispatchEvent(new Event('blko:hearts')); } catch (x) { location.href = url; }
+      }, { signal: this.off.signal });
+    }
+    disconnectedCallback() { this.off?.abort(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Quick look", "enabled_on": { "groups": ["custom.overlay"] }, "limit": 1, "settings": [ { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ] }
+{% endschema %}

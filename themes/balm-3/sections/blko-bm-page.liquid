@@ -1,0 +1,8 @@
+{%- comment -%} A plain page: the merchant's own text in one reading column. 0 KB JS. {%- endcomment -%}
+<article class="blko-bm-section blko-bm-pg blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap"><h1 class="blko-bm-giant">{{ page.title | default: metaobject.title.value | escape }}</h1><div class="blko-bm-rte">{%- if page.content != blank -%}{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}{%- elsif metaobject.body.value != blank -%}{{ metaobject.body | metafield_tag | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}{%- endif -%}</div></div></article>
+{% stylesheet %}
+.blko-bm-pg { padding-top: 72px; min-height: 50vh; } .blko-bm-pg .blko-bm-rte { max-width: 68ch; margin-top: 48px; font-size: 17px; } .blko-bm-pg .blko-bm-rte:empty { display: none; } @media (max-width: 749px) { .blko-bm-pg { padding-top: 40px; } .blko-bm-pg .blko-bm-rte { margin-top: 28px; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Page", "settings": [ { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ], "presets": [ { "name": "Page" } ] }
+{% endschema %}

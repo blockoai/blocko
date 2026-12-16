@@ -1,0 +1,60 @@
+{%- comment -%} Morning and evening: the light changes with the choice, and the steps stand in order. Every step can be switched or left out; the total follows. Without JavaScript both routines show with their links. {%- endcomment -%}
+{%- liquid
+  assign uid = section.id
+  assign times = 'morning,evening' | split: ','
+-%}
+{%- assign ready = false -%}{%- for b in section.blocks -%}{%- if b.settings.product != blank or b.settings.other != blank -%}{%- assign ready = true -%}{%- break -%}{%- endif -%}{%- endfor -%}
+<blko-bm-day class="blko-bm-dy blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <div class="blko-bm-dy-top">{%- if ready -%}<h1 class="blko-bm-giant">{% render 'blko-bm-title', text: section.settings.heading %}</h1>{%- else -%}{%- assign shop_all = 'balm.shop_all' | t -%}{% render 'blko-bm-next', page: page, entry: metaobject, heading: section.settings.heading, link: routes.all_products_collection_url, label: shop_all %}{%- endif -%}
+    {%- if ready -%}<div class="blko-bm-dy-pick" role="radiogroup" aria-label="{{ 'balm.time_of_day' | t }}">{%- for t in times -%}{%- assign k = 'balm.' | append: t -%}<label><input type="radio" name="t-{{ uid }}" value="{{ t }}"{% if forloop.first %} checked{% endif %}><span class="blko-bm-foot">{%- if t == 'morning' -%}{% render 'blko-bm-icon', name: 'sun', small: true %}{%- else -%}{% render 'blko-bm-icon', name: 'moon', small: true %}{%- endif -%}{{ k | t }}</span></label>{%- endfor -%}</div>{%- endif -%}</div>
+  {%- if ready -%}{%- for t in times -%}
+  <div class="blko-bm-dy-set" data-set="{{ t }}">
+    <ol>
+    {%- for b in section.blocks -%}{%- if b.settings.time != t or b.settings.product == blank -%}{%- continue -%}{%- endif -%}
+      <li data-step {{ b.shopify_attributes }}>
+      {%- assign i = 0 -%}{%- assign pair = 'product,other' | split: ',' -%}
+      {%- for key in pair -%}{%- assign p = b.settings[key] -%}{%- if p == blank or p.available == false -%}{%- continue -%}{%- endif -%}{%- assign v = p.selected_or_first_available_variant -%}{%- assign m = p.metafields.custom -%}{%- assign pic = m.use_image.value | default: p.featured_image -%}{%- if pic == blank and p.tags contains 'blocko-demo' -%}{%- assign file_name = p.handle | prepend: 'blocko-demo-' | append: '--packshot.webp' -%}{%- assign pic = images[file_name] -%}{%- endif -%}
+        <div class="blko-bm-dy-one" data-choice data-id="{{ v.id }}" data-price="{{ v.price }}"{% if i > 0 %} hidden{% endif %}><a class="blko-bm-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{{ pic | image_url: width: 900 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 28vw, 45vw', widths: '300,600,900', alt: '' }}</a><div><h2 class="blko-bm-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h2><p class="blko-bm-muted">{%- assign how = m.how_to.value | first -%}{{ how.text | default: m.tagline.value | escape }}</p><p class="blko-bm-small blko-bm-num">{% unless p.has_only_default_variant %}{{ v.title | escape }}, {% endunless %}{{ v.price | money_without_trailing_zeros }}</p></div></div>
+        {%- assign i = i | plus: 1 -%}
+      {%- endfor -%}
+      {%- if i > 0 -%}<div class="blko-bm-dy-act" data-js hidden>{%- if i > 1 -%}<button type="button" class="blko-bm-link" data-swap-step>{{ 'balm.switch_short' | t }}</button>{%- endif -%}<label class="blko-bm-check"><input type="checkbox" data-in checked><span>{{ 'balm.include' | t }}</span></label></div>{%- endif -%}
+      </li>
+    {%- endfor -%}
+    </ol>
+    <div class="blko-bm-dy-foot" data-js hidden><p><b class="blko-bm-num" data-total="{{ 0 | money_without_trailing_zeros | escape }}"></b> <span class="blko-bm-muted" data-count="{{ 'balm.n_steps' | t: n: '#' }}"></span></p><button type="button" class="blko-bm-btn" data-add-all>{{ 'balm.add' | t }}</button><p class="blko-bm-msg" role="status" data-say data-error="{{ 'balm.cart_error' | t }}"></p></div>
+  </div>
+  {%- endfor -%}{%- endif -%}
+</div></blko-bm-day>
+{% stylesheet %}
+.blko-bm-dy { display: block; padding: 72px 0 var(--bm-space); background: var(--color-bg); transition: background-color .8s var(--ease); } .blko-bm-dy:has(input[value="evening"]:checked) { background: color-mix(in oklab, var(--color-bg) 82%, #9A7650); } .blko-bm-dy-top { display: flex; justify-content: space-between; align-items: end; gap: 24px 48px; flex-wrap: wrap; } .blko-bm-dy-top h1 { max-width: 12ch; }
+.blko-bm-dy-pick { display: none; gap: 28px; } .blko-bm-dy:defined .blko-bm-dy-pick { display: flex; } .blko-bm-dy-pick label { position: relative; } .blko-bm-dy-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; } .blko-bm-dy-pick span { display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: 20px; color: var(--color-text-muted); } .blko-bm-dy-pick input:checked + span { color: var(--color-text); font-weight: 500; } .blko-bm-dy-pick input:checked + span::after { transform: none; } .blko-bm-dy-pick input:focus-visible + span { outline: 2px solid var(--color-text); outline-offset: 4px; }
+.blko-bm-dy ol { display: grid; margin-top: 56px; } .blko-bm-dy li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; border-top: 1px solid var(--color-border); padding: 24px 0; } .blko-bm-dy li:last-child { border-bottom: 1px solid var(--color-border); } .blko-bm-dy-one { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 44ch); gap: 24px clamp(24px, 5vw, 80px); align-items: center; } .blko-bm-dy-one .blko-bm-pic { display: block; aspect-ratio: 4 / 3; } .blko-bm-dy-one > div { display: grid; gap: 8px; } .blko-bm-dy-one h2 { font-size: 24px; } .blko-bm-dy-one h2 a { text-decoration: none; }
+.blko-bm-dy-one .blko-bm-cover { transition: opacity .3s; } .blko-bm-dy li:has([data-in]:not(:checked)) .blko-bm-dy-one { opacity: .42; } .blko-bm-dy-act { display: grid; justify-items: start; min-width: 120px; } .blko-bm-dy-act .blko-bm-link { min-height: 44px; }
+html.bm-motion .blko-bm-dy .is-new .blko-bm-cover { animation: bm-rack .8s var(--bm-e) backwards; } html.bm-motion .blko-bm-dy-set.is-new li { animation: bm-soft .8s var(--bm-e) calc(var(--i, 0) * 90ms) backwards; }
+.blko-bm-dy-foot { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 12px 28px; padding: 16px 0; background: inherit; } .blko-bm-dy-foot b { font-size: 22px; } .blko-bm-dy-foot .blko-bm-msg:empty { display: none; } .blko-bm-dy-set { background: inherit; } .blko-bm-dy > .blko-bm-wrap { background: inherit; }
+@media (max-width: 749px) { .blko-bm-dy { padding-top: 40px; } .blko-bm-dy ol { margin-top: 28px; } .blko-bm-dy li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 18px 0 10px; } .blko-bm-dy-one { grid-template-columns: 38% minmax(0, 1fr); gap: 16px; align-items: start; } .blko-bm-dy-one .blko-bm-pic { aspect-ratio: 4 / 5; } .blko-bm-dy-one h2 { font-size: 18px; } .blko-bm-dy-one p { font-size: 15px; } .blko-bm-dy-act { display: flex; justify-content: space-between; align-items: center; } .blko-bm-dy-act label { margin-left: auto; } .blko-bm-dy-foot { justify-content: space-between; flex-wrap: nowrap; } .blko-bm-dy-foot .blko-bm-btn { flex: 1; max-width: 200px; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-day')) return;
+  customElements.define('blko-bm-day', class extends HTMLElement {
+    connectedCallback() {
+      const $$ = (s, r = this) => [...r.querySelectorAll(s)]; $$('[data-js]').forEach(e => { e.hidden = false; });
+      const picks = set => $$('[data-step]', set).filter(l => l.querySelector('[data-in]')?.checked).map(l => l.querySelector('[data-choice]:not([hidden])'));
+      const total = set => { const l = picks(set), n = l.reduce((s, x) => s + Number(x.dataset.price), 0), t = set.querySelector('[data-total]'), c = set.querySelector('[data-count]'); t.textContent = t.dataset.total.replace(/\d[\d.,]*/, (n / 100).toLocaleString(document.documentElement.lang || 'en', { minimumFractionDigits: n % 100 ? 2 : 0, maximumFractionDigits: 2 })); c.textContent = c.dataset.count.replace('#', l.length); set.querySelector('[data-add-all]').disabled = !l.length; };
+      const show = t => $$('[data-set]').forEach(s => { s.hidden = s.dataset.set !== t; s.classList.toggle('is-new', !s.hidden); $$('li', s).forEach((l, i) => l.style.setProperty('--i', i)); });
+      this.addEventListener('change', e => { if (e.target.type === 'radio') show(e.target.value); if (e.target.matches('[data-in]')) total(e.target.closest('[data-set]')); });
+      this.addEventListener('click', e => {
+        const s = e.target.closest('[data-swap-step]'), a = e.target.closest('[data-add-all]');
+        if (s) { const l = $$('[data-choice]', s.closest('li')), i = l.findIndex(x => !x.hidden), n = l[(i + 1) % l.length]; l.forEach(x => { x.hidden = x !== n; x.classList.toggle('is-new', x === n); }); total(s.closest('[data-set]')); }
+        if (a) { const set = a.closest('[data-set]'), say = set.querySelector('[data-say]'); say.textContent = ''; a.setAttribute('aria-disabled', 'true'); document.querySelector('blko-bm-store').add({ items: picks(set).map(x => ({ id: Number(x.dataset.id), quantity: 1 })) }, { trigger: a }).catch(x => { say.dataset.state = 'error'; say.textContent = x.customer || say.dataset.error; }).finally(() => a.removeAttribute('aria-disabled')); }
+      });
+      const ask = new URLSearchParams(location.search).get('time'), r = ask === 'evening' && this.querySelector('input[value="evening"]'); if (r) r.checked = true;
+      $$('[data-set]').forEach(total); $$('[data-set]').forEach(s => { s.hidden = s.dataset.set !== this.querySelector('.blko-bm-dy-pick input:checked').value; });
+    }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Morning and evening", "max_blocks": 14, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Morning and *evening*" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ], "blocks": [ { "type": "step", "name": "Step", "settings": [ { "type": "select", "id": "time", "label": "Time of day", "options": [ { "value": "morning", "label": "Morning" }, { "value": "evening", "label": "Evening" } ], "default": "morning" }, { "type": "product", "id": "product", "label": "Product" }, { "type": "product", "id": "other", "label": "Switch to" } ] } ], "presets": [ { "name": "Morning and evening" } ] }
+{% endschema %}

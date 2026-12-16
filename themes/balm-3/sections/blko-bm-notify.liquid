@@ -1,0 +1,38 @@
+{%- comment -%} Back in stock: one field, for the size chosen on the product page. Posts Shopify's contact form, so the shop gets an email; or place an app block. {%- endcomment -%}
+{%- if request.page_type == 'product' -%}
+<blko-bm-notify>
+<dialog class="blko-bm-sheet blko-bm-note blko-bm-scheme-{{ section.settings.color_scheme.id }}" id="blko-bm-notify" aria-labelledby="blko-bm-note-title">
+  <div class="blko-bm-sheet-head"><h2 class="blko-bm-h2" id="blko-bm-note-title">{% render 'blko-bm-title', text: section.settings.heading %}</h2><button type="button" class="blko-bm-iconbtn" data-close aria-label="{{ 'balm.close' | t }}">{% render 'blko-bm-icon', name: 'close' %}</button></div>
+  {%- if section.blocks.size > 0 -%}{%- for block in section.blocks -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endfor -%}{%- else -%}
+  {%- form 'contact', id: 'blko-bm-notify-form', class: 'blko-bm-form' -%}
+    {%- if form.posted_successfully? -%}<p class="blko-bm-lead" data-sent role="status" tabindex="-1">{{ 'balm.notify_ok' | t }}</p>
+    {%- else -%}
+    <p class="blko-bm-lead" data-what>{{ product.title | escape }}</p>
+    <input type="hidden" name="contact[subject]" value="{{ 'balm.notify_subject' | t }}"><input type="hidden" name="contact[product]" value="{{ product.title | escape }}" data-field="product"><input type="hidden" name="contact[size]" value="" data-field="size">
+    <div class="blko-bm-field"><label for="blko-bm-note-email">{{ 'balm.email' | t }}</label><input class="blko-bm-input" id="blko-bm-note-email" type="email" name="contact[email]" required autocomplete="email" value="{{ customer.email }}"{% if form.errors %} aria-invalid="true" aria-describedby="blko-bm-note-err"{% endif %}></div>
+    {%- if form.errors -%}<p class="blko-bm-msg" data-state="error" data-failed id="blko-bm-note-err" role="alert">{{ 'balm.email_error' | t }}</p>{%- endif -%}
+    <button class="blko-bm-btn" type="submit">{{ 'balm.notify_send' | t }}</button>
+    {%- endif -%}
+  {%- endform -%}{%- endif -%}
+</dialog>
+</blko-bm-notify>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-note { padding: 22px 24px 32px !important; overflow-y: auto !important; } .blko-bm-note .blko-bm-form, .blko-bm-note .blko-bm-lead { margin-top: 20px; }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-notify')) return;
+  customElements.define('blko-bm-notify', class extends HTMLElement {
+    connectedCallback() {
+      this.off = new AbortController(); const d = this.querySelector('dialog');
+      document.addEventListener('blko:sheet', e => { if (e.detail.id !== 'blko-bm-notify') return; const { notifyProduct: p, notifySize: s } = e.detail.trigger.dataset; const w = d.querySelector('[data-what]'); if (!w) return; w.textContent = [p, s].filter(Boolean).join(', '); d.querySelector('[data-field="product"]').value = p || ''; d.querySelector('[data-field="size"]').value = s || ''; d.querySelector('input[type=email]').focus(); }, { signal: this.off.signal });
+      if (d.querySelector('[data-sent], [data-failed]')) d.showModal();
+    }
+    disconnectedCallback() { this.off.abort(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Back in stock", "enabled_on": { "groups": ["custom.overlay"] }, "max_blocks": 1, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Tell me when it's *back*" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ], "blocks": [ { "type": "@app" } ] }
+{% endschema %}

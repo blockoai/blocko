@@ -1,0 +1,34 @@
+{
+  "sections": {
+    "promise": {
+      "type": "blko-bm-promise",
+      "settings": {
+        "text": "Tell us here.",
+        "image": "shopify://shop_images/blocko-demo-collection--repair.webp"
+      }
+    },
+    "ask": {
+      "type": "blko-bm-questions",
+      "blocks": {
+        "b1": {
+          "type": "question",
+          "settings": {
+            "q": "What should I include?",
+            "a": "<p>Your order number and, if it arrived damaged, a photo.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1"
+      ],
+      "settings": {
+        "heading": "Before you *send* it",
+        "page": "contact"
+      }
+    }
+  },
+  "order": [
+    "promise",
+    "ask"
+  ]
+}

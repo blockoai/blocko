@@ -1,0 +1,491 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Balm",
+    "theme_version": "0.1.0",
+    "theme_author": "Blocko",
+    "theme_documentation_url": "https://shopify.dev/docs/storefronts/themes",
+    "theme_support_url": "https://shopify.dev/docs/storefronts/themes"
+  },
+  {
+    "name": "Logo",
+    "settings": [
+      {
+        "type": "text",
+        "id": "logo_text",
+        "label": "Brand name",
+        "info": "Shown as the wordmark when no logo image is set, and used in the copyright line and page titles. Empty uses the store name."
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo image",
+        "info": "Leave empty to show the wordmark in the heading font. Shown at most 52px tall."
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "label": "Logo width",
+        "min": 60,
+        "max": 320,
+        "step": 4,
+        "unit": "px",
+        "default": 140
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "Background",
+            "default": "#F4EFE6"
+          },
+          {
+            "type": "color",
+            "id": "background_alt",
+            "label": "Alternate background",
+            "default": "#ECE5D8"
+          },
+          {
+            "type": "color_background",
+            "id": "background_gradient",
+            "label": "Background gradient",
+            "info": "Replaces the solid background when set."
+          },
+          {
+            "type": "color",
+            "id": "text",
+            "label": "Text",
+            "default": "#24211C"
+          },
+          {
+            "type": "color",
+            "id": "text_muted",
+            "label": "Muted text",
+            "default": "#6C655B"
+          },
+          {
+            "type": "color",
+            "id": "border",
+            "label": "Borders",
+            "default": "#DCD3C3"
+          },
+          {
+            "type": "color",
+            "id": "accent",
+            "label": "Accent",
+            "default": "#A8611C"
+          },
+          {
+            "type": "color",
+            "id": "button",
+            "label": "Button",
+            "default": "#24211C"
+          },
+          {
+            "type": "color",
+            "id": "button_label",
+            "label": "Button label",
+            "default": "#F4EFE6"
+          },
+          {
+            "type": "color",
+            "id": "button_hover",
+            "label": "Button hover",
+            "default": "#3A352D"
+          },
+          {
+            "type": "color",
+            "id": "card",
+            "label": "Card surface",
+            "default": "#FAF7F1"
+          },
+          {
+            "type": "color",
+            "id": "control",
+            "label": "Control edge",
+            "default": "#857C6D"
+          },
+          {
+            "type": "color",
+            "id": "sale",
+            "label": "Sale price",
+            "default": "#9A3412"
+          },
+          {
+            "type": "color",
+            "id": "success",
+            "label": "Success",
+            "default": "#4C5B3C"
+          },
+          {
+            "type": "color",
+            "id": "error",
+            "label": "Error",
+            "default": "#9A3412"
+          }
+        ],
+        "role": {
+          "text": "text",
+          "background": {
+            "solid": "background",
+            "gradient": "background_gradient"
+          },
+          "links": "accent",
+          "icons": "text",
+          "primary_button": "button",
+          "on_primary_button": "button_label",
+          "primary_button_border": "button",
+          "secondary_button": "background",
+          "on_secondary_button": "text",
+          "secondary_button_border": "text"
+        }
+      },
+      {
+        "type": "paragraph",
+        "content": "Paper is the default page scheme. Cream, oat and linen are quiet bands. Cocoa is the one dark band a page should have."
+      },
+      {
+        "type": "color_scheme",
+        "id": "page_color_scheme",
+        "label": "Page color scheme",
+        "default": "paper"
+      },
+      {
+        "type": "header",
+        "content": "Shared"
+      },
+      {
+        "type": "color",
+        "id": "color_input_bg",
+        "label": "Input background",
+        "default": "#FAF7F1"
+      },
+      {
+        "type": "color",
+        "id": "color_input_text",
+        "label": "Input text",
+        "default": "#24211C"
+      },
+      {
+        "type": "color",
+        "id": "color_photo_text",
+        "label": "Text on photos",
+        "default": "#F4EFE6"
+      },
+      {
+        "type": "color",
+        "id": "color_photo_shade",
+        "label": "Shade on photos",
+        "default": "#24180E"
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Page width",
+        "min": 1000,
+        "max": 1600,
+        "step": 20,
+        "unit": "px",
+        "default": 1260
+      },
+      {
+        "type": "range",
+        "id": "section_spacing",
+        "label": "Space between sections",
+        "min": 0,
+        "max": 140,
+        "step": 4,
+        "unit": "px",
+        "default": 112,
+        "info": "Added on top of each section's own padding."
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "select",
+        "id": "font_source",
+        "label": "Font source",
+        "options": [
+          {
+            "value": "theme",
+            "label": "Theme fonts"
+          },
+          {
+            "value": "shopify",
+            "label": "Shopify library"
+          }
+        ],
+        "default": "theme",
+        "info": "Presets use Shopify library fonts to match their heading and body pair. Theme fonts uses the bundled font files."
+      },
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Headings",
+        "default": "bodoni_moda_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body",
+        "default": "karla_n4"
+      },
+      {
+        "type": "range",
+        "id": "type_scale",
+        "label": "Type scale",
+        "min": 90,
+        "max": 115,
+        "step": 5,
+        "unit": "%",
+        "default": 100
+      }
+    ]
+  },
+  {
+    "name": "Buttons and shapes",
+    "settings": [
+      {
+        "type": "select",
+        "id": "button_case",
+        "label": "Button text",
+        "options": [
+          {
+            "value": "none",
+            "label": "Sentence case"
+          },
+          {
+            "value": "uppercase",
+            "label": "Capitals"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "button_tracking",
+        "label": "Button letter spacing",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "%",
+        "default": 2,
+        "info": "Hundredths of an em."
+      },
+      {
+        "type": "select",
+        "id": "button_weight",
+        "label": "Button weight",
+        "options": [
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semibold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          },
+          {
+            "value": "800",
+            "label": "Extra bold"
+          }
+        ],
+        "default": "500"
+      },
+      {
+        "type": "range",
+        "id": "radius_button",
+        "label": "Button corner radius",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "unit": "px",
+        "default": 0,
+        "info": "40 makes pill buttons."
+      },
+      {
+        "type": "range",
+        "id": "radius_card",
+        "label": "Card corner radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "radius_image",
+        "label": "Image corner radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "radius_input",
+        "label": "Input corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Accounts"
+      },
+      {
+        "type": "text",
+        "id": "social_instagram_link",
+        "label": "Instagram",
+        "info": "https://instagram.com/your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook_link",
+        "label": "Facebook",
+        "info": "https://facebook.com/your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok_link",
+        "label": "TikTok",
+        "info": "https://tiktok.com/@your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest_link",
+        "label": "Pinterest",
+        "info": "https://pinterest.com/your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube_link",
+        "label": "YouTube",
+        "info": "https://youtube.com/@your-shop"
+      },
+      {
+        "type": "text",
+        "id": "social_x_link",
+        "label": "X",
+        "info": "https://x.com/your-shop"
+      }
+    ]
+  },
+  {
+    "name": "Products",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "card_show_rating",
+        "label": "Show rating on cards",
+        "default": true,
+        "info": "Reads the reviews.rating metafield."
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_vendor",
+        "label": "Show vendor on cards",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "product_jsonld",
+        "label": "Add product structured data",
+        "default": true,
+        "info": "Lets search engines show price, stock and star ratings. Turn off if an SEO or review app already adds it."
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "text",
+        "id": "free_shipping_note",
+        "label": "Shipping note under buy buttons"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_minimum",
+        "label": "Free shipping minimum",
+        "default": 0,
+        "info": "Order total for free shipping, in the store currency (50 = $50). Shows the bar in the bag and cart. 0 hides it."
+      },
+      {
+        "type": "number",
+        "id": "cart_trial_minimum",
+        "label": "Free trial minimum",
+        "default": 0,
+        "info": "Order total that unlocks a free trial size. Needs a matching automatic discount in Shopify. 0 hides it."
+      },
+      {
+        "type": "collection",
+        "id": "cart_trial_collection",
+        "label": "Trial sizes"
+      },
+      {
+        "type": "collection",
+        "id": "cart_sets_collection",
+        "label": "Sets to suggest in the bag"
+      },
+      {
+        "type": "collection",
+        "id": "cart_next_collection",
+        "label": "Next step suggestions"
+      },
+      {
+        "type": "range",
+        "id": "points_per_dollar",
+        "label": "Points for each dollar",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "default": 0,
+        "info": "Needs a rewards app. 0 hides the points line on product pages and in the bag."
+      },
+      {
+        "type": "image_picker",
+        "id": "gift_image",
+        "label": "Photo on the gift card page"
+      }
+    ]
+  }
+]

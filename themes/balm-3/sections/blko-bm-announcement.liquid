@@ -1,0 +1,20 @@
+{%- comment -%} One line, the next offer by bag total. Home only. 0 KB JS. {%- endcomment -%}
+{%- if request.page_type == 'index' or section.settings.everywhere -%}
+{%- if section.settings.message != blank -%}
+<aside class="blko-bm-ann blko-bm-scheme-{{ section.settings.color_scheme.id }}" aria-label="{{ 'balm.announcement' | t }}">
+  <p>{{ section.settings.message | escape }}{% if section.settings.link != blank %} <a class="blko-bm-link" href="{{ section.settings.link }}" data-open="blko-bm-offers">{{ section.settings.link_label | escape }}</a>{% endif %}</p>
+</aside>
+{%- endif -%}
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-ann { background: var(--color-bg); text-align: center; font-size: 15px; padding: 10px 20px; line-height: 1.35; }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Announcement", "enabled_on": { "groups": ["header"] }, "settings": [
+  { "type": "text", "id": "message", "label": "Message" },
+  { "type": "text", "id": "link_label", "label": "Link label" },
+  { "type": "url", "id": "link", "label": "Link" },
+  { "type": "checkbox", "id": "everywhere", "label": "Show on every page", "default": false },
+  { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cocoa" }
+] }
+{% endschema %}

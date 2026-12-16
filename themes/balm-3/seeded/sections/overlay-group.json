@@ -1,0 +1,91 @@
+{
+  "type": "custom.overlay",
+  "name": "Overlays",
+  "sections": {
+    "cart-drawer": {
+      "type": "blko-bm-cart-drawer",
+      "settings": {}
+    },
+    "search": {
+      "type": "blko-bm-search-overlay",
+      "settings": {
+        "collection": "bestsellers",
+        "finder_page": "skin-finder",
+        "placeholder": "What are you looking for?"
+      },
+      "blocks": {
+        "s0": {
+          "type": "term",
+          "settings": {
+            "term": "Dry skin"
+          }
+        },
+        "s1": {
+          "type": "term",
+          "settings": {
+            "term": "Redness"
+          }
+        },
+        "s2": {
+          "type": "term",
+          "settings": {
+            "term": "Cleanser"
+          }
+        },
+        "s3": {
+          "type": "term",
+          "settings": {
+            "term": "Trial size"
+          }
+        },
+        "s4": {
+          "type": "term",
+          "settings": {
+            "term": "Gift"
+          }
+        }
+      },
+      "block_order": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ]
+    },
+    "notify": {
+      "type": "blko-bm-notify",
+      "settings": {}
+    },
+    "offers": {
+      "type": "blko-bm-offers-tray",
+      "settings": {
+        "page": "promotions"
+      }
+    },
+    "quick": {
+      "type": "blko-bm-quick",
+      "settings": {}
+    },
+    "letter": {
+      "type": "blko-bm-letter",
+      "settings": {
+        "text": "News from the shop, by email.",
+        "image": "shopify://shop_images/blocko-demo-rosehip-repair-oil--texture.webp"
+      }
+    },
+    "consent": {
+      "type": "blko-bm-consent",
+      "settings": {}
+    }
+  },
+  "order": [
+    "cart-drawer",
+    "search",
+    "notify",
+    "offers",
+    "quick",
+    "letter",
+    "consent"
+  ]
+}

@@ -1,0 +1,58 @@
+{%- comment -%} Search from the header: terms and bestsellers first, live results while typing (Predictive Search, section rendering). {%- endcomment -%}
+{%- assign finder_page_url = section.settings.finder_page.url | default: metaobjects.blocko_page['skin-finder'].system.url -%}{%- assign finder_page_title = section.settings.finder_page.title | default: metaobjects.blocko_page['skin-finder'].title.value -%}
+<blko-bm-search data-section="{{ section.id }}" data-url="{{ routes.predictive_search_url }}">
+<dialog class="blko-bm-so blko-bm-scheme-{{ section.settings.color_scheme.id }}" id="blko-bm-search" aria-label="{{ 'balm.search' | t }}">
+  <div class="blko-bm-wrap">
+    <form action="{{ routes.search_url }}" method="get" role="search">{% render 'blko-bm-icon', name: 'search' %}<label class="blko-bm-vh" for="so-{{ section.id }}">{{ 'balm.search' | t }}</label><input id="so-{{ section.id }}" type="search" name="q" autocomplete="off" spellcheck="false" autofocus placeholder="{{ section.settings.placeholder | escape }}"><input type="hidden" name="options[prefix]" value="last"><button type="button" class="blko-bm-iconbtn" data-close aria-label="{{ 'balm.close' | t }}">{% render 'blko-bm-icon', name: 'close' %}</button></form>
+    <p class="blko-bm-vh" role="status" data-say></p>
+    <div data-results>
+    {%- if predictive_search.performed -%}
+      {%- assign r = predictive_search.resources -%}{%- assign n = r.products.size | plus: r.articles.size | plus: r.pages.size | plus: r.collections.size -%}
+      <div data-n="{{ n }}" data-text="{{ 'balm.results_for' | t: count: n, terms: predictive_search.terms | escape_once }}">
+      {%- if n == 0 -%}<p class="blko-bm-h3">{{ 'balm.no_results' | t: terms: predictive_search.terms | escape_once }}</p>{%- if finder_page_url != blank -%}<p class="blko-bm-so-all"><a class="blko-bm-link" href="{{ finder_page_url }}">{{ finder_page_title | escape }}</a></p>{%- endif -%}
+      {%- else -%}
+        <div class="blko-bm-so-cols">
+        {%- if r.products.size > 0 -%}<ul class="blko-bm-so-goods">{%- for p in r.products limit: 6 -%}<li><a href="{{ p.url }}" data-hit><span class="blko-bm-so-pic">{% render 'blko-bm-pack', product: p, sizes: '80px' %}</span><span><b>{{ p.title | escape }}</b><span class="blko-bm-small blko-bm-muted">{{ p.metafields.custom.tagline.value | default: p.type | escape }}</span></span><span class="blko-bm-num">{% render 'blko-bm-price', whole: p %}</span></a></li>{%- endfor -%}</ul>{%- endif -%}
+        {%- if r.collections.size > 0 or r.articles.size > 0 or r.pages.size > 0 -%}<ul class="blko-bm-so-more">{%- for x in r.collections limit: 3 -%}<li><a href="{{ x.url }}" data-hit>{{ x.title | escape }}</a></li>{%- endfor -%}{%- for x in r.pages limit: 3 -%}<li><a href="{{ x.url }}" data-hit>{{ x.title | escape }}</a></li>{%- endfor -%}{%- for x in r.articles limit: 3 -%}<li><a href="{{ x.url }}" data-hit>{{ x.title | escape }}</a></li>{%- endfor -%}</ul>{%- endif -%}
+        </div><p class="blko-bm-so-all"><a class="blko-bm-link" data-hit href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}">{{ 'balm.see_all' | t }}</a></p>
+      {%- endif -%}</div>
+    {%- endif -%}
+    </div>
+    <div class="blko-bm-so-idle" data-idle>
+      {%- if section.blocks.size > 0 -%}<ul class="blko-bm-so-terms">{%- for b in section.blocks -%}{%- if b.settings.term != blank -%}<li {{ b.shopify_attributes }}><a href="{{ routes.search_url }}?q={{ b.settings.term | url_encode }}" data-hit>{{ b.settings.term | escape }}</a></li>{%- endif -%}{%- endfor -%}</ul>{%- endif -%}
+      {%- assign shelf = section.settings.collection | default: collections.all -%}
+      {%- if shelf.products_count > 0 -%}<ul class="blko-bm-so-shelf">{%- for p in shelf.products limit: 4 -%}<li><a href="{{ p.url }}" data-hit><span class="blko-bm-tile">{% render 'blko-bm-pack', product: p, sizes: '25vw' %}</span><b>{{ p.title | escape }}</b></a></li>{%- endfor -%}</ul>{%- endif -%}
+    </div>
+  </div>
+</dialog>
+</blko-bm-search>
+{% stylesheet %}
+.blko-bm-so { position: fixed; inset: 0 0 auto; width: 100vw; max-width: none; max-height: 100dvh; margin: 0; padding: 0 0 40px; border: 0; background: var(--color-bg); color: var(--color-text); overflow-y: auto; } .blko-bm-so::backdrop { background: rgb(36 33 28 / .45); }
+html.bm-motion .blko-bm-so[open] { animation: bm-so .4s var(--ease); } @keyframes bm-so { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.blko-bm-so form { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--color-text); padding: 18px 0 14px; } .blko-bm-so form > svg { flex: none; } .blko-bm-so input[type="search"] { flex: 1; min-width: 0; border: 0; background: none; font-family: var(--bm-display); font-size: 34px; letter-spacing: -.01em; padding: 6px 0; outline: 0; appearance: none; } .blko-bm-so input::placeholder { color: var(--color-text-muted); opacity: 1; } .blko-bm-so input::-webkit-search-cancel-button { display: none; }
+.blko-bm-so form:has(input:focus-visible) { box-shadow: 0 1px 0 var(--color-text); }
+.blko-bm-so [data-results]:not(:empty) { padding-top: 26px; } .blko-bm-so-cols { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 32px clamp(32px, 6vw, 88px); } .blko-bm-so-goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 32px; align-content: start; } .blko-bm-so-goods a { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 8px 0; text-decoration: none; } .blko-bm-so-goods a > span:nth-child(2) { display: grid; line-height: 1.4; } .blko-bm-so b { font-weight: 500; } .blko-bm-so-pic { position: relative; height: 76px; overflow: hidden; background: var(--color-bg-alt); }
+.blko-bm-so a[data-hit]:hover b, .blko-bm-so a[data-hit]:hover:not(:has(b)) { text-decoration: underline; text-underline-offset: 4px; } .blko-bm-so-more a { display: block; padding: 8px 0; text-decoration: none; } .blko-bm-so-all { padding-top: 20px; }
+.blko-bm-so-idle { padding-top: 24px; display: grid; gap: 26px; } .blko-bm-so-terms { display: flex; flex-wrap: wrap; gap: 8px; } .blko-bm-so-terms a { display: block; padding: 10px 16px; border: 1px solid var(--color-border); text-decoration: none; } .blko-bm-so-terms a:hover { border-color: var(--color-text); } .blko-bm-so-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } .blko-bm-so-shelf a { display: grid; gap: 12px; text-decoration: none; } .blko-bm-so-shelf .blko-bm-tile { aspect-ratio: 1; }
+@media (max-width: 749px) { .blko-bm-so { height: 100dvh; } .blko-bm-so input[type="search"] { font-size: 24px; } .blko-bm-so-cols, .blko-bm-so-goods { grid-template-columns: minmax(0, 1fr); } .blko-bm-so-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-search')) return;
+  customElements.define('blko-bm-search', class extends HTMLElement {
+    connectedCallback() {
+      const $ = s => this.querySelector(s), input = $('input[type=search]'), out = $('[data-results]'), idle = $('[data-idle]'), say = $('[data-say]'); let wait, ask = 0;
+      const run = async () => {
+        const q = input.value.trim(), me = ++ask; if (q.length < 2) { out.replaceChildren(); idle.hidden = false; say.textContent = ''; return; }
+        const u = `${this.dataset.url}?q=${encodeURIComponent(q)}&resources[type]=product,article,page,collection&resources[limit]=6&section_id=${this.dataset.section}`;
+        try { const html = await (await (window.blkoBm?.get || fetch)(u)).text(); if (me !== ask) return; const next = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-results]'); out.replaceChildren(...(next?.childNodes || [])); idle.hidden = true; say.textContent = out.firstElementChild?.dataset.text || ''; } catch (e) { /* Enter still opens the results page */ }
+      };
+      input.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(run, 180); });
+      this.addEventListener('keydown', e => { if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return; const hits = [...this.querySelectorAll('[data-hit]')].filter(h => h.offsetParent); if (!hits.length) return; e.preventDefault(); const i = hits.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); i < 0 ? input.focus() : hits[Math.min(i, hits.length - 1)].focus(); });
+    }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{"name": "Search panel", "enabled_on": {"groups": ["custom.overlay"]}, "max_blocks": 8, "settings": [{"type": "text", "id": "placeholder", "label": "Placeholder", "default": "What are you looking for?"}, {"type": "collection", "id": "collection", "label": "Products before typing", "info": "Uses all products when empty."}, {"type": "page", "id": "finder_page", "label": "Finder page", "info": "Offered when nothing is found."}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream"}], "blocks": [{"type": "term", "name": "Search term", "settings": [{"type": "text", "id": "term", "label": "Term"}]}]}
+{% endschema %}

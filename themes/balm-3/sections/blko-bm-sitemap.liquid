@@ -1,0 +1,16 @@
+{%- comment -%} Site map, read from the menus the shop already has, the collections and the journal. 0 KB JS. {%- endcomment -%}
+<section class="blko-bm-section blko-bm-sm blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <h1 class="blko-bm-giant">{{ page.title | default: metaobject.title.value | escape }}</h1>
+  <div class="blko-bm-sm-cols">
+    <nav aria-labelledby="sm-c"><h2 class="blko-bm-h3" id="sm-c"><a href="{{ routes.collections_url }}">{{ 'balm.collections' | t }}</a></h2><ul>{%- for c in collections limit: 50 -%}{%- if c.products_count > 0 -%}<li><a href="{{ c.url }}">{{ c.title | escape }}</a></li>{%- endif -%}{%- endfor -%}</ul></nav>
+    {%- for b in section.blocks -%}{%- assign m = b.settings.menu -%}{%- if m != blank and m.links.size > 0 -%}<nav aria-labelledby="sm-{{ forloop.index }}" {{ b.shopify_attributes }}><h2 class="blko-bm-h3" id="sm-{{ forloop.index }}">{%- assign low = m.title | strip | downcase -%}{%- if b.settings.heading != blank -%}{{ b.settings.heading | escape }}{%- elsif low == 'footer menu' or low == 'footer' -%}{{ 'balm.more_links' | t }}{%- elsif low == 'main menu' or low == 'main' -%}{{ 'balm.menu' | t }}{%- else -%}{{ m.title | escape }}{%- endif -%}</h2><ul>{%- for l in m.links -%}<li><a href="{{ l.url }}">{{ l.title | escape }}</a></li>{%- for k in l.links -%}<li><a href="{{ k.url }}">{{ k.title | escape }}</a></li>{%- endfor -%}{%- endfor -%}</ul></nav>{%- endif -%}{%- endfor -%}
+    {%- if section.settings.blog != blank and section.settings.blog.articles_count > 0 -%}<nav aria-labelledby="sm-j"><h2 class="blko-bm-h3" id="sm-j"><a href="{{ section.settings.blog.url }}">{{ section.settings.blog.title | escape }}</a></h2><ul>{%- for a in section.settings.blog.articles limit: 20 -%}<li><a href="{{ a.url }}">{{ a.title | escape }}</a></li>{%- endfor -%}</ul></nav>{%- endif -%}
+  </div>
+</div></section>
+{% stylesheet %}
+.blko-bm-sm { padding-top: 72px; } .blko-bm-sm-cols { columns: 3; column-gap: clamp(32px, 5vw, 80px); margin-top: 56px; } .blko-bm-sm nav { break-inside: avoid; padding-bottom: 44px; } .blko-bm-sm ul { margin-top: 12px; border-top: 1px solid var(--color-border); padding-top: 8px; } .blko-bm-sm li a { display: inline-block; padding: 9px 0; text-decoration: none; font-size: 17px; line-height: 1.4; } .blko-bm-sm li a:hover { text-decoration: underline; }
+@media (max-width: 989px) { .blko-bm-sm-cols { columns: 2; } } @media (max-width: 749px) { .blko-bm-sm { padding-top: 40px; } .blko-bm-sm-cols { columns: 1; margin-top: 32px; } .blko-bm-sm li a { padding: 10px 0; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Site map", "max_blocks": 8, "settings": [ { "type": "blog", "id": "blog", "label": "Blog" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" } ], "blocks": [ { "type": "menu", "name": "Menu", "settings": [ { "type": "text", "id": "heading", "label": "Heading" }, { "type": "link_list", "id": "menu", "label": "Menu" } ] } ], "presets": [ { "name": "Site map" } ] }
+{% endschema %}

@@ -1,0 +1,62 @@
+{%- comment -%} Reviews: an app block, or written blocks for this product with filter by skin and sort. Hides with neither. {%- endcomment -%}
+{%- liquid
+  assign rate = product.metafields.reviews.rating.value
+  assign skins = ''
+  assign mine = 0
+  assign apps = section.blocks | where: 'type', '@app'
+  for b in section.blocks
+    if b.type == 'review'
+      if b.settings.product == blank or b.settings.product.id == product.id
+        assign mine = mine | plus: 1
+        unless skins contains b.settings.skin
+          assign skins = skins | append: b.settings.skin | append: '|'
+        endunless
+      endif
+    endif
+  endfor
+  assign skins = skins | split: '|'
+-%}
+{%- if mine > 0 or apps.size > 0 -%}
+<blko-bm-reviews id="reviews" class="blko-bm-section blko-bm-rv blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap blko-bm-rv-in">
+  <div class="blko-bm-rv-side">
+    <h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>{%- if section.settings.sample -%}<p class="blko-bm-small blko-bm-muted">{{ 'balm.sample_reviews' | t }}</p>{%- endif -%}
+    {%- if rate != blank -%}<p class="blko-bm-rv-score"><b class="blko-bm-num">{{ rate.rating }}</b><span>{{ 'balm.from_reviews' | t: count: product.metafields.reviews.rating_count }}</span></p>{%- endif -%}
+    {%- if mine > 1 -%}
+    <div data-tools hidden>
+      <fieldset><legend>{{ 'balm.skin_like' | t }}</legend><div class="blko-bm-sizes"><label class="blko-bm-size"><input type="radio" name="rv-skin" value="" checked><span>{{ 'balm.all' | t }}</span></label>{%- for s in skins -%}<label class="blko-bm-size"><input type="radio" name="rv-skin" value="{{ s | escape }}"><span>{{ s | escape }}</span></label>{%- endfor -%}</div></fieldset>
+      <label class="blko-bm-field"><span>{{ 'balm.sort' | t }}</span><select class="blko-bm-input" data-sort><option value="i">{{ 'balm.sort_new' | t }}</option><option value="hi">{{ 'balm.sort_high' | t }}</option><option value="lo">{{ 'balm.sort_low' | t }}</option></select></label>
+    </div>
+    {%- endif -%}
+  </div>
+  <div class="blko-bm-rv-list" aria-live="polite">
+  {%- for b in section.blocks -%}
+    {%- if b.type == '@app' -%}<div {{ b.shopify_attributes }}>{% render b %}</div>{%- continue -%}{%- endif -%}
+    {%- unless b.settings.product == blank or b.settings.product.id == product.id -%}{%- continue -%}{%- endunless -%}
+    <article data-skin="{{ b.settings.skin | escape }}" data-stars="{{ b.settings.stars }}" data-i="{{ forloop.index }}" {{ b.shopify_attributes }}>
+      <p class="blko-bm-stars" role="img" aria-label="{{ 'balm.stars' | t: count: b.settings.stars }}">{%- for i in (1..b.settings.stars) -%}{% render 'blko-bm-icon', name: 'star', small: true %}{%- endfor -%}</p>
+      <h3 class="blko-bm-h3">{{ b.settings.title | escape }}</h3><p>{{ b.settings.text | escape }}</p>
+      <p class="blko-bm-small blko-bm-muted">{{ b.settings.name | escape }}{% if b.settings.skin != blank %}, {{ b.settings.skin | downcase | escape }} {{ 'balm.skin_word' | t }}{% endif %}{% if b.settings.age != blank %}, {{ b.settings.age | escape }}{% endif %}</p>
+    </article>
+  {%- endfor -%}
+  </div>
+</div></blko-bm-reviews>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-rv { display: block; } .blko-bm-rv-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 80px; align-items: start; } .blko-bm-rv-side { position: sticky; top: calc(150px + var(--bm-row, 0px)); display: grid; gap: 24px; } .blko-bm-rv-side > div { display: grid; gap: 20px; } .blko-bm-rv-side legend { font-weight: 500; font-size: 15px; padding-bottom: 8px; }
+.blko-bm-rv-score { display: flex; align-items: center; gap: 16px; } .blko-bm-rv-score b { font: 400 64px/1 var(--bm-display); letter-spacing: -.02em; font-variant-numeric: lining-nums; } .blko-bm-rv-score span { max-width: 12ch; line-height: 1.3; }
+.blko-bm-rv-list { display: grid; gap: 32px; } .blko-bm-rv-list article { display: grid; gap: 8px; } .blko-bm-rv-list article > p { max-width: 58ch; } .blko-bm-rv .blko-bm-stars { gap: 2px; color: var(--color-accent); } .blko-bm-rv-list article { padding-bottom: 32px; border-bottom: 1px solid var(--color-border); }
+@media (max-width: 989px) { .blko-bm-rv-in { grid-template-columns: minmax(0, 1fr); gap: 36px; } .blko-bm-rv-side { position: static; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-reviews')) return;
+  customElements.define('blko-bm-reviews', class extends HTMLElement {
+    connectedCallback() { const t = this.querySelector('[data-tools]'); if (t) t.hidden = false; this.addEventListener('change', this.go); }
+    disconnectedCallback() { this.removeEventListener('change', this.go); }
+    go = () => { const box = this.querySelector('.blko-bm-rv-list'), s = this.querySelector('[name="rv-skin"]:checked').value, by = this.querySelector('[data-sort]').value; const all = [...box.querySelectorAll('article')]; all.forEach(a => { a.hidden = s && a.dataset.skin !== s; }); all.sort((a, b) => by === 'i' ? a.dataset.i - b.dataset.i : (by === 'hi' ? b.dataset.stars - a.dataset.stars : a.dataset.stars - b.dataset.stars) || a.dataset.i - b.dataset.i).forEach(a => box.append(a)); };
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{"name": "Reviews", "enabled_on": {"templates": ["product"]}, "settings": [{"type": "paragraph", "content": "Add your reviews app here. Written reviews must be real and copied with permission."}, {"type": "text", "id": "heading", "label": "Heading", "default": "What people *say*"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream"}, {"type": "checkbox", "id": "sample", "label": "Mark as sample reviews", "info": "Turn off once these are your customers' own words.", "default": false}], "blocks": [{"type": "@app"}, {"type": "review", "name": "Review", "settings": [{"type": "product", "id": "product", "label": "Product"}, {"type": "range", "id": "stars", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5}, {"type": "text", "id": "title", "label": "Title"}, {"type": "textarea", "id": "text", "label": "Text"}, {"type": "text", "id": "name", "label": "Name"}, {"type": "text", "id": "skin", "label": "Skin type"}, {"type": "text", "id": "age", "label": "Age"}]}], "presets": [{"name": "Reviews"}]}
+{% endschema %}

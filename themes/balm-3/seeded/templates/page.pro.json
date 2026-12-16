@@ -1,0 +1,35 @@
+{
+  "sections": {
+    "pro": {
+      "type": "blko-bm-pro",
+      "settings": {
+        "button": "Send",
+        "text": "Tell us about your business and what you need.",
+        "image": "shopify://shop_images/blocko-demo-collection--sets.webp"
+      }
+    },
+    "ask": {
+      "type": "blko-bm-questions",
+      "blocks": {
+        "b0": {
+          "type": "question",
+          "settings": {
+            "q": "What should I tell you?",
+            "a": "<p>Your business name, where you are and what you'd like to order.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b0"
+      ],
+      "settings": {
+        "heading": "Before you *write*",
+        "page": "contact"
+      }
+    }
+  },
+  "order": [
+    "pro",
+    "ask"
+  ]
+}

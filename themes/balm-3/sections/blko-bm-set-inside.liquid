@@ -1,0 +1,27 @@
+{%- comment -%} What's in the set: each formula in the order you use it, then the sum one by one against the set. Reads custom.set_items. 0 KB JS. {%- endcomment -%}
+{%- assign items = product.metafields.custom.set_items.value -%}
+{%- if items.count > 0 or items.size > 0 -%}
+{%- assign trial = product.metafields.custom.set_trial.value -%}{%- assign sum = 0 -%}
+<section class="blko-bm-section blko-bm-si blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+  <ol data-bm-group>
+  {%- for p in items -%}
+    {%- assign pv = p.variants.first -%}{%- if trial -%}{%- for x in p.variants -%}{%- if x.title contains 'Trial' -%}{%- assign pv = x -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+    {%- assign sum = sum | plus: pv.price -%}{%- assign texture = p.metafields.custom.texture_image.value -%}{%- if texture == blank and p.tags contains 'blocko-demo' -%}{%- assign file_name = p.handle | prepend: 'blocko-demo-' | append: '--texture.webp' -%}{%- assign texture = images[file_name] -%}{%- endif -%}{%- assign texture = texture | default: pv.featured_media.preview_image | default: p.featured_image -%}
+    <li><a class="blko-bm-si-pic blko-bm-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{%- if texture -%}{{ texture | image_url: width: 900 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 26vw, 90vw', widths: '400,700,900', alt: '' }}{%- endif -%}</a>
+      <h3 class="blko-bm-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+      <p class="blko-bm-muted">{{ p.metafields.custom.tagline.value | escape }}</p>
+      <p class="blko-bm-small">{% unless p.has_only_default_variant %}{{ pv.title | escape }}, {% endunless %}{{ pv.price | money_without_trailing_zeros }}</p></li>
+  {%- endfor -%}
+  </ol>
+  {%- if sum > product.price -%}{%- assign saved = sum | minus: product.price | money_without_trailing_zeros -%}<p class="blko-bm-si-sum"><span>{{ 'balm.one_by_one' | t }} <s>{{ sum | money_without_trailing_zeros }}</s></span><span class="blko-bm-h2">{{ 'balm.save_amount' | t: amount: saved }}</span></p>{%- endif -%}
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-si ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-top: 36px; padding: 0; list-style: none; } .blko-bm-si-pic { display: block; aspect-ratio: 4 / 5; margin-bottom: 14px; } .blko-bm-si h3 a { text-decoration: none; } .blko-bm-si h3 a:hover { text-decoration: underline; }
+.blko-bm-si-sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 32px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--color-border); } .blko-bm-si-sum .blko-bm-h2 { font-family: var(--bm-display); }
+@media (max-width: 749px) { .blko-bm-si ol { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 24px; } .blko-bm-si li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 18px; align-content: center; } .blko-bm-si-pic { grid-row: 1 / 5; margin: 0; } .blko-bm-si li::after { content: ""; } .blko-bm-si li h3 { align-self: end; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "What's in the set", "enabled_on": { "templates": ["product"] }, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "What's *inside*", "info": "Put one word between asterisks to set it in italics." }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ], "presets": [ { "name": "What's in the set" } ] }
+{% endschema %}

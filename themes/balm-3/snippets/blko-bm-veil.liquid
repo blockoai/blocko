@@ -1,0 +1,2 @@
+{%- comment -%} Class for a text block over a photo: a soft ground behind the text. On wide screens our own sample photos, measured with the text on them, go without. {%- endcomment -%}
+{%- assign file = image.src | split: '?' | first | split: '/' | last | split: '.' | first -%}{%- assign key = ',' | append: file | append: ',' -%}{%- assign calm = ',a-hero,nf-empty,rw-shelf,cl-wide,blocko-demo-lifestyle--hero,blocko-demo-collection--seal,blocko-demo-collection--repair,' %} blko-bm-veil{% if calm contains key %} blko-bm-veil--calm{% endif -%}

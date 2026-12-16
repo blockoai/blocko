@@ -1,0 +1,36 @@
+{%- doc -%}
+  One short form for every program page. Posts Shopify's contact form, so the shop gets an email. Works without JavaScript.
+  @param {string} uid
+  @param {string} subject - what the email is about
+  @param {string} fields - comma list: name, email, order, reason, page, business, kind, city, link, address, date, people, message
+  @param {string} [reply] - shown after sending
+  @param {string} [button]
+{%- enddoc -%}
+{%- liquid
+  assign fid = 'ask-' | append: uid
+  assign list = fields | split: ','
+  assign soft = 'page,link,message,phone,order' | split: ','
+-%}
+{%- form 'contact', id: fid, class: 'blko-bm-form' -%}
+  {%- if form.posted_successfully? -%}<p class="blko-bm-h3" role="status" data-sent>{% if reply != blank %}{{ reply | escape }}{% else %}{{ 'balm.sent' | t }}{% endif %}</p>
+  {%- else -%}
+  {%- if form.errors -%}<p class="blko-bm-msg" data-state="error" role="alert">{{ 'balm.form_error' | t }}</p>{%- endif -%}
+  <input type="hidden" name="contact[subject]" value="{{ subject | escape }}">
+  <div class="blko-bm-form-row">
+  {%- for f in list -%}{%- capture key -%}balm.ask_{{ f }}{%- endcapture -%}{%- assign wide = false -%}{%- if f == 'message' or f == 'reason' or f == 'address' -%}{%- assign wide = true -%}{%- endif -%}
+    <div class="blko-bm-field"{% if wide %} style="grid-column:1/-1"{% endif %}><label for="{{ f }}-{{ uid }}">{{ key | t }}</label>
+    {%- case f -%}
+    {%- when 'message' -%}<textarea class="blko-bm-input" id="{{ f }}-{{ uid }}" name="contact[body]" rows="4">{{ form.body | escape }}</textarea>
+    {%- when 'reason' or 'kind' -%}{%- capture ok -%}balm.ask_{{ f }}_options{%- endcapture -%}{%- assign opts = ok | t | split: '|' -%}<select class="blko-bm-input" id="{{ f }}-{{ uid }}" name="contact[{{ f }}]" required><option value="">{{ 'balm.choose' | t }}</option>{%- for o in opts -%}<option>{{ o }}</option>{%- endfor -%}</select>
+    {%- when 'address' -%}<textarea class="blko-bm-input" id="{{ f }}-{{ uid }}" name="contact[address]" rows="3" autocomplete="street-address" required></textarea>
+    {%- when 'email' -%}<input class="blko-bm-input" id="{{ f }}-{{ uid }}" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"{% if form.errors %} aria-invalid="true"{% endif %}>
+    {%- when 'name' -%}<input class="blko-bm-input" id="{{ f }}-{{ uid }}" name="contact[name]" autocomplete="name" required value="{{ form.name | default: customer.name | escape }}">
+    {%- when 'people' -%}<input class="blko-bm-input" id="{{ f }}-{{ uid }}" type="number" min="1" max="12" name="contact[people]" inputmode="numeric" required>
+    {%- when 'link' -%}<input class="blko-bm-input" id="{{ f }}-{{ uid }}" name="contact[link]" inputmode="url" autocomplete="url" required>
+    {%- else -%}<input class="blko-bm-input" id="{{ f }}-{{ uid }}" name="contact[{{ f }}]" autocomplete="{% if f == 'business' %}organization{% elsif f == 'city' %}address-level2{% else %}off{% endif %}"{% unless soft contains f %} required{% endunless %}>
+    {%- endcase -%}</div>
+  {%- endfor -%}
+  </div>
+  <button class="blko-bm-btn" type="submit">{% if button != blank %}{{ button | escape }}{% else %}{{ 'balm.send' | t }}{% endif %}</button>
+  {%- endif -%}
+{%- endform -%}

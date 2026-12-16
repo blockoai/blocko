@@ -1,0 +1,5 @@
+{%- doc -%}
+  @param {product} product
+  @param {string} [class]
+{%- enddoc -%}
+<button type="button" class="blko-bm-iconbtn blko-bm-heart {{ class }}" data-wish="{{ product.handle }}" data-on="{{ 'balm.save' | t: name: product.title | escape_once }}" data-off="{{ 'balm.unsave' | t: name: product.title | escape_once }}" aria-pressed="false" aria-label="{{ 'balm.save' | t: name: product.title | escape_once }}">{% render 'blko-bm-icon', name: 'heart' %}</button>

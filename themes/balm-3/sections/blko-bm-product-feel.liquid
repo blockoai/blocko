@@ -1,0 +1,30 @@
+{%- comment -%} What it feels like: the texture fills one half, four plain facts on cocoa. 0 KB JS. {%- endcomment -%}
+{%- assign page_url = section.settings.page.url | default: metaobjects.blocko_page['feel'].system.url -%}{%- assign page_title = section.settings.page.title | default: metaobjects.blocko_page['feel'].title.value -%}
+{%- assign m = product.metafields.custom -%}
+{%- if m.slip.value != blank or m.finish.value != blank -%}
+{%- assign pic = m.texture_image.value -%}{%- if pic == blank and product.tags contains 'blocko-demo' -%}{%- assign file_name = product.handle | prepend: 'blocko-demo-' | append: '--texture.webp' -%}{%- assign pic = images[file_name] -%}{%- endif -%}{%- assign pic = pic | default: section.settings.image -%}
+<section id="feel" class="blko-bm-feel blko-bm-scheme-{{ section.settings.color_scheme.id }}{% if pic == blank %} blko-bm-feel--one{% endif %}">
+  <div class="blko-bm-feel-text">
+    <h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+    <dl>
+      {%- assign keys = 'slip,finish,scent,absorbs' | split: ',' -%}
+      {%- for k in keys -%}{%- assign val = m[k].value -%}{%- if val != blank -%}{%- assign label = 'balm.feel_' | append: k -%}<div data-bm-soft><dt class="blko-bm-muted">{{ label | t }}</dt><dd>{{ val | escape }}</dd></div>{%- endif -%}{%- endfor -%}
+    </dl>
+    {%- assign rich = m.richness.value -%}
+    {%- if rich -%}{%- assign at = rich | minus: 1 | times: 25 -%}<div class="blko-bm-feel-scale" role="img" aria-label="{{ 'balm.rich_label' | t: value: rich }}"><span>{{ 'balm.light' | t }}</span><i style="--at:{{ at }}%"></i><span>{{ 'balm.rich' | t }}</span></div>{%- endif -%}
+    {%- if page_url != blank -%}<a class="blko-bm-link" href="{{ page_url }}">{{ section.settings.link_label | default: page_title | escape }}</a>{%- endif -%}
+  </div>
+  {%- if pic != blank -%}<div class="blko-bm-feel-pic">{{ pic | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 750px) 50vw, 100vw', widths: '500,800,1200,1600' }}</div>{%- endif -%}
+</section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-feel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 680px; background: var(--color-bg); } .blko-bm-feel--one { grid-template-columns: 1fr; min-height: 0; }
+.blko-bm-feel-text { align-self: center; padding: 72px clamp(32px, 6vw, 96px) 72px max(var(--bm-pad), calc((100vw - var(--bm-width)) / 2)); display: grid; gap: 36px; justify-items: start; }
+.blko-bm-feel dl { width: 100%; } .blko-bm-feel dl div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--color-border); font-size: 17px; } .blko-bm-feel dl div:first-child { border-top: 1px solid var(--color-border); }
+.blko-bm-feel-scale { display: flex; align-items: center; gap: 18px; width: min(100%, 420px); font-size: 15px; } .blko-bm-feel-scale i { position: relative; flex: 1; height: 1px; background: var(--color-control); } .blko-bm-feel-scale i::after { content: ""; position: absolute; left: var(--at); top: 50%; width: 13px; height: 13px; border-radius: 50%; translate: -50% -50%; background: var(--color-text); }
+.blko-bm-feel-pic { position: relative; overflow: hidden; }
+@media (max-width: 749px) { .blko-bm-feel { grid-template-columns: minmax(0, 1fr); min-height: 0; } .blko-bm-feel-pic { order: -1; aspect-ratio: 1; } .blko-bm-feel-text { padding: 44px var(--bm-pad) 60px; gap: 28px; } .blko-bm-feel dl div { grid-template-columns: 92px minmax(0, 1fr); font-size: 16px; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "How it feels", "enabled_on": { "templates": ["product"] }, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "How it *feels*", "info": "Put one word between asterisks to set it in italics." }, { "type": "image_picker", "id": "image", "label": "Photo when the product has no texture photo" }, { "type": "page", "id": "page", "label": "Page that compares them all" }, { "type": "text", "id": "link_label", "label": "Link label" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cocoa" } ], "presets": [ { "name": "How it feels" } ] }
+{% endschema %}

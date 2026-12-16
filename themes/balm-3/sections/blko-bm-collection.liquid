@@ -1,0 +1,180 @@
+{%- comment -%} Collection: head photo, job tabs, count, pills, sort, filter sheet, cards, finder tile that fills the last row. {%- endcomment -%}
+{%- assign finder_page_url = section.settings.finder_page.url | default: metaobjects.blocko_page['skin-finder'].system.url -%}{%- assign finder_page_title = section.settings.finder_page.title | default: metaobjects.blocko_page['skin-finder'].title.value -%}
+{%- liquid
+  assign shelf = collection
+  if shelf == blank
+    assign shelf = collections.all
+  endif
+  assign sort = shelf.sort_by | default: shelf.default_sort_by
+  assign base = shelf.url | default: routes.all_products_collection_url
+  assign uid = section.id
+  assign tabs = section.settings.menu.links
+  if tabs.first.links.size > 0
+    assign tabs = tabs.first.links
+  endif
+  assign on = false
+  for f in shelf.filters
+    if f.active_values.size > 0 or f.min_value.value or f.max_value.value
+      assign on = true
+    endif
+  endfor
+  assign scene = false
+  if shelf.image == blank and section.settings.image != blank
+    assign scene = true
+  endif
+  assign pic = shelf.image | default: section.settings.image
+-%}
+<blko-bm-collection class="blko-bm-co blko-bm-scheme-{{ section.settings.color_scheme.id }}" data-section="{{ section.id }}">
+  <header class="blko-bm-co-head{% if pic == blank %} blko-bm-co-head--plain{% elsif scene %} blko-bm-co-head--scene{% endif %}">
+    {%- if pic != blank -%}<div class="blko-bm-co-pic">{{ pic | image_url: width: 2400 | image_tag: class: 'blko-bm-cover', loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '600,1000,1600,2400', alt: '' }}</div>{%- endif -%}
+    <div class="blko-bm-wrap{% if scene %}{% render 'blko-bm-veil', image: section.settings.image %}{% endif %}"><h1 class="blko-bm-h1">{{ shelf.title | escape }}</h1>
+    {%- if shelf.description != blank -%}<div class="blko-bm-lead">{{ shelf.description }}</div>{%- endif -%}</div>
+  </header>
+  {%- assign shelves = 0 -%}{%- for l in tabs -%}{%- if l.url contains '/collections/' -%}{%- assign shelves = shelves | plus: 1 -%}{%- endif -%}{%- endfor -%}
+  {%- if shelves > 1 -%}<nav class="blko-bm-co-tabs" aria-label="{{ 'balm.collections' | t }}"><ul class="blko-bm-wrap" data-bm-still>{%- for l in tabs -%}<li><a class="blko-bm-foot" href="{{ l.url }}"{% if l.url == shelf.url %} aria-current="page"{% endif %}>{{ l.title | escape }}</a></li>{%- endfor -%}</ul></nav>{%- endif -%}
+  <div class="blko-bm-wrap blko-bm-co-body" data-swap>
+  {% paginate shelf.products by section.settings.per_page %}
+    <div class="blko-bm-co-bar">
+      <p class="blko-bm-num" role="status" data-count>{{ 'balm.products' | t: count: paginate.items }}</p>
+      {%- if on -%}<ul class="blko-bm-co-pills" data-bm-still>
+        {%- for f in shelf.filters -%}{%- for v in f.active_values -%}<li><a href="{{ v.url_to_remove | escape }}" data-go aria-label="{{ 'balm.remove' | t }} {{ v.label | escape }}">{{ v.label | escape }}{% render 'blko-bm-icon', name: 'close', small: true %}</a></li>{%- endfor -%}
+        {%- if f.min_value.value or f.max_value.value -%}<li><a href="{{ f.url_to_remove | escape }}" data-go aria-label="{{ 'balm.remove' | t }} {{ f.label | escape }}">{{ f.label | escape }}{% render 'blko-bm-icon', name: 'close', small: true %}</a></li>{%- endif -%}{%- endfor -%}
+        <li><a class="blko-bm-link" data-go href="{{ base }}{% if shelf.sort_by != blank %}?sort_by={{ sort | escape }}{% endif %}">{{ 'balm.clear_all' | t }}</a></li></ul>{%- endif -%}
+      {%- if paginate.items > 0 or on -%}<div class="blko-bm-co-tools">
+        <label for="sort-{{ uid }}" class="blko-bm-vh">{{ 'balm.sort' | t }}</label>
+        <select class="blko-bm-input" id="sort-{{ uid }}" name="sort_by" form="filters-{{ uid }}" data-sort>
+          {%- if shelf.sort_options.size > 0 -%}{%- for o in shelf.sort_options -%}<option value="{{ o.value | escape }}"{% if o.value == sort %} selected{% endif %}>{{ o.name | escape }}</option>{%- endfor -%}
+          {%- else -%}{%- assign list = 'manual,best-selling,price-ascending,price-descending,created-descending,title-ascending' | split: ',' -%}{%- for o in list -%}{%- assign key = 'balm.sort_by.' | append: o -%}<option value="{{ o }}"{% if o == sort %} selected{% endif %}>{{ key | t }}</option>{%- endfor -%}{%- endif -%}
+        </select>
+        {%- if shelf.filters.size > 0 -%}<button type="button" class="blko-bm-btn blko-bm-btn--soft" data-open="filters-sheet">{% render 'blko-bm-icon', name: 'filter', small: true %}{{ 'balm.filter' | t }}</button>{%- endif -%}
+      </div>{%- endif -%}
+    </div>
+    <dialog class="blko-bm-sheet blko-bm-fl blko-bm-scheme-{{ section.settings.color_scheme.id }}" id="filters-sheet" aria-labelledby="filters-title">
+      <form id="filters-{{ uid }}" action="{{ base }}" method="get" data-filters>
+        <div class="blko-bm-sheet-head"><h2 class="blko-bm-h2" id="filters-title">{{ 'balm.filter' | t }}</h2><button type="button" class="blko-bm-iconbtn" data-close aria-label="{{ 'balm.close' | t }}">{% render 'blko-bm-icon', name: 'close' %}</button></div>
+        <div class="blko-bm-fl-in">
+        {%- for f in shelf.filters -%}
+          <fieldset><legend>{{ f.label | escape }}</legend>
+          {%- if f.type == 'price_range' -%}{%- assign top = f.range_max | divided_by: 100.0 | ceil -%}
+            <div class="blko-bm-form-row">
+              <div class="blko-bm-field"><label for="min-{{ uid }}">{{ 'balm.from' | t }}</label><input class="blko-bm-input" id="min-{{ uid }}" type="number" inputmode="decimal" min="0" max="{{ top }}" step="any" name="{{ f.min_value.param_name }}" value="{% if f.min_value.value %}{{ f.min_value.value | divided_by: 100.0 }}{% endif %}" placeholder="0"></div>
+              <div class="blko-bm-field"><label for="max-{{ uid }}">{{ 'balm.to' | t }}</label><input class="blko-bm-input" id="max-{{ uid }}" type="number" inputmode="decimal" min="0" max="{{ top }}" step="any" name="{{ f.max_value.param_name }}" value="{% if f.max_value.value %}{{ f.max_value.value | divided_by: 100.0 }}{% endif %}" placeholder="{{ top }}"></div>
+            </div>
+          {%- else -%}{%- for v in f.values -%}
+            <label class="blko-bm-check"><input type="checkbox" name="{{ v.param_name }}" value="{{ v.value | escape }}"{% if v.active %} checked{% elsif v.count == 0 %} disabled{% endif %}><span>{{ v.label | escape }}</span><span class="blko-bm-muted blko-bm-num">{{ v.count }}</span></label>
+          {%- endfor -%}{%- endif -%}
+          </fieldset>
+        {%- endfor -%}
+        </div>
+        <div class="blko-bm-fl-foot"><a class="blko-bm-link" data-go href="{{ base }}">{{ 'balm.clear_all' | t }}</a><button class="blko-bm-btn" type="submit" data-show>{{ 'balm.show_products' | t: count: paginate.items }}</button></div>
+      </form>
+    </dialog>
+    <noscript><style>.blko-bm-fl { display: block !important; position: static !important; width: auto !important; height: auto !important; translate: none !important; }</style></noscript>
+    {%- if paginate.items == 0 -%}
+      <div class="blko-bm-co-none">{% if on %}<h2 class="blko-bm-h2">{{ 'balm.none_match' | t }}</h2>{% endif %}<a class="blko-bm-btn" {% if on %}data-go {% endif %}href="{% if on %}{{ base }}{% else %}{{ routes.all_products_collection_url }}{% endif %}">{% if on %}{{ 'balm.clear_all' | t }}{% else %}{{ 'balm.shop_all' | t }}{% endif %}</a></div>
+    {%- else -%}
+      {%- liquid
+        assign n = shelf.products.size
+        assign wide = false
+        if section.settings.wide_image != blank and on == false and n > 5 and paginate.current_page == 1
+          assign wide = true
+          assign n = n | plus: 2
+        endif
+        assign r4 = n | modulo: 4
+        assign r3 = n | modulo: 3
+        assign r2 = n | modulo: 2
+        assign s4 = 4 | minus: r4 | modulo: 4
+        assign s3 = 3 | minus: r3 | modulo: 3
+        assign s2 = 2 | minus: r2 | modulo: 2
+        assign help = false
+        if finder_page_url != blank and paginate.next == blank and n > 2
+          assign help = true
+        endif
+      -%}
+      <div class="blko-bm-cards blko-bm-co-grid">
+      {%- for product in shelf.products -%}
+        {%- render 'blko-bm-card', product: product, uid: uid -%}
+        {%- if wide and forloop.index == 2 -%}<div class="blko-bm-co-wide blko-bm-pic">{{ section.settings.wide_image | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 50vw, 100vw', widths: '500,900,1600' }}</div>{%- endif -%}
+      {%- endfor -%}
+      {%- if help -%}<a class="blko-bm-co-help blko-bm-scheme-{{ section.settings.help_scheme.id }}" href="{{ finder_page_url }}" data-s4="{{ s4 }}" data-s3="{{ s3 }}" data-s2="{{ s2 }}"><span class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.help_heading %}</span><span class="blko-bm-link">{{ finder_page_title | escape }}</span>{%- if wide == false and s4 > 1 and section.settings.wide_image != blank -%}<span class="blko-bm-pic blko-bm-co-help-pic" aria-hidden="true">{{ section.settings.wide_image | image_url: width: 1200 | image_tag: class: 'blko-bm-cover', loading: 'lazy', alt: '', sizes: '(min-width: 990px) 40vw, 1px', widths: '500,900,1200' }}</span>{%- endif -%}</a>{%- endif -%}
+      </div>
+      {%- if paginate.pages > 1 -%}<nav class="blko-bm-pages" aria-label="{{ 'balm.pages' | t }}">
+        {%- if paginate.previous -%}<a class="blko-bm-iconbtn" href="{{ paginate.previous.url }}" aria-label="{{ 'balm.previous' | t }}">{% render 'blko-bm-icon', name: 'left' %}</a>{%- endif -%}
+        {%- for p in paginate.parts -%}{%- if p.is_link -%}<a class="blko-bm-foot blko-bm-num" href="{{ p.url }}">{{ p.title }}</a>{%- else -%}<span class="blko-bm-foot blko-bm-num"{% if p.title == paginate.current_page %} aria-current="page"{% endif %}>{{ p.title }}</span>{%- endif -%}{%- endfor -%}
+        {%- if paginate.next -%}<a class="blko-bm-iconbtn" href="{{ paginate.next.url }}" aria-label="{{ 'balm.next' | t }}">{% render 'blko-bm-icon', name: 'right' %}</a>{%- endif -%}</nav>{%- endif -%}
+    {%- endif -%}
+  {% endpaginate %}
+  </div>
+</blko-bm-collection>
+{% stylesheet %}
+.blko-bm-co { display: block; background: var(--color-bg); padding-bottom: 72px; }
+.blko-bm-co-head { position: relative; overflow: hidden; } .blko-bm-co-head .blko-bm-lead { margin-top: 12px; }
+.blko-bm-co-head--plain { padding: 72px 0 28px; }
+.blko-bm-co-head--scene { height: clamp(440px, 37vw, 620px); } .blko-bm-co-head--scene { isolation: isolate; } .blko-bm-co-head--scene .blko-bm-co-pic { position: absolute; inset: 0; z-index: -2; } .blko-bm-co-head--scene .blko-bm-cover { object-position: 50% 100%; } .blko-bm-co-head--scene .blko-bm-wrap { padding-block: clamp(40px, 4.5vw, 72px) 72px; }
+.blko-bm-co-head:not(.blko-bm-co-head--scene):not(.blko-bm-co-head--plain) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; } .blko-bm-co-head:not(.blko-bm-co-head--scene) .blko-bm-co-pic { order: 2; position: relative; height: 400px; overflow: hidden; } .blko-bm-co-head:not(.blko-bm-co-head--scene):not(.blko-bm-co-head--plain) .blko-bm-wrap { padding-bottom: 48px; padding-left: max(var(--bm-pad), calc((100vw - var(--bm-width)) / 2)); }
+.blko-bm-co-tabs { border-bottom: 1px solid var(--color-border); } .blko-bm-co-tabs ul { position: relative; display: flex; gap: 30px; overflow-x: auto; scrollbar-width: none; } .blko-bm-co-tabs a { display: block; padding: 20px 0; white-space: nowrap; text-decoration: none; }
+.blko-bm-co-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 22px 0 26px; }
+.blko-bm-co-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .blko-bm-co-pills a:not(.blko-bm-link) { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; background: var(--color-bg-alt); text-decoration: none; font-size: 15px; } .blko-bm-co-pills .blko-bm-link { padding: 8px; font-size: 15px; }
+.blko-bm-co-tools { display: flex; gap: 10px; margin-left: auto; } .blko-bm-theme .blko-bm-co-tools select { width: auto; min-width: 190px; min-height: 48px; padding-block: 8px; background-color: transparent; } .blko-bm-co-tools .blko-bm-btn { min-height: 48px; }
+.blko-bm-co-body[aria-busy="true"] .blko-bm-co-grid { opacity: .4; transition: opacity .25s; }
+.blko-bm-co-grid { grid-auto-flow: dense; }
+.blko-bm-co-wide img { object-position: 50% 42% !important; }
+.blko-bm-co-wide { grid-column: span 2; grid-row: span 4; margin-bottom: 40px; }
+.blko-bm-theme .blko-bm-co-help { color: var(--color-text); }
+.blko-bm-co-help { display: none; grid-row: span 4; margin-bottom: 40px; min-height: 260px; background: var(--color-bg); align-content: space-between; gap: 24px; padding: 32px; text-decoration: none; }
+.blko-bm-co-help[data-s4="1"] { display: grid; grid-column: span 1; } .blko-bm-co-help[data-s4="2"] { display: grid; grid-column: span 2; } .blko-bm-co-help[data-s4="3"] { display: grid; grid-column: span 3; }
+.blko-bm-co-none { display: grid; justify-items: start; gap: 24px; padding: 56px 0 96px; }
+.blko-bm-pages { display: flex; justify-content: center; align-items: center; gap: 18px; padding-top: 16px; } .blko-bm-pages .blko-bm-foot { padding: 10px 6px; text-decoration: none; min-width: 28px; text-align: center; }
+.blko-bm-fl form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; } .blko-bm-fl .blko-bm-sheet-head { padding: 22px 24px; } .blko-bm-fl-in { overflow-y: auto; padding: 0 24px 24px; } .blko-bm-fl fieldset { padding: 18px 0; border-top: 1px solid var(--color-border); } .blko-bm-fl legend { float: left; width: 100%; font-weight: 500; font-size: 17px; padding-bottom: 8px; } .blko-bm-fl legend + * { clear: both; } .blko-bm-fl .blko-bm-check span:nth-of-type(1) { flex: 1; }
+.blko-bm-fl .blko-bm-check:has(:disabled) { opacity: .5; } .blko-bm-fl-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 24px 20px; border-top: 1px solid var(--color-border); }
+@media (max-width: 989px) { .blko-bm-co-help { display: none !important; } .blko-bm-co-help[data-s3="1"] { display: grid !important; grid-column: span 1 !important; } .blko-bm-co-help[data-s3="2"] { display: grid !important; grid-column: span 2 !important; } .blko-bm-co-help { padding: 22px; } }
+@media (max-width: 749px) {
+  .blko-bm-co-help[data-s2="0"] { display: grid !important; grid-column: 1 / -1 !important; min-height: 200px; } .blko-bm-co-help[data-s2="1"] { display: grid !important; grid-column: span 1 !important; padding: 18px; } .blko-bm-co-help .blko-bm-h2 { font-size: 28px; }
+  .blko-bm-co-wide { aspect-ratio: 1; } .blko-bm-co-head--scene { height: 400px; } .blko-bm-co-head--scene .blko-bm-wrap { padding-top: 32px; }
+  .blko-bm-co-head--plain { padding: 44px 0 16px; } .blko-bm-co-head:not(.blko-bm-co-head--scene):not(.blko-bm-co-head--plain) { grid-template-columns: minmax(0, 1fr); } .blko-bm-co-head:not(.blko-bm-co-head--scene) .blko-bm-co-pic { height: 240px; order: 0; } .blko-bm-co-head:not(.blko-bm-co-head--scene):not(.blko-bm-co-head--plain) .blko-bm-wrap { padding: 26px var(--bm-pad) 20px; }
+  .blko-bm-co-tabs ul { gap: 24px; } .blko-bm-co-tabs a { padding: 16px 0; } .blko-bm-co-tools { width: 100%; margin: 0; } .blko-bm-co-tools > * { flex: 1 1 0; min-width: 0 !important; } .blko-bm-co-tools select { flex-grow: 1.5; white-space: nowrap; }
+}
+.blko-bm-co-help-pic { display: none; }
+@media (min-width: 990px) { .blko-bm-co-help:has(.blko-bm-co-help-pic) { position: relative; padding-right: calc(60% + 24px); } .blko-bm-co-help-pic { display: block; position: absolute; inset: 0 0 0 40%; height: auto; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-collection')) return;
+  customElements.define('blko-bm-collection', class extends HTMLElement {
+    connectedCallback() {
+      this.off = new AbortController(); const o = { signal: this.off.signal };
+      this.addEventListener('change', e => { if (e.target.matches('[data-sort]') || e.target.closest('[data-filters]')) this.go(this.url()); }, o);
+      this.addEventListener('submit', e => { if (!e.target.matches('[data-filters]')) return; e.preventDefault(); this.querySelector('#filters-sheet').close(); }, o);
+      this.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); this.go(a.getAttribute('href')); }, o);
+      window.addEventListener('popstate', () => this.go(location.href, false), o);
+      const tab = this.querySelector('.blko-bm-co-tabs [aria-current]'); if (tab) tab.closest('ul').scrollLeft = tab.offsetLeft - 20;
+    }
+    disconnectedCallback() { this.off.abort(); }
+    url() { const f = this.querySelector('[data-filters]'), q = new URLSearchParams(); for (const [k, v] of new FormData(f)) if (v !== '') q.append(k, v); return f.getAttribute('action') + (q.size ? '?' + q : ''); }
+    async go(href, push = true) {
+      const box = this.querySelector('[data-swap]'), was = this.querySelector('#filters-sheet'), open = was && was.open, y = was?.querySelector('.blko-bm-fl-in').scrollTop, key = document.activeElement?.closest('[data-filters]') ? [document.activeElement.name, document.activeElement.value] : null;
+      box.setAttribute('aria-busy', 'true'); const turn = this.turn = (this.turn || 0) + 1;
+      try {
+        const html = await (await (window.blkoBm?.get || fetch)(href + (href.includes('?') ? '&' : '?') + 'section_id=' + this.dataset.section)).text(); if (turn !== this.turn) return;
+        const next = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-swap]'); if (!next) throw 0; next.querySelectorAll('noscript').forEach(n => n.remove()); /* parsed without scripting, their styles would apply */
+        if (open) { const a = next.querySelector('#filters-sheet'); was.querySelector('.blko-bm-fl-in').innerHTML = a.querySelector('.blko-bm-fl-in').innerHTML; was.querySelector('[data-show]').textContent = a.querySelector('[data-show]').textContent; [...box.children].forEach(c => c !== was && c.remove()); const at = [...next.children]; at.forEach(c => { if (c !== a) at.indexOf(c) < at.indexOf(a) ? was.before(c) : box.append(c); }); was.querySelector('.blko-bm-fl-in').scrollTop = y; if (key) [...was.querySelectorAll('input')].find(i => i.name === key[0] && (i.type === 'number' || i.value === key[1]))?.focus({ preventScroll: true }); }
+        else box.replaceChildren(...next.childNodes);
+        if (push) try { history.pushState({}, '', href); } catch (e) { /* file previews keep their address */ }
+        window.blkoBm?.hearts();
+      } catch (e) { location.href = href; } finally { box.removeAttribute('aria-busy'); }
+    }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "Collection", "enabled_on": { "templates": ["collection"] }, "settings": [
+  { "type": "image_picker", "id": "image", "label": "Head photo", "info": "Used when the collection has no image. The title sits on it, so pick one that is light and empty at the top." },
+  { "type": "link_list", "id": "menu", "label": "Tabs", "default": "main-menu", "info": "When the first link has links under it, those become the tabs." },
+  { "type": "range", "id": "per_page", "label": "Products on a page", "min": 8, "max": 48, "step": 4, "default": 24 },
+  { "type": "image_picker", "id": "wide_image", "label": "Wide photo in the grid", "info": "Shows on the first page when there are six products or more." },
+  { "type": "page", "id": "finder_page", "label": "Finder page", "info": "Fills the space left in the last row." },
+  { "type": "text", "id": "help_heading", "label": "Finder heading", "default": "Not sure *which?*" },
+  { "type": "color_scheme", "id": "help_scheme", "label": "Finder color scheme", "default": "cocoa" },
+  { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper" }
+] }
+{% endschema %}

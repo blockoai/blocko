@@ -1,0 +1,13 @@
+{%- doc -%}
+  Price of a variant, with sale state.
+  @param {variant} [variant]
+  @param {product} [whole] - no size is picked here: say "From" when its sizes cost different amounts
+{%- enddoc -%}
+{%- if whole != blank -%}{%- assign variant = whole.selected_or_first_available_variant -%}{%- endif -%}
+{%- if whole.price_varies -%}
+{%- assign low = whole.price_min | money_without_trailing_zeros -%}<span class="blko-bm-price">{{ 'balm.from_price' | t: price: low }}</span>
+{%- elsif variant.compare_at_price > variant.price -%}
+<span class="blko-bm-price blko-bm-price--sale"><span class="blko-bm-vh">{{ 'balm.sale_price' | t }}</span><b>{{ variant.price | money_without_trailing_zeros }}</b><span class="blko-bm-vh">{{ 'balm.regular_price' | t }}</span><s>{{ variant.compare_at_price | money_without_trailing_zeros }}</s></span>
+{%- else -%}
+<span class="blko-bm-price">{{ variant.price | money_without_trailing_zeros }}</span>
+{%- endif -%}

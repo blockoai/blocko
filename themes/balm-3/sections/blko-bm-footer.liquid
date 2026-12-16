@@ -1,0 +1,109 @@
+{%- comment -%} Footer: sign-up, menus and a small wordmark. {%- endcomment -%}
+<footer class="blko-bm-ft blko-bm-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-bm-wrap">
+    <div class="blko-bm-ft-top">
+      {%- if section.settings.signup_heading != blank -%}
+      <div class="blko-bm-ft-sign">
+        <h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.signup_heading %}</h2>
+        {%- form 'customer', id: 'blko-bm-ft-signup', class: 'blko-bm-ft-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="blko-bm-msg" data-state="ok" role="status">{{ section.settings.signup_done | default: 'Thanks. Check your inbox.' | escape }}</p>
+          {%- else -%}
+            <div class="blko-bm-inline"><label class="blko-bm-vh" for="blko-bm-ft-email">{{ 'balm.email' | t }}</label><input class="blko-bm-input" id="blko-bm-ft-email" type="email" name="contact[email]" autocomplete="email" required placeholder="{{ 'balm.email' | t }}"{% if form.errors %} aria-invalid="true" aria-describedby="blko-bm-ft-err"{% endif %}><button class="blko-bm-btn" type="submit">{{ 'balm.sign_up' | t }}</button></div>
+            {%- if form.errors -%}<p class="blko-bm-error blko-bm-small" id="blko-bm-ft-err">{{ 'balm.email_error' | t }}</p>{%- endif -%}
+            {%- if section.settings.signup_text != blank -%}<p class="blko-bm-small blko-bm-muted">{{ section.settings.signup_text | escape }}</p>{%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+      {%- endif -%}
+      {%- comment -%} Shopify's own menu names are for the admin, so they are never printed. {%- endcomment -%}
+      {%- assign plain_names = 'footer menu|main menu|footer|main|menu' | split: '|' -%}
+      {%- assign count = 0 -%}{%- assign links = 0 -%}
+      {%- capture menus -%}
+      {%- for block in section.blocks -%}
+        {%- assign list = block.settings.menu -%}{%- if list.links.size == 0 or list == blank -%}{%- continue -%}{%- endif -%}{%- assign count = count | plus: 1 -%}{%- assign links = list.links.size -%}
+        {%- assign low = list.title | strip | downcase -%}{%- assign title = block.settings.heading -%}{%- if title == blank -%}{%- unless plain_names contains low -%}{%- assign title = list.title -%}{%- endunless -%}{%- endif -%}
+        {%- capture items -%}<ul>{%- for link in list.links -%}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{%- endfor -%}</ul>{%- endcapture -%}
+        {%- if title != blank -%}<details class="blko-bm-ft-menu" open {{ block.shopify_attributes }}><summary>{{ title | escape }}{% render 'blko-bm-icon', name: 'down', small: true %}</summary>{{ items }}</details>
+        {%- else -%}<div class="blko-bm-ft-menu" role="navigation" aria-label="{{ 'balm.more_links' | t }}" {{ block.shopify_attributes }}><span class="blko-bm-ft-gap" aria-hidden="true"></span>{{ items }}</div>{%- endif -%}
+      {%- endfor -%}
+      {%- if count == 0 and linklists.footer.links.size > 0 -%}{%- assign count = 1 -%}{%- assign links = linklists.footer.links.size -%}{%- assign low = linklists.footer.title | strip | downcase -%}{%- capture items -%}<ul>{%- for link in linklists.footer.links -%}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{%- endfor -%}</ul>{%- endcapture -%}
+        {%- if low == blank or plain_names contains low -%}<div class="blko-bm-ft-menu" role="navigation" aria-label="{{ 'balm.more_links' | t }}"><span class="blko-bm-ft-gap" aria-hidden="true"></span>{{ items }}</div>{%- else -%}<details class="blko-bm-ft-menu" open><summary>{{ linklists.footer.title | escape }}{% render 'blko-bm-icon', name: 'down', small: true %}</summary>{{ items }}</details>{%- endif -%}{%- endif -%}
+      {%- endcapture -%}
+      {%- comment -%} One menu fills the width on its own: its links run down 2 or 3 columns. A very short one stands at the right edge. {%- endcomment -%}
+      {%- liquid
+        assign cols = count | at_most: 4
+        if count == 5
+          assign cols = 3
+        endif
+        assign shape = ''
+        if count == 1
+          if links > 8
+            assign cols = 3
+            assign shape = ' is-one'
+          elsif links > 3
+            assign cols = 2
+            assign shape = ' is-one'
+          else
+            assign shape = ' is-short'
+          endif
+        endif
+        assign rows = links | plus: cols | minus: 1 | divided_by: cols | floor
+        assign rows_m = links | plus: 1 | divided_by: 2 | floor
+      -%}
+      {%- if count > 0 -%}<div class="blko-bm-ft-menus{{ shape }}" style="--cols:{{ cols }};--rows:{{ rows }};--rows-m:{{ rows_m }}">{{ menus }}</div>{%- endif -%}
+    </div>
+    <div class="blko-bm-ft-row">
+      {%- capture social -%}
+      {%- assign nets = 'instagram,tiktok,youtube,pinterest,facebook,x' | split: ',' -%}
+      {%- for n in nets -%}{%- assign key = 'social_' | append: n | append: '_link' -%}{%- if settings[key] != blank -%}<li><a class="blko-bm-link" href="{{ settings[key] }}" rel="noopener" target="_blank">{% if n == 'x' %}X{% elsif n == 'tiktok' %}TikTok{% elsif n == 'youtube' %}YouTube{% else %}{{ n | capitalize }}{% endif %}<span class="blko-bm-vh"> {{ 'balm.new_tab' | t }}</span></a></li>{%- endif -%}{%- endfor -%}
+      {%- endcapture -%}
+      {%- if social != blank -%}<ul class="blko-bm-ft-social">{{ social }}</ul>{%- endif -%}
+      {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
+      {%- form 'localization', id: 'blko-bm-ft-local', class: 'blko-bm-ft-local' -%}
+        {%- if localization.available_countries.size > 1 -%}<label class="blko-bm-vh" for="blko-bm-country">{{ 'balm.country' | t }}</label><select class="blko-bm-input" id="blko-bm-country" name="country_code" onchange="this.form.submit()">{%- for c in localization.available_countries -%}<option value="{{ c.iso_code }}"{% if c.iso_code == localization.country.iso_code %} selected{% endif %}>{{ c.name }} ({{ c.currency.symbol }})</option>{%- endfor -%}</select>{%- endif -%}
+        {%- if localization.available_languages.size > 1 -%}<label class="blko-bm-vh" for="blko-bm-lang">{{ 'balm.language' | t }}</label><select class="blko-bm-input" id="blko-bm-lang" name="language_code" onchange="this.form.submit()">{%- for l in localization.available_languages -%}<option value="{{ l.iso_code }}"{% if l.iso_code == localization.language.iso_code %} selected{% endif %}>{{ l.endonym_name | capitalize }}</option>{%- endfor -%}</select>{%- endif -%}
+        <noscript><button class="blko-bm-btn" type="submit">{{ 'balm.update' | t }}</button></noscript>
+      {%- endform -%}
+      {%- endif -%}
+      {%- if section.settings.show_payment and shop.enabled_payment_types.size > 0 -%}<ul class="blko-bm-ft-pay">{%- for type in shop.enabled_payment_types -%}<li>{{ type | payment_type_svg_tag }}</li>{%- endfor -%}</ul>{%- endif -%}
+    </div>
+    <div class="blko-bm-ft-row blko-bm-ft-legal blko-bm-small">
+      <p class="blko-bm-ft-mark"><span aria-hidden="true">{% render 'blko-bm-logo' %}</span>© {{ 'now' | date: '%Y' }} {{ settings.logo_text | default: shop.name | escape }}</p>
+      <ul>{%- for link in section.settings.legal_menu.links -%}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{%- endfor -%}<li><button type="button" data-consent-open hidden>{{ 'balm.cookies' | t }}</button></li></ul>
+    </div>
+  </div>
+</footer>
+{% stylesheet %}
+.blko-bm-ft { background: var(--color-bg); padding-block: 96px 32px; }
+.blko-bm-ft-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; }
+.blko-bm-ft-form { display: grid; gap: 12px; margin-top: 24px; max-width: 460px; }
+.blko-bm-ft-menus { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 40px 24px; }
+.blko-bm-ft-menus.is-one .blko-bm-ft-menu { grid-column: 1 / -1; } .blko-bm-ft-menus.is-one ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--rows), auto); column-gap: 24px; }
+@media (min-width: 750px) { .blko-bm-ft-top:has(.is-short) { grid-template-columns: minmax(0, 1fr) auto; } .blko-bm-ft-sign:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } .blko-bm-ft-sign:only-child .blko-bm-ft-form { margin-top: 0; width: 100%; justify-self: end; } }
+.blko-bm-ft-menus:only-child { grid-column: 1 / -1; }
+.blko-bm-ft-gap { display: none; } .blko-bm-ft-menus:has(summary) .blko-bm-ft-gap { display: block; font-size: 16px; padding-bottom: 12px; } .blko-bm-ft-gap::before { content: '\00a0'; }
+.blko-bm-ft-menu summary { font-weight: 500; font-size: 16px; padding-bottom: 12px; display: flex; justify-content: space-between; }
+.blko-bm-ft-menu summary svg { display: none; }
+.blko-bm-ft-menu a, .blko-bm-ft-legal a { display: inline-block; padding: 5px 0; font-size: 15px; text-decoration: none; }
+.blko-bm-ft-legal button { background: none; border: 0; padding: 5px 0; font: inherit; font-size: 15px; color: inherit; cursor: pointer; } .blko-bm-ft-legal button:hover { text-decoration: underline; }
+.blko-bm-ft-menu a:hover, .blko-bm-ft-legal a:hover { text-decoration: underline; }
+.blko-bm-ft-row { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; margin-top: 64px; }
+.blko-bm-ft-social, .blko-bm-ft-pay, .blko-bm-ft-legal ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.blko-bm-ft-pay { gap: 6px; } .blko-bm-ft-pay svg { width: 42px; height: auto; }
+.blko-bm-ft-local { display: flex; gap: 8px; } .blko-bm-ft-local .blko-bm-input { min-height: 46px; width: auto; max-width: 240px; padding-right: 40px; }
+.blko-bm-ft-legal { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-border); } .blko-bm-ft-legal a { font-size: 15px; }
+.blko-bm-ft-mark { display: flex; align-items: center; gap: 20px; } .blko-bm-ft-mark svg { width: 72px; } .blko-bm-ft-mark .blko-bm-logo-text { font-size: 24px; } .blko-bm-ft-mark .blko-bm-vh { display: none; }
+@media (max-width: 989px) { .blko-bm-ft-top { grid-template-columns: 1fr; gap: 48px; } }
+@media (max-width: 749px) {
+  .blko-bm-ft { padding-top: 64px; }
+  .blko-bm-ft-menus { grid-template-columns: 1fr 1fr; gap: 32px 20px; } .blko-bm-ft-menus.is-short { grid-template-columns: 1fr; } .blko-bm-ft-menus.is-one ul { grid-template-rows: repeat(var(--rows-m), auto); column-gap: 20px; }
+  .blko-bm-ft-menu a { padding: 8px 0; }
+  .blko-bm-ft-row { margin-top: 40px; }
+  .blko-bm-ft-local { width: 100%; } .blko-bm-ft-local .blko-bm-input { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 32px; } .blko-bm-ft-local .blko-bm-input:first-of-type { flex-grow: 1.5; }
+}
+{% endstylesheet %}
+{% schema %}
+{"name": "Footer", "enabled_on": {"groups": ["footer"]}, "max_blocks": 5, "settings": [{"type": "text", "id": "signup_heading", "label": "Sign-up heading", "default": "Hear about it *first*"}, {"type": "text", "id": "signup_text", "label": "Sign-up note"}, {"type": "text", "id": "signup_done", "label": "Message after sign-up", "default": "Thanks. You're on the list."}, {"type": "link_list", "id": "legal_menu", "label": "Legal menu", "default": "footer"}, {"type": "checkbox", "id": "show_payment", "label": "Show payment icons", "default": true}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream"}], "blocks": [{"type": "menu", "name": "Menu", "settings": [{"type": "text", "id": "heading", "label": "Heading"}, {"type": "link_list", "id": "menu", "label": "Menu"}]}]}
+{% endschema %}

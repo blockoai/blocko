@@ -1,0 +1,13 @@
+{%- comment -%} Accessibility: what works, what doesn't yet, and one short form to report a problem. 0 KB JS. {%- endcomment -%}
+<section class="blko-bm-section blko-bm-ay blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <header><h1 class="blko-bm-h1">{% render 'blko-bm-title', text: section.settings.heading %}</h1><p class="blko-bm-lead">{{ section.settings.text | escape }}</p></header>
+  <div class="blko-bm-ay-cols">{%- for b in section.blocks -%}<div {{ b.shopify_attributes }}><h2 class="blko-bm-h3">{{ b.settings.title | escape }}</h2><div class="blko-bm-rte">{{ b.settings.text }}</div></div>{%- endfor -%}</div>
+  <div class="blko-bm-ay-ask"><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.form_heading %}</h2>{%- assign uid = section.id -%}{%- assign subject = section.settings.subject -%}{% render 'blko-bm-ask', uid: uid, subject: subject, fields: 'email,page,message', reply: section.settings.reply %}</div>
+</div></section>
+{% stylesheet %}
+.blko-bm-ay { padding-top: 72px; } .blko-bm-ay header { display: grid; gap: 18px; max-width: 760px; } .blko-bm-ay header .blko-bm-lead { max-width: 56ch; } .blko-bm-ay-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 6vw, 96px); margin: 64px 0 88px; padding-top: 32px; border-top: 1px solid var(--color-border); } .blko-bm-ay-cols .blko-bm-rte { margin-top: 12px; } .blko-bm-ay-cols li + li { margin-top: 8px; }
+.blko-bm-ay-ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(32px, 6vw, 96px); align-items: start; } @media (max-width: 749px) { .blko-bm-ay { padding-top: 40px; } .blko-bm-ay-cols, .blko-bm-ay-ask { grid-template-columns: minmax(0, 1fr); } .blko-bm-ay-cols { margin: 40px 0 56px; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Accessibility", "max_blocks": 4, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "A shop everyone can *use*"}, {"type": "textarea", "id": "text", "label": "Text"}, {"type": "text", "id": "form_heading", "label": "Form heading", "default": "Something in your *way?*"}, {"type": "text", "id": "subject", "label": "Email subject", "default": "Accessibility problem"}, {"type": "text", "id": "reply", "label": "After sending"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "part", "name": "Part", "settings": [{"type": "text", "id": "title", "label": "Title", "default": "What works"}, {"type": "richtext", "id": "text", "label": "Text"}]}], "presets": [{"name": "Accessibility", "blocks": [{"type": "part"}, {"type": "part"}]}]}
+{% endschema %}

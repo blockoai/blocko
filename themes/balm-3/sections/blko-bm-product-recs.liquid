@@ -1,0 +1,36 @@
+{%- comment -%} Shopify recommendations, filled in after load. Without any, products of the same routine or type; on a product page nothing else is ever suggested. {%- endcomment -%}
+{%- liquid
+  assign list = recommendations.products
+  assign live = recommendations.performed
+  if list.size == 0 or list == blank
+    assign list = section.settings.collection.products | default: collections.all.products
+  endif
+  assign shown = 0
+  assign guess = false
+  if product != blank
+    assign guess = true
+    if recommendations.products.size > 0
+      assign guess = false
+    endif
+  endif
+-%}
+<blko-bm-recs class="blko-bm-section blko-bm-recs blko-bm-scheme-{{ section.settings.color_scheme.id }}" data-url="{{ routes.product_recommendations_url }}?product_id={{ product.id }}&limit=4&section_id={{ section.id }}"{% if live or product == blank %} data-done{% endif %}><div class="blko-bm-wrap">
+  <div class="blko-bm-head"><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2></div>
+  <div class="blko-bm-cards">{%- for p in list -%}{%- if p.id == product.id or shown > 3 -%}{%- continue -%}{%- endif -%}{%- if guess -%}{%- assign fits = false -%}{%- if p.type != blank and p.type == product.type -%}{%- assign fits = true -%}{%- elsif p.metafields.custom.step.value != blank and product.metafields.custom.step.value != blank -%}{%- assign fits = true -%}{%- endif -%}{%- unless fits -%}{%- continue -%}{%- endunless -%}{%- endif -%}{%- assign shown = shown | plus: 1 -%}{%- assign uid = section.id | append: p.id -%}{% render 'blko-bm-card', product: p, uid: uid %}{%- endfor -%}</div>
+</div></blko-bm-recs>
+{% stylesheet %}
+.blko-bm-recs { display: block; padding-bottom: calc(var(--bm-space) - 40px); } .blko-bm-theme .blko-bm-recs:not(:has(.blko-bm-card)) { height: 0; padding: 0; overflow: hidden; visibility: hidden; }
+@media (max-width: 989px) and (min-width: 750px) { .blko-bm-recs .blko-bm-card:nth-child(4) { display: none; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-recs')) return;
+  customElements.define('blko-bm-recs', class extends HTMLElement {
+    connectedCallback() { if ('done' in this.dataset) return; this.io = new IntersectionObserver(async ([e]) => { if (!e.isIntersecting) return; this.io.disconnect(); try { const r = await (window.blkoBm?.get || fetch)(this.dataset.url); if (!r.ok) return; const n = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('blko-bm-recs[data-done] .blko-bm-cards'); if (n && n.children.length) { this.querySelector('.blko-bm-cards').replaceWith(n); document.dispatchEvent(new CustomEvent('blko:hearts')); } } catch (x) { /* the fallback row stays */ } }, { rootMargin: '600px' }); this.io.observe(this); }
+    disconnectedCallback() { this.io?.disconnect(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{ "name": "More like this", "enabled_on": { "templates": ["product", "404", "cart", "page", "metaobject"] }, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "Goes *with* it", "info": "Put one word between asterisks to set it in italics." }, { "type": "collection", "id": "collection", "label": "Products when Shopify has no suggestions", "info": "On a product page only products of the same type, or with a routine step, are shown." }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ], "presets": [ { "name": "More like this" } ] }
+{% endschema %}

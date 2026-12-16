@@ -1,0 +1,51 @@
+{
+  "sections": {
+    "wall": {
+      "type": "blko-bm-feel",
+      "settings": {
+        "text": "Tick a few to compare them."
+      }
+    },
+    "start": {
+      "type": "blko-bm-feel-first",
+      "settings": {
+        "page": "skin-finder",
+        "image": "shopify://shop_images/blocko-demo-calendula-barrier-balm--texture.webp",
+        "heading": "Start with the *weather*",
+        "button": "Find yours"
+      },
+      "blocks": {
+        "s0": {
+          "type": "answer",
+          "settings": {
+            "when": "Cold and windy",
+            "product": "calendula-barrier-balm"
+          }
+        },
+        "s1": {
+          "type": "answer",
+          "settings": {
+            "when": "Warm and sticky",
+            "product": "cornflower-mist"
+          }
+        },
+        "s2": {
+          "type": "answer",
+          "settings": {
+            "when": "Heating on all day",
+            "product": "rosehip-repair-oil"
+          }
+        }
+      },
+      "block_order": [
+        "s0",
+        "s1",
+        "s2"
+      ]
+    }
+  },
+  "order": [
+    "wall",
+    "start"
+  ]
+}

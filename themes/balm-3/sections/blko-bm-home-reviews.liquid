@@ -1,0 +1,33 @@
+{%- comment -%} One customer, large, next to what they use. Merchant block or the store's review app. Hides with neither. 0 KB JS. {%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-bm-voice blko-bm-scheme-{{ section.settings.color_scheme.id }}">
+  {%- for b in section.blocks -%}
+  {%- if b.type == '@app' -%}<div class="blko-bm-wrap blko-bm-voice-app">{% render b %}</div>{%- continue -%}{%- endif -%}
+  {%- assign p = b.settings.product -%}{%- if b.settings.quote == blank -%}{%- continue -%}{%- endif -%}
+  <figure class="blko-bm-voice-one{% if b.settings.image == blank %} blko-bm-voice-one--plain{% endif %}" {{ b.shopify_attributes }}>
+    {%- if b.settings.image != blank -%}<div class="blko-bm-voice-pic">{{ b.settings.image | image_url: width: 1400 | image_tag: class: 'blko-bm-cover', loading: 'lazy', widths: '600,1000,1400', sizes: '(min-width: 990px) 42vw, 100vw' }}</div>{%- endif -%}
+    <div class="blko-bm-voice-text">
+      <blockquote data-bm-soft>{{ b.settings.quote | escape }}</blockquote>
+      <figcaption>{{ b.settings.name | escape }}{% if b.settings.detail != blank %}, {{ b.settings.detail | escape }}{% endif %}</figcaption>{%- if section.settings.sample -%}<p class="blko-bm-small blko-bm-muted">{{ 'balm.sample_review' | t }}</p>{%- endif -%}
+      {%- if p != blank -%}{%- assign v = p.selected_or_first_available_variant -%}
+      <form method="post" action="{{ routes.cart_add_url }}" data-bm-add><input type="hidden" name="id" value="{{ v.id }}"><a class="blko-bm-voice-pack" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: p, sizes: '84px' %}</a><p><a href="{{ p.url }}">{{ p.title | escape }}</a><span class="blko-bm-muted">{% unless p.has_only_default_variant %}{{ v.title | escape }}, {% endunless %}{% render 'blko-bm-price', variant: v %}</span></p><div>{%- render 'blko-bm-add', product: p -%}</div></form>
+      {%- endif -%}
+    </div>
+  </figure>
+  {%- endfor -%}
+</section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-voice { background: var(--color-bg); } .blko-bm-voice-app { padding-block: var(--bm-space); }
+.blko-bm-voice-one { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 14fr); min-height: 720px; } .blko-bm-voice-one--plain { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.blko-bm-voice-pic { position: relative; overflow: hidden; } .blko-bm-theme .blko-bm-voice-pic .blko-bm-cover { object-position: 50% 30%; }
+.blko-bm-voice-text { align-self: center; padding: 88px max(var(--bm-pad), calc((100vw - var(--bm-width)) / 2)) 88px clamp(32px, 6vw, 96px); }
+.blko-bm-voice blockquote { font: 400 clamp(30px, 3vw, 44px)/1.22 var(--bm-display); letter-spacing: -.015em; text-wrap: pretty; } .blko-bm-voice figcaption { margin-top: 24px; color: var(--color-text-muted); }
+.blko-bm-voice form { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 20px; align-items: center; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--color-border); } .blko-bm-voice form p:first-of-type { display: grid; } .blko-bm-voice form p a { font-weight: 500; font-size: 17px; text-decoration: none; } .blko-bm-voice form p a:hover { text-decoration: underline; } .blko-bm-voice form .blko-bm-msg:empty { display: none; } .blko-bm-voice form .blko-bm-btn { min-width: 170px; }
+.blko-bm-voice-pack { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; }
+@media (max-width: 989px) { .blko-bm-voice-one { grid-template-columns: minmax(0, 1fr); } .blko-bm-voice-pic { aspect-ratio: 1; } .blko-bm-voice-text { padding: 40px var(--bm-pad) 64px; } }
+@media (max-width: 749px) { .blko-bm-voice form { grid-template-columns: 72px minmax(0, 1fr); margin-top: 32px; } .blko-bm-voice form > div { grid-column: 1 / -1; } .blko-bm-voice form .blko-bm-btn { width: 100%; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Customer quote", "max_blocks": 2, "settings": [{"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cocoa"}, {"type": "checkbox", "id": "sample", "label": "Mark as a sample review", "info": "Turn off once this is your customer's own words.", "default": false}], "blocks": [{"type": "review", "name": "Quote", "limit": 1, "settings": [{"type": "textarea", "id": "quote", "label": "Quote", "info": "Use a real customer's words only."}, {"type": "text", "id": "name", "label": "Name"}, {"type": "text", "id": "detail", "label": "Detail"}, {"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "product", "id": "product", "label": "Product"}]}, {"type": "@app"}], "presets": [{"name": "Customer quote"}]}
+{% endschema %}

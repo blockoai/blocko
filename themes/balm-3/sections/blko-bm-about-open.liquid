@@ -1,0 +1,14 @@
+{%- comment -%} About, opening: hands at the bench fill the screen, the line sits on the photo's dark side. 0 KB JS. {%- endcomment -%}
+<section class="blko-bm-ao{% if section.settings.image == blank %} blko-bm-ao--plain{% endif %} blko-bm-scheme-{{ section.settings.color_scheme.id }}">
+  {%- if section.settings.image != blank -%}{{ section.settings.image | image_url: width: 2400 | image_tag: class: 'blko-bm-cover', loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '600,1000,1600,2400' }}{%- endif -%}
+  <div class="blko-bm-wrap{% if section.settings.image != blank %} blko-bm-veil{% endif %}"><h1 class="blko-bm-giant">{% render 'blko-bm-title', text: section.settings.heading %}</h1>{%- if section.settings.text != blank -%}<p class="blko-bm-lead">{{ section.settings.text | escape }}</p>{%- endif -%}</div>
+</section>
+{% stylesheet %}
+.blko-bm-ao { position: relative; display: grid; align-items: end; min-height: min(86vh, 820px); background: var(--color-bg); isolation: isolate; overflow: hidden; } .blko-bm-ao > img { z-index: -2; } .blko-bm-ao .blko-bm-veil { --veil-w: 760px; --veil-end: -160px; }
+.blko-bm-ao .blko-bm-wrap { padding-block: 64px; display: grid; gap: 18px; } .blko-bm-ao h1 { max-width: 14ch; }
+@media (max-width: 749px) { .blko-bm-ao { min-height: 78vh; } .blko-bm-theme .blko-bm-ao > img { object-position: 66% 50%; } .blko-bm-ao .blko-bm-wrap { padding-block: 40px; } }
+.blko-bm-ao--plain { min-height: 0; } .blko-bm-ao--plain .blko-bm-wrap { padding-block: clamp(64px, 11vw, 168px) clamp(40px, 5vw, 72px); }
+{% endstylesheet %}
+{% schema %}
+{"name": "Story opening", "settings": [{"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "text", "id": "heading", "label": "Heading", "default": "Who we *are*", "info": "Put one word between asterisks to set it in italics."}, {"type": "textarea", "id": "text", "label": "Text"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cocoa"}], "presets": [{"name": "Story opening"}]}
+{% endschema %}

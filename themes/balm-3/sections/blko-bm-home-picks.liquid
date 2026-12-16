@@ -1,0 +1,25 @@
+{%- comment -%} Four products from a collection, or the first four in the store. 0 KB JS of its own. {%- endcomment -%}
+{%- liquid
+  assign col = section.settings.collection
+  if col == blank or col.products_count == 0
+    assign col = settings.cart_next_collection
+  endif
+  if col == blank or col.products_count == 0
+    assign col = collections['bestsellers']
+  endif
+  if col == blank or col.products_count == 0
+    assign col = collections.all
+  endif
+-%}
+{%- if col.products_count > 0 -%}
+<section class="blko-bm-section blko-bm-picks blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <div class="blko-bm-head"><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2><a class="blko-bm-link" href="{{ col.url }}">{{ section.settings.link_label | escape }}</a></div>
+  <div class="blko-bm-cards">{%- for p in col.products limit: section.settings.limit -%}{%- assign uid = section.id | append: p.id -%}{% render 'blko-bm-card', product: p, uid: uid %}{%- endfor -%}</div>
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-picks { padding-bottom: calc(var(--bm-space) - 40px); }
+{% endstylesheet %}
+{% schema %}
+{"name": "Product row", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Start *here*", "info": "Put one word between asterisks to set it in italics."}, {"type": "text", "id": "link_label", "label": "Link label", "default": "Shop all"}, {"type": "collection", "id": "collection", "label": "Collection", "info": "Empty uses all products."}, {"type": "range", "id": "limit", "label": "Products", "min": 4, "max": 12, "step": 4, "default": 4}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "presets": [{"name": "Product row"}]}
+{% endschema %}

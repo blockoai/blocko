@@ -1,0 +1,26 @@
+{%- doc -%}
+  A product's first photo, filling its tile. A sample product (tag blocko-demo) with no media yet shows its photo from Files by name.
+  @param {product} product
+  @param {string} [sizes]
+  @param {boolean} [eager]
+{%- enddoc -%}
+{%- liquid
+  assign load = 'lazy'
+  if eager
+    assign load = 'eager'
+  endif
+  assign sizes = sizes | default: '(min-width: 990px) 25vw, 50vw'
+  assign pic = product.featured_image
+  if pic == blank and product.tags contains 'blocko-demo'
+    assign file_name = product.handle | prepend: 'blocko-demo-' | append: '--packshot.webp'
+    if product.gift_card?
+      assign file_name = 'blocko-demo-gift-card--card.webp'
+    endif
+    assign pic = images[file_name]
+  endif
+-%}
+{%- if pic != blank -%}
+{{ pic | image_url: width: 1000 | image_tag: class: 'blko-bm-cover', loading: load, sizes: sizes, widths: '160,320,500,750,1000' }}
+{%- else -%}
+{{ 'product-1' | placeholder_svg_tag: 'blko-bm-cover' }}
+{%- endif -%}

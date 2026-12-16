@@ -1,0 +1,35 @@
+{%- doc -%}
+  Product card: photo, name, price, what it's for, rating when the store has one, size, Add. Rows align through subgrid.
+  @param {product} product
+  @param {string} uid
+{%- enddoc -%}
+{%- liquid
+  assign m = product.metafields.custom
+  assign v = product.selected_or_first_available_variant
+  assign alt = m.texture_image.value
+  if alt == blank and product.tags contains 'blocko-demo'
+    assign file_name = product.handle | prepend: 'blocko-demo-' | append: '--texture.webp'
+    assign alt = images[file_name]
+  endif
+  assign choose = false
+  if product.gift_card? or product.variants.size > 4 or product.options.size > 1 or product.requires_selling_plan
+    assign choose = true
+  endif
+-%}
+<blko-bm-buy class="blko-bm-card" style="{% render 'blko-bm-plant' %}" data-product="{{ product.handle }}">
+  <div class="blko-bm-card-pic"><a class="blko-bm-card-media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    <span class="blko-bm-tile">
+      {%- render 'blko-bm-pack', product: product -%}
+      {%- if alt != blank -%}{{ alt | image_url: width: 900 | image_tag: class: 'blko-bm-cover blko-bm-card-alt', loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw', widths: '400,600,900', alt: '' }}{%- endif -%}
+    </span>
+  </a><a class="blko-bm-card-quick" href="{{ product.url }}" data-quick>{{ 'balm.quick_look' | t }}<span class="blko-bm-vh"> {{ product.title | escape }}</span></a></div>
+  {%- if v.available == false -%}<span class="blko-bm-flag">{{ 'balm.sold_out' | t }}</span>{%- elsif v.compare_at_price > v.price -%}{%- assign off = v.compare_at_price | minus: v.price -%}<span class="blko-bm-flag">{%- assign off_text = off | money_without_trailing_zeros -%}{{ 'balm.save_amount' | t: amount: off_text }}</span>{%- endif -%}
+  {%- render 'blko-bm-heart', product: product, class: 'blko-bm-card-heart' -%}
+  <div class="blko-bm-card-top"><h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3><span data-price>{% if choose %}{% render 'blko-bm-price', whole: product %}{% else %}{% render 'blko-bm-price', variant: v %}{% endif %}</span></div>
+  <p class="blko-bm-card-line">{{ m.tagline.value | default: product.type | escape }}{%- assign rate = product.metafields.reviews.rating.value -%}{%- assign rates = product.metafields.reviews.rating_count | plus: 0 -%}{%- if settings.card_show_rating and rate != blank and rates > 0 -%}<span class="blko-bm-card-rate">{% render 'blko-bm-icon', name: 'star', small: true %}{{ rate.rating }} <span>({{ rates }})</span></span>{%- endif -%}</p>
+  <form method="post" action="{{ routes.cart_add_url }}" class="blko-bm-card-buy" data-bm-add>
+    {%- if choose -%}<a class="blko-bm-btn blko-bm-btn--soft blko-bm-btn--full" href="{{ product.url }}">{{ 'balm.choose' | t }}</a>{%- else -%}
+    {%- render 'blko-bm-sizes', product: product, uid: uid, only: 'full' -%}
+    <div>{%- render 'blko-bm-add', product: product, class: 'blko-bm-btn--full blko-bm-btn--soft' -%}</div>{%- endif -%}
+  </form>
+</blko-bm-buy>

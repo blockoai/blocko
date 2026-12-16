@@ -1,0 +1,76 @@
+{%- comment -%} How to use: a photo and the steps beside it, then what goes before and after. Steps come from custom.how_to, or from the blocks. {%- endcomment -%}
+{%- liquid
+  assign m = product.metafields.custom
+  assign steps = m.how_to.value
+  assign pic = m.use_image.value | default: section.settings.image
+  assign n = steps.size | default: 0
+  if n == 0
+    for b in section.blocks
+      if b.settings.text != blank
+        assign n = n | plus: 1
+      endif
+    endfor
+  endif
+  assign before = m.goes_before.value
+  assign after = m.goes_after.value
+  assign step = m.step.value
+  assign pool = section.settings.collection | default: collections.all
+  if step != blank and section.settings.show_neighbours
+    for p in pool.products
+      assign s = p.metafields.custom.step.value
+      if p.id == product.id or s == blank or p.available == false or p.metafields.custom.plant.value == blank
+        continue
+      endif
+      if s < step and before == blank
+        assign before = p
+      elsif s < step and s > before.metafields.custom.step.value and m.goes_before.value == blank
+        assign before = p
+      endif
+      if s > step and after == blank
+        assign after = p
+      elsif s > step and s < after.metafields.custom.step.value and m.goes_after.value == blank
+        assign after = p
+      endif
+    endfor
+  endif
+-%}
+{%- if n > 0 -%}
+<section id="use" class="blko-bm-section blko-bm-use blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap blko-bm-use-in{% if pic == blank %} blko-bm-use-in--one{% endif %}">
+  {%- if pic != blank -%}<div class="blko-bm-pic">{{ pic | image_url: width: 1800 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 58vw, 100vw', widths: '500,900,1300,1800' }}</div>{%- endif -%}
+  <div class="blko-bm-use-text">
+    <h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+    {%- if m.time.value != blank -%}<p class="blko-bm-lead">{{ m.time.value | escape }}</p>{%- endif -%}
+    <ol>
+    {%- if steps.size > 0 -%}{%- for s in steps -%}{%- if s.text == blank -%}{%- continue -%}{%- endif -%}<li data-bm-soft><h3 class="blko-bm-h3">{{ s.title | escape }}</h3><p class="blko-bm-muted">{{ s.text | escape }}</p></li>{%- endfor -%}
+    {%- else -%}{%- for b in section.blocks -%}{%- if b.settings.text == blank -%}{%- continue -%}{%- endif -%}<li data-bm-soft {{ b.shopify_attributes }}><h3 class="blko-bm-h3">{{ b.settings.title | escape }}</h3><p class="blko-bm-muted">{{ b.settings.text | escape }}</p></li>{%- endfor -%}{%- endif -%}
+    </ol>
+  </div>
+  {%- if section.settings.show_neighbours and before != blank or after != blank -%}
+  <ul class="blko-bm-use-near">
+  {%- assign spots = 'before,after' | split: ',' -%}
+  {%- for spot in spots -%}
+    {%- assign p = after -%}{%- if spot == 'before' -%}{%- assign p = before -%}{%- endif -%}
+    {%- if p == blank -%}{%- continue -%}{%- endif -%}
+    {%- assign label = 'balm.nx_' | append: spot -%}{%- assign pv = p.selected_or_first_available_variant -%}{%- assign pp = pv.price | money_without_trailing_zeros -%}
+    <li><a class="blko-bm-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: p, sizes: '120px' %}</a>
+      <p><span class="blko-bm-small blko-bm-muted">{{ label | t }}</span><a href="{{ p.url }}">{{ p.title | escape }}</a><span class="blko-bm-small blko-bm-muted">{{ p.metafields.custom.tagline.value | escape }}</span></p>
+      <form method="post" action="{{ routes.cart_add_url }}" data-bm-add><input type="hidden" name="id" value="{{ pv.id }}"><button type="submit" class="blko-bm-btn blko-bm-btn--soft" aria-label="{{ 'balm.add_name' | t: name: p.title | escape_once }}" data-adding="{{ 'balm.adding' | t }}" data-added="{{ 'balm.added' | t }}">{{ 'balm.add_price' | t: price: pp }}</button><p class="blko-bm-vh" role="status" data-add-msg data-error="{{ 'balm.cart_error' | t }}"></p></form></li>
+  {%- endfor -%}
+  </ul>
+  {%- endif -%}
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-use-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px clamp(40px, 6vw, 96px); align-items: center; } .blko-bm-use-in--one { grid-template-columns: minmax(0, 1fr); }
+.blko-bm-use-in > .blko-bm-pic { aspect-ratio: 5 / 4; }
+.blko-bm-use .blko-bm-lead { margin-top: 12px; } .blko-bm-use ol { margin-top: 32px; counter-reset: s; } .blko-bm-use ol li { counter-increment: s; position: relative; padding: 0 0 26px 52px; } .blko-bm-use ol li::before { content: counter(s); position: absolute; left: 0; top: -4px; font: 400 34px/1 var(--bm-display); color: var(--color-accent); } .blko-bm-use ol p { max-width: 38ch; margin-top: 2px; }
+.blko-bm-use-near { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); border-top: 1px solid var(--color-border); padding-top: 32px; }
+.blko-bm-use-near li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 20px; align-items: center; } .blko-bm-use-near .blko-bm-pic { display: block; aspect-ratio: 4 / 5; } .blko-bm-use-near p:first-of-type { display: grid; line-height: 1.4; } .blko-bm-use-near p a { font-weight: 500; font-size: 17px; text-decoration: none; } .blko-bm-use-near p a:hover { text-decoration: underline; }
+@media (max-width: 989px) { .blko-bm-use-in { grid-template-columns: minmax(0, 1fr); gap: 32px; } .blko-bm-use-near { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+@media (max-width: 749px) { .blko-bm-use-in > .blko-bm-pic { margin-inline: calc(var(--bm-pad) * -1); } .blko-bm-use-near li { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 14px; } .blko-bm-theme .blko-bm-use-near .blko-bm-btn { padding-inline: 14px; } }
+@media (min-width: 990px) { .blko-bm-use-in--one ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 48px; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "How to use", "enabled_on": { "templates": ["product"] }, "max_blocks": 4, "settings": [ { "type": "text", "id": "heading", "label": "Heading", "default": "How to *use* it", "info": "Put one word between asterisks to set it in italics." }, { "type": "image_picker", "id": "image", "label": "Photo when the product has none" }, { "type": "checkbox", "id": "show_neighbours", "label": "Show what goes before and after", "info": "From the goes before and goes after metafields, or the step order.", "default": true }, { "type": "collection", "id": "collection", "label": "Choose neighbours from", "info": "Uses all products when empty." }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ],
+ "blocks": [ { "type": "step", "name": "Step", "settings": [ { "type": "text", "id": "title", "label": "Title" }, { "type": "textarea", "id": "text", "label": "Text" } ] } ], "presets": [ { "name": "How to use" } ] }
+{% endschema %}

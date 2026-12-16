@@ -1,0 +1,23 @@
+{%- comment -%} Rewards: the balance when signed in, or the offer to join, set in the empty half of one photo. Points come from customer.metafields.custom.points (your rewards app) or the app block. 0 KB JS. {%- endcomment -%}
+{%- assign points = customer.metafields.custom.points.value -%}
+<section class="blko-bm-rw{% if section.settings.image == blank %} blko-bm-rw--plain{% endif %} blko-bm-scheme-{{ section.settings.color_scheme.id }}">
+  {%- if section.settings.image != blank -%}<div class="blko-bm-rw-pic">{{ section.settings.image | image_url: width: 2400 | image_tag: class: 'blko-bm-cover', loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '800,1400,2000,2400', alt: '' }}</div>{%- endif -%}
+  <div class="blko-bm-wrap{% if section.settings.image == blank %} blko-bm-bare{% else %}{% render 'blko-bm-veil', image: section.settings.image %}{% endif %}">
+  {%- if customer and points != blank -%}
+    {%- assign each = section.settings.points_step | times: 1 -%}{%- assign worth = 0 -%}{%- if each > 0 -%}{%- assign worth = points | divided_by: each | floor | times: section.settings.step_value | times: 100 -%}{%- endif -%}
+    <h1 class="blko-bm-giant"><span class="blko-bm-num">{{ points }}</span> <em>{{ 'balm.points' | t }}</em></h1><p class="blko-bm-lead">{%- if worth > 0 -%}{%- assign worth_text = worth | money_without_trailing_zeros -%}{{ 'balm.points_worth' | t: amount: worth_text }}{%- else -%}{{ section.settings.text | escape }}{%- endif -%}</p><a class="blko-bm-btn" href="#rw-shelf">{{ 'balm.spend_points' | t }}</a>
+  {%- else -%}
+    <h1 class="blko-bm-giant">{% render 'blko-bm-title', text: section.settings.heading %}</h1><p class="blko-bm-lead">{{ section.settings.text | escape }}</p>
+    {%- if customer -%}<a class="blko-bm-btn" href="{{ routes.all_products_collection_url }}">{{ 'balm.shop_all' | t }}</a>{%- elsif shop.customer_accounts_enabled -%}<p class="blko-bm-rw-act"><a class="blko-bm-btn" href="{{ routes.account_register_url }}">{{ 'balm.join_free' | t }}</a><a class="blko-bm-link" href="{{ routes.account_login_url }}">{{ 'balm.sign_in' | t }}</a></p>{%- endif -%}
+  {%- endif -%}
+  {%- for b in section.blocks -%}<div {{ b.shopify_attributes }}>{% render b %}</div>{%- endfor -%}
+  </div>
+</section>
+{% stylesheet %}
+.blko-bm-rw { position: relative; display: grid; align-items: center; min-height: min(78vh, 780px); background: var(--color-bg); overflow: hidden; isolation: isolate; } .blko-bm-rw-pic { position: absolute; inset: 0; z-index: -2; } .blko-bm-rw .blko-bm-wrap { position: relative; display: grid; gap: 22px; justify-items: start; padding-block: 72px; } .blko-bm-rw h1 { max-width: 9ch; } .blko-bm-rw .blko-bm-lead { max-width: 32ch; } .blko-bm-rw-act { display: flex; align-items: center; gap: 24px; }
+@media (max-width: 989px) { .blko-bm-rw { min-height: 0; } .blko-bm-rw .blko-bm-veil::before { display: none; } .blko-bm-rw-pic { position: relative; inset: auto; aspect-ratio: 4 / 3; order: 2; } .blko-bm-rw-pic .blko-bm-cover { object-position: 80% 100%; } .blko-bm-rw .blko-bm-wrap { padding-block: 40px 32px; } }
+.blko-bm-rw--plain { min-height: 0; }
+{% endstylesheet %}
+{% schema %}
+{"name": "Rewards opening", "max_blocks": 1, "settings": [{"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "text", "id": "heading", "label": "Heading", "default": "*Rewards*"}, {"type": "textarea", "id": "text", "label": "Text"}, {"type": "header", "content": "Signed-in balance", "info": "Shows when your rewards app writes customer.metafields.custom.points."}, {"type": "number", "id": "points_step", "label": "Points in one reward", "default": 0}, {"type": "number", "id": "step_value", "label": "What it is worth", "info": "In your store's currency.", "default": 0}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream"}], "blocks": [{"type": "@app"}], "presets": [{"name": "Rewards opening"}]}
+{% endschema %}

@@ -1,0 +1,7 @@
+{%- doc -%}
+  Submit button for an add-to-bag form.
+  @param {product} product
+  @param {string} [class]
+{%- enddoc -%}
+<button type="submit" class="blko-bm-btn {{ class }}" data-add="{{ 'balm.add' | t }}" data-out="{{ 'balm.sold_out' | t }}" data-adding="{{ 'balm.adding' | t }}" data-added="{{ 'balm.added' | t }}"{% unless product.selected_or_first_available_variant.available %} disabled{% endunless %}><span data-label>{% if product.selected_or_first_available_variant.available %}{{ 'balm.add' | t }}{% else %}{{ 'balm.sold_out' | t }}{% endif %}</span></button>
+<p class="blko-bm-msg" role="status" data-add-msg data-pick="{{ 'balm.choose_size' | t }}" data-error="{{ 'balm.cart_error' | t }}"></p>

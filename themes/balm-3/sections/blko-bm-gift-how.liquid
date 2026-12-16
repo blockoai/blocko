@@ -1,0 +1,17 @@
+{%- comment -%} Gift card: how it arrives, in three plain steps beside one photo. 0 KB JS. {%- endcomment -%}
+{%- assign told = false -%}{%- for b in section.blocks -%}{%- if b.settings.text != blank -%}{%- assign told = true -%}{%- endif -%}{%- endfor -%}
+{%- if told -%}
+<section class="blko-bm-section blko-bm-gh blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap blko-bm-gh-in">
+  {%- if section.settings.image != blank -%}<div class="blko-bm-pic">{{ section.settings.image | image_url: width: 1400 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 46vw, 100vw', widths: '500,900,1400' }}</div>{%- endif -%}
+  <div><h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+  <ol>{%- for b in section.blocks -%}{%- if b.settings.text == blank -%}{%- continue -%}{%- endif -%}<li {{ b.shopify_attributes }}><h3 class="blko-bm-h3">{{ b.settings.title | escape }}</h3><p class="blko-bm-muted">{{ b.settings.text | escape }}</p></li>{%- endfor -%}</ol></div>
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-gh-in { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(48px, 8vw, 128px); align-items: center; } .blko-bm-gh .blko-bm-pic { aspect-ratio: 5 / 6; max-height: 720px; width: 100%; } .blko-bm-gh ol { list-style: none; padding: 0; margin-top: 28px; } .blko-bm-gh li { padding: 20px 0; border-top: 1px solid var(--color-border); display: grid; gap: 4px; }
+@media (max-width: 989px) { .blko-bm-gh-in { grid-template-columns: minmax(0, 1fr); } .blko-bm-gh .blko-bm-pic { aspect-ratio: 1; } }
+.blko-bm-gh-in > div:only-child { grid-column: 1 / -1; } @media (min-width: 990px) { .blko-bm-gh-in > div:only-child ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+{% endstylesheet %}
+{% schema %}
+{ "name": "How the gift arrives", "max_blocks": 4, "settings": [ { "type": "image_picker", "id": "image", "label": "Photo" }, { "type": "text", "id": "heading", "label": "Heading", "default": "How it *arrives*" }, { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ], "blocks": [ { "type": "step", "name": "Step", "settings": [ { "type": "text", "id": "title", "label": "Title", "default": "Pick a day" }, { "type": "text", "id": "text", "label": "Text" } ] } ], "presets": [ { "name": "How the gift arrives", "blocks": [ { "type": "step" } ] } ] }
+{% endschema %}

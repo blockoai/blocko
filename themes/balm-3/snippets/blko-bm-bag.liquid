@@ -1,0 +1,184 @@
+{%- doc -%}
+  The bag: goal, trial pick, lines, set swap, code, note, next step, totals. Shared by the drawer and the bag page.
+  @param {string} id - section id, used to refresh this markup
+  @param {string} where - drawer or page
+{%- enddoc -%}
+{%- liquid
+  assign ship = settings.free_shipping_minimum | default: 0 | times: 100
+  assign gift_at = settings.cart_trial_minimum | default: 0 | times: 100
+  assign gifts = settings.cart_trial_collection
+  assign gift_line = null
+  assign bag_ids = ','
+  for item in cart.items
+    assign bag_ids = bag_ids | append: item.product_id | append: ','
+    if item.properties._gift
+      assign gift_line = item
+    endif
+  endfor
+  assign goal = ship
+  if gift_at > ship and gifts.products_count > 0
+    assign goal = gift_at
+  endif
+-%}
+<span data-bag-count="{{ cart.item_count }}" hidden></span>
+<div class="blko-bm-undo" data-undo-bar hidden><p>{{ 'balm.removed' | t }} <span data-undo-name></span></p><button type="button" class="blko-bm-link" data-undo>{{ 'balm.undo' | t }}</button></div>
+{%- if cart.item_count == 0 -%}
+  <div class="blko-bm-bag-empty">
+    <h2 class="blko-bm-h2" tabindex="-1">{{ 'balm.bag_empty' | t }}</h2>
+    <a class="blko-bm-btn" href="{{ routes.all_products_collection_url }}">{{ 'balm.shop_all' | t }}</a>
+    {%- if gifts.products_count > 0 -%}
+    <h3 class="blko-bm-h3">{{ 'balm.start_small' | t }}</h3>
+    <ul class="blko-bm-bag-trials">
+    {%- for p in gifts.products limit: 3 -%}
+      {%- assign trial = p.selected_or_first_available_variant -%}{%- for v in p.variants -%}{%- if v.title contains 'Trial' and v.available -%}{%- assign trial = v -%}{%- endif -%}{%- endfor -%}
+      <li class="blko-bm-bag-item" style="{% render 'blko-bm-plant' %}"><a class="blko-bm-bag-pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: p, sizes: '90px' %}</a>
+        <div><p><b>{{ p.title | escape }}</b></p><p class="blko-bm-small blko-bm-muted">{% unless p.has_only_default_variant %}{{ trial.title | escape }}, {% endunless %}{{ trial.price | money_without_trailing_zeros }}</p></div>
+        <form method="post" action="{{ routes.cart_add_url }}" data-bm-add data-open="false"><input type="hidden" name="id" value="{{ trial.id }}"><button type="submit" class="blko-bm-btn blko-bm-btn--soft" aria-label="{{ 'balm.add_name' | t: name: p.title | escape_once }}">{{ 'balm.add_short' | t }}</button><p class="blko-bm-msg blko-bm-vh" role="status" data-add-msg data-error="{{ 'balm.cart_error' | t }}"></p></form></li>
+    {%- endfor -%}
+    </ul>
+    {%- endif -%}
+  </div>
+{%- else -%}
+  <div class="blko-bm-bag-body" data-bm-scroll>
+  {%- if goal > 0 -%}
+    {%- liquid
+      assign pct = cart.total_price | times: 100 | divided_by: goal | at_most: 100
+      assign ship_left = ship | minus: cart.total_price
+      assign gift_left = gift_at | minus: cart.total_price
+    -%}
+    <div class="blko-bm-goal"><p>
+      {%- if ship_left > 0 -%}{%- assign left = ship_left | money_without_trailing_zeros -%}{{ 'balm.goal_ship' | t: amount: left }}
+      {%- elsif goal == gift_at and gift_left > 0 -%}{%- assign left = gift_left | money_without_trailing_zeros -%}{{ 'balm.goal_gift' | t: amount: left }}
+      {%- elsif goal == gift_at and gift_line == null -%}{{ 'balm.goal_pick' | t }}
+      {%- else -%}{{ 'balm.goal_done' | t }}{%- endif -%}</p>
+      <div class="blko-bm-level"><i data-bm-level style="--to:{{ pct }}%"></i>{%- if goal > ship and ship > 0 -%}{%- assign mark = ship | times: 100 | divided_by: goal -%}<span style="left:{{ mark }}%"></span>{%- endif -%}</div>
+    </div>
+  {%- endif -%}
+    <p class="blko-bm-msg" data-state="error" role="alert" data-bag-error="{{ 'balm.cart_error' | t }}" hidden></p>
+    <ul class="blko-bm-bag-lines">
+    {%- for item in cart.items -%}
+      <li class="blko-bm-bag-item" data-line="{{ item.key }}" data-n="{{ item.quantity }}" data-variant="{{ item.variant_id }}" data-plan="{{ item.selling_plan_allocation.selling_plan.id }}" data-name="{{ item.product.title | escape }}"{% if item.properties._gift %} data-gift="1"{% endif %} style="{% render 'blko-bm-plant' %}">
+        <a class="blko-bm-bag-pic" href="{{ item.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: item.product, sizes: '110px' %}</a>
+        <div class="blko-bm-bag-info">
+          <div class="blko-bm-bag-row"><a href="{{ item.url }}"><b>{{ item.product.title | escape }}</b></a><span class="blko-bm-num">{%- if item.final_line_price == 0 -%}{{ 'balm.free' | t }}{%- elsif item.original_line_price > item.final_line_price -%}<s class="blko-bm-muted">{{ item.original_line_price | money_without_trailing_zeros }}</s> <b>{{ item.final_line_price | money_without_trailing_zeros }}</b>{%- else -%}<b>{{ item.final_line_price | money_without_trailing_zeros }}</b>{%- endif -%}</span></div>
+          {%- unless item.product.has_only_default_variant -%}<p class="blko-bm-small blko-bm-muted">{{ item.variant.title | escape }}</p>{%- endunless -%}
+          {%- for p in item.properties -%}{%- assign first = p.first | slice: 0 -%}{%- if first != '_' and p.last != blank -%}<p class="blko-bm-small blko-bm-muted">{{ p.first | escape }}: {{ p.last | escape }}</p>{%- endif -%}{%- endfor -%}
+          {%- if item.variant.selling_plan_allocations.size > 0 and item.properties._gift == blank -%}
+            <label class="blko-bm-vh" for="plan-{{ where }}-{{ forloop.index }}">{{ 'balm.delivery' | t }}</label>
+            <select class="blko-bm-bag-plan" id="plan-{{ where }}-{{ forloop.index }}" data-line-plan data-k="plan{{ forloop.index }}"><option value="">{{ 'balm.once' | t }}</option>{%- for a in item.variant.selling_plan_allocations -%}<option value="{{ a.selling_plan.id }}"{% if a.selling_plan.id == item.selling_plan_allocation.selling_plan.id %} selected{% endif %}>{{ a.selling_plan.name | escape }}, {{ a.price | money_without_trailing_zeros }}</option>{%- endfor -%}</select>
+          {%- endif -%}
+          <div class="blko-bm-bag-row">
+          {%- if item.properties._gift -%}<span class="blko-bm-small">{{ 'balm.your_trial' | t }}</span>{%- else -%}
+            <div class="blko-bm-qty"><button type="button" data-qty="-1" data-k="m{{ item.key }}" aria-label="{{ 'balm.less' | t: name: item.product.title | escape_once }}">{% render 'blko-bm-icon', name: 'minus', small: true %}</button><span class="blko-bm-num" aria-live="polite">{{ item.quantity }}</span><button type="button" data-qty="1" data-k="p{{ item.key }}" aria-label="{{ 'balm.more' | t: name: item.product.title | escape_once }}">{% render 'blko-bm-icon', name: 'plus', small: true %}</button></div>{%- endif -%}
+            <a class="blko-bm-link blko-bm-small" data-remove href="{{ item.url_to_remove }}">{{ 'balm.remove' | t }}</a>
+          </div>
+        </div>
+      </li>
+    {%- endfor -%}
+    </ul>
+    {%- comment -%} Pick the free trial {%- endcomment -%}
+    {%- if gift_at > 0 and cart.total_price >= gift_at and gifts.products_count > 0 -%}
+    <div class="blko-bm-bag-gift"><p><b>{{ 'balm.pick_trial' | t }}</b></p><div>
+      {%- for p in gifts.products limit: 4 -%}{%- for v in p.variants -%}{%- if v.title contains 'Trial' and v.available -%}
+        <button type="button" data-gift="{{ v.id }}" aria-pressed="{% if gift_line.variant_id == v.id %}true{% else %}false{% endif %}" class="blko-bm-foot" style="{% render 'blko-bm-plant' %}"><span class="blko-bm-bag-pic">{% render 'blko-bm-pack', product: p, sizes: '80px' %}</span><span>{{ p.metafields.custom.plant.value | default: p.title | escape }}</span></button>
+      {%- endif -%}{%- endfor -%}{%- endfor -%}
+    </div></div>
+    {%- endif -%}
+    {%- comment -%} Lines that make up a set {%- endcomment -%}
+    {%- liquid
+      assign swap = null
+      for set in settings.cart_sets_collection.products
+        assign parts = set.metafields.custom.set_items.value
+        if parts == blank or set.metafields.custom.set_trial.value
+          continue
+        endif
+        assign hits = 0
+        assign keys = ''
+        for part in parts
+          for item in cart.items
+            if item.product_id == part.id and item.selling_plan_allocation == null and item.variant.price == part.price and item.properties._gift == blank
+              assign hits = hits | plus: 1
+              assign keys = keys | append: item.key | append: ','
+              break
+            endif
+          endfor
+        endfor
+        if hits == parts.size and hits > 0
+          assign swap = set
+          assign swap_keys = keys
+          break
+        endif
+      endfor
+    -%}
+    {%- if swap -%}{%- assign sv = swap.selected_or_first_available_variant -%}{%- if sv.available and sv.compare_at_price > sv.price -%}
+    <div class="blko-bm-bag-swap blko-bm-scheme-oat">{%- assign save = sv.compare_at_price | minus: sv.price | money_without_trailing_zeros -%}<p><b>{{ 'balm.swap' | t: name: swap.title }}</b><br><span class="blko-bm-small">{{ 'balm.swap_save' | t: amount: save }}</span></p><button type="button" class="blko-bm-btn" data-swap="{{ sv.id }}" data-lines="{{ swap_keys }}">{{ 'balm.swap_do' | t }}</button></div>
+    {%- endif -%}{%- endif -%}
+    {%- comment -%} One next step {%- endcomment -%}
+    {%- unless swap -%}
+    {%- liquid
+      assign next = null
+      assign bag_types = ','
+      assign bag_steps = false
+      for item in cart.items
+        if item.product.type != blank
+          assign bag_types = bag_types | append: item.product.type | append: ','
+        endif
+        if item.product.metafields.custom.step.value != blank
+          assign bag_steps = true
+        endif
+        if next == null
+          assign pair = item.product.metafields.custom.goes_after.value
+          assign probe = ',' | append: pair.id | append: ','
+          if pair != blank and pair.available
+            unless bag_ids contains probe
+              assign next = pair
+            endunless
+          endif
+        endif
+      endfor
+      for p in settings.cart_next_collection.products
+        if next
+          break
+        endif
+        assign kind = ',' | append: p.type | append: ','
+        assign fits = false
+        if p.type != blank and bag_types contains kind
+          assign fits = true
+        elsif bag_steps and p.metafields.custom.step.value != blank
+          assign fits = true
+        endif
+        if fits == false
+          continue
+        endif
+        assign probe = ',' | append: p.id | append: ','
+        unless bag_ids contains probe
+          if p.available
+            assign next = p
+            break
+          endif
+        endunless
+      endfor
+    -%}
+    {%- if next -%}
+    <div class="blko-bm-bag-next"><p><b>{{ 'balm.goes_with' | t }}</b></p>
+      <div class="blko-bm-bag-item" style="{% render 'blko-bm-plant' %}"><a class="blko-bm-bag-pic" href="{{ next.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: next, sizes: '90px' %}</a>
+      <div><p><b>{{ next.title | escape }}</b></p><p class="blko-bm-small blko-bm-muted">{{ next.metafields.custom.tagline.value | default: next.type | escape }}</p></div>
+      <form method="post" action="{{ routes.cart_add_url }}" data-bm-add data-open="false"><input type="hidden" name="id" value="{{ next.selected_or_first_available_variant.id }}"><button type="submit" class="blko-bm-btn blko-bm-btn--soft" aria-label="{{ 'balm.add_name' | t: name: next.title | escape_once }}">{{ next.selected_or_first_available_variant.price | money_without_trailing_zeros }}{% render 'blko-bm-icon', name: 'plus', small: true %}</button><p class="blko-bm-msg blko-bm-vh" role="status" data-add-msg data-error="{{ 'balm.cart_error' | t }}"></p></form></div></div>
+    {%- endif -%}
+    {%- endunless -%}
+    <div class="blko-bm-bag-extra">
+      <details id="bag-code-{{ where }}"{% if cart.discount_codes.size > 0 %} open{% endif %}><summary>{{ 'balm.code' | t }}{% render 'blko-bm-icon', name: 'down', small: true %}</summary>
+        <form class="blko-bm-inline" data-bag-code method="post" action="{{ routes.cart_update_url }}"><label class="blko-bm-vh" for="code-{{ where }}">{{ 'balm.code' | t }}</label><input class="blko-bm-input" id="code-{{ where }}" data-k="code" name="discount" autocomplete="off" value="{{ cart.discount_codes[0].code | escape }}"><button class="blko-bm-btn blko-bm-btn--soft" type="submit">{{ 'balm.apply' | t }}</button></form>
+        {%- for c in cart.discount_codes -%}{%- if c.applicable -%}<p class="blko-bm-small">{{ c.code | escape }} <button type="button" class="blko-bm-link" data-apply="">{{ 'balm.remove' | t }}</button></p>{%- endif -%}{%- endfor -%}
+        <p class="blko-bm-msg" data-state="error" role="alert" data-bag-code-error hidden>{{ 'balm.code_error' | t }}</p></details>
+      <details id="bag-note-{{ where }}"><summary>{{ 'balm.note' | t }}{% render 'blko-bm-icon', name: 'down', small: true %}</summary><label class="blko-bm-vh" for="note-{{ where }}">{{ 'balm.note' | t }}</label><textarea class="blko-bm-input" id="note-{{ where }}" name="note" form="bag-form-{{ where }}" maxlength="300" data-bag-note>{{ cart.note | escape }}</textarea></details>
+    </div>
+  </div>
+  <div class="blko-bm-bag-foot">
+    {%- for d in cart.cart_level_discount_applications -%}<p class="blko-bm-bag-row"><span>{{ d.title | escape }}</span><span class="blko-bm-num">−{{ d.total_allocated_amount | money }}</span></p>{%- endfor -%}
+    {%- assign rate = settings.points_per_dollar | default: 0 -%}{%- if rate > 0 and cart.total_price >= 100 -%}{%- assign got = cart.total_price | divided_by: 100 | times: rate -%}<p class="blko-bm-small blko-bm-muted">{{ 'balm.earn_points' | t: count: got }}</p>{%- endif -%}
+    <p class="blko-bm-bag-row blko-bm-bag-total"><span>{{ 'balm.total' | t }}</span><span class="blko-bm-num">{{ cart.total_price | money }}</span></p>
+    <form method="post" action="{{ routes.cart_url }}" id="bag-form-{{ where }}"><button class="blko-bm-btn blko-bm-btn--full" type="submit" name="checkout">{{ 'balm.checkout' | t }}</button></form>
+    <p class="blko-bm-small blko-bm-muted">{{ 'balm.tax_note' | t }}</p>
+  </div>
+{%- endif -%}

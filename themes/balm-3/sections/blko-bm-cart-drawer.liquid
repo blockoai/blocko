@@ -1,0 +1,11 @@
+{%- comment -%} The bag in a side sheet. Same markup as the bag page (snippet blko-bm-bag). {%- endcomment -%}
+<dialog class="blko-bm-sheet blko-bm-cart blko-bm-scheme-{{ section.settings.color_scheme.id }}" data-bm-cart-sheet aria-labelledby="blko-bm-cart-title">
+  <div class="blko-bm-cart-in">
+    <div class="blko-bm-sheet-head"><h2 class="blko-bm-h2" id="blko-bm-cart-title"><span class="blko-bm-thin">{{ 'balm.your' | t }}</span> {{ 'balm.bag' | t }}</h2><button type="button" class="blko-bm-iconbtn" data-close aria-label="{{ 'balm.close' | t }}">{% render 'blko-bm-icon', name: 'close' %}</button></div>
+    <div class="blko-bm-bag" data-bm-bag="{{ section.id }}">{% render 'blko-bm-bag', id: section.id, where: 'drawer' %}</div>
+  </div>
+</dialog>
+{{ 'blko-bm-bag.css' | asset_url | stylesheet_tag }}
+{% schema %}
+{ "name": "Bag drawer", "enabled_on": { "groups": ["custom.overlay"] }, "settings": [ { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream" } ] }
+{% endschema %}

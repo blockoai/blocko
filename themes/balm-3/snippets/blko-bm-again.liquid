@@ -1,0 +1,8 @@
+{%- doc -%}
+  One past order line: photo, name, size, quantity, Order again.
+  @param {object} item - order line item
+{%- enddoc -%}
+<li class="blko-bm-again"><span class="blko-bm-again-pic">{%- if item.image -%}{{ item.image | image_url: width: 300 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '84px', alt: '' }}{%- endif -%}</span>
+  <div><p>{%- if item.url != blank -%}<a href="{{ item.url }}"><b>{{ item.product.title | default: item.title | escape }}</b></a>{%- else -%}<b>{{ item.title | escape }}</b>{%- endif -%}</p><p class="blko-bm-small blko-bm-muted">{% unless item.product.has_only_default_variant or item.variant == blank %}{{ item.variant.title | escape }}, {% endunless %}{{ 'balm.qty' | t: count: item.quantity }}</p></div>
+  {%- if item.variant.available and item.product.requires_selling_plan == false -%}<form method="post" action="{{ routes.cart_add_url }}" data-bm-add><input type="hidden" name="id" value="{{ item.variant.id }}"><button type="submit" class="blko-bm-btn blko-bm-btn--soft" data-adding="{{ 'balm.adding' | t }}" data-added="{{ 'balm.added' | t }}" aria-label="{{ 'balm.add_name' | t: name: item.title | escape_once }}">{{ 'balm.again' | t }}</button><p class="blko-bm-vh" role="status" data-add-msg data-error="{{ 'balm.cart_error' | t }}"></p></form>
+  {%- elsif item.variant != blank -%}<span class="blko-bm-small blko-bm-muted">{{ 'balm.sold_out' | t }}</span>{%- endif -%}</li>

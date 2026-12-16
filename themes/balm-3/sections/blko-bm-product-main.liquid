@@ -1,0 +1,228 @@
+{%- comment -%} Product page: photos and buy box share the header's edges; who it's for, size with price and how long it lasts, once or subscribe, Add. {%- endcomment -%}
+{%- assign finder_page_url = section.settings.finder_page.url | default: metaobjects.blocko_page['skin-finder'].system.url -%}
+{%- liquid
+  assign m = product.metafields.custom
+  assign v = product.selected_or_first_available_variant
+  assign uid = section.id
+  assign ship_min = settings.free_shipping_minimum | default: 0 | times: 100
+  assign points = settings.points_per_dollar | default: 0
+  assign rows = false
+  if product.options.size == 1 and product.variants.size > 1 and product.variants.size < 6
+    assign rows = true
+  endif
+  assign low_at = section.settings.low_stock | default: 0
+-%}
+<blko-bm-product class="blko-bm-pd blko-bm-scheme-{{ section.settings.color_scheme.id }}" data-product="{{ product.handle }}" data-min="{{ section.settings.days_min }}" data-max="{{ section.settings.days_max }}" data-low="{{ low_at }}" data-points="{{ points }}" data-locale="{{ request.locale.iso_code }}">
+  <div class="blko-bm-pd-media">
+    <ul class="blko-bm-pd-shots" data-track data-bm-still>
+      {%- for media in product.media -%}
+      <li>{%- if media.media_type == 'video' or media.media_type == 'external_video' -%}<div class="blko-bm-pd-shot">{%- if media.media_type == 'video' -%}{{ media | video_tag: controls: true, preload: 'none', class: 'blko-bm-cover' }}{%- else -%}{{ media | external_video_tag }}{%- endif -%}</div>
+        {%- else -%}<button type="button" class="blko-bm-pd-shot" data-zoom aria-label="{{ 'balm.zoom' | t }}">{%- if forloop.first -%}{{ media.preview_image | image_url: width: 1800 | image_tag: class: 'blko-bm-cover', loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 1784px) 1050px, (min-width: 990px) 60vw, 100vw', widths: '500,800,1200,1800', alt: media.alt }}{%- else -%}{{ media.preview_image | image_url: width: 1600 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 30vw, 100vw', widths: '400,700,1000,1600', alt: media.alt }}{%- endif -%}</button>{%- endif -%}</li>
+      {%- else -%}
+      {%- assign seen = false -%}
+      {%- if product.tags contains 'blocko-demo' -%}{%- comment -%} Sample product before its photos are attached: the same photos, found in Files by name. {%- endcomment -%}
+      {%- assign kinds = '--packshot,--detail,--texture,--refill' | split: ',' -%}
+      {%- for kind in kinds -%}{%- assign file_name = product.handle | prepend: 'blocko-demo-' | append: kind | append: '.webp' -%}{%- if product.gift_card? and forloop.first -%}{%- assign file_name = 'blocko-demo-gift-card--card.webp' -%}{%- endif -%}{%- assign pic = images[file_name] -%}{%- if pic == blank -%}{%- continue -%}{%- endif -%}{%- assign seen = true -%}
+      <li><button type="button" class="blko-bm-pd-shot" data-zoom aria-label="{{ 'balm.zoom' | t }}">{{ pic | image_url: width: 1800 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 60vw, 100vw', widths: '500,800,1200,1800', alt: product.title }}</button></li>
+      {%- endfor -%}{%- endif -%}
+      {%- unless seen -%}<li><div class="blko-bm-pd-shot">{{ 'product-1' | placeholder_svg_tag: 'blko-bm-cover' }}</div></li>{%- endunless -%}
+      {%- endfor -%}
+    </ul>
+    <p class="blko-bm-pd-count blko-bm-num" data-count aria-hidden="true"></p>
+  </div>
+
+  <div class="blko-bm-pd-buy">
+    <div class="blko-bm-pd-in">
+      <div class="blko-bm-pd-top"><h1 class="blko-bm-h2">{{ product.title | escape }}</h1>{%- render 'blko-bm-heart', product: product, class: 'blko-bm-pd-heart' -%}</div>
+      <div class="blko-bm-pd-line"><span data-price>{% render 'blko-bm-price', variant: v %}</span>
+      {%- assign rate = product.metafields.reviews.rating.value -%}{%- assign rates = product.metafields.reviews.rating_count | plus: 0 -%}
+      {%- if settings.card_show_rating and rate != blank and rates > 0 -%}<a class="blko-bm-stars" href="#reviews">{% render 'blko-bm-icon', name: 'star', small: true %}{{ rate.rating }} <span class="blko-bm-muted">{{ 'balm.from_reviews' | t: count: rates }}</span></a>{%- endif -%}</div>
+      {%- assign desc_size = product.description | strip_html | strip | size -%}{%- if desc_size > 0 and desc_size < 260 -%}<div class="blko-bm-rte blko-bm-pd-desc">{{ product.description }}</div>{%- endif -%}
+      {%- if m.good_for.value != blank or m.skip_if.value != blank -%}
+      <dl class="blko-bm-pd-for">
+        {%- if m.good_for.value != blank -%}<div><dt>{{ 'balm.good_for' | t }}</dt><dd>{{ m.good_for.value | escape }}</dd></div>{%- endif -%}
+        {%- if m.skip_if.value != blank -%}<div><dt>{{ 'balm.skip_if' | t }}</dt><dd>{{ m.skip_if.value | escape }}{% if finder_page_url != blank %}. <a href="{{ finder_page_url }}">{{ 'balm.not_sure' | t }}</a>{% endif %}</dd></div>{%- endif -%}
+      </dl>
+      {%- endif -%}
+
+      {% form 'product', product, id: 'bm-buy', class: 'blko-bm-pd-form', data-bm-add: '', novalidate: 'novalidate' %}
+        {%- if product.variants.size == 1 -%}
+          <input type="hidden" name="id" value="{{ v.id }}">{%- unless product.has_only_default_variant -%}<p class="blko-bm-pd-one"><b>{{ v.title | escape }}</b><span class="blko-bm-muted" data-about></span></p>{%- endunless -%}
+        {%- elsif rows -%}
+          <fieldset class="blko-bm-pd-rows"><legend>{{ product.options_with_values[0].name | escape }}</legend>
+          {%- for x in product.variants -%}
+            <label><input type="radio" name="id" value="{{ x.id }}"{% if x.id == v.id %} checked{% endif %}><span{% unless x.available %} class="is-out"{% endunless %}><b>{{ x.title | escape }}</b><span class="blko-bm-muted" data-lasts="{{ x.id }}">{% if x.available %}{% if x.unit_price %}{%- assign up = x.unit_price | money -%}{{ 'balm.per' | t: price: up, unit: x.unit_price_measurement.reference_value, of: x.unit_price_measurement.reference_unit }}{% endif %}{% else %}{{ 'balm.sold_out' | t }}{% endif %}</span><span class="blko-bm-num">{% unless product.gift_card? %}{{ x.price | money_without_trailing_zeros }}{% endunless %}</span></span></label>
+          {%- endfor -%}
+          </fieldset>
+        {%- else -%}
+          <input type="hidden" name="id" value="{{ v.id }}" data-id>
+          {%- for option in product.options_with_values -%}{%- assign oi = forloop.index0 -%}
+          <fieldset class="blko-bm-pd-opt"><legend>{{ option.name | escape }}: <span data-chosen="{{ oi }}">{{ v.options[oi] | escape }}</span></legend><div class="blko-bm-sizes">
+            {%- for value in option.values -%}<label class="blko-bm-size"><input type="radio" name="opt-{{ oi }}" value="{{ value | escape }}" data-opt="{{ oi }}"{% if value == v.options[oi] %} checked{% endif %}><span>{{ value | escape }}</span></label>{%- endfor -%}</div></fieldset>
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- assign plan_v = v -%}{%- if v.selling_plan_allocations.size == 0 -%}{%- for x in product.variants -%}{%- if x.selling_plan_allocations.size > 0 -%}{%- assign plan_v = x -%}{%- break -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+        {%- if plan_v.selling_plan_allocations.size > 0 -%}
+        {%- assign a0 = plan_v.selling_plan_allocations[0] -%}
+        {%- assign cut = 0 -%}{%- if plan_v.price > a0.price -%}{%- assign cut = plan_v.price | minus: a0.price | times: 100.0 | divided_by: plan_v.price | round -%}{%- endif -%}
+        <fieldset class="blko-bm-pd-rows" data-plans{% if v.selling_plan_allocations.size == 0 %} hidden disabled{% endif %}><legend class="blko-bm-vh">{{ 'balm.delivery' | t }}</legend>
+          {%- unless product.requires_selling_plan -%}<label><input type="radio" name="selling_plan" value="" checked><span><b>{{ 'balm.once' | t }}</b><span></span><span class="blko-bm-num" data-once>{{ v.price | money_without_trailing_zeros }}</span></span></label>{%- endunless -%}
+          <label><input type="radio" name="selling_plan" value="{{ a0.selling_plan.id }}" data-sub{% if product.requires_selling_plan %} checked{% endif %}><span><b>{{ 'balm.subscribe' | t }}</b><span class="blko-bm-muted">{% if cut > 0 %}{%- assign cut_text = cut | append: '%' -%}{{ 'balm.save_amount' | t: amount: cut_text }}{% endif %}</span><span class="blko-bm-num" data-sub-price>{{ a0.price | money_without_trailing_zeros }}</span></span></label>
+          <div class="blko-bm-pd-every" data-every hidden><label class="blko-bm-vh" for="every-{{ uid }}">{{ 'balm.delivery' | t }}</label><select class="blko-bm-input" id="every-{{ uid }}" data-plan-pick>{%- for a in plan_v.selling_plan_allocations -%}<option value="{{ a.selling_plan.id }}" data-months="{{ a.selling_plan.options[0].value | split: ' ' | first }}">{{ a.selling_plan.name | escape }}</option>{%- endfor -%}</select><p class="blko-bm-small blko-bm-muted"><span data-fit hidden>{{ 'balm.runs_out' | t }}</span> {{ section.settings.plan_note | escape }}</p></div>
+        </fieldset>
+        {%- endif -%}
+
+        {%- if product.gift_card? -%}{% render 'blko-bm-gift', uid: uid %}{%- endif -%}
+        <div class="blko-bm-pd-add">
+          <div class="blko-bm-qty" role="group" aria-label="{{ 'balm.quantity' | t }}"><button type="button" data-step="-1" aria-label="{{ 'balm.fewer' | t }}">{% render 'blko-bm-icon', name: 'minus', small: true %}</button><input type="number" name="quantity" min="1" value="1" inputmode="numeric" aria-label="{{ 'balm.quantity' | t }}"><button type="button" data-step="1" aria-label="{{ 'balm.more_plain' | t }}">{% render 'blko-bm-icon', name: 'plus', small: true %}</button></div>
+          <button type="submit" class="blko-bm-btn" data-main-add data-adding="{{ 'balm.adding' | t }}" data-added="{{ 'balm.added' | t }}" data-add="{{ 'balm.add' | t }}" data-out="{{ 'balm.sold_out' | t }}"{% unless v.available %} disabled{% endunless %}><span data-label>{% if v.available %}{{ 'balm.add' | t }}{% else %}{{ 'balm.sold_out' | t }}{% endif %}</span></button>
+        </div>
+        <p class="blko-bm-msg" role="status" data-add-msg data-pick="{{ 'balm.choose_size' | t }}" data-error="{{ 'balm.cart_error' | t }}"></p>
+        <button type="button" class="blko-bm-btn blko-bm-btn--soft blko-bm-btn--full" data-open="blko-bm-notify" data-notify data-notify-product="{{ product.title | escape }}" data-notify-size="{% unless product.has_only_default_variant %}{{ v.title | escape }}{% endunless %}"{% if v.available %} hidden{% endif %}>{{ 'balm.notify_me' | t }}</button>
+        {%- if section.settings.show_dynamic_checkout -%}{{ form | payment_button }}{%- endif -%}
+        {{ form | payment_terms }}
+      {% endform %}
+
+      <dl class="blko-bm-pd-for blko-bm-pd-facts">
+        {%- unless product.gift_card? -%}<div data-stock{% unless v.available %} hidden{% endunless %}><dt data-stock-text data-in="{{ 'balm.in_stock' | t }}" data-few="{{ 'balm.few_left' | t: count: '#' }}">{{ 'balm.in_stock' | t }}</dt><dd data-arrives data-text="{{ 'balm.arrives' | t: range: '#' }}">{{ section.settings.arrival_text | escape }}</dd></div>
+        {%- if ship_min > 0 -%}{%- assign sm = ship_min | money_without_trailing_zeros -%}<div><dt>{{ 'balm.shipping' | t }}</dt><dd>{{ 'balm.free_over' | t: amount: sm }}</dd></div>{%- endif -%}
+        {%- if section.settings.returns_text != blank -%}<div><dt>{{ 'balm.returns' | t }}</dt><dd>{{ section.settings.returns_text | escape }}</dd></div>{%- endif -%}{%- endunless -%}
+        {%- if points > 0 -%}<div><dt>{{ 'balm.points_label' | t }}</dt><dd>{%- assign got = v.price | divided_by: 100 | times: points -%}<span data-earn="{{ 'balm.earn_plain' | t: count: '#' }}">{{ 'balm.earn_plain' | t: count: got }}</span>{% if section.settings.points_link != blank %} <a href="{{ section.settings.points_link }}">{{ 'balm.how_points' | t }}</a>{% endif %}</dd></div>{%- endif -%}
+      </dl>
+      {%- if desc_size >= 260 -%}<div class="blko-bm-rte blko-bm-pd-desc">{{ product.description }}</div>{%- endif -%}
+
+      {%- liquid
+        assign in_set = null
+        for set in settings.cart_sets_collection.products
+          if set.metafields.custom.set_trial.value
+            continue
+          endif
+          for part in set.metafields.custom.set_items.value
+            if part.id == product.id and set.available
+              assign in_set = set
+              break
+            endif
+          endfor
+          if in_set
+            break
+          endif
+        endfor
+      -%}
+      {%- if in_set -%}{%- assign sv = in_set.selected_or_first_available_variant -%}{%- assign save = sv.compare_at_price | minus: sv.price | money_without_trailing_zeros -%}
+      <form method="post" action="{{ routes.cart_add_url }}" data-bm-add class="blko-bm-pd-set"><input type="hidden" name="id" value="{{ sv.id }}">
+        {%- if in_set.featured_image != blank or in_set.tags contains 'blocko-demo' -%}<a class="blko-bm-pic" href="{{ in_set.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-bm-pack', product: in_set, sizes: '110px' %}</a>{%- endif -%}
+        <p><a href="{{ in_set.url }}"><b>{{ in_set.title | escape }}</b></a><span class="blko-bm-small">{{ sv.price | money_without_trailing_zeros }}{% if sv.compare_at_price > sv.price %} <span class="blko-bm-muted">{{ 'balm.save_amount' | t: amount: save }}</span>{% endif %}</span></p>
+        <button type="submit" class="blko-bm-btn blko-bm-btn--soft" data-adding="{{ 'balm.adding' | t }}" data-added="{{ 'balm.added' | t }}" aria-label="{{ 'balm.add_name' | t: name: in_set.title | escape_once }}">{{ 'balm.add_short' | t }}</button><p class="blko-bm-vh" role="status" data-add-msg data-error="{{ 'balm.cart_error' | t }}"></p></form>
+      {%- endif -%}
+      {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div class="blko-bm-pd-app" {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+    </div>
+  </div>
+
+  <div class="blko-bm-pd-bar" data-bar hidden>
+    <div><span class="blko-bm-pd-barpic">{% render 'blko-bm-pack', product: product, sizes: '60px' %}</span>
+      <p><b>{{ product.title | escape }}</b><span class="blko-bm-small"><span data-bar-choice>{% unless product.has_only_default_variant %}{{ v.title | escape }}{% endunless %}</span>{% unless product.has_only_default_variant %} <button type="button" class="blko-bm-link" data-edit>{{ 'balm.edit' | t }}</button>{% endunless %}</span></p>
+      <button type="submit" form="bm-buy" class="blko-bm-btn" data-bar-add data-adding="{{ 'balm.adding' | t }}" data-added="{{ 'balm.added' | t }}"><span>{{ 'balm.add_short' | t }} <span data-total>{{ v.price | money_without_trailing_zeros }}</span></span></button></div>
+  </div>
+  <dialog class="blko-bm-pd-zoom" data-zoombox aria-label="{{ product.title | escape }}"><button type="button" class="blko-bm-iconbtn" data-close aria-label="{{ 'balm.close' | t }}">{% render 'blko-bm-icon', name: 'close' %}</button><button type="button" class="blko-bm-iconbtn" data-turn="-1" aria-label="{{ 'balm.previous' | t }}">{% render 'blko-bm-icon', name: 'left' %}</button><img alt="" width="1600" height="1600"><button type="button" class="blko-bm-iconbtn" data-turn="1" aria-label="{{ 'balm.next' | t }}">{% render 'blko-bm-icon', name: 'right' %}</button></dialog>
+  <script type="application/json" data-variants>[{%- for x in product.variants -%}{%- capture ph -%}{% render 'blko-bm-price', variant: x %}{%- endcapture -%}{ "id": {{ x.id }}, "title": {{ x.title | json }}, "options": {{ x.options | json }}, "cents": {{ x.price }}, "money": {{ x.price | money_without_trailing_zeros | json }}, "price": {{ ph | strip | json }}, "ok": {{ x.available }}, "left": {% if x.inventory_management == 'shopify' and x.inventory_policy == 'deny' %}{{ x.inventory_quantity }}{% else %}null{% endif %}, "amount": {{ x.metafields.custom.amount.value | default: 0 }}, "per": {% if x.unit_price %}{%- assign up = x.unit_price | money -%}{{ 'balm.per' | t: price: up, unit: x.unit_price_measurement.reference_value, of: x.unit_price_measurement.reference_unit | json }}{% else %}""{% endif %}, "photo": {% if x.featured_image != blank %}{{ x.featured_image | image_url: width: 1600 | json }}{% else %}null{% endif %}, "plans": { {%- for a in x.selling_plan_allocations -%}"{{ a.selling_plan.id }}": {{ a.price | money_without_trailing_zeros | json }}{% unless forloop.last %}, {% endunless %}{%- endfor -%} } }{% unless forloop.last %},{% endunless %}{%- endfor -%}]</script>
+  <script type="application/json" data-use>{ "dose": {{ m.dose_ml.value | default: 0 }}, "uses": {{ m.uses_per_day.value | default: 1 }}, "weeks": {{ 'balm.about_weeks' | t: count: '#' | json }}, "months": {{ 'balm.about_months' | t: count: '#' | json }}, "single": {{ product.has_only_default_variant | json }}, "out": {{ 'balm.sold_out' | t | json }} }</script>
+</blko-bm-product>
+{%- if settings.product_jsonld -%}<script type="application/ld+json">{{ product | structured_data }}</script>{%- endif -%}
+{% stylesheet %}
+.blko-bm-pd { display: grid; grid-template-columns: minmax(0, 1fr) clamp(370px, 35%, 600px); gap: clamp(40px, 4.200vw, 72px); padding: 20px var(--bm-edge) 88px; background: var(--color-bg); }
+.blko-bm-pd-media { position: relative; min-width: 0; }
+.blko-bm-pd-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.blko-bm-pd-shots li:first-child, .blko-bm-pd-shots li:last-child:nth-child(even) { grid-column: 1 / -1; }
+.blko-bm-theme .blko-bm-pd-shot { position: relative; display: block; width: 100%; overflow: hidden; aspect-ratio: 4 / 5; background: var(--color-bg-alt); } .blko-bm-theme button.blko-bm-pd-shot { cursor: zoom-in; }
+.blko-bm-pd-shots li:first-child .blko-bm-pd-shot { aspect-ratio: auto; height: clamp(540px, calc(100vh - 118px), 940px); } .blko-bm-pd-shots li:first-child img { object-position: 50% 60%; } .blko-bm-pd-shots li:last-child:nth-child(even) .blko-bm-pd-shot { aspect-ratio: 16 / 11; } .blko-bm-pd-shot iframe { width: 100%; height: 100%; border: 0; }
+.blko-bm-pd-count { display: none; }
+.blko-bm-pd-in { position: sticky; top: calc(78px + var(--bm-row, 0px)); padding: 20px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+.blko-bm-pd-top { display: flex; align-items: start; justify-content: space-between; gap: 16px; } .blko-bm-pd-heart { flex: none; margin: 2px -10px 0 0; }
+.blko-bm-pd-line { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; font-size: 19px; margin-top: -6px; } .blko-bm-pd-line .blko-bm-stars { text-decoration: none; } .blko-bm-pd-line .blko-bm-stars:hover span { text-decoration: underline; } .blko-bm-pd-line .blko-bm-stars svg { color: var(--color-accent); }
+.blko-bm-pd-desc { max-width: 62ch; }
+.blko-bm-pd-for { display: grid; gap: 4px; font-size: 15px; } .blko-bm-pd-for div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; } .blko-bm-pd-for dt { font-weight: 500; } .blko-bm-pd-for dd { color: var(--color-text-muted); } .blko-bm-pd-for a { color: var(--color-text); }
+.blko-bm-pd-form { display: grid; gap: 18px; } .blko-bm-pd-form legend { font-size: 15px; font-weight: 500; padding: 0 0 8px; }
+.blko-bm-pd-one { display: flex; gap: 12px; } .blko-bm-pd-one b, .blko-bm-pd-rows b, .blko-bm-pd-facts b, .blko-bm-pd-set b, .blko-bm-pd-bar b { font-weight: 500; }
+.blko-bm-pd-rows > label { position: relative; display: block; cursor: pointer; } .blko-bm-pd-rows > label + label { margin-top: -1px; }
+.blko-bm-pd-rows > label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+.blko-bm-pd-rows > label > span { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; align-content: center; min-height: 60px; padding: 8px 16px; border: 1px solid var(--color-border); line-height: 1.3; transition: background-color .2s, border-color .2s; } .blko-bm-pd-rows b, .blko-bm-pd-rows > label > span > span:nth-child(2) { grid-column: 2; } .blko-bm-pd-rows > label > span > span:nth-child(2) { font-size: 15px; } .blko-bm-pd-rows > label > span > .blko-bm-num { grid-area: 1 / 3 / 3; }
+.blko-bm-pd-rows > label > span::before { content: ""; grid-area: 1 / 1 / 3; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--color-control); transition: border-width .2s; }
+.blko-bm-pd-rows input:hover + span { background: var(--color-card); } .blko-bm-pd-rows input:checked + span { border-color: var(--color-text); background: var(--color-card); z-index: 1; } .blko-bm-pd-rows input:checked + span::before { border: 5px solid var(--color-text); } .blko-bm-pd-rows input:focus-visible + span { outline: 2px solid var(--color-text); outline-offset: 2px; z-index: 1; } .blko-bm-pd-rows .is-out b { text-decoration: line-through; }
+.blko-bm-pd-every { display: grid; gap: 8px; padding-top: 10px; }
+.blko-bm-pd-opt .blko-bm-size .is-off { text-decoration: line-through; color: var(--color-text-muted); } .blko-bm-pd-opt legend span { font-weight: 400; }
+.blko-bm-pd-add { display: flex; gap: 10px; } .blko-bm-pd-add .blko-bm-btn { flex: 1; min-height: 56px; } .blko-bm-pd-add .blko-bm-qty { background: none; border: 1px solid var(--color-control); } .blko-bm-pd-add .blko-bm-qty button, .blko-bm-pd-add .blko-bm-qty input { height: 54px; }
+.blko-bm-pd .blko-bm-msg:empty { display: none; }
+.blko-bm-pd-facts { padding-top: 16px; border-top: 1px solid var(--color-border); } .blko-bm-pd-facts dd:empty { display: none; }
+.blko-bm-pd-set { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding-top: 20px; border-top: 1px solid var(--color-border); line-height: 1.35; } .blko-bm-pd-set .blko-bm-pic { aspect-ratio: 4 / 3; } .blko-bm-pd-set p { display: grid; gap: 2px; } .blko-bm-pd-set p a { text-decoration: none; } .blko-bm-pd-set p a:hover { text-decoration: underline; }
+.blko-bm-pd-app:empty { display: none; }
+.blko-bm-pd-bar { position: fixed; z-index: 25; inset: auto 0 0; background: var(--color-bg); border-top: 1px solid var(--color-border); } html.bm-motion .blko-bm-pd-bar { animation: bm-bar .35s var(--ease); } @keyframes bm-bar { from { transform: translateY(100%); } }
+.blko-bm-pd-bar > div { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center; max-width: calc(var(--bm-width) + var(--bm-pad) * 2); margin: auto; padding: 10px var(--bm-pad); } .blko-bm-pd-bar p { display: grid; line-height: 1.35; } .blko-bm-pd-barpic { position: relative; width: 52px; height: 60px; overflow: hidden; background: var(--color-bg-alt); }
+.blko-bm-pd-bar .blko-bm-btn { min-width: 200px; } .blko-bm-pd-bar .blko-bm-link { padding: 4px 6px; }
+.blko-bm-pd-zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; margin: 0; background: var(--color-bg); color: var(--color-text); } .blko-bm-pd-zoom[open] { display: grid; place-items: center; } .blko-bm-theme .blko-bm-pd-zoom img { max-width: 92vw; max-height: 90dvh; width: auto; height: 90dvh; object-fit: contain; } .blko-bm-pd-zoom button { position: absolute; z-index: 1; width: 52px; height: 52px; background: var(--color-bg) !important; } .blko-bm-pd-zoom [data-close] { top: 14px; right: 14px; } .blko-bm-pd-zoom [data-turn="-1"] { left: 14px; } .blko-bm-pd-zoom [data-turn="1"] { right: 14px; }
+@media (min-width: 990px) and (max-height: 830px) { .blko-bm-pd-in { gap: 14px; padding-top: 8px; } .blko-bm-pd-form { gap: 14px; } .blko-bm-pd-rows > label > span { min-height: 54px; padding-block: 6px; } }
+@media (max-width: 989px) {
+  .blko-bm-pd { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; } .blko-bm-pd-in { position: static; padding: 22px var(--bm-pad) 48px; gap: 16px; }
+  .blko-bm-pd-shots { position: relative; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .blko-bm-pd-shots li { flex: 0 0 100%; scroll-snap-align: start; } .blko-bm-theme .blko-bm-pd-shots .blko-bm-pd-shot { aspect-ratio: 1 / 1.08 !important; height: auto !important; }
+  .blko-bm-pd-count { display: block; position: absolute; right: 14px; bottom: 12px; font-size: 14px; background: var(--color-bg); padding: 3px 9px; } .blko-bm-pd-count:empty { display: none; }
+}
+@media (max-width: 749px) { .blko-bm-pd-bar > div { padding: 8px 14px; gap: 12px; grid-template-columns: 44px minmax(0, 1fr) auto; } .blko-bm-pd-barpic { width: 44px; height: 52px; } .blko-bm-pd-bar p b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; } .blko-bm-theme .blko-bm-pd-bar .blko-bm-btn { min-width: 0; padding-inline: 18px; } .blko-bm-pd-set { grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px; } .blko-bm-theme .blko-bm-pd-set .blko-bm-btn { padding-inline: 18px; } }
+.blko-bm-gf { display: block; padding: 4px 0 8px; } .blko-bm-gf-in { display: grid; gap: 16px; padding-top: 16px; } .blko-bm-gf-in[hidden] { display: none; }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-product')) return;
+  customElements.define('blko-bm-product', class extends HTMLElement {
+    connectedCallback() {
+      const $ = (s, r = this) => r.querySelector(s), $$ = (s, r = this) => [...r.querySelectorAll(s)]; this.ctl = new AbortController(); const o = { signal: this.ctl.signal };
+      const list = JSON.parse($('[data-variants]').textContent), use = JSON.parse($('[data-use]').textContent), form = $('#bm-buy'), plans = $('[data-plans]'), pick = $('[data-plan-pick]'), sub = $('[data-sub]'), lead = $('[data-track] img'), hid = $('[data-id]');
+      const idOf = () => (form.querySelector('[name="id"]:checked') || form.querySelector('[name="id"]')).value, now = () => list.find(x => String(x.id) === String(idOf())) || list[0];
+      const qty = form.elements.quantity, days = v => v.amount && use.dose ? v.amount / (use.dose * use.uses) : 0, lasts = v => { const d = days(v); return d ? (d > 75 ? use.months.replace('#', Math.round(d / 30.4)) : use.weeks.replace('#', Math.max(1, Math.round(d / 7)))) : ''; };
+      list.forEach(v => { const l = $(`[data-lasts="${v.id}"]`); if (l && v.ok) l.textContent = lasts(v) || v.per; }); const about = $('[data-about]'); if (about) about.textContent = lasts(list[0]) || list[0].per;
+      let auto = true, shown = lead && lead.currentSrc; const start = lead && [lead.src, lead.srcset, lead.sizes];
+      const photo = v => { if (!lead || list.length < 2) return; const want = v.photo || start[0], at = $$('[data-track] img').findIndex(i => i !== lead && i.src.split('?')[0] === want.split('?')[0]); if (want.split('?')[0] === start[0].split('?')[0]) { if (lead.src !== start[0]) { lead.src = start[0]; lead.srcset = start[1]; window.blkoBm?.swap(lead); } return; } if (lead.src.split('?')[0] === want.split('?')[0]) return; lead.removeAttribute('srcset'); lead.src = want; window.blkoBm?.swap(lead); };
+      const options = () => { if (!hid) return; const got = $$('[data-opt]:checked').map(i => i.value); let v = list.find(x => x.options.every((y, i) => y === got[i])); const last = this.lastOpt; if (!v && last) { v = list.find(x => x.options[last.dataset.opt] === last.value && x.ok) || list.find(x => x.options[last.dataset.opt] === last.value); v.options.forEach((y, i) => { const r = $$(`[data-opt="${i}"]`).find(q => q.value === y); if (r) r.checked = true; }); } hid.value = (v || list[0]).id; $$('[data-opt]').forEach(i => { const n = Number(i.dataset.opt), cur = now().options; i.nextElementSibling.classList.toggle('is-off', !list.some(x => x.ok && x.options.every((y, k) => k === n ? y === i.value : y === cur[k]))); }); $$('[data-chosen]').forEach(c => { c.textContent = now().options[c.dataset.chosen]; }); };
+      const draw = url => {
+        options(); const v = now(), has = Object.keys(v.plans).length > 0; if (plans) { plans.hidden = !has; plans.disabled = !has; }
+        const months = days(v) / 30.4; let best = null;
+        if (pick && has) { for (const op of pick.options) if (!best || Math.abs(op.dataset.months - months) < Math.abs(best.dataset.months - months)) best = op; if (auto && best && months) pick.value = best.value; $('[data-fit]').hidden = !(months && Math.abs(pick.selectedOptions[0].dataset.months - months) <= 1); sub.value = pick.value; $('[data-sub-price]').textContent = v.plans[pick.value] || v.money; const on = $('[data-once]'); if (on) on.textContent = v.money; }
+        const isSub = has && sub && sub.checked; if (pick) $('[data-every]').hidden = !isSub;
+        $('[data-price]').innerHTML = v.price; const tot = $('[data-total]'); if (tot) tot.textContent = isSub ? v.plans[pick.value] : v.money;
+        $$('[data-main-add],[data-bar-add]').forEach(b => { b.disabled = !v.ok; }); const lab = $('[data-main-add] [data-label]'); if (lab) lab.textContent = v.ok ? lab.parentNode.dataset.add : lab.parentNode.dataset.out;
+        const n = $('[data-notify]'); n.hidden = v.ok; n.dataset.notifySize = use.single ? '' : v.title; const st = $('[data-stock-text]'); if (st) $('[data-stock]').hidden = !v.ok;
+        if (st) st.textContent = v.left !== null && v.left > 0 && v.left <= Number(this.dataset.low) ? st.dataset.few.replace('#', v.left) : st.dataset.in;
+        const ep = $('[data-earn]'); if (ep) ep.textContent = ep.dataset.earn.replace('#', Math.floor(v.cents / 100) * Number(this.dataset.points));
+        $('[data-bar-choice]').textContent = [use.single ? '' : v.title, isSub ? pick.selectedOptions[0].textContent.toLowerCase() : ''].filter(Boolean).join(', ');
+        if (url && list.length > 1) { photo(v); const u = new URL(location); u.searchParams.set('variant', v.id); try { history.replaceState(history.state, '', u); } catch (e) { /* sandboxed previews keep their address */ } document.dispatchEvent(new CustomEvent('blko:size', { detail: v })); }
+      };
+      form.addEventListener('change', e => { if (e.target === pick) auto = false; if (e.target.dataset.opt) this.lastOpt = e.target; const size = e.target.name === 'id' || e.target.dataset.opt; draw(size); if (size) $('[data-track]').scrollTo({ left: 0 }); }, o);
+      this.addEventListener('click', e => {
+        const s = e.target.closest('[data-step]'); if (s) { qty.value = Math.max(1, (Number(qty.value) || 1) + Number(s.dataset.step)); return; }
+        if (e.target.closest('[data-edit]')) { form.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('bm-motion') ? 'smooth' : 'auto' }); form.querySelector('input:checked')?.focus({ preventScroll: true }); return; }
+        const z = e.target.closest('[data-zoom]'), box = $('[data-zoombox]'), all = $$('[data-zoom] img'); const show = i => { this.at = (i + all.length) % all.length; const im = $('img', box); im.src = all[this.at].currentSrc || all[this.at].src; im.alt = all[this.at].alt; window.blkoBm?.swap(im); $$('[data-turn]', box).forEach(t => { t.hidden = all.length < 2; }); };
+        if (z) { show(all.indexOf(z.querySelector('img'))); box.showModal(); } const t = e.target.closest('[data-turn]'); if (t) show(this.at + Number(t.dataset.turn));
+      }, o);
+      $('[data-zoombox]').addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) $(`[data-turn="${n}"]`).click(); }, o);
+      const track = $('[data-track]'), c = $('[data-count]'), total = track.children.length; const pos = () => { c.textContent = total > 1 ? `${Math.round(track.scrollLeft / track.clientWidth) + 1} / ${total}` : ''; }; track.addEventListener('scroll', pos, { passive: true, signal: o.signal }); pos();
+      const bar = $('[data-bar]'); this.io = new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting || e.boundingClientRect.top > 0; document.documentElement.classList.toggle('bm-bar-on', !bar.hidden); }); this.io.observe($('[data-main-add]'));
+      const day = n => { const d = new Date(); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return d; }; const a = $('[data-arrives]'); if (a && Number(this.dataset.min)) { const f = new Intl.DateTimeFormat(this.dataset.locale, { weekday: 'short', day: 'numeric', month: 'short' }); a.textContent = a.dataset.text.replace('#', f.formatRange ? f.formatRange(day(Number(this.dataset.min)), day(Number(this.dataset.max))) : f.format(day(Number(this.dataset.max)))); }
+      draw(false); if (idOf() !== String(list[0].id)) photo(now());
+    }
+    disconnectedCallback() { this.ctl.abort(); this.io.disconnect(); document.documentElement.classList.remove('bm-bar-on'); }
+  });
+})();
+
+(function () {
+  if (customElements.get('blko-bm-gift')) return;
+  customElements.define('blko-bm-gift', class extends HTMLElement {
+    connectedCallback() {
+      const on = this.querySelector('[data-gift-on]'), box = this.querySelector('[data-gift-fields]'), day = this.querySelector('[data-day]'); const iso = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+      day.min = iso(0); day.max = iso(90); this.querySelector('[data-offset]').value = new Date().getTimezoneOffset();
+      on.addEventListener('change', () => { box.hidden = !on.checked; box.querySelectorAll('input, textarea').forEach(i => { i.disabled = !on.checked; }); if (on.checked) box.querySelector('input').focus(); });
+    }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{"name": "Product", "settings": [{"type": "page", "id": "finder_page", "label": "Finder page", "info": "Linked as \"Not sure?\" beside who should skip it."}, {"type": "text", "id": "returns_text", "label": "Returns line"}, {"type": "text", "id": "arrival_text", "label": "Arrival line without JavaScript"}, {"type": "range", "id": "days_min", "label": "Fastest delivery, working days", "min": 0, "max": 20, "step": 1, "default": 0, "info": "0 shows the line above instead of dates."}, {"type": "range", "id": "days_max", "label": "Slowest delivery, working days", "min": 0, "max": 30, "step": 1, "default": 0}, {"type": "range", "id": "low_stock", "label": "Show how many are left at or below", "min": 0, "max": 20, "step": 1, "default": 8}, {"type": "text", "id": "plan_note", "label": "Line under the subscribe choice", "info": "Shown only when a product has a subscription. For example: Skip or stop any time."}, {"type": "url", "id": "points_link", "label": "Points link"}, {"type": "checkbox", "id": "show_dynamic_checkout", "label": "Show express checkout button", "default": false}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "@app"}]}
+{% endschema %}

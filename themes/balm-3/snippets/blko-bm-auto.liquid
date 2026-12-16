@@ -1,0 +1,73 @@
+{%- doc -%}
+  The photos Home picks by itself when a slot is empty, worked out the same way in every section, so none shows twice.
+  The product row keeps its first products; the first screen, the product close-up and the collection tiles take others.
+
+  @param {string} want - `hero` gives `c:<collection handle>` or `p:<product handle>`, `look` a product handle, `used` the photos taken
+
+  @example
+  {% render 'blko-bm-auto', want: 'hero' %}
+{%- enddoc -%}
+{%- liquid
+  assign row = settings.cart_next_collection
+  if row == blank or row.products_count == 0
+    assign row = collections['bestsellers']
+  endif
+  if row == blank or row.products_count == 0
+    assign row = collections.all
+  endif
+  assign used = '|'
+  for p in row.products limit: 4
+    if p.featured_image != blank
+      assign key = p.featured_image.src | split: '?' | first
+      assign used = used | append: key | append: '|'
+    endif
+  endfor
+  assign hero = ''
+  for c in collections
+    if c.image == blank or c.products_count == 0 or c.image.aspect_ratio < 1.2
+      continue
+    endif
+    assign key = c.image.src | split: '?' | first
+    assign mark = key | prepend: '|' | append: '|'
+    unless used contains mark
+      assign hero = c.handle | prepend: 'c:'
+      assign used = used | append: key | append: '|'
+      break
+    endunless
+  endfor
+  if hero == ''
+    for p in collections.all.products limit: 50
+      if p.available == false or p.gift_card? or p.featured_image == blank
+        continue
+      endif
+      assign key = p.featured_image.src | split: '?' | first
+      assign mark = key | prepend: '|' | append: '|'
+      unless used contains mark
+        assign hero = p.handle | prepend: 'p:'
+        assign used = used | append: key | append: '|'
+        break
+      endunless
+    endfor
+  endif
+  assign look = ''
+  for p in collections.all.products limit: 50
+    if p.available == false or p.gift_card? or p.featured_image == blank
+      continue
+    endif
+    assign key = p.featured_image.src | split: '?' | first
+    assign mark = key | prepend: '|' | append: '|'
+    unless used contains mark
+      assign look = p.handle
+      assign used = used | append: key | append: '|'
+      break
+    endunless
+  endfor
+  case want
+    when 'hero'
+      echo hero
+    when 'look'
+      echo look
+    when 'used'
+      echo used
+  endcase
+-%}

@@ -1,0 +1,30 @@
+{%- comment -%} Events: each date has its own seats and form. Past dates drop off by themselves; with none left the page says so and offers the newsletter. 0 KB JS. {%- endcomment -%}
+{%- liquid
+  assign today = 'now' | date: '%Y-%m-%d'
+  assign open = 0
+  assign uid = section.id
+  for b in section.blocks
+    assign d = b.settings.date | date: '%Y-%m-%d'
+    if d >= today and b.settings.title != blank
+      assign open = open | plus: 1
+    endif
+  endfor
+-%}
+{%- if open == 0 and section.settings.none == blank -%}
+{%- assign shop_all = 'balm.shop_all' | t -%}<section class="blko-bm-section blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">{% render 'blko-bm-next', page: page, entry: metaobject, heading: section.settings.heading, link: routes.all_products_collection_url, label: shop_all %}</div></section>
+{%- else -%}
+<section class="blko-bm-section blko-bm-ev blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap"><h1 class="blko-bm-giant">{% render 'blko-bm-title', text: section.settings.heading %}</h1>
+  {%- if section.settings.image != blank -%}<div class="blko-bm-pic">{{ section.settings.image | image_url: width: 2400 | image_tag: class: 'blko-bm-cover', loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '800,1400,2000,2400', alt: '' }}</div>{%- endif -%}
+  {%- if open == 0 -%}<div class="blko-bm-ev-none"><p class="blko-bm-h2">{{ section.settings.none | escape }}</p>{%- form 'customer', id: 'bm-ev-mail', class: 'blko-bm-form' -%}<input type="hidden" name="contact[tags]" value="newsletter,events">{%- if form.posted_successfully? -%}<p role="status" data-sent>{{ 'balm.sent' | t }}</p>{%- else -%}<div class="blko-bm-inline"><label class="blko-bm-vh" for="ev-mail">{{ 'balm.email' | t }}</label><input class="blko-bm-input" id="ev-mail" type="email" name="contact[email]" autocomplete="email" required placeholder="{{ 'balm.email' | t }}"><button class="blko-bm-btn">{{ 'balm.tell_me' | t }}</button></div>{%- endif -%}{%- endform -%}</div>
+  {%- else -%}<ol>{%- for b in section.blocks -%}{%- assign d = b.settings.date | date: '%Y-%m-%d' -%}{%- if d < today or b.settings.title == blank -%}{%- continue -%}{%- endif -%}{%- assign subject = b.settings.title | append: ', ' | append: b.settings.date -%}{%- assign eid = uid | append: '-' | append: forloop.index -%}
+    <li {{ b.shopify_attributes }}><time class="blko-bm-h1 blko-bm-num" datetime="{{ d }}">{{ b.settings.date | date: '%b %-d' }}</time><div><h2 class="blko-bm-h2">{{ b.settings.title | escape }}</h2><p>{{ b.settings.text | escape }}</p><p class="blko-bm-muted">{{ b.settings.place | escape }}</p></div><div class="blko-bm-ev-go"><p class="blko-bm-num">{{ b.settings.price | escape }}</p>{%- if b.settings.full -%}<p class="blko-bm-muted">{{ 'balm.full' | t }}</p>{%- endif -%}</div>
+    {%- unless b.settings.full -%}<details class="blko-bm-ev-book"><summary class="blko-bm-link">{{ 'balm.book_seat' | t }}<span class="blko-bm-vh"> {{ b.settings.title | escape }}</span></summary>{% render 'blko-bm-ask', uid: eid, subject: subject, fields: 'name,email,people', reply: section.settings.reply, button: section.settings.button %}</details>{%- endunless -%}</li>{%- endfor -%}</ol>{%- endif -%}
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-ev { padding-top: 72px; } .blko-bm-ev > div > .blko-bm-pic { aspect-ratio: 5 / 2; margin: 48px 0; } .blko-bm-ev li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr); gap: 8px clamp(24px, 4vw, 64px); padding: 32px 0; border-top: 1px solid var(--color-border); align-items: start; } .blko-bm-ev li > div { display: grid; gap: 8px; } .blko-bm-ev li p { max-width: 56ch; } .blko-bm-ev-go { text-align: right; font-size: 18px; } .blko-bm-ev-book { grid-column: 2 / 4; } .blko-bm-ev-book summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; } .blko-bm-ev-book form { padding: 20px 0 12px; } .blko-bm-ev-none { display: grid; gap: 28px; max-width: 640px; padding-top: 24px; }
+@media (max-width: 749px) { .blko-bm-ev { padding-top: 40px; } .blko-bm-ev > div > .blko-bm-pic { aspect-ratio: 4 / 3; margin: 28px 0; } .blko-bm-ev li { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0; } .blko-bm-ev-go { text-align: left; } .blko-bm-ev-book { grid-column: auto; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Events", "max_blocks": 12, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Come and *try*"}, {"type": "image_picker", "id": "image", "label": "Photo"}, {"type": "text", "id": "button", "label": "Form button", "default": "Ask for a seat"}, {"type": "text", "id": "reply", "label": "After sending"}, {"type": "text", "id": "none", "label": "When there are none"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}], "blocks": [{"type": "event", "name": "Event", "settings": [{"type": "text", "id": "date", "label": "Date", "info": "Year-month-day, like 2027-03-14. It disappears the day after.", "default": "2030-01-01"}, {"type": "text", "id": "title", "label": "Title", "info": "Without a title the event stays hidden."}, {"type": "textarea", "id": "text", "label": "Text"}, {"type": "text", "id": "place", "label": "Place and time"}, {"type": "text", "id": "price", "label": "Price"}, {"type": "checkbox", "id": "full", "label": "Fully booked", "default": false}]}], "presets": [{"name": "Events"}]}
+{% endschema %}

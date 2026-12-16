@@ -1,0 +1,17 @@
+{%- doc -%}
+  Size chips. Each radio is the variant id, so the form posts without JavaScript.
+  @param {product} product
+  @param {string} uid
+  @param {string} [only] - "full" keeps refills out
+{%- enddoc -%}
+{%- assign shown = product.variants.size -%}{%- if only == 'full' -%}{%- for v in product.variants -%}{%- if v.title contains 'Refill' -%}{%- assign shown = shown | minus: 1 -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+{%- if product.has_only_default_variant or shown < 2 -%}
+<input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+{%- else -%}
+<fieldset class="blko-bm-sizes"><legend class="blko-bm-vh">{{ product.options_with_values[0].name | default: 'Size' }}</legend>
+{%- for v in product.variants -%}
+  {%- if only == 'full' and v.title contains 'Refill' -%}{%- continue -%}{%- endif -%}
+  <label class="blko-bm-size"><input type="radio" name="id" id="{{ uid }}-{{ v.id }}" value="{{ v.id }}"{% if v.id == product.selected_or_first_available_variant.id %} checked{% endif %}{% unless v.available %} data-out{% endunless %} data-price="{% capture p %}{% render 'blko-bm-price', variant: v %}{% endcapture %}{{ p | strip | escape }}"><span>{{ v.title | escape }}</span></label>
+{%- endfor -%}
+</fieldset>
+{%- endif -%}

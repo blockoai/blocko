@@ -1,0 +1,50 @@
+{%- comment -%} What's in it: one long index of every ingredient in the store, read from the recipe metafield, with its job and the products that use it. A photo beside the list follows the open plant. {%- endcomment -%}
+{%- liquid
+  assign shelf = section.settings.collection | default: collections.all
+  assign names = ''
+  for p in shelf.products limit: 50
+    for r in p.metafields.custom.recipe.value
+      assign names = names | append: r.name | append: '|'
+    endfor
+  endfor
+  assign names = names | split: '|' | uniq | sort_natural
+-%}
+{%- if names.size > 0 -%}
+<blko-bm-glossary class="blko-bm-section blko-bm-gl blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap blko-bm-gl-in">
+  <div class="blko-bm-gl-side">
+    <h2 class="blko-bm-h2">{% render 'blko-bm-title', text: section.settings.heading %}</h2>
+    <div class="blko-bm-field"><label for="gl-{{ section.id }}">{{ 'balm.find_ingredient' | t }}</label><input class="blko-bm-input" id="gl-{{ section.id }}" type="search" autocomplete="off"></div><p class="blko-bm-vh" role="status" data-say data-text="{{ 'balm.ingredients_found' | t: n: '#' }}"></p>
+    {%- capture pics -%}{%- for b in section.blocks -%}{%- if b.settings.image != blank -%}<span data-pic="{{ b.settings.name | handleize }}"{% if forloop.first %} class="is-on"{% endif %} {{ b.shopify_attributes }}>{{ b.settings.image | image_url: width: 1000 | image_tag: class: 'blko-bm-cover', loading: 'lazy', sizes: '(min-width: 990px) 34vw, 100vw', widths: '400,700,1000', alt: '' }}</span>{%- endif -%}{%- endfor -%}{%- endcapture -%}{%- if pics != blank -%}<div class="blko-bm-pic blko-bm-gl-pics" aria-hidden="true">{{ pics }}</div>{%- endif -%}
+  </div>
+  <div class="blko-bm-gl-list">
+  {%- for name in names -%}{%- if name == blank -%}{%- continue -%}{%- endif -%}{%- assign does = '' -%}{%- assign organic = false -%}{%- assign key = name | handleize -%}
+    {%- capture uses -%}{%- for p in shelf.products limit: 50 -%}{%- for r in p.metafields.custom.recipe.value -%}{%- if r.name == name -%}{%- if does == '' -%}{%- assign does = r.does -%}{%- endif -%}{%- if r.organic -%}{%- assign organic = true -%}{%- endif -%}<li><a href="{{ p.url }}">{{ p.title | escape }}</a><span class="blko-bm-num">{{ r.share }}%</span></li>{%- endif -%}{%- endfor -%}{%- endfor -%}{%- endcapture -%}
+    <details name="gl-{{ section.id }}" id="{{ key }}" data-name="{{ name | downcase | escape }}"><summary><span>{{ name | escape }}{% if organic %} <small>{{ 'balm.organic_word' | t }}</small>{% endif %}</span><span class="blko-bm-muted blko-bm-gl-does">{{ does | escape }}</span></summary><div><p class="blko-bm-gl-more">{{ does | escape }}</p><ul>{{ uses }}</ul></div></details>
+  {%- endfor -%}
+  <p data-none hidden>{{ 'balm.no_ingredient' | t }}</p>
+  </div>
+</div></blko-bm-glossary>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-gl { display: block; } .blko-bm-gl-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 40px clamp(40px, 8vw, 136px); align-items: start; } .blko-bm-gl-side { position: sticky; top: calc(110px + var(--bm-row, 0px)); display: grid; gap: 28px; } .blko-bm-gl-pics { aspect-ratio: 1; } .blko-bm-gl-pics span { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease), filter .7s var(--ease); filter: blur(8px); } .blko-bm-gl-pics .is-on { opacity: 1; filter: none; }
+.blko-bm-gl details { border-top: 1px solid var(--color-border); scroll-margin-top: 120px; } .blko-bm-gl details:last-of-type { border-bottom: 1px solid var(--color-border); } .blko-bm-gl summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; min-height: 60px; } .blko-bm-gl summary > span:first-child { font-size: 19px; font-weight: 500; } .blko-bm-gl small { font-size: 14px; font-weight: 400; color: var(--color-success); margin-left: 6px; white-space: nowrap; } .blko-bm-gl summary:hover > span:first-child { text-decoration: underline; text-underline-offset: 4px; }
+.blko-bm-gl-more { display: none; } .blko-bm-gl details > div { padding: 0 0 22px; } .blko-bm-gl details ul { display: grid; gap: 2px; margin-left: calc(50% + 12px); } .blko-bm-gl details li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+@media (max-width: 989px) { .blko-bm-gl-in { grid-template-columns: minmax(0, 1fr); } .blko-bm-gl-side { position: static; } .blko-bm-gl-pics { display: none; } .blko-bm-gl-does { display: none; } .blko-bm-gl summary { grid-template-columns: minmax(0, 1fr); } .blko-bm-gl-more { display: block; padding-bottom: 8px; color: var(--color-text-muted); } .blko-bm-gl details ul { margin-left: 0; } }
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-glossary')) return;
+  customElements.define('blko-bm-glossary', class extends HTMLElement {
+    connectedCallback() {
+      const rows = [...this.querySelectorAll('details')], pics = [...this.querySelectorAll('[data-pic]')], say = this.querySelector('[data-say]'), none = this.querySelector('[data-none]');
+      const look = d => { const p = pics.find(x => d.id.includes(x.dataset.pic)); if (p) pics.forEach(x => x.classList.toggle('is-on', x === p)); };
+      rows.forEach(d => { d.addEventListener('toggle', () => d.open && look(d)); d.addEventListener('pointerenter', () => look(d)); });
+      this.querySelector('input').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); let n = 0; rows.forEach(d => { const hit = d.dataset.name.includes(q) || (q.length > 2 && d.textContent.toLowerCase().includes(q)); d.hidden = !hit; n += hit; }); none.hidden = n > 0; say.textContent = say.dataset.text.replace('#', n); });
+      const at = location.hash && rows.find(d => '#' + d.id === location.hash); if (at) at.open = true;
+    }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{"name": "Ingredient index", "max_blocks": 16, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Look it *up*"}, {"type": "collection", "id": "collection", "label": "Products", "info": "All products when empty. Reads the recipe metafield."}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream"}], "blocks": [{"type": "plant", "name": "Plant photo", "settings": [{"type": "text", "id": "name", "label": "Plant", "info": "Matches ingredients whose name contains this word."}, {"type": "image_picker", "id": "image", "label": "Photo"}]}], "presets": [{"name": "Ingredient index"}]}
+{% endschema %}

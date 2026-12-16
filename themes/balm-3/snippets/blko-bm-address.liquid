@@ -1,0 +1,21 @@
+{%- doc -%}
+  Address fields for the native customer_address form.
+  @param {object} form
+  @param {string} uid
+{%- enddoc -%}
+{%- if form.errors -%}<p class="blko-bm-msg" data-state="error" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+<div class="blko-bm-form-row">
+  <div class="blko-bm-field"><label for="{{ uid }}-fn">{{ 'balm.first_name' | t }}</label><input class="blko-bm-input" id="{{ uid }}-fn" name="address[first_name]" value="{{ form.first_name | escape }}" autocomplete="given-name"></div>
+  <div class="blko-bm-field"><label for="{{ uid }}-ln">{{ 'balm.last_name' | t }}</label><input class="blko-bm-input" id="{{ uid }}-ln" name="address[last_name]" value="{{ form.last_name | escape }}" autocomplete="family-name"></div>
+</div>
+<div class="blko-bm-field"><label for="{{ uid }}-a1">{{ 'balm.address' | t }}</label><input class="blko-bm-input" id="{{ uid }}-a1" name="address[address1]" value="{{ form.address1 | escape }}" autocomplete="address-line1" required></div>
+<div class="blko-bm-field"><label for="{{ uid }}-a2">{{ 'balm.address2' | t }}</label><input class="blko-bm-input" id="{{ uid }}-a2" name="address[address2]" value="{{ form.address2 | escape }}" autocomplete="address-line2"></div>
+<div class="blko-bm-form-row">
+  <div class="blko-bm-field"><label for="{{ uid }}-ci">{{ 'balm.city' | t }}</label><input class="blko-bm-input" id="{{ uid }}-ci" name="address[city]" value="{{ form.city | escape }}" autocomplete="address-level2" required></div>
+  <div class="blko-bm-field"><label for="{{ uid }}-zi">{{ 'balm.zip' | t }}</label><input class="blko-bm-input" id="{{ uid }}-zi" name="address[zip]" value="{{ form.zip | escape }}" autocomplete="postal-code"></div>
+  <div class="blko-bm-field"><label for="{{ uid }}-co">{{ 'balm.country' | t }}</label><select class="blko-bm-input" id="{{ uid }}-co" name="address[country]" data-country data-now="{{ form.country | escape }}" autocomplete="country-name">{{ all_country_option_tags }}</select></div>
+  <div class="blko-bm-field" data-province-box><label for="{{ uid }}-pr">{{ 'balm.province' | t }}</label><select class="blko-bm-input" id="{{ uid }}-pr" name="address[province]" data-province data-now="{{ form.province | escape }}" autocomplete="address-level1"></select></div>
+</div>
+<div class="blko-bm-field"><label for="{{ uid }}-ph">{{ 'balm.phone_optional' | t }}</label><input class="blko-bm-input" id="{{ uid }}-ph" type="tel" name="address[phone]" value="{{ form.phone | escape }}" autocomplete="tel"></div>
+<label class="blko-bm-check">{{ form.set_as_default_checkbox }}<span>{{ 'balm.make_default' | t }}</span></label>
+<button class="blko-bm-btn" type="submit">{{ 'balm.save_address' | t }}</button>

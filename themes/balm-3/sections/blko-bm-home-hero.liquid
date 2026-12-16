@@ -1,0 +1,100 @@
+{%- comment -%} First screen: one photo, one sentence, one button. Amber light follows the pointer, as if the glass were in front of the sun. {%- endcomment -%}
+{%- capture auto -%}{% render 'blko-bm-auto', want: 'hero' %}{%- endcapture -%}
+{%- liquid
+  assign auto = auto | strip
+  assign spot = auto | remove_first: 'c:' | remove_first: 'p:'
+  assign own = ''
+  assign go = ''
+  assign name = ''
+  assign pic = section.settings.image
+  comment
+    A packshot (square or tall) is never cropped behind the words: it stands whole beside them.
+  endcomment
+  if pic != blank and pic.aspect_ratio < 1.25
+    assign own = pic
+    assign pic = ''
+  elsif pic == blank
+    assign own = section.settings.image_mobile
+    if own == blank and auto contains 'c:'
+      assign c = collections[spot]
+      assign own = c.image
+      assign go = c.url
+      assign name = c.title
+    elsif own == blank and auto contains 'p:'
+      assign p = all_products[spot]
+      assign own = p.featured_image
+      assign go = p.url
+      assign name = p.title
+    endif
+  endif
+-%}
+<blko-bm-hero class="blko-bm-hero blko-bm-scheme-{{ section.settings.color_scheme.id }}{% if pic == blank %} {% if own != blank %}blko-bm-hero--own{% else %}blko-bm-hero--plain{% endif %}{% else %} blko-bm-hero--wide{% if section.settings.image_mobile == blank %} blko-bm-hero--whole{% endif %}{% endif %}">
+  {%- if pic != blank -%}
+  <div class="blko-bm-hero-pic" data-bm-still><picture>
+    {%- if section.settings.image_mobile != blank -%}<source media="(max-width: 749px)" srcset="{{ section.settings.image_mobile | image_url: width: 900 }} 900w, {{ section.settings.image_mobile | image_url: width: 600 }} 600w" sizes="100vw" width="{{ section.settings.image_mobile.width }}" height="{{ section.settings.image_mobile.height }}">{%- endif -%}
+    {{ pic | image_url: width: 2200 | image_tag: class: 'blko-bm-cover', loading: 'eager', fetchpriority: 'high', widths: '800,1200,1600,2200', sizes: '100vw', alt: pic.alt }}
+  </picture></div>
+  <i class="blko-bm-hero-light" data-light aria-hidden="true"></i>
+  {%- endif -%}
+  <div class="blko-bm-wrap blko-bm-hero-in">
+    <div class="blko-bm-hero-copy{% if pic != blank %}{% render 'blko-bm-veil', image: pic %}{% endif %}">
+      <h1 class="blko-bm-giant">{% render 'blko-bm-title', text: section.settings.heading %}</h1>
+      {%- if section.settings.text != blank -%}<p class="blko-bm-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+      {%- if section.settings.button_label != blank -%}<a class="blko-bm-btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a>{%- endif -%}
+    </div>
+    {%- if own != blank -%}
+      {%- capture shot -%}{{ own | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '400,700,1000,1600', sizes: '(min-width: 750px) 50vw, 100vw', alt: own.alt }}{%- endcapture -%}
+      {%- if go != blank -%}<a class="blko-bm-hero-own" href="{{ go }}" aria-label="{{ name | escape }}">{{ shot }}</a>{%- else -%}<div class="blko-bm-hero-own">{{ shot }}</div>{%- endif -%}
+    {%- endif -%}
+  </div>
+</blko-bm-hero>
+{% stylesheet %}
+.blko-bm-hero { display: block; position: relative; isolation: isolate; overflow: hidden; background: var(--color-bg-alt); }
+.blko-bm-hero-pic { position: absolute; inset: 0; z-index: -2; }
+.blko-bm-theme .blko-bm-hero-pic .blko-bm-cover { object-position: 78% 42%; }
+.blko-bm-hero-in { display: grid; align-items: center; height: clamp(560px, calc(100svh - 116px), 860px); }
+.blko-bm-hero-copy { display: grid; gap: 24px; justify-items: start; max-width: 600px; }
+.blko-bm-hero-copy.blko-bm-veil { --veil-y: -150px; }
+.blko-bm-hero-copy .blko-bm-lead { max-width: 38ch; }
+.blko-bm-hero-copy .blko-bm-btn { margin-top: 8px; min-width: 210px; }
+.blko-bm-hero-light { position: absolute; z-index: -1; left: 0; top: 0; width: 44vw; height: 44vw; margin: -22vw 0 0 -22vw; border-radius: 50%; background: radial-gradient(closest-side, rgb(236 158 74 / .62), rgb(226 148 66 / .24) 48%, transparent); mix-blend-mode: soft-light; opacity: 0; pointer-events: none; }
+html.bm-motion .blko-bm-hero-light { transition: opacity .9s; }
+.blko-bm-hero-light.is-on { opacity: 1; }
+/* No photo set: the store's own picture stands whole on the right; with none, a low centred opening. */
+.blko-bm-hero--own .blko-bm-hero-in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 6vw, 96px); height: auto; min-height: 560px; padding-block: 56px; }
+.blko-bm-hero-own { display: block; justify-self: end; } .blko-bm-hero-own img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(600px, 68vh); }
+.blko-bm-hero--plain .blko-bm-hero-in { height: auto; padding-block: clamp(56px, 7vw, 104px); } .blko-bm-hero--plain .blko-bm-hero-copy { justify-items: center; justify-self: center; max-width: 900px; text-align: center; }
+@supports (animation-timeline: view()) { @media (min-width: 990px) { html.bm-motion .blko-bm-hero-pic { animation: bm-leave linear both; animation-timeline: view(); animation-range: exit 25% exit 100%; } @keyframes bm-leave { to { filter: blur(9px); } } } }
+@media (max-width: 749px) {
+  .blko-bm-hero-in { align-items: start; height: clamp(580px, calc(100svh - 108px), 720px); padding-top: 36px; }
+  .blko-bm-hero-copy { gap: 14px; } .blko-bm-hero-copy .blko-bm-btn { margin-top: 4px; }
+  .blko-bm-hero-copy .blko-bm-giant { font-size: clamp(38px, 11vw, 46px); }
+  .blko-bm-theme .blko-bm-hero-pic .blko-bm-cover { object-position: 50% 100%; }
+  .blko-bm-hero--own .blko-bm-hero-in { grid-template-columns: minmax(0, 1fr); gap: 32px; min-height: 0; padding-block: 36px; } .blko-bm-hero-own { justify-self: stretch; } .blko-bm-hero-own img { width: 100%; max-height: none; }
+}
+/* Tablets, and phones without a phone photo: the photo stands whole under the words, so nothing in it is cropped or covered. */
+@media (min-width: 750px) and (max-width: 989px) {
+  .blko-bm-hero--wide { display: flex; flex-direction: column; } .blko-bm-hero--wide .blko-bm-hero-pic { position: relative; inset: auto; order: 2; } .blko-bm-theme .blko-bm-hero--wide .blko-bm-hero-pic .blko-bm-cover { position: static; display: block; height: auto; } .blko-bm-hero--wide .blko-bm-hero-in { width: 100%; height: auto; padding-block: 36px; } .blko-bm-hero--wide .blko-bm-veil::before { display: none; }
+}
+@media (max-width: 749px) {
+  .blko-bm-hero--whole { display: flex; flex-direction: column; } .blko-bm-hero--whole .blko-bm-hero-pic { position: relative; inset: auto; order: 2; } .blko-bm-theme .blko-bm-hero--whole .blko-bm-hero-pic .blko-bm-cover { position: static; display: block; height: auto; } .blko-bm-hero--whole .blko-bm-hero-in { width: 100%; height: auto; padding-block: 36px; } .blko-bm-hero--whole .blko-bm-veil::before { display: none; }
+}
+{% endstylesheet %}
+{% javascript %}
+(function () {
+  if (customElements.get('blko-bm-hero')) return;
+  customElements.define('blko-bm-hero', class extends HTMLElement {
+    connectedCallback() {
+      this.ctl = new AbortController(); const o = { signal: this.ctl.signal }, light = this.querySelector('[data-light]');
+      if (!light || !document.documentElement.classList.contains('bm-motion') || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      let x = 0, y = 0, tx = 0, ty = 0, f = 0; const step = () => { x += (tx - x) * .08; y += (ty - y) * .08; light.style.transform = `translate(${x}px, ${y}px)`; f = Math.abs(tx - x) + Math.abs(ty - y) > .6 ? requestAnimationFrame(step) : 0; };
+      this.addEventListener('pointermove', e => { const r = this.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (!light.classList.contains('is-on')) { x = tx; y = ty; light.classList.add('is-on'); } f ||= requestAnimationFrame(step); }, o);
+      this.addEventListener('pointerleave', () => light.classList.remove('is-on'), o);
+    }
+    disconnectedCallback() { this.ctl.abort(); }
+  });
+})();
+{% endjavascript %}
+{% schema %}
+{"name": "Home hero", "tag": "section", "enabled_on": {"templates": ["index"]}, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Take a look *around*", "info": "Put one word between asterisks to set it in italics."}, {"type": "textarea", "id": "text", "label": "Text"}, {"type": "text", "id": "button_label", "label": "Button label", "default": "Shop all"}, {"type": "url", "id": "button_link", "label": "Button link"}, {"type": "image_picker", "id": "image", "label": "Photo", "info": "Leave the left half of the photo calm: the text stands there. With no photo, one from your collections or products shows on the right."}, {"type": "image_picker", "id": "image_mobile", "label": "Photo on phones", "info": "Tall, with the top half calm."}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "oat"}], "presets": [{"name": "Home hero"}]}
+{% endschema %}

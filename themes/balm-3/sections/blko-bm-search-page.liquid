@@ -1,0 +1,35 @@
+{%- comment -%} Search results: products as cards, then pages and articles as a plain list. No result leads to the finder and bestsellers. {%- endcomment -%}
+{%- assign finder_page_url = section.settings.finder_page.url | default: metaobjects.blocko_page['skin-finder'].system.url -%}{%- assign finder_page_title = section.settings.finder_page.title | default: metaobjects.blocko_page['skin-finder'].title.value -%}
+{%- liquid
+  assign total = search.results_count | default: 0
+  assign type = search.types | join: ','
+  assign kinds = 'product,article,page' | split: ','
+  assign q = search.terms | url_encode
+-%}
+<section class="blko-bm-section blko-bm-sr blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap">
+  <h1 class="blko-bm-h1">{% if search.performed %}{%- if total > 0 -%}{{ 'balm.results_for' | t: count: total, terms: search.terms | escape_once }}{%- else -%}{{ 'balm.no_results' | t: terms: search.terms | escape_once }}{%- endif -%}{% else %}{{ 'balm.search_what' | t }}{% endif %}</h1>
+  <form class="blko-bm-sr-form" action="{{ routes.search_url }}" method="get" role="search"><label class="blko-bm-vh" for="q-{{ section.id }}">{{ 'balm.search' | t }}</label><input class="blko-bm-input" id="q-{{ section.id }}" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ section.settings.placeholder | escape }}"><input type="hidden" name="options[prefix]" value="last"><button class="blko-bm-btn" type="submit">{{ 'balm.search' | t }}</button></form>
+  {%- if search.performed and total > 0 -%}
+    {% paginate search.results by 24 %}
+      {%- assign goods = 0 -%}{%- assign rest = 0 -%}{%- for r in search.results -%}{%- if r.object_type == 'product' -%}{%- assign goods = goods | plus: 1 -%}{%- else -%}{%- assign rest = rest | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      <nav class="blko-bm-sr-tabs" aria-label="{{ 'balm.filter' | t }}"><ul data-bm-still><li><a class="blko-bm-foot" href="{{ routes.search_url }}?q={{ q }}"{% if search.types.size > 1 %} aria-current="true"{% endif %}>{{ 'balm.all' | t }}</a></li>{%- for k in kinds -%}{%- assign key = 'balm.kind_' | append: k -%}<li><a class="blko-bm-foot" href="{{ routes.search_url }}?q={{ q }}&amp;type={{ k }}"{% if type == k %} aria-current="true"{% endif %}>{{ key | t }}</a></li>{%- endfor -%}</ul></nav>
+      {%- if goods > 0 -%}<div class="blko-bm-cards">{%- for r in search.results -%}{%- if r.object_type == 'product' -%}{% render 'blko-bm-card', product: r, uid: section.id %}{%- endif -%}{%- endfor -%}</div>{%- endif -%}
+      {%- if rest > 0 -%}<ul class="blko-bm-sr-read">{%- for r in search.results -%}{%- unless r.object_type == 'product' -%}<li><a href="{{ r.url }}"><h2 class="blko-bm-h3">{{ r.title | escape }}</h2>{%- assign line = r.excerpt | default: r.content | strip_html | truncatewords: 22 -%}{%- if line != blank -%}<p class="blko-bm-muted">{{ line }}</p>{%- endif -%}{% render 'blko-bm-icon', name: 'right' %}</a></li>{%- endunless -%}{%- endfor -%}</ul>{%- endif -%}
+      {%- if paginate.pages > 1 -%}<nav class="blko-bm-sr-more" aria-label="{{ 'balm.pages' | t }}">{%- if paginate.previous -%}<a class="blko-bm-btn blko-bm-btn--soft" href="{{ paginate.previous.url }}">{{ 'balm.previous' | t }}</a>{%- endif -%}{%- if paginate.next -%}<a class="blko-bm-btn blko-bm-btn--soft" href="{{ paginate.next.url }}">{{ 'balm.next' | t }}</a>{%- endif -%}</nav>{%- endif -%}
+    {% endpaginate %}
+  {%- else -%}
+    {%- if finder_page_url != blank -%}<p class="blko-bm-lead">{{ section.settings.finder_text | escape }} <a class="blko-bm-link" href="{{ finder_page_url }}">{{ finder_page_title | escape }}</a></p>{%- endif -%}
+    {%- assign shelf = section.settings.collection | default: collections.all -%}
+    {%- if shelf.products_count > 0 -%}<h2 class="blko-bm-h2 blko-bm-sr-next">{{ section.settings.collection.title | default: section.settings.next_heading | escape }}</h2><div class="blko-bm-cards">{%- for product in shelf.products limit: 4 -%}{% render 'blko-bm-card', product: product, uid: section.id %}{%- endfor -%}</div>{%- endif -%}
+  {%- endif -%}
+</div></section>
+{% stylesheet %}
+.blko-bm-theme .blko-bm-sr { padding-top: 64px; } .blko-bm-sr .blko-bm-h1 { max-width: 20ch; overflow-wrap: anywhere; } .blko-bm-sr-form { display: flex; gap: 8px; max-width: 720px; margin: 28px 0 36px; }
+.blko-bm-sr-tabs { border-bottom: 1px solid var(--color-border); margin-bottom: 32px; } .blko-bm-sr-tabs ul { display: flex; gap: 28px; } .blko-bm-sr-tabs a { display: block; padding: 14px 0; text-decoration: none; }
+.blko-bm-sr-read { max-width: 860px; border-top: 1px solid var(--color-border); } .blko-bm-sr-read a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--color-border); text-decoration: none; } .blko-bm-sr-read svg { grid-column: 2; grid-row: 1 / 3; } .blko-bm-sr-read a:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+.blko-bm-sr-more { display: flex; gap: 10px; justify-content: center; padding-top: 32px; } .blko-bm-sr-next { margin: 56px 0 28px; }
+@media (max-width: 749px) { .blko-bm-theme .blko-bm-sr { padding-top: 40px; } .blko-bm-sr-tabs ul { gap: 22px; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Search results", "enabled_on": {"templates": ["search"]}, "settings": [{"type": "text", "id": "placeholder", "label": "Placeholder", "default": "What are you looking for?"}, {"type": "collection", "id": "collection", "label": "Show when nothing is found", "info": "Uses all products when empty."}, {"type": "text", "id": "next_heading", "label": "Heading over those products", "default": "Start here"}, {"type": "text", "id": "finder_text", "label": "Finder line", "default": "Not sure what to look for?"}, {"type": "page", "id": "finder_page", "label": "Finder page"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "paper"}]}
+{% endschema %}

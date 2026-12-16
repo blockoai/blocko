@@ -1,0 +1,65 @@
+{
+  "sections": {
+    "main": {
+      "type": "blko-bm-product-main",
+      "settings": {
+        "finder_page": "skin-finder"
+      }
+    },
+    "faq": {
+      "type": "blko-bm-product-faq",
+      "blocks": {
+        "b0": {
+          "type": "question",
+          "settings": {
+            "question": "What does delivery cost?",
+            "answer": "<p>Your options and prices show at checkout, before you pay.</p>"
+          }
+        },
+        "b1": {
+          "type": "question",
+          "settings": {
+            "question": "What if it isn't right for me?",
+            "answer": "<p>Write to us with your order number and the reason.</p>"
+          }
+        },
+        "b2": {
+          "type": "question",
+          "settings": {
+            "question": "Can I change my order?",
+            "answer": "<p>Write to us with your order number.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b0",
+        "b1",
+        "b2"
+      ],
+      "settings": {
+        "text": "Something else on your mind?",
+        "page": "contact",
+        "link_label": "Ask us"
+      }
+    },
+    "recs": {
+      "type": "blko-bm-product-recs",
+      "settings": {}
+    },
+    "recent": {
+      "type": "blko-bm-product-recent",
+      "settings": {}
+    },
+    "inside": {
+      "type": "blko-bm-set-inside",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "inside",
+    "faq",
+    "recs",
+    "recent"
+  ]
+}

@@ -1,0 +1,18 @@
+{%- comment -%} About, the rules we work by: big serif lines, the plain explanation opens under each. Links to its proof. 0 KB JS. {%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-bm-section blko-bm-abr blko-bm-scheme-{{ section.settings.color_scheme.id }}"><div class="blko-bm-wrap blko-bm-abr-in">
+  <h2 class="blko-bm-h3">{{ section.settings.heading | escape }}</h2>
+  <div>
+  {%- for b in section.blocks -%}{%- assign go_url = b.settings.page.url | default: metaobjects.blocko_page[b.settings.page_handle].system.url -%}{%- assign go_title = b.settings.page.title | default: metaobjects.blocko_page[b.settings.page_handle].title.value -%}<details name="blko-bm-rules"{% if forloop.first %} open{% endif %} {{ b.shopify_attributes }} data-bm-soft><summary class="blko-bm-h2">{% render 'blko-bm-title', text: b.settings.rule %}</summary><div class="blko-bm-lead">{{ b.settings.text | escape }}{% if go_url != blank %} <a class="blko-bm-link" href="{{ go_url }}">{{ go_title | escape }}</a>{% endif %}</div></details>{%- endfor -%}
+  </div>
+</div></section>
+{%- endif -%}
+{% stylesheet %}
+.blko-bm-abr-in { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 24px; } .blko-bm-abr-in > h2 { padding-top: 14px; }
+.blko-bm-abr details { border-bottom: 1px solid var(--color-border); padding-block: 22px; } .blko-bm-abr details:first-child { padding-top: 0; } .blko-bm-abr summary { color: var(--color-text-muted); transition: color .3s; } .blko-bm-abr summary:hover, .blko-bm-abr [open] summary { color: var(--color-text); } .blko-bm-abr summary em { font-style: italic; } .blko-bm-abr .blko-bm-lead { padding-top: 14px; max-width: 52ch; }
+html.bm-motion .blko-bm-abr [open] .blko-bm-lead { animation: bm-soft .6s var(--bm-e) backwards; }
+@media (max-width: 749px) { .blko-bm-abr-in { grid-template-columns: minmax(0, 1fr); } .blko-bm-abr details { padding-block: 18px; } }
+{% endstylesheet %}
+{% schema %}
+{"name": "Rules", "max_blocks": 6, "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "What we hold to"}, {"type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "cream"}], "blocks": [{"type": "rule", "name": "Rule", "settings": [{"type": "text", "id": "rule", "label": "Rule", "default": "Say what is *in it*"}, {"type": "textarea", "id": "text", "label": "Explanation"}, {"type": "page", "id": "page", "label": "Page with the proof"}, {"type": "text", "id": "page_handle", "label": "Page handle", "info": "Used when no page is picked."}]}], "presets": [{"name": "Rules", "blocks": [{"type": "rule"}]}]}
+{% endschema %}

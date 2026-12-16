@@ -1,0 +1,11 @@
+{%- liquid
+  assign share_image = page_image
+  assign share_title = page_title | default: shop.name
+-%}
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:title" content="{{ share_title | escape }}">
+<meta property="og:type" content="{% if request.page_type == 'product' %}product{% elsif request.page_type == 'article' %}article{% else %}website{% endif %}">
+{% if page_description != blank %}<meta property="og:description" content="{{ page_description | escape }}">{% endif %}
+{% if share_image %}<meta property="og:image" content="https:{{ share_image | image_url: width: 1200 }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">
