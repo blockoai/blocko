@@ -33,7 +33,7 @@
     {%- assign current = product.selected_or_first_available_variant -%}
     {%- assign photo = product.featured_image -%}{%- if photo == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, variant: current %}{%- endcapture -%}{%- if file != blank -%}{%- assign photo = images[file] -%}{%- endif -%}{%- endif -%}
     <li>
-      <a class="blko-ln-bag-image" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% if photo != blank %}{{ photo | image_url: width: 300 | image_tag: widths: '100, 200, 300', sizes: '72px', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', sizes: '72px', placeholder: 'product-1' %}{% endif %}</a>
+      <a class="blko-ln-bag-image" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% if photo != blank %}{{ photo | image_url: width: 300 | image_tag: widths: '100, 200, 300', sizes: '72px', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', sizes: '72px' %}{% endif %}</a>
       <form action="{{ routes.cart_add_url }}" method="post" data-bag-action="pairing">
         <p><a href="{{ product.url }}">{{ product.title | escape }}</a> {% render 'blko-ln-price', variant: current %}</p>
         <div>

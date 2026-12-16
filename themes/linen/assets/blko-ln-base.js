@@ -357,9 +357,21 @@ const vmMotion = (() => {
   const pending = new Set();
   function catchUp() {
     for (const el of pending) {
+      if (!el.isConnected) { pending.delete(el); continue; }
       if (el.getBoundingClientRect().bottom <= 0) { el.classList.add('ln-in'); io.unobserve(el); pending.delete(el); }
     }
   }
+  // Lists that arrive later (recommendations, filters, pages, search, quick view) are prepared the same way as the first page.
+  const marks = '[data-ln-reveal],[data-ln-unveil],[data-ln-parallax],[data-ln-rail-root],[data-ln-marquee]';
+  const arrivals = new MutationObserver(changes => {
+    const spots = new Set();
+    for (const change of changes) {
+      for (const node of change.addedNodes) {
+        if (node.nodeType === 1 && node.isConnected && !node.dataset.lnClone && (node.matches(marks) || node.querySelector(marks))) spots.add(node.parentElement);
+      }
+    }
+    spots.forEach(spot => scan(spot));
+  });
   const parallax = new Set();
   const unveil = new Set();
   let ticking = false;
@@ -424,6 +436,7 @@ const vmMotion = (() => {
     ticking = false;
     const vh = innerHeight;
     for (const el of parallax) {
+      if (!el.isConnected) { parallax.delete(el); continue; }
       const box = el.getBoundingClientRect();
       if (box.bottom < -100 || box.top > vh + 100) continue;
       const progress = (box.top + box.height / 2) / (vh + box.height) - 0.5;
@@ -431,6 +444,7 @@ const vmMotion = (() => {
       el.style.setProperty('--ln-py', amount.toFixed(1) + 'px');
     }
     for (const el of unveil) {
+      if (!el.isConnected) { unveil.delete(el); continue; }
       const box = el.getBoundingClientRect();
       if (box.bottom < -200 || box.top > vh + 200) continue;
       const travel = (vh - box.top) / (vh + box.height);
@@ -556,6 +570,7 @@ const vmMotion = (() => {
       addEventListener('resize', onScroll, { passive: true });
     }
     scan();
+    arrivals.observe(document.body, { childList: true, subtree: true });
     document.addEventListener('shopify:section:load', event => scan(event.target));
     reduced.addEventListener('change', () => {
       if (!reduced.matches) return;

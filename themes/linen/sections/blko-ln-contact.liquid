@@ -2,7 +2,9 @@
 {%- comment -%} contact-107: pick what it is about first; the form asks only what that needs. The change is CSS. 0 KB JavaScript. {%- endcomment -%}
 {%- assign topics = section.blocks | where: 'type', 'topic' -%}
 {%- assign apps = section.blocks | where: 'type', '@app' -%}
-{%- assign mail = section.settings.email | default: shop.email -%}
+{%- assign mail = section.settings.email -%}
+{%- comment -%} A topic about sizes is for a shop that sells clothes. {%- endcomment -%}
+{%- capture wears -%}{% render 'blko-ln-shop-wears' %}{%- endcapture -%}
 <section class="blko-ln-write blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Write-{{ section.id }}">
   <div class="blko-ln-write-form">
     <h1 class="blko-ln-h1" id="Write-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1>
@@ -14,9 +16,9 @@
         {%- if form.errors -%}<div class="blko-ln-write-error" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
         {% if topics.size > 0 %}
           <fieldset class="blko-ln-write-topics"><legend>{{ section.settings.topic_label | escape }}</legend>
-            {% for block in topics %}<label {{ block.shopify_attributes }}><input type="radio" name="contact[topic]" value="{{ block.settings.title | escape }}" data-asks="{{ block.settings.asks }}"{% if forloop.first %} checked{% endif %}><span>{{ block.settings.title | escape }}</span></label>{% endfor %}
+            {% assign first = true %}{% for block in topics %}{% if block.settings.asks == 'size' and wears != '1' %}{% continue %}{% endif %}<label {{ block.shopify_attributes }}><input type="radio" name="contact[topic]" value="{{ block.settings.title | escape }}" data-asks="{{ block.settings.asks }}"{% if first %} checked{% endif %}><span>{{ block.settings.title | escape }}</span></label>{% assign first = false %}{% endfor %}
           </fieldset>
-          <div class="blko-ln-write-hints">{% for block in topics %}<p>{{ block.settings.text | escape }}{% if block.settings.link != blank and block.settings.label != blank %} <a class="blko-ln-text-link" href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% endif %}</p>{% endfor %}</div>
+          <div class="blko-ln-write-hints">{% for block in topics %}{% if block.settings.asks == 'size' and wears != '1' %}{% continue %}{% endif %}<p>{{ block.settings.text | escape }}{%- capture dead -%}{% render 'blko-ln-dead-link', url: block.settings.link %}{%- endcapture -%}{% if block.settings.link != blank and block.settings.label != blank and dead != '1' %} <a class="blko-ln-text-link" href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% endif %}</p>{% endfor %}</div>
         {% endif %}
         <div class="blko-ln-write-fields">
           <label>{{ 'linen.ui.name' | t }}<input class="blko-ln-input" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label>
@@ -37,7 +39,7 @@
     </dl>
     {% for app in apps %}{% render app %}{% endfor %}
   </div>
-  <div class="blko-ln-write-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', parallax: '6' %}</div>
+  <div class="blko-ln-write-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 1, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', parallax: '6' %}</div>
 </section>
 
 {% schema %}

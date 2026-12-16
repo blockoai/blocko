@@ -25,7 +25,7 @@
   endif
 -%}
 {%- if settings.logo != blank -%}
-  {%- capture logo_style -%}--blko-ln-logo-w: {{ settings.logo_width }}px{%- endcapture -%}
+  {%- capture logo_style -%}--blko-ln-logo-w: {{ settings.logo_width }}px; --blko-ln-logo-ratio: {{ settings.logo.aspect_ratio | default: 3 }}{%- endcapture -%}
   {%- assign logo_class = class | append: ' blko-ln-logo-img' -%}
   {{ settings.logo | image_url: width: 640 | image_tag: class: logo_class, alt: brand, width: settings.logo_width, style: logo_style }}
 {%- elsif demo_store -%}

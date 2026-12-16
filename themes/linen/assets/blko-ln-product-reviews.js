@@ -6,8 +6,8 @@ if (!customElements.get('blko-ln-reviews')) customElements.define('blko-ln-revie
     if (!this.items.length) return;
     this.limit = 6;
     const size = this.querySelector('[data-by="size"]');
-    [...new Set(this.items.map(item => item.dataset.size).filter(Boolean))].forEach(value => size.add(new Option(value, value)));
-    this.querySelector('[data-reviews-filter]').hidden = this.items.length < 2;
+    if (size) [...new Set(this.items.map(item => item.dataset.size).filter(Boolean))].forEach(value => size.add(new Option(value, value)));
+    this.querySelector('[data-reviews-filter]').hidden = this.items.length < 2 || !this.querySelector('[data-by]');
     this.addEventListener('change', event => { if (event.target.dataset.by) { this.limit = 6; this.paint(); } });
     this.querySelector('[data-reviews-more]').addEventListener('click', () => { this.limit += 6; this.paint(); });
     this.querySelector('[data-reviews-clear]').addEventListener('click', () => { this.querySelectorAll('[data-by]').forEach(field => { field.value = ''; }); this.paint(); });

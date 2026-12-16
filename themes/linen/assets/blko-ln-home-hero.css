@@ -35,6 +35,11 @@
   60% { opacity: 1; outline: 1px solid var(--color-button); outline-offset: 3px; }
   to { outline: 1px solid transparent; outline-offset: 3px; }
 }
+/* No photo chosen: words on the paper, one of the store's products beside them. */
+.blko-ln-home-hero--plain { background: var(--color-bg-alt); }
+.blko-ln-home-hero--plain .blko-ln-home-hero-photo { inset-inline-start: 52vw; }
+.blko-ln-home-hero--plain .blko-ln-home-hero-photo::after { content: none; }
+@media (min-width: 900px) { .blko-ln-home-hero--plain.blko-ln-home-hero--right .blko-ln-home-hero-photo { inset-inline: 0 52vw; } }
 @media (max-width: 749px) {
   .blko-ln-home-hero { height: auto; min-height: min(168vw, calc(100svh - 96px)); align-items: end; }
   .blko-ln-home-hero-photo canvas { mask: linear-gradient(transparent 62%, #000 76%); }
@@ -47,5 +52,8 @@
   .blko-ln-home-hero-words p { font-size: 16px; }
   .blko-ln-home-hero-words > div { gap: 10px; flex-wrap: nowrap; }
   .blko-ln-home-hero-words .blko-ln-button { flex: 1; padding-inline: 12px; }
+  .blko-ln-home-hero--plain { min-height: 0; }
+  .blko-ln-home-hero--plain .blko-ln-home-hero-photo { position: relative; inset: 0; height: 104vw; }
+  .blko-ln-home-hero--plain .blko-ln-home-hero-words { margin-block-start: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .blko-ln-home-hero * { animation: none !important; } }

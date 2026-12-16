@@ -26,7 +26,7 @@
 .blko-ln-footer-logo { display: block; width: clamp(180px, 20vw, 280px); height: auto; }
 /* Fixed width for the demo artwork only; text sizes to its content, an image uses Logo width. */
 .blko-ln-footer-logo.blko-ln-logo-text { width: fit-content; max-width: 100%; }
-.blko-ln-footer-logo.blko-ln-logo-img { width: var(--blko-ln-logo-w, 140px); max-width: 100%; }
+.blko-ln-footer-logo.blko-ln-logo-img { width: min(var(--blko-ln-logo-w, 140px), var(--blko-ln-logo-h, 96px) * var(--blko-ln-logo-ratio, 3)); max-width: 100%; }
 .blko-ln-footer-line { margin: 16px 0 0; max-width: 28ch; font: 400 22px/1.2 var(--blko-ln-font-heading); }
 .blko-ln-footer-promises { display: grid; gap: 4px; margin-block-start: 24px !important; }
 .blko-ln-footer-promises li { font-size: 15px; line-height: 1.5; color: var(--color-text-muted); }

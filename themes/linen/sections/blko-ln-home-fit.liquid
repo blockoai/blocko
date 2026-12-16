@@ -2,18 +2,27 @@
 {%- comment -%} size-help-47: four people, one shirt, one photo. Heights and sizes stand under the feet. 0 KB JavaScript. {%- endcomment -%}
 {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = 'v-line' -%}{%- endif -%}
 {%- assign go = section.settings.link | default: pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url | default: pages['size-guide'].url | default: metaobjects.blocko_page['size-guide'].system.url -%}
-<section class="blko-ln-home-fit blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Fit-{{ section.id }}">
+{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = '' -%}{%- endif -%}
+{%- assign go_label = section.settings.label -%}
+{%- capture wears -%}{% render 'blko-ln-shop-wears' %}{%- endcapture -%}
+{%- if go == blank and wears == '1' -%}{%- assign go = pages.contact.url | default: metaobjects.blocko_page['contact'].system.url -%}{%- assign go_label = 'linen.ui.write_to_us' | t -%}{%- endif -%}
+{%- assign shown = false -%}{%- if section.settings.image != blank or demo_name != blank -%}{%- assign shown = true -%}{%- endif -%}
+{%- capture people -%}{% for block in section.blocks %}{% if block.settings.height == blank and block.settings.wears == blank %}{% continue %}{% endif %}<li {{ block.shopify_attributes }} style="--at: {{ block.settings.at }}%"><b>{{ block.settings.height | escape }}</b>{{ block.settings.wears | escape }}</li>{% endfor %}{%- endcapture -%}
+{%- comment -%} Nothing to show and no page to send the shopper to: the section stays away. {%- endcomment -%}
+{%- if shown or go != blank or people contains '<li' or request.design_mode -%}
+<section class="blko-ln-home-fit{% unless shown %} blko-ln-home-fit--plain{% endunless %} blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Fit-{{ section.id }}">
   <header class="blko-ln-container" data-ln-reveal="copy">
     <h2 class="blko-ln-h2" id="Fit-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-    {% if go != blank and section.settings.label != blank %}<div>{% render 'blko-ln-button', label: section.settings.label, url: go %}</div>{% endif %}
+    {% if go != blank and go_label != blank %}<div>{% render 'blko-ln-button', label: go_label, url: go %}</div>{% endif %}
   </header>
-  <div class="blko-ln-home-fit-view" tabindex="0" role="group" aria-label="{{ section.settings.heading | escape }}">
+  {% if shown or people contains '<li' %}<div class="blko-ln-home-fit-view" tabindex="0" role="group" aria-label="{{ section.settings.heading | escape }}">
     <div class="blko-ln-home-fit-line">
-      <div class="blko-ln-home-fit-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, sample: 'campaign-wide', alt: section.settings.image_alt, sizes: '(max-width: 899px) 230vw, 100vw' %}</div>
-      {% if section.blocks.size > 0 %}<ul role="list" data-ln-reveal="stagger">{% for block in section.blocks %}{% if block.settings.height == blank and block.settings.wears == blank %}{% continue %}{% endif %}<li {{ block.shopify_attributes }} style="--at: {{ block.settings.at }}%"><b>{{ block.settings.height | escape }}</b>{{ block.settings.wears | escape }}</li>{% endfor %}</ul>{% endif %}
+      {% if shown %}<div class="blko-ln-home-fit-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, alt: section.settings.image_alt, sizes: '(max-width: 899px) 230vw, 100vw' %}</div>{% endif %}
+      {% if people contains '<li' %}<ul role="list" data-ln-reveal="stagger">{{ people }}</ul>{% endif %}
     </div>
-  </div>
+  </div>{% endif %}
 </section>
+{%- endif -%}
 
 {% schema %}
 {

@@ -1,0 +1,19 @@
+{%- doc -%}
+  Prints 1 when the store sells clothes, or has no products yet. Size help and size topics show only then.
+{%- enddoc -%}
+{%- liquid
+  assign wears = ''
+  if collections.all.products_count == 0
+    assign wears = '1'
+  endif
+  for item in collections.all.products limit: 12
+    capture kind
+      render 'blko-ln-product-kind', product: item
+    endcapture
+    if kind contains 'clothes'
+      assign wears = '1'
+      break
+    endif
+  endfor
+  echo wears
+-%}

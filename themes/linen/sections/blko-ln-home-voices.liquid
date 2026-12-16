@@ -37,7 +37,7 @@
     {%- assign item = block.settings.product -%}{%- if item == blank and block.settings.handle != blank -%}{%- assign item = all_products[block.settings.handle] -%}{%- endif -%}
     {%- if block.settings.sample and samples_on != true -%}{%- continue -%}{%- endif -%}
     {% if block.settings.quote != blank %}<li {{ block.shopify_attributes }}>
-      {% if block.settings.image != blank or demo_name != blank %}<div>{% render 'blko-ln-photo', image: block.settings.image, demo: demo_name, sample: 'lifestyle-portrait', alt: block.settings.alt, sizes: '(max-width: 749px) 74vw, 24vw' %}</div>{% endif %}
+      {% if block.settings.image != blank or demo_name != blank %}<div>{% render 'blko-ln-photo', image: block.settings.image, demo: demo_name, pick: forloop.index0, alt: block.settings.alt, sizes: '(max-width: 749px) 74vw, 24vw' %}</div>{% endif %}
       <blockquote>{{ block.settings.quote | escape }}</blockquote>
       <p><b>{{ block.settings.author | escape }}</b>{% if block.settings.body != blank %} {{ block.settings.body | escape }}{% endif %}{% if item.url != blank %}<a class="blko-ln-text-link" href="{{ item.url }}">{{ item.title | escape }}</a>{% endif %}</p>
     </li>{% endif %}{% endfor %}</ul>{% endif %}

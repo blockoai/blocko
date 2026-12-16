@@ -57,7 +57,7 @@
         {{ photo | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-photo', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: load, alt: photo.alt, data-piece-photo: '' }}
         {%- if worn != blank -%}{{ worn | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-worn', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: 'lazy', alt: '', data-piece-second: '' }}{%- if sway -%}{{ worn | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-sway', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: 'lazy', alt: '', aria-hidden: 'true', data-piece-second: '' }}{%- endif -%}{%- endif -%}
       {%- else -%}
-        {% render 'blko-ln-sample', id: 'product-portrait', class: 'blko-ln-piece-photo', placeholder: 'product-1' %}
+        {% render 'blko-ln-sample', id: 'product-portrait', class: 'blko-ln-piece-photo' %}
       {%- endif -%}
     </a>
     <a class="blko-ln-piece-quick" href="{{ product.url }}" data-ln-quick-trigger aria-label="{{ 'linen.quick' | t }}, {{ product.title | escape }}">{{ 'linen.quick' | t }}</a>

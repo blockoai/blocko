@@ -6,9 +6,12 @@
 .blko-ln-home-fit ul { position: relative; list-style: none; margin: 18px 0 0; padding: 0; height: 52px; }
 .blko-ln-home-fit li { position: absolute; inset-inline-start: var(--at); transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.4; color: var(--color-text-muted); }
 .blko-ln-home-fit li b { display: block; font-weight: 500; font-size: 18px; color: var(--color-text); }
+.blko-ln-home-fit--plain ul { display: flex; flex-wrap: wrap; gap: 16px 48px; height: auto; margin: 0; padding-inline: var(--blko-ln-margin); }
+.blko-ln-home-fit--plain li { position: static; transform: none; text-align: start; }
 @media (max-width: 899px) {
   .blko-ln-home-fit-view { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
   .blko-ln-home-fit-view::-webkit-scrollbar { display: none; }
   .blko-ln-home-fit-line { width: 230vw; }
   .blko-ln-home-fit li { scroll-snap-align: center; }
+  .blko-ln-home-fit--plain .blko-ln-home-fit-line { width: auto; }
 }

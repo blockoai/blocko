@@ -69,7 +69,7 @@
           {% if picture != blank %}
             {{ picture | image_url: width: 440 | image_tag: widths: '220, 440', sizes: '220px', loading: 'lazy', alt: '' }}
           {% else %}
-            {% render 'blko-ln-sample', id: 'collection', sizes: '220px', placeholder: 'collection-1' %}
+            {% render 'blko-ln-sample', id: 'collection', sizes: '220px' %}
           {% endif %}
         </a>
         <div class="blko-ln-mega-col">

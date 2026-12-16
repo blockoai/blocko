@@ -58,7 +58,7 @@
     {%- endform -%}{% endif %}
   </div>
   <aside>
-    <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 40vw', eager: true %}</div>
+    <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, pick: 6, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 40vw', eager: true %}</div>
     {%- capture told -%}{% for block in notes %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.title | escape }}</dt><dd>{{ block.settings.text | escape }}</dd></div>{% endfor %}{%- endcapture -%}{% if told contains '<div' %}<dl>{{ told }}</dl>{% endif %}
     {% if shop.refund_policy != blank %}<a class="blko-ln-text-link" href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{% endif %}
   </aside>

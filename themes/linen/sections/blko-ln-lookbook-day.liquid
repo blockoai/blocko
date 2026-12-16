@@ -10,7 +10,7 @@
     {% for block in section.blocks %}
       {%- assign worn = block.settings.products -%}{%- assign skip = forloop.index0 | times: 2 -%}
       <article class="blko-ln-day-scene blko-ln-day-scene--{{ block.settings.shape }}" {{ block.shopify_attributes }}>
-        <div data-ln-reveal="image" style="--focus: {{ block.settings.focus }}%">{% render 'blko-ln-photo', image: block.settings.image, sample: 'lifestyle-portrait', alt: block.settings.image_alt, sizes: '(max-width: 749px) 86vw, 60vw', eager: forloop.first %}</div>
+        <div data-ln-reveal="image" style="--focus: {{ block.settings.focus }}%">{% render 'blko-ln-photo', image: block.settings.image, pick: forloop.index0, alt: block.settings.image_alt, sizes: '(max-width: 749px) 86vw, 60vw', eager: forloop.first %}</div>
         <h2 class="blko-ln-h2">{{ block.settings.title | escape }}</h2>
         <ul role="list">
           {% if worn.count > 0 %}{% for product in worn limit: 4 %}<li><a href="{{ product.url }}" data-ln-quick-trigger>{{ product.title | escape }}</a>{% render 'blko-ln-price', variant: product.selected_or_first_available_variant, range_of: product %}</li>{% endfor %}

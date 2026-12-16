@@ -26,7 +26,7 @@
           assign name = block.settings.label | default: target.title
         -%}
         {%- if name != blank -%}
-          <li {{ block.shopify_attributes }}><a href="{{ target.url | default: routes.all_products_collection_url }}"><span data-ln-zoom>{% render 'blko-ln-photo', image: photo, demo: demo_name, sample: 'lifestyle-portrait', alt: '', sizes: '(max-width: 749px) 46vw, 24vw' %}</span>{{ name | escape }}</a></li>
+          <li {{ block.shopify_attributes }}><a href="{{ target.url | default: routes.all_products_collection_url }}"><span data-ln-zoom>{% render 'blko-ln-photo', image: photo, demo: demo_name, pick: forloop.index0, alt: '', sizes: '(max-width: 749px) 46vw, 24vw' %}</span>{{ name | escape }}</a></li>
         {%- endif -%}
       {% endfor %}
     </ul>

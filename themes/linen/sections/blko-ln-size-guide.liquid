@@ -2,13 +2,13 @@
 {%- comment -%} size-guide-50: the piece laid flat with the measuring tape on it. Choose a size and its numbers are written on the drawing. {%- endcomment -%}
 {%- assign pieces = section.blocks | where: 'type', 'piece' -%}
 {%- assign filled = 0 -%}{%- capture tabs -%}{% for block in pieces %}{%- assign cells = block.settings.measures | split: '|' -%}{% if cells.size < 3 %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}{%- assign filled = filled | plus: 1 -%}<a href="#Flat-{{ block.id }}" data-tab="Flat-{{ block.id }}">{{ block.settings.title | escape }}</a>{% endfor %}{%- endcapture -%}
-<blko-ln-size-guide class="blko-ln-flat blko-ln-scheme-{{ section.settings.color_scheme.id }}">
+<blko-ln-size-guide data-base="{{ section.settings.measured_in }}" class="blko-ln-flat blko-ln-scheme-{{ section.settings.color_scheme.id }}">
   <blko-ln-tabs class="blko-ln-container">
     <header>
       <h1 class="blko-ln-h1" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
       {% if filled > 0 and section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% elsif filled == 0 %}<p>{{ section.settings.none | escape }}</p>{% endif %}
       {% if filled > 1 %}<div class="blko-ln-flat-tabs" data-tab-list aria-label="{{ section.settings.heading | escape }}">{{ tabs }}</div>{% endif %}
-      {% if filled > 0 %}<div class="blko-ln-flat-units" role="group" aria-label="{{ 'linen.flat.unit' | t }}" data-units hidden><button type="button" data-unit="cm" aria-pressed="true">{{ 'linen.ui.cm' | t }}</button><button type="button" data-unit="in" aria-pressed="false">{{ 'linen.ui.inch' | t }}</button></div>{% endif %}
+      {% if filled > 0 %}<div class="blko-ln-flat-units" role="group" aria-label="{{ 'linen.flat.unit' | t }}" data-units hidden><button type="button" data-unit="cm" aria-pressed="{% if section.settings.measured_in == 'in' %}false{% else %}true{% endif %}">{{ 'linen.ui.cm' | t }}</button><button type="button" data-unit="in" aria-pressed="{% if section.settings.measured_in == 'in' %}true{% else %}false{% endif %}">{{ 'linen.ui.inch' | t }}</button></div>{% endif %}
     </header>
     {% for block in pieces %}
       {%- liquid
@@ -23,10 +23,10 @@
           <h2 class="blko-ln-h2">{{ block.settings.title | escape }}</h2>
           {% if sizes.size > 1 %}<fieldset class="blko-ln-chips" data-flat-sizes hidden><legend class="blko-ln-visually-hidden">{{ 'linen.look.choose' | t }}</legend>{% for size in sizes %}<label><input type="radio" name="flat-{{ block.id }}" value="{{ forloop.index0 }}"><span>{{ size | strip | escape }}</span></label>{% endfor %}</fieldset>{% endif %}
           <div class="blko-ln-size-table" role="region" aria-label="{{ block.settings.title | escape }}" tabindex="0"><table>
-            <thead><tr><th scope="col"><span data-unit-name>{{ section.settings.unit | escape }}</span></th>{% for size in sizes %}<th scope="col">{{ size | strip | escape }}</th>{% endfor %}</tr></thead>
+            <thead><tr><th scope="col"><span data-unit-name data-cm="{{ section.settings.unit | escape }}" data-unit-in="{{ 'linen.size.unit_in' | t | escape_once }}">{% if section.settings.measured_in == 'in' %}{{ 'linen.size.unit_in' | t }}{% else %}{{ section.settings.unit | escape }}{% endif %}</span></th>{% for size in sizes %}<th scope="col">{{ size | strip | escape }}</th>{% endfor %}</tr></thead>
             <tbody>
-              {% for line in lines %}{%- assign cells = line | split: '|' -%}{% if cells.size > 2 %}
-                <tr data-row="{{ forloop.index0 }}"><th scope="row">{{ cells[0] | strip | escape }}{% if cells[1] != ' ' %}<small>{{ cells[1] | strip | escape }}</small>{% endif %}</th>{% for cell in cells offset: 2 %}<td data-cm="{{ cell | strip | escape }}">{{ cell | strip | escape }}</td>{% endfor %}</tr>
+              {% for line in lines %}{%- assign cells = line | split: '|' -%}{%- assign bare = cells.size | minus: 1 -%}{%- assign from = 2 -%}{%- if bare == sizes.size -%}{%- assign from = 1 -%}{%- endif -%}{% if cells.size > 2 %}
+                <tr data-row="{{ forloop.index0 }}"><th scope="row">{{ cells[0] | strip | escape }}{% if from == 2 and cells[1] != ' ' %}<small>{{ cells[1] | strip | escape }}</small>{% endif %}</th>{% for cell in cells offset: from %}<td data-cm="{{ cell | strip | escape }}">{{ cell | strip | escape }}</td>{% endfor %}</tr>
               {% endif %}{% endfor %}
               {%- assign others = section.settings.other | newline_to_br | strip_newlines | split: '<br />' -%}
               {% for line in others %}{%- assign cells = line | split: '|' -%}{% if cells.size == sizes.size or cells.size > sizes.size %}<tr><th scope="row">{{ cells[0] | strip | escape }}</th>{% for cell in cells offset: 1 %}<td>{{ cell | strip | escape }}</td>{% endfor %}</tr>{% endif %}{% endfor %}
@@ -75,9 +75,26 @@
       "info": "Shows while no piece has numbers."
     },
     {
+      "type": "select",
+      "id": "measured_in",
+      "label": "Numbers are entered in",
+      "options": [
+        {
+          "value": "cm",
+          "label": "Centimetres"
+        },
+        {
+          "value": "in",
+          "label": "Inches"
+        }
+      ],
+      "default": "cm",
+      "info": "Shoppers can switch; the theme converts."
+    },
+    {
       "type": "text",
       "id": "unit",
-      "label": "Table corner",
+      "label": "Corner of the table, in cm",
       "default": "Laid flat, cm"
     },
     {
@@ -140,8 +157,8 @@
         {
           "type": "textarea",
           "id": "measures",
-          "label": "Measurements, in cm",
-          "info": "One line each: name | how to measure | number per size. Put them in the order of the drawing: shirt is chest, length, sleeve; trousers is waist, hip, inside leg; dress is chest, waist, length."
+          "label": "Measurements",
+          "info": "One line each: name | how to measure | one value per size. Example: Chest | Under the arms | 52 | 55 | 58. A value can be a number or a range such as 52-54, in the unit chosen for the section. Lines go in the order of the drawing: shirt is chest, length, sleeve; trousers is waist, hip, inside leg; dress is chest, waist, length."
         }
       ],
       "limit": 8

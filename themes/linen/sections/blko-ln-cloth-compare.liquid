@@ -10,7 +10,7 @@
       <thead><tr><td></td>{% for name in names %}<th scope="col">{{ name | strip | escape }}</th>{% endfor %}</tr></thead>
       <tbody data-ln-reveal="stagger">{{ rows }}</tbody>
     </table></div>
-    {% if section.settings.label != blank %}{% assign go = section.settings.link | default: routes.all_products_collection_url %}<p><a class="blko-ln-text-link" href="{{ go }}">{{ section.settings.label | escape }}</a></p>{% endif %}
+    {% if section.settings.label != blank %}{% assign go = section.settings.link | default: routes.all_products_collection_url %}{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = routes.all_products_collection_url -%}{%- endif -%}<p><a class="blko-ln-text-link" href="{{ go }}">{{ section.settings.label | escape }}</a></p>{% endif %}
   </div>
 </section>
 {%- endif -%}

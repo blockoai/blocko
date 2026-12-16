@@ -7,7 +7,7 @@
 {%- assign single = item.product.has_only_default_variant -%}
 {%- assign photo = item.image -%}{%- if photo == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: item.product, variant: item.variant %}{%- endcapture -%}{%- if file != blank -%}{%- assign photo = images[file] -%}{%- endif -%}{%- endif -%}
 <li class="blko-ln-bag-line" data-bag-line data-key="{{ item.key | escape }}" data-index="{{ at }}" data-variant="{{ item.variant_id }}" data-selling-plan="{{ item.selling_plan_allocation.selling_plan.id }}">
-  <a class="blko-ln-bag-image" href="{{ item.url }}" tabindex="-1" aria-hidden="true">{% if photo != blank %}{{ photo | image_url: width: 400 | image_tag: widths: '120, 200, 400', sizes: '120px', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', sizes: '120px', placeholder: 'product-1' %}{% endif %}</a>
+  <a class="blko-ln-bag-image" href="{{ item.url }}" tabindex="-1" aria-hidden="true">{% if photo != blank %}{{ photo | image_url: width: 400 | image_tag: widths: '120, 200, 400', sizes: '120px', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', sizes: '120px' %}{% endif %}</a>
   <div class="blko-ln-bag-info">
     <div class="blko-ln-bag-name"><h3><a href="{{ item.url }}">{{ item.product.title | escape }}</a></h3><p>{% if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money_without_trailing_zeros }}</s> {% endif %}{{ item.final_line_price | money_without_trailing_zeros }}</p></div>
     {% unless single %}

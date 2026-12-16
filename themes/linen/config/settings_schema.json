@@ -493,13 +493,6 @@
         "label": "Add product structured data",
         "default": true,
         "info": "Lets search engines show price, stock and star ratings. Turn off if an SEO or review app already adds it."
-      },
-      {
-        "type": "checkbox",
-        "id": "show_sample_media",
-        "label": "Show sample images in empty slots",
-        "default": true,
-        "info": "Neutral sample art where a section has no image or the store has no products yet. Your own images always replace it."
       }
     ]
   },
@@ -516,7 +509,13 @@
         "id": "free_shipping_minimum",
         "label": "Free shipping minimum",
         "default": 0,
-        "info": "Order total for free shipping, in the store currency (50 = $50). Shows the bar in the bag and cart. 0 hides it."
+        "info": "Order total for free shipping, in the store currency (50 = $50). Shows the bar in the bag and cart. 0 hides it, and the theme then says nothing about free delivery."
+      },
+      {
+        "type": "text",
+        "id": "free_shipping_done",
+        "label": "Text when the minimum is reached",
+        "info": "For example: Delivery in the US is free. Empty uses the shipping note above. With both empty, the bar goes away once the minimum is reached."
       }
     ]
   },

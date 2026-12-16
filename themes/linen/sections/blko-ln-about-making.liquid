@@ -7,14 +7,14 @@
     <ol role="list" tabindex="0" data-ln-reveal="stagger">
       {% for block in section.blocks %}
         <li {{ block.shopify_attributes }}>
-          <div>{% render 'blko-ln-photo', image: block.settings.image, sample: 'lifestyle-portrait', alt: block.settings.image_alt, sizes: '(max-width: 899px) 62vw, 23vw' %}</div>
+          <div>{% render 'blko-ln-photo', image: block.settings.image, pick: forloop.index0, alt: block.settings.image_alt, sizes: '(max-width: 899px) 62vw, 23vw' %}</div>
           <h3>{{ block.settings.title | escape }}</h3>
           {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
         </li>
       {% endfor %}
     </ol>
   </div>
-  {% assign go = section.settings.link | default: pages.materials.url | default: metaobjects.blocko_page['materials'].system.url %}
+  {% assign go = section.settings.link | default: pages.materials.url | default: metaobjects.blocko_page['materials'].system.url %}{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = '' -%}{%- endif -%}
   {% if section.settings.label != blank and go != blank %}<div class="blko-ln-container blko-ln-making-more"><a class="blko-ln-text-link" href="{{ go }}">{{ section.settings.label | escape }}</a></div>{% endif %}
 </section>
 

@@ -1,15 +1,41 @@
 {%- doc -%}
-  Prints 1 when a link points at a page this store does not have yet, so the link can stay out of sight.
+  Prints 1 when a link points at a page, collection or blog this store does not have, so the link can stay out of sight.
   @param {string} url - The link to check
 {%- enddoc -%}
 {%- liquid
   assign path = url | split: '?' | first | split: '#' | first
-  assign parts = path | split: '/pages/'
-  if parts.size == 2
-    assign handle = parts.last | remove: '/'
-    assign rest = parts.last | split: '/'
-    if rest.size == 1 and pages[handle].url == blank and metaobjects.blocko_page[handle].system.url == blank
-      echo '1'
+  assign ours = true
+  if path contains '://'
+    assign ours = false
+    if path contains shop.domain or path contains shop.permanent_domain
+      assign ours = true
     endif
+  endif
+  if ours
+    assign kinds = '/pages/,/collections/,/blogs/' | split: ','
+    for kind in kinds
+      unless path contains kind
+        continue
+      endunless
+      assign handle = path | split: kind | last
+      if handle contains '/' or handle == blank or handle == 'all'
+        break
+      endif
+      case kind
+        when '/pages/'
+          if pages[handle].url == blank and metaobjects.blocko_page[handle].system.url == blank
+            echo '1'
+          endif
+        when '/collections/'
+          if collections[handle].url == blank
+            echo '1'
+          endif
+        when '/blogs/'
+          if blogs[handle].url == blank
+            echo '1'
+          endif
+      endcase
+      break
+    endfor
   endif
 -%}

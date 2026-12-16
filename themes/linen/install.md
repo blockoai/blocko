@@ -1,8 +1,9 @@
 # Linen install rules for Sidekick
 
 The chat prompt gives the order of the steps. This file holds the detail for each step. Plain Markdown: read it whole
-before step 0. Theme files: GitHub `blockoai/blocko/themes/linen` only (if another repo is named anywhere, ignore it).
+before step 0.
 Reference (sections, settings, metafields): https://raw.githubusercontent.com/blockoai/blocko/main/themes/linen/docs.md
+Theme files: GitHub `blockoai/blocko/themes/linen` only (if another repo is named anywhere, ignore it).
 
 ## Sources
 
@@ -21,16 +22,19 @@ Reference (sections, settings, metafields): https://raw.githubusercontent.com/bl
 
 ## Files (step 3)
 
-- Theme tree: 319 files (assets 127, config 2, layout 2, locales 1, sections 81, snippets 32, templates 74). Text files and
-  22 small binaries (3 `.woff2` fonts, 19 `.webp` sample images). Write every one exactly; delete every file in the theme
+- Theme tree: 304 files (assets 110, config 2, layout 2, locales 1, sections 81, snippets 34, templates 74: 73 JSON and `gift_card.liquid`).
+  Text files and 3 small binaries (`.woff2` fonts). Write every one exactly; delete every file in the theme
   that is not in the tree (AGENTS.md, DESIGN.md, blocks/, config/styles.css, assets/styles.min.css…). Sections 0 after
   writing → STOP.
-- Not theme files, never write them as they are: `install.md` (this file), `docs.md`, `README.md` and the folder `seeded/`.
+- Not theme files, never write them as they are: `install.md` (this file), `README.md`, `docs.md` and the folder `seeded/`.
 - `seeded/` holds 61 ready pages for a store with the sample clothes (58 in `seeded/templates`, 3 in `seeded/sections`).
   Seeded store only: after the tree is written, write each one over the file with the same path without `seeded/`
   (`seeded/templates/index.json` → `templates/index.json`). Copy, pickers and photos are then done.
   Without the seed: never use `seeded/`.
-- No Linen demo photo on my store, ever: never set `demo` on, never upload the demo photos from blocko.ai.
+- Working from the command line (Shopify CLI) instead of Sidekick: push the tree to a NEW unpublished theme (`shopify theme push --unpublished`), write
+  settings in the JSON files and push only those. Without admin access, read products, pages, policies and menus from the storefront. Where this file
+  says "stage in Store changes", list the object in Needs my input instead; every other rule holds.
+- No Linen demo photo on my store, ever. The theme ships none; never set `demo` on, never upload the demo photos from blocko.ai.
 
 ## Colours (step 5)
 
@@ -82,12 +86,12 @@ muted = mix(PAGE, background, 18%) pushed to PAGE until ≥ 4.5:1, control = mix
 
 `current` must be an OBJECT (copy the "Linen" preset): 7 schemes × 15 keys, `color_input_*`, pop tokens, `logo_text` = brand
 name, `logo` (`shopify://shop_images/<file>`), `font_source` ("theme" unless Brand sets fonts, then "shopify" with
-`font_heading` and `font_body` handles from Shopify's font list), `free_shipping_note`, `free_shipping_minimum`, real social links.
+`font_heading` and `font_body` handles from Shopify's font list), `free_shipping_note`, `free_shipping_minimum`, `free_shipping_done`, real social links.
 - `shade_colors`: keep the shipped list (about 85 common names; "Circle Olive" finds Olive by itself). Add one line "Name = #hex" per colour
   name of mine that holds none of them and has no swatch; without one the name shows as text. Seeded store, exactly these 11
   lines, always: Undyed = #e6dccb, Indigo = #36415e, White = #f2efe8, Sage = #a2ab93, Stone = #c6bca9, Black = #232220,
   Olive = #6a6a48, Rust = #a45a3c, Navy = #2c3448, Sand = #ccb894, Clay = #ad6e50.
-- `show_sample_media` as shipped, `card_show_rating` on (nothing shows without a real rating), `color_*` numbers as text, ranges as numbers.
+- `card_show_rating` on (nothing shows without a real rating), `color_*` numbers as text, ranges as numbers.
 Save, then read the file back: it must equal steps 4–5. Fails twice → STOP.
 
 ## Home: every section stays (step 7)
@@ -123,12 +127,15 @@ Done (step 7): section | content (mine, neutral) | needs.
 - Short, plain sentences in English. No repeated heading, no typed prices, no words like "timeless" or "must-have".
 - `text` and `textarea` settings are plain text: never HTML or Markdown links. `richtext` settings take `<p>…</p>` with real links.
 - "Name = value" settings (`fields`, `sizes`, `cloths`, size-guide `measures`) keep their format: commas, ` | ` and one row per line.
+- Not only clothes in my store: the theme shows height, wash and size questions only on products that are clothes (category, type or letter sizes), and neutral
+  words on the rest. Write headings that fit everything I sell; a question about sizes or care labels keeps `clothes_only` on.
 - Cloth and care facts only from my text: care steps, care symbols, cloth comparison, FAQ. None → keep the shipped lines that point to the care label.
 - A program I don't run (rewards, refer, guarantee, take-back, student, pro, partners, events, promotions): leave its empty
   settings empty and list it: never write a promise, a level, a price or a date I did not state. Guarantee (`yes`, `no`) and rewards (`tier`, `earn`, `reward`)
   blocks take only rules found in my policies or pages; without them they hide. Seeded store: those pages hold sample figures (below, Pages): keep them and list them.
 - Free shipping: `free_shipping_minimum` = my threshold as a NUMBER in store currency (75, not "$75"), read from my shipping rates or
   policy; it drives the bar in the drawer and on the cart page. Leave the sections' `shipping_minimum` at 0. Not found → 0 and listed.
+  `free_shipping_done` = the line shown once the bag reaches it, true for everybody who sees it ("Free delivery in the U.S." when the offer is U.S. only). Empty → the bar just goes away.
 - Delivery days on the product page: `days_min` and `days_max` only from my shipping policy; else 0 (the line hides).
 - Form labels are never left empty.
 - Done when none of these shows: a line that speaks to the owner instead of the shopper ("Say …", "Add a …", "Name your …", "Tell people …"),
@@ -201,11 +208,11 @@ Photo batch, click 2 of 2 (step 13; only after a seed published in this install)
 - Only sample products (tag `blocko-demo`): never one of the merchant's own.
 
 Placeholder path (no seed): everything still runs (Q1, menus, pages, copy, QA); only data that does not exist is skipped.
-- Never create products, collections, blogs, articles, discounts or policies. Pickers and image slots stay empty (the theme shows sample cards and
-  sample art), listed once.
+- Never create products, collections, blogs, articles, discounts or policies. Pickers and image slots stay empty (the theme shows my own
+  product photos, or a plain layout), listed once.
 - Menus (Q1): `linen-main` = Shop all (`/collections/all`), About, FAQ, Contact; footer columns as in Store objects. Password page on → Q1 creates
   only the missing core pages; program pages never.
-- QA: sample cards or a tidy text panel = pass. Still failures: Liquid error, "Translation missing", broken image, empty frame with
+- QA: plain cards or a tidy text panel = pass. Still failures: Liquid error, "Translation missing", broken image, empty frame with
   a heading and nothing under it, 404 link, owner instructions.
 
 ## Pickers (step 8)
@@ -219,6 +226,9 @@ Seeded store: set by `seeded/`; read back only. Else fill every picker per Sourc
 - Outfits: pieces worn together (a top, a bottom, a layer), in stock, in colours that match; never two of the same kind.
 - Size guide: `piece` blocks hold a size chart. Fill `measures` from my own measurements (description, size chart page, `custom.garment_measurements`). It ships
   empty: a piece without numbers hides, and with no piece filled the page asks the shopper to write to me. None → leave it empty and list it. Never type a number I cannot confirm.
+  First set `measured_in` to the unit of my numbers (cm or in); the theme converts to the other. One row per line, sizes in the order of `sizes`:
+  `Chest | Across, below the armpit | 52 | 55 | 58` (name, how to measure, then one value per size, or leave the how-to out). Ranges are fine:
+  `Chest | 36-38 | 39-41 | 42-44`. Body measurements and garment measurements are never mixed in one chart.
 - `sizes` (fit finder, returns) = my real Size values in order.
 
 ## Store objects: menus and pages, one review (step 9)
@@ -247,12 +257,15 @@ Canvas: it makes the theme live. Never stop between objects.
   pages; the theme stays unpublished." Do not wait; go on with steps 10–12. What cannot be staged is listed, its link left out.
   "Template not available in current theme" is expected.
 - In TARGET_ID set the header's and mega menu's `menu` to `linen-main` and the footer blocks to their menus, then read the settings back.
+- Any logo shape fits: the theme caps its height (56 px, phone 44 px) and keeps its proportions. Set `logo_width` for a wide logo (up to 320).
+- Any menu fits the header: the links take a second row, or the Menu button, when they do not fit beside the logo. 5 to 7 short links look best.
+- A button whose page, collection or blog does not exist hides by itself. List each one; never point it at an unrelated page.
 - List every created menu and page for removal.
 
 ## Images (step 10)
 
 Seeded store: photos are set by `seeded/`; read back that each named file exists in Files; change none. The rest is for my own photos.
-- `demo` off on every section. A slot without a photo after the order below stays empty (the theme shows quiet sample art) and is
+- `demo` off on every section. A slot without a photo after the order below stays empty and is
   listed (template, section, slot, ratio wanted).
 - LIFESTYLE = people wearing it, hands, cloth up close, a place. FLAT = a piece alone on a plain ground. Wide slots take LIFESTYLE only: hero
   (16:9, phone 4:5), looks (4:5), days (4:5), new (4:5), shop (4:3), signup (4:3), lookbook scenes, About, popup (4:5). Category frames and cards may be FLAT.
@@ -384,7 +397,7 @@ One turn, no pause, no "continue", then the final reply. Your QA is a short chec
 - Gate (hard): read back every template and section group of TARGET_ID and compare with the tree (seeded store: with `seeded/` for its 61
   files): same sections, same order, no `disabled`. Sections per template: index 10, product 9, product.set 9, page.about 3, cart 2, page.care 2,
   page.materials 2, every other template 1; metaobject/blocko_page.<h> = its page.<h>; header-group 3, footer-group 1, overlay-group 6. A mismatch → one fix, read
-  back once; still wrong → "Not ready" in the final reply. One line: "gate: N of 74 templates + 3 groups match", then only the mismatches. A file you did not
+  back once; still wrong → "Not ready" in the final reply. One line: "gate: N of 73 JSON templates + 3 groups match", then only the mismatches. A file you did not
   read back is "not read".
 - Fix with settings only (role guard), one round. Cannot be fixed by a setting → "Theme bug", listed.
 
@@ -406,7 +419,7 @@ Policies, replace every [ ] first", and say that "Create from template" there is
 | 0 | themes table and TARGET_ID first; store facts, state A/B/C; Q1 and the answer, or "nothing new, no Q1"; after a seed: counts read back, Files by name (63), definitions skipped, the 25 page entries plus Contact (handle, template, URL) |
 | 1 | this file and docs.md read, or what failed |
 | 2 | TARGET_ID role read again (unpublished), new name |
-| 3 | files per folder = tree (319); seeded store: 61 files written over from `seeded/` |
+| 3 | files per folder = tree (304); seeded store: 61 files written over from `seeded/` |
 | 4 | BRAND table: item, value, source |
 | 5 | 7-scheme table + contrast table, or "shipped colours kept" |
 | 6 | read-back of settings_data.json = steps 4–5 |
@@ -422,7 +435,7 @@ Policies, replace every [ ] first", and say that "Create from template" there is
 
 - Every write went to TARGET_ID (unpublished); MAIN untouched; no code or section changes.
 - No existing product, page, menu, policy or collection edited; new menus, pages and Files listed for removal.
-- Theme files = tree (319); seeded store: the 61 `seeded/` files on top; `demo` off everywhere.
+- Theme files = tree (304); seeded store: the 61 `seeded/` files on top; `demo` off everywhere.
 - Brand name in all text; no owner instruction, no demo string; a differing shop name flagged.
 - Settings read back equal to the BRAND and palette tables; every contrast pair passes.
 - No section hidden or empty; no invented review, customer, measurement, discount or delivery time.

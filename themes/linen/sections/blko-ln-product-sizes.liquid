@@ -2,7 +2,7 @@
 {%- comment -%} size-compare-43: two sizes side by side, drawn to scale from the garment measurements. Hidden when the product has none. {%- endcomment -%}
 {%- assign chart = product.metafields.custom.garment_measurements.value -%}
 {%- if chart != blank -%}
-{%- assign names = '' -%}{%- for pair in chart -%}{%- unless pair.first == 'rows' -%}{%- assign names = names | append: pair.first | append: ',' -%}{%- endunless -%}{%- endfor -%}
+{%- assign names = '' -%}{%- for pair in chart -%}{%- unless pair.first == 'rows' or pair.first == 'unit' -%}{%- assign names = names | append: pair.first | append: ',' -%}{%- endunless -%}{%- endfor -%}
 {%- assign names = names | split: ',' -%}
 <blko-ln-sizes class="blko-ln-sizes blko-ln-section blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" role="region" aria-labelledby="Sizes-{{ section.id }}">
   <div class="blko-ln-container blko-ln-sizes-grid">

@@ -21,7 +21,7 @@
     {% if section.settings.products_heading != blank %}<h2 class="blko-ln-h2" data-ln-reveal="lines">{{ section.settings.products_heading | escape }}</h2>{% endif %}
     <ul role="list" data-ln-reveal="stagger">
       {%- for item in shelf limit: 4 -%}{%- capture piece_id -%}{{ section.id }}-{{ item.id }}{%- endcapture -%}<li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 749px) 46vw, 24vw' %}</li>
-      {%- else -%}{%- if settings.show_sample_media != false -%}{%- for i in (1..4) -%}<li>{% render 'blko-ln-sample-card', n: forloop.index %}</li>{%- endfor -%}{%- endif -%}{%- endfor -%}
+      {%- else -%}{%- for i in (1..4) -%}<li>{% render 'blko-ln-sample-card', n: forloop.index %}</li>{%- endfor -%}{%- endfor -%}
     </ul>
   </div>
 </section>

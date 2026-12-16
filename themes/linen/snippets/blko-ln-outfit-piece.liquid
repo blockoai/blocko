@@ -18,7 +18,7 @@
 -%}
 {%- assign photo = current.featured_image | default: product.featured_image -%}{%- if photo == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: product, variant: current %}{%- endcapture -%}{%- if file != blank -%}{%- assign photo = images[file] -%}{%- endif -%}{%- endif -%}
 <li class="blko-ln-outfit-piece" data-outfit-piece>
-  <a class="blko-ln-outfit-shot" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% if photo != blank %}{{ photo | image_url: width: 1000 | image_tag: widths: '240, 480, 720, 1000', sizes: '(max-width: 749px) 112px, 33vw', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'product-portrait', placeholder: 'product-1' %}{% endif %}</a>
+  <a class="blko-ln-outfit-shot" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% if photo != blank %}{{ photo | image_url: width: 1000 | image_tag: widths: '240, 480, 720, 1000', sizes: '(max-width: 749px) 112px, 33vw', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'product-portrait' %}{% endif %}</a>
   <div class="blko-ln-outfit-words">
     <label><input type="checkbox" checked>{{ product.title | escape }}{% render 'blko-ln-price', variant: current %}</label>
     {% if product.has_only_default_variant %}

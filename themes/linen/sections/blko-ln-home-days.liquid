@@ -5,10 +5,10 @@
   <div class="blko-ln-home-days-row">
     {% for block in section.blocks %}
       {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
-      {%- assign go = block.settings.link | default: pages['lookbook'].url | default: metaobjects.blocko_page['lookbook'].system.url | default: routes.all_products_collection_url -%}
+      {%- assign go = block.settings.link | default: pages['lookbook'].url | default: metaobjects.blocko_page['lookbook'].system.url | default: routes.all_products_collection_url -%}{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = routes.all_products_collection_url -%}{%- endif -%}
       <article {{ block.shopify_attributes }}>
         <a href="{{ go }}">
-          <div data-ln-zoom><div data-ln-reveal="image">{%- assign sample_name = 'lifestyle-landscape' -%}{%- if forloop.index > 1 -%}{%- assign sample_name = 'product-set' -%}{%- endif -%}{% render 'blko-ln-photo', image: block.settings.image, demo: demo_name, sample: sample_name, alt: block.settings.alt, sizes: '(max-width: 749px) 100vw, 58vw' %}</div></div>
+          <div data-ln-zoom><div data-ln-reveal="image">{% render 'blko-ln-photo', image: block.settings.image, demo: demo_name, pick: forloop.index, alt: block.settings.alt, sizes: '(max-width: 749px) 100vw, 58vw' %}</div></div>
           <h2 class="blko-ln-h2" data-ln-reveal="lines">{{ block.settings.heading | escape }}</h2>
         </a>
         {% if block.settings.label != blank %}<a class="blko-ln-text-link" href="{{ go }}">{{ block.settings.label | escape }}</a>{% endif %}

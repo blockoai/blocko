@@ -4,12 +4,13 @@ if (!customElements.get('blko-ln-size-guide')) customElements.define('blko-ln-si
     if (this.abort) return;
     this.abort = new AbortController();
     const { signal } = this.abort;
-    this.unit = 'cm';
+    this.base = this.dataset.base === 'in' ? 'in' : 'cm';
+    this.unit = this.base;
     this.units = this.querySelector('[data-units]');
     if (!this.units) return;
     this.units.hidden = false;
     this.panels = [...this.querySelectorAll('[data-flat]')];
-    const corner = this.querySelector('[data-unit-name]')?.textContent || '';
+    const corner = this.querySelector('[data-unit-name]'), cornerCm = corner?.dataset.cm || (this.base === 'cm' ? corner?.textContent : '') || 'cm', cornerIn = corner?.dataset.unitIn || 'inches';
     let mine = {};
     try { mine = JSON.parse(localStorage.getItem('blko-ln-size') || '{}'); } catch {}
     this.panels.forEach(panel => {
@@ -36,18 +37,18 @@ if (!customElements.get('blko-ln-size-guide')) customElements.define('blko-ln-si
       if (!button) return;
       this.unit = button.dataset.unit;
       this.units.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-      this.querySelectorAll('[data-unit-name]').forEach(n => { n.textContent = this.unit === 'cm' ? corner : corner.replace(/\bcm\b/, 'inch'); });
-      this.querySelectorAll('[data-cm]').forEach(cell => { cell.textContent = this.say(cell.dataset.cm); });
+      this.querySelectorAll('[data-unit-name]').forEach(n => { n.textContent = this.unit === 'cm' ? cornerCm : cornerIn; });
+      this.querySelectorAll('td[data-cm]').forEach(cell => { cell.textContent = this.say(cell.dataset.cm); });
       this.panels.forEach(panel => this.draw(panel));
     }, { signal });
   }
 
   disconnectedCallback() { this.abort?.abort(); this.abort = null; }
 
-  say(cm) {
-    const n = Number(cm);
-    if (this.unit === 'cm' || !Number.isFinite(n)) return cm;
-    return String(Math.round(n / 2.54 * 4) / 4);
+  // Converts every number in a cell, so a range such as 52-54 stays a range.
+  say(text) {
+    if (this.unit === this.base) return text;
+    return text.replace(/\d+(?:\.\d+)?/g, n => String(this.unit === 'in' ? Math.round(n / 2.54 * 4) / 4 : Math.round(n * 2.54)));
   }
 
   draw(panel, moved) {

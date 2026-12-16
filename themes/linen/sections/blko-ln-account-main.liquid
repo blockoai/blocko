@@ -22,7 +22,7 @@
       {%- assign last = customer.orders.first -%}
       {% if last %}
         <div class="blko-ln-self-last blko-ln-scheme-{{ section.settings.order_scheme.id }}" data-ln-reveal="up">
-          <div class="blko-ln-self-photos">{% for item in last.line_items limit: 3 %}<a href="{{ item.url | default: last.customer_url }}" aria-label="{{ item.title | escape }}">{% if item.image %}{{ item.image | image_url: width: 1000 | image_tag: alt: '', widths: '300, 600, 1000', sizes: '(max-width: 899px) 50vw, 28vw' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', sizes: '28vw', placeholder: 'product-1' %}{% endif %}</a>{% endfor %}</div>
+          <div class="blko-ln-self-photos">{% for item in last.line_items limit: 3 %}<a href="{{ item.url | default: last.customer_url }}" aria-label="{{ item.title | escape }}">{% if item.image %}{{ item.image | image_url: width: 1000 | image_tag: alt: '', widths: '300, 600, 1000', sizes: '(max-width: 899px) 50vw, 28vw' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', sizes: '28vw' %}{% endif %}</a>{% endfor %}</div>
           <div>
             <h2 class="blko-ln-self-title">{% if paginate.current_page == 1 %}{{ section.settings.last_heading | escape }}{% else %}{{ 'linen.ui.order' | t }} {{ last.name | escape }}{% endif %}</h2>
             <p class="blko-ln-self-state">{{ last.fulfillment_status_label | escape }}</p>
@@ -35,7 +35,7 @@
           {% if customer.orders.size > 1 %}
           <div><h2 class="blko-ln-self-title">{{ 'linen.ui.before_that' | t }}</h2><ul class="blko-ln-self-rows" role="list" data-ln-reveal="stagger">
             {% for order in customer.orders offset: 1 %}{%- assign item = order.line_items.first -%}
-              <li>{% if item.image %}{{ item.image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', sizes: '72px', widths: '120, 240' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', class: 'blko-ln-sample', sizes: '72px', placeholder: 'product-1' %}{% endif %}<div><strong>{% for line in order.line_items %}{{ line.product.title | default: line.title | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</strong><p>{{ order.created_at | date: '%B %-d, %Y' }}, {{ order.total_net_amount | money }}</p><p>{{ order.fulfillment_status_label | escape }}</p></div><a href="{{ order.customer_url }}">{{ 'linen.ui.order' | t }} {{ order.name | escape }}</a></li>
+              <li>{% if item.image %}{{ item.image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', sizes: '72px', widths: '120, 240' }}{% else %}{% render 'blko-ln-sample', id: 'product-square', class: 'blko-ln-sample', sizes: '72px' %}{% endif %}<div><strong>{% for line in order.line_items %}{{ line.product.title | default: line.title | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</strong><p>{{ order.created_at | date: '%B %-d, %Y' }}, {{ order.total_net_amount | money }}</p><p>{{ order.fulfillment_status_label | escape }}</p></div><a href="{{ order.customer_url }}">{{ 'linen.ui.order' | t }} {{ order.name | escape }}</a></li>
             {% endfor %}</ul>
             {% if paginate.pages > 1 %}<nav class="blko-ln-self-turn" aria-label="{{ 'linen.ui.pages_of_orders' | t | escape_once }}">{% if paginate.previous %}<a class="blko-ln-text-link" href="{{ paginate.previous.url }}">{{ 'linen.ui.newer' | t }}</a>{% endif %}{% if paginate.next %}<a class="blko-ln-text-link" href="{{ paginate.next.url }}">{{ 'linen.ui.older' | t }}</a>{% endif %}</nav>{% endif %}
           </div>{% endif %}
@@ -45,7 +45,7 @@
           </div>
         </div>
       {% else %}
-        <div class="blko-ln-self-none blko-ln-scheme-{{ section.settings.order_scheme.id }}"><div><h2 class="blko-ln-self-title">{{ section.settings.none | escape }}</h2>{%- assign say_shop_all = 'linen.ui.shop_all' | t -%}{% render 'blko-ln-button', label: say_shop_all, url: routes.all_products_collection_url %}{% if pages['fit-finder'].url != blank or metaobjects.blocko_page['fit-finder'] != blank %}<a class="blko-ln-text-link" href="{{ pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url }}">{{ 'linen.size.find' | t }}</a>{% endif %}</div><div data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 56vw' %}</div></div>
+        <div class="blko-ln-self-none blko-ln-scheme-{{ section.settings.order_scheme.id }}"><div><h2 class="blko-ln-self-title">{{ section.settings.none | escape }}</h2>{%- assign say_shop_all = 'linen.ui.shop_all' | t -%}{% render 'blko-ln-button', label: say_shop_all, url: routes.all_products_collection_url %}{% if pages['fit-finder'].url != blank or metaobjects.blocko_page['fit-finder'] != blank %}<a class="blko-ln-text-link" href="{{ pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url }}">{{ 'linen.size.find' | t }}</a>{% endif %}</div><div data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 2, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 56vw' %}</div></div>
       {% endif %}
     {% endpaginate %}
     {% for block in section.blocks %}{% render block %}{% endfor %}

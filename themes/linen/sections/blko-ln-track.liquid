@@ -49,8 +49,8 @@
       {% endunless %}
       <div class="blko-ln-track-parcel">
         <ul role="list" data-ln-reveal="stagger">
-          {% for item in order.line_items limit: 6 %}<li><a href="{{ item.url }}">{% if item.image %}{{ item.image | image_url: width: 600 | image_tag: alt: item.title, loading: 'lazy', widths: '240, 400, 600', sizes: '(max-width: 749px) 44vw, 220px' }}{% else %}{% render 'blko-ln-sample', id: 'product-portrait', placeholder: 'product-1' %}{% endif %}</a><p>{{ item.product.title | default: item.title | escape }}{% if item.variant.title != 'Default Title' %}<small>{{ item.variant.title | escape }}{% if item.quantity > 1 %}, {{ item.quantity }} {{ 'linen.ui.pieces' | t }}{% endif %}</small>{% endif %}</p></li>
-          {% else %}<li><span>{% render 'blko-ln-sample', id: 'product-portrait', placeholder: 'product-1' %}</span><p>{{ 'linen.sample.product_title' | t }}</p></li><li><span>{% render 'blko-ln-sample', id: 'product-alt', placeholder: 'product-2' %}</span><p>{{ 'linen.sample.product_title' | t }}</p></li>{% endfor %}
+          {% for item in order.line_items limit: 6 %}<li><a href="{{ item.url }}">{% if item.image %}{{ item.image | image_url: width: 600 | image_tag: alt: item.title, loading: 'lazy', widths: '240, 400, 600', sizes: '(max-width: 749px) 44vw, 220px' }}{% else %}{% render 'blko-ln-sample', id: 'product-portrait' %}{% endif %}</a><p>{{ item.product.title | default: item.title | escape }}{% if item.variant.title != 'Default Title' %}<small>{{ item.variant.title | escape }}{% if item.quantity > 1 %}, {{ item.quantity }} {{ 'linen.ui.pieces' | t }}{% endif %}</small>{% endif %}</p></li>
+          {% else %}<li><span>{% render 'blko-ln-sample', id: 'product-portrait' %}</span><p>{{ 'linen.sample.product_title' | t }}</p></li><li><span>{% render 'blko-ln-sample', id: 'product-alt' %}</span><p>{{ 'linen.sample.product_title' | t }}</p></li>{% endfor %}
         </ul>
         <div>
           {% if parcel.tracking_url != blank %}<a class="blko-ln-button" href="{{ parcel.tracking_url }}" target="_blank" rel="noopener">{{ 'linen.track.follow' | t }}</a><p>{{ parcel.tracking_company | escape }} {{ parcel.tracking_number | escape }}</p>{% endif %}
@@ -68,7 +68,7 @@
           {% if customer %}<p>{{ 'linen.track.none' | t }}</p>{% render 'blko-ln-button', label: section.settings.shop, url: routes.all_products_collection_url %}
           {% else %}<p>{{ section.settings.text | escape }}</p>{% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% elsif shop.customer_accounts_enabled %}{% assign go = routes.account_login_url | append: '?return_url=' | append: page.url %}{% if page == blank %}{% assign go = go | append: metaobject.system.url %}{% endif %}{% render 'blko-ln-button', label: section.settings.label, url: go %}{% endif %}{% if pages.contact != blank or metaobjects.blocko_page['contact'] != blank %}<p><a class="blko-ln-text-link" href="{{ pages.contact.url | default: metaobjects.blocko_page['contact'].system.url }}">{{ section.settings.help | escape }}</a></p>{% endif %}{% endif %}
         </div>
-        <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>
+        <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, pick: 3, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>
       </div>
     {% endif %}
   </div>

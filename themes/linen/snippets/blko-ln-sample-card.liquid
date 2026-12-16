@@ -23,7 +23,7 @@
 -%}
 <div class="blko-ln-card blko-ln-card--sample">
   <div class="blko-ln-card-media">
-    <a href="{{ routes.all_products_collection_url }}" tabindex="-1" aria-hidden="true">{% render 'blko-ln-sample', id: art, class: 'blko-ln-card-image', placeholder: 'product-1' %}</a>
+    <a href="{{ routes.all_products_collection_url }}" tabindex="-1" aria-hidden="true">{% render 'blko-ln-sample', id: art, class: 'blko-ln-card-image' %}</a>
   </div>
   <h3 class="blko-ln-card-name">{{ label | escape_once }}</h3>
   <div data-card-price><span class="blko-ln-price">{{ 0 | money }}</span></div>

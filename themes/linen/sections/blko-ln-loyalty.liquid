@@ -22,7 +22,7 @@
           {% endif %}
         </div>
       </div>
-      <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>
+      <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, pick: 7, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>
     </div>
     {%- capture levels -%}{% for block in tiers %}{% if block.settings.when == blank and block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}{% if tier != blank and tier == block.settings.title %} aria-current="true"{% endif %}>
       <div class="blko-ln-years-stitch" style="--n: {{ block.settings.rows }}" aria-hidden="true"><svg viewBox="0 0 300 72" preserveAspectRatio="none">{% for n in (1..block.settings.rows) %}<path d="M0 {{ forloop.rindex | times: -13 | plus: 70 }}H300" pathLength="100"/>{% endfor %}</svg></div>

@@ -24,15 +24,18 @@ if (!customElements.get('blko-ln-sizes')) customElements.define('blko-ln-sizes',
   draw() {
     const [a, b] = this.sides.map(side => side.value);
     const box = this.querySelector('[data-sizes-rows]');
+    const unit = this.chart.unit === 'in' ? 'in' : 'cm';
+    // A range such as 52-54 is drawn at its middle.
+    const mid = value => { const parts = String(value ?? '').match(/\d+(?:\.\d+)?/g)?.map(Number) || [0]; return (parts[0] + parts.at(-1)) / 2; };
     const make = (tag, text, name) => { const node = document.createElement(tag); if (text != null) node.textContent = text; if (name) node.className = name; return node; };
     box.replaceChildren(...this.chart.rows.map((label, i) => {
-      const row = make('div', null, 'blko-ln-sizes-row'), head = make('p'), one = this.chart[a][i], two = this.chart[b][i], gap = Math.round((two - one) * 10) / 10;
-      head.append(make('strong', label), make('span', gap ? `${b} is ${Math.abs(gap)} cm ${gap > 0 ? 'bigger' : 'smaller'}` : 'The same'));
+      const row = make('div', null, 'blko-ln-sizes-row'), head = make('p'), first = this.chart[a][i], second = this.chart[b][i], one = mid(first), two = mid(second), gap = Math.round((two - one) * 10) / 10;
+      head.append(make('strong', label), make('span', gap ? `${b} is ${Math.abs(gap)} ${unit} ${gap > 0 ? 'bigger' : 'smaller'}` : 'The same'));
       head.firstChild.style.fontWeight = 500;
       row.append(head);
       const top = Math.max(one, two) * 1.06;
-      for (const [size, value] of [[a, one], [b, two]]) {
-        const bar = make('div', null, 'blko-ln-sizes-bar'), fill = make('i', value + ' cm');
+      for (const [size, value, text] of [[a, one, first], [b, two, second]]) {
+        const bar = make('div', null, 'blko-ln-sizes-bar'), fill = make('i', `${text} ${unit}`);
         fill.style.setProperty('--w', value / top * 100 + '%');
         bar.append(make('span', size), fill);
         row.append(bar);

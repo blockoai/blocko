@@ -1,15 +1,15 @@
 {%- doc -%}
   Garment measurements laid flat, one row per measurement, one column per size.
   @param {product} product
-  @param {object} chart - JSON: { "rows": ["Chest", ...], "S": [55, ...] }
+  @param {object} chart - JSON: { "unit": "cm", "rows": ["Chest", ...], "S": [55, "55-57", ...] }; unit is cm or in, default cm
   @param {string} [note]
 {%- enddoc -%}
 <div class="blko-ln-size-table" role="region" aria-label="{{ 'linen.size.chart' | t }}" tabindex="0">
   <table>
-    <thead><tr><th scope="col">{{ 'linen.size.unit' | t }}</th>{% for pair in chart %}{% if pair.first != 'rows' %}<th scope="col">{{ pair.first | escape }}</th>{% endif %}{% endfor %}</tr></thead>
+    <thead><tr><th scope="col">{% if chart.unit == 'in' %}{{ 'linen.size.unit_in' | t }}{% else %}{{ 'linen.size.unit' | t }}{% endif %}</th>{% for pair in chart %}{% if pair.first != 'rows' and pair.first != 'unit' %}<th scope="col">{{ pair.first | escape }}</th>{% endif %}{% endfor %}</tr></thead>
     <tbody>
       {% for label in chart.rows %}{% assign at = forloop.index0 %}
-        <tr><th scope="row">{{ label | escape }}</th>{% for pair in chart %}{% if pair.first != 'rows' %}<td>{{ pair.last[at] }}</td>{% endif %}{% endfor %}</tr>
+        <tr><th scope="row">{{ label | escape }}</th>{% for pair in chart %}{% if pair.first != 'rows' and pair.first != 'unit' %}<td>{{ pair.last[at] }}</td>{% endif %}{% endfor %}</tr>
       {% endfor %}
     </tbody>
   </table>

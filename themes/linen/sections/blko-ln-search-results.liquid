@@ -24,7 +24,7 @@
     <ul class="blko-ln-found-pieces" role="list" data-ln-reveal="stagger">
       {%- for item in popular limit: 4 -%}{%- capture piece_id -%}{{ section.id }}-p{{ item.id }}{%- endcapture -%}<li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 749px) 46vw, 24vw' %}</li>{%- endfor -%}
     </ul>
-  {%- elsif settings.show_sample_media != false -%}
+  {%- else -%}
     <ul class="blko-ln-found-pieces" role="list">{%- for i in (1..4) -%}<li>{% render 'blko-ln-sample-card', n: forloop.index %}</li>{%- endfor -%}</ul>
   {%- endif -%}
 {%- endcapture -%}
@@ -111,8 +111,7 @@
       "type": "text",
       "id": "suggestions",
       "label": "Suggested words",
-      "default": "Shirts, Dresses, Trousers",
-      "info": "Separate words with commas."
+      "info": "Separate words with commas. Use words that find something in your store."
     },
     {
       "type": "text",

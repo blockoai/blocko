@@ -86,7 +86,7 @@
               {%- if block.settings.at == cells and paginate.items > block.settings.at and dead != '1' -%}
                 {%- assign cells = cells | plus: 1 -%}
                 <li class="blko-ln-browse-note" {{ block.shopify_attributes }}>
-                  {% if block.settings.image != blank %}{{ block.settings.image | image_url: width: 1200 | image_tag: widths: '360, 720, 1200', sizes: '(max-width: 749px) 100vw, 50vw', loading: 'lazy', alt: '' }}{% else %}{% render 'blko-ln-sample', id: 'lifestyle-portrait', sizes: '50vw' %}{% endif %}
+                  {% if block.settings.image != blank %}{{ block.settings.image | image_url: width: 1200 | image_tag: widths: '360, 720, 1200', sizes: '(max-width: 749px) 100vw, 50vw', loading: 'lazy', alt: '' }}{% endif %}
                   <div><h2>{{ block.settings.title | escape }}</h2>{% if block.settings.link != blank %}<a class="blko-ln-text-link" href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% endif %}</div>
                 </li>
               {%- endif -%}
@@ -99,7 +99,7 @@
       </ul>
     {% elsif active > 0 %}
       <div class="blko-ln-browse-none"><h2 class="blko-ln-h2">{{ 'linen.ui.nothing_in_that_size_and' | t }}</h2><p>{{ 'linen.ui.take_one_filter_off_or' | t }}</p><a class="blko-ln-button" href="{{ action }}" data-browse-link>{{ 'linen.ui.clear_all' | t }}</a></div>
-    {% elsif collections.all.products_count == 0 and settings.show_sample_media != false %}
+    {% elsif collections.all.products_count == 0 %}
       <ul class="blko-ln-browse-grid" role="list">{% for i in (1..5) %}<li>{% render 'blko-ln-sample-card', n: forloop.index %}</li>{% endfor %}</ul>
     {% else %}
       <div class="blko-ln-browse-none"><h2 class="blko-ln-h2">{{ 'linen.ui.nothing_here_yet' | t }}</h2>{% unless shelf.handle == 'all' %}<a class="blko-ln-button" href="{{ routes.all_products_collection_url }}">{{ 'linen.ui.shop_all' | t }}</a>{% endunless %}</div>

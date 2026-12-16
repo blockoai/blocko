@@ -2,7 +2,7 @@
 {%- comment -%} image-with-text-87: the weave with the sun behind it, and three numbers you can check. 0 KB JavaScript. {%- endcomment -%}
 {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = 'd-weave' -%}{%- endif -%}
 <section class="blko-ln-home-cloth blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Cloth-{{ section.id }}">
-  <div class="blko-ln-home-cloth-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, sample: 'texture', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 44vw' %}</div>
+  <div class="blko-ln-home-cloth-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, pick: 6, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 44vw' %}</div>
   <div class="blko-ln-home-cloth-words">
     <h2 class="blko-ln-h2" id="Cloth-{{ section.id }}" data-ln-reveal="up">{{ section.settings.heading | escape }}</h2>
     <dl data-ln-reveal="stagger">
@@ -10,7 +10,7 @@
         <div {{ block.shopify_attributes }}><dt>{{ block.settings.figure | escape }}</dt><dd>{{ block.settings.text | escape }}</dd></div>
       {% endfor %}
     </dl>
-    {% assign go = section.settings.link | default: pages['materials'].url | default: metaobjects.blocko_page['materials'].system.url %}
+    {% assign go = section.settings.link | default: pages['materials'].url | default: metaobjects.blocko_page['materials'].system.url %}{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = '' -%}{%- endif -%}
     {% if go != blank and section.settings.label != blank %}<a class="blko-ln-text-link" href="{{ go }}">{{ section.settings.label | escape }}</a>{% endif %}
   </div>
 </section>
@@ -92,25 +92,13 @@
       "name": "Cloth facts",
       "blocks": [
         {
-          "type": "fact",
-          "settings": {
-            "figure": "185 g/m²",
-            "text": "Heavy enough to hang, light enough to dry by lunch."
-          }
+          "type": "fact"
         },
         {
-          "type": "fact",
-          "settings": {
-            "figure": "All flax",
-            "text": "One fibre, grown in Europe. No blend to pill."
-          }
+          "type": "fact"
         },
         {
-          "type": "fact",
-          "settings": {
-            "figure": "Stone-washed",
-            "text": "Shrunk before we cut it, so your size stays your size."
-          }
+          "type": "fact"
         }
       ]
     }

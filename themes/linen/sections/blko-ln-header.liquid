@@ -1,4 +1,4 @@
-{% comment %} header-82: links left, logo centre, tools right, one row. Phones get a full menu sheet through the popover API. 0 KB JavaScript. {% endcomment %}
+{% comment %} header-82: links left, logo centre, tools right, one row. A menu that does not fit beside the logo moves to a second row, and a menu that does not fit there opens from the Menu button. Phones get the same menu sheet through the popover API. {% endcomment %}
 {{ "blko-ln-header.css" | asset_url | stylesheet_tag }}
 
 {% liquid
@@ -89,6 +89,31 @@
     </ul>
   </div>
 </header>
+<script>
+  // Measures the menu: beside the logo, then under it, then behind the Menu button. Without JavaScript the links wrap.
+  (() => {
+    const head = document.currentScript?.previousElementSibling;
+    const row = head?.querySelector('.blko-ln-header-row'), list = row?.querySelector('.blko-ln-header-nav ul');
+    if (!list) return;
+    const tight = () => {
+      const links = [...list.children].filter(item => item.offsetWidth);
+      return links.length > 0 && (links.at(-1).offsetTop > links[0].offsetTop + 4 || links.some(item => item.scrollWidth > item.clientWidth + 1));
+    };
+    const fit = () => {
+      head.removeAttribute('data-fit');
+      if (tight()) { head.dataset.fit = 'rows'; if (tight()) head.dataset.fit = 'menu'; }
+    };
+    let wide = 0;
+    const watch = new ResizeObserver(() => {
+      const now = row.clientWidth * 1e4 + row.querySelector('.blko-ln-header-brand').offsetWidth;
+      if (now !== wide) { wide = now; fit(); }
+    });
+    fit();
+    watch.observe(row);
+    watch.observe(row.querySelector('.blko-ln-header-brand'));
+    document.fonts?.ready.then(fit);
+  })();
+</script>
 
 {% schema %}
 {

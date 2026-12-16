@@ -440,8 +440,8 @@ a.blko-ln-rating:hover .blko-ln-rating-count { text-decoration-thickness: 2px; }
   .blko-ln-logo-text--long { font-size: 19px; }
   .blko-ln-logo-text--xlong { font-size: 16px; }
 }
-/* Merchant logo image: Theme settings > Logo width, capped so it never crowds the header tools on a phone. */
-.blko-ln-logo-img { width: var(--blko-ln-logo-w, 140px); max-width: 100%; height: auto; }
+/* Merchant logo image: Theme settings > Logo width, but never taller than --blko-ln-logo-h, so a square or tall logo keeps the bar low. */
+.blko-ln-logo-img { width: min(var(--blko-ln-logo-w, 140px), var(--blko-ln-logo-h, 96px) * var(--blko-ln-logo-ratio, 3)); max-width: 100%; height: auto; }
 
 /* Shopify placeholder when a photo slot has no merchant image, no demo art and no store product */
 .blko-ln-media-placeholder { display: block; width: 100%; height: 100%; background: var(--color-card); fill: var(--color-text-muted); }
@@ -463,7 +463,11 @@ a.blko-ln-rating:hover .blko-ln-rating-count { text-decoration-thickness: 2px; }
 
 
 /* Text written in the store admin: wide photos, films and tables stay inside the column. */
+.blko-ln-page-words { max-width: 68ch; margin-block: clamp(24px, 3vw, 44px); font-size: 18px; line-height: 1.6; }
 :is(.blko-ln-tale-page, .blko-ln-read-text, .blko-ln-letter-text, [data-merchant]) { overflow-wrap: break-word; }
 :is(.blko-ln-tale-page, .blko-ln-read-text, .blko-ln-letter-text, [data-merchant]) :is(img, video, iframe, svg) { max-width: 100%; }
 :is(.blko-ln-tale-page, .blko-ln-read-text, .blko-ln-letter-text, [data-merchant]) :is(img, video) { height: auto; }
 :is(.blko-ln-tale-page, .blko-ln-read-text, .blko-ln-letter-text, [data-merchant]) table { display: block; max-width: 100%; height: auto !important; overflow-x: auto; } /* Pasted tables carry a fixed inline height, which would cut rows off here. */
+
+/* A product photo standing in for a campaign photo: the head stays in the picture. */
+img[data-ln-own] { object-position: 50% 6% !important; }

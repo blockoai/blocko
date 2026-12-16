@@ -1,16 +1,21 @@
 {{ 'blko-ln-cloth-close.css' | asset_url | stylesheet_tag }}
 {%- comment -%} product-story-105: the same cloth three times, each time nearer and larger. 0 KB JavaScript. {%- endcomment -%}
-<section class="blko-ln-near blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Near-{{ section.id }}">
-  <div class="blko-ln-container blko-ln-near-head"><h1 class="blko-ln-h1" id="Near-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}<p data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text | escape }}</p>{% endif %}</div>
-  <ol role="list">
-    {% for block in section.blocks %}
+{%- capture rows -%}
+    {% for block in section.blocks %}{% if block.settings.image == blank and block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}
       <li {{ block.shopify_attributes }}>
-        <div data-ln-reveal="image">{% render 'blko-ln-photo', image: block.settings.image, sample: 'lifestyle-portrait', alt: block.settings.image_alt, sizes: '(max-width: 749px) 100vw, 50vw' %}</div>
+        <div data-ln-reveal="image">{% render 'blko-ln-photo', image: block.settings.image, pick: forloop.index0, alt: block.settings.image_alt, sizes: '(max-width: 749px) 100vw, 50vw' %}</div>
         <h2>{{ block.settings.title | escape }}</h2>
         {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
       </li>
     {% endfor %}
-  </ol>
+{%- endcapture -%}
+<section class="blko-ln-near blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Near-{{ section.id }}">
+  <div class="blko-ln-container blko-ln-near-head"><h1 class="blko-ln-h1" id="Near-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}<p data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text | escape }}</p>{% endif %}</div>
+  <div class="blko-ln-container">{% if page.content != blank %}<div class="blko-ln-page-words" data-merchant>{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{% elsif metaobject.body.value != blank %}<div class="blko-ln-page-words" data-merchant>{{ metaobject.body | metafield_tag }}</div>{% endif %}
+  {% unless rows contains '<li' or page.content != blank or metaobject.body.value != blank %}{%- assign ask = pages.contact.url | default: metaobjects.blocko_page['contact'].system.url -%}{%- if ask != blank -%}{%- assign ask_label = 'linen.ui.write_to_us' | t -%}<p>{% render 'blko-ln-button', label: ask_label, url: ask, outline: true %}</p>{%- endif -%}{% endunless %}</div>
+  {% if rows contains '<li' %}<ol role="list">
+    {{ rows }}
+  </ol>{% endif %}
 </section>
 
 {% schema %}

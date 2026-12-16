@@ -1,13 +1,15 @@
 {{ 'blko-ln-product-faq.css' | asset_url | stylesheet_tag }}
 {%- comment -%} faq-112: four short answers next to a photo of the cloth's folds. 0 KB JavaScript. {%- endcomment -%}
-{%- unless product.has_only_default_variant or section.blocks.size == 0 -%}
+{%- capture kind -%}{% render 'blko-ln-product-kind', product: product %}{%- endcapture -%}
+{%- capture asked -%}{% for block in section.blocks %}{% if block.settings.clothes_only and kind != 'clothes' %}{% continue %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.question | escape }}</dt><dd>{{ block.settings.answer }}</dd></div>{% endfor %}{%- endcapture -%}
+{%- if asked contains '<dt' -%}
 <section class="blko-ln-pfaq blko-ln-section blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Pfaq-{{ section.id }}">
   <div class="blko-ln-container">
     <h2 class="blko-ln-h2" data-ln-reveal="lines" id="Pfaq-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-    <dl data-ln-reveal="stagger">{% for block in section.blocks %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.question | escape }}</dt><dd>{{ block.settings.answer }}</dd></div>{% endfor %}</dl>
+    <dl data-ln-reveal="stagger">{{ asked }}</dl>
   </div>
 </section>
-{%- endunless -%}
+{%- endif -%}
 
 {% schema %}
 {
@@ -40,6 +42,13 @@
           "type": "richtext",
           "id": "answer",
           "label": "Answer"
+        },
+        {
+          "type": "checkbox",
+          "id": "clothes_only",
+          "label": "Only on clothes",
+          "default": false,
+          "info": "Hides this question on products without clothing sizes, such as a candle."
         }
       ],
       "limit": 8

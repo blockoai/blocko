@@ -1,9 +1,9 @@
 {{ 'blko-ln-about-shop.css' | asset_url | stylesheet_tag }}
 {%- comment -%} store-locator-74: one shop, shown large, with what you need to visit it. 0 KB JavaScript. {%- endcomment -%}
-{%- assign go = section.settings.link | default: pages['store-locator'].url | default: metaobjects.blocko_page['store-locator'].system.url -%}
+{%- assign go = section.settings.link | default: pages['store-locator'].url | default: metaobjects.blocko_page['store-locator'].system.url -%}{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = '' -%}{%- endif -%}
 {%- if section.settings.address != blank or section.settings.hours != blank or go != blank -%}
 <section class="blko-ln-visit blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Visit-{{ section.id }}">
-  <div class="blko-ln-visit-photo" data-ln-zoom>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-landscape', alt: section.settings.image_alt, sizes: '100vw' %}</div>
+  {% if section.settings.image != blank %}<div class="blko-ln-visit-photo" data-ln-zoom>{% render 'blko-ln-photo', image: section.settings.image, pick: 0, alt: section.settings.image_alt, sizes: '100vw' %}</div>{% endif %}
   <div class="blko-ln-container blko-ln-visit-words" data-ln-reveal="stagger">
     <h2 class="blko-ln-h2" id="Visit-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
     <div>{{ section.settings.address }}</div>

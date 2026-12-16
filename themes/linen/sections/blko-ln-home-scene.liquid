@@ -17,7 +17,7 @@
         endif
       -%}
       {%- if demo_name == blank -%}{%- if shot == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: lead, kind: 'on-body' %}{%- endcapture -%}{%- if file != blank -%}{%- assign shot = images[file] -%}{%- endif -%}{%- endif -%}{%- endif -%}
-      <button type="button" data-tab="Look-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"><span>{% render 'blko-ln-photo', image: shot, demo: demo_name, sample: 'lifestyle-portrait', alt: '', sizes: '190px' %}</span>{{ block.settings.name | escape }}</button>{% endfor %}
+      <button type="button" data-tab="Look-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"><span>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: forloop.index0, alt: '', sizes: '190px' %}</span>{{ block.settings.name | escape }}</button>{% endfor %}
     </div>{% endif %}
   </header>
   {% for block in looks %}
@@ -53,7 +53,7 @@
       {%- endfor -%}
     {%- endcapture -%}
     <div class="blko-ln-home-scene-look" id="Look-{{ section.id }}-{{ forloop.index }}" data-tab-panel="Look-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}{% unless forloop.first %} hidden{% endunless %}>
-      <div class="blko-ln-home-scene-photo"{% if forloop.first %} data-ln-unveil{% endif %}>{% render 'blko-ln-photo', image: shot, demo: demo_name, sample: 'lifestyle-portrait', alt: block.settings.alt, sizes: '(max-width: 989px) 100vw, 56vw' %}</div>
+      <div class="blko-ln-home-scene-photo"{% if forloop.first %} data-ln-unveil{% endif %}>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: forloop.index0, alt: block.settings.alt, sizes: '(max-width: 989px) 100vw, 56vw' %}</div>
       {% if pieces contains '<li' %}
         <blko-ln-outfit class="blko-ln-home-scene-words" data-one="{{ 'linen.pdp.piece_count' | t: count: 1 | escape_once }}" data-many="{{ 'linen.pdp.piece_count' | t: count: 2 | replace: '2', '#' | escape_once }}" data-format="{{ 12345 | money }}">
           <ul role="list">{{ pieces }}</ul>

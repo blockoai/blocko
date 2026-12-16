@@ -2,14 +2,14 @@
 {%- comment -%} coupon-62: every running offer as a strip of woven label. An offer leaves by itself on its last day. {%- endcomment -%}
 {%- assign offers = section.blocks | where: 'type', 'offer' -%}{%- assign today = 'now' | date: '%Y%m%d' | plus: 0 -%}{%- assign live = 0 -%}
 <section class="blko-ln-woven blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Woven-{{ section.id }}">
-  <div class="blko-ln-woven-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', eager: true, parallax: '6' %}</div>
+  <div class="blko-ln-woven-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 1, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', eager: true, parallax: '6' %}</div>
   <div class="blko-ln-woven-list">
     <h1 class="blko-ln-h1" id="Woven-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
     <blko-ln-copy data-done="{{ 'linen.copy.done' | t | escape_once }}" data-failed="{{ 'linen.copy.failed' | t | escape_once }}">
       <ul role="list" data-ln-reveal="stagger">{% for block in offers %}
         {%- if block.settings.title == blank -%}{%- unless request.design_mode -%}{%- continue -%}{%- endunless -%}{%- endif -%}
         {%- assign ends = block.settings.ends | remove: '-' | plus: 0 -%}{%- if ends > 0 and ends < today -%}{%- continue -%}{%- endif -%}{%- assign live = live | plus: 1 -%}
-        {%- assign go = block.settings.link | default: routes.all_products_collection_url -%}
+        {%- assign go = block.settings.link | default: routes.all_products_collection_url -%}{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = routes.all_products_collection_url -%}{%- endif -%}
         <li {{ block.shopify_attributes }}>
           <div><h2>{{ block.settings.title | escape }}</h2><p>{{ block.settings.text | escape }}{% if ends > 0 %} {{ 'linen.offer.until' | t }} {{ block.settings.ends | date: '%B %-d' }}.{% endif %}</p></div>
           {% if block.settings.code != blank %}<div class="blko-ln-woven-code"><code>{{ block.settings.code | escape }}</code><button class="blko-ln-text-link" type="button" data-copy="{{ block.settings.code | escape }}" hidden>{{ 'linen.copy.code' | t }}</button></div>{% capture go %}/discount/{{ block.settings.code | strip | url_encode }}?redirect={{ go | url_encode }}{% endcapture %}{% else %}<p class="blko-ln-woven-code">{{ 'linen.offer.auto' | t }}</p>{% endif %}

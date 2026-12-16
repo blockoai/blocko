@@ -3,7 +3,7 @@
 {%- assign apps = section.blocks | where: 'type', '@app' -%}
 <section class="blko-ln-term blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Term-{{ section.id }}">
   <div class="blko-ln-container">
-    <div class="blko-ln-term-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, sample: 'lifestyle-portrait', alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 40vw', eager: true %}</div>
+    <div class="blko-ln-term-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, pick: 7, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 40vw', eager: true %}</div>
     <div class="blko-ln-term-card blko-ln-scheme-paper">
       {% if section.settings.off != blank %}<p class="blko-ln-term-off" aria-hidden="true">{{ section.settings.off | escape }}</p>{% endif %}
       <h1 class="blko-ln-h1" id="Term-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>

@@ -4,7 +4,7 @@
 > The rules are in https://raw.githubusercontent.com/blockoai/blocko/main/themes/linen/install.md and the install prompt. Where this file says something else, they win.
 > Live demo: https://blocko.ai/themes/linen/
 > Source: https://github.com/blockoai/blocko/tree/main/themes/linen
-> Generated from the theme's own files (319 files, 78 sections, 74 templates). Every rule here is checkable.
+> Generated from the theme's own files (304 files, 78 sections, 74 templates). Every rule here is checkable.
 
 ## 1. What it is
 
@@ -261,7 +261,7 @@ Nothing beyond the theme settings.
 |---|---|
 | `custom.delivery_status` | account-order, track |
 | `custom.fit_note` | quick-view |
-| `custom.garment_measurements` | product-sizes |
+| `custom.garment_measurements` | product-kind, product-sizes |
 | `custom.mobile_image` | home-frames, mega-menu |
 | `custom.on_body` | piece |
 | `custom.pair_with` | product-outfit |
