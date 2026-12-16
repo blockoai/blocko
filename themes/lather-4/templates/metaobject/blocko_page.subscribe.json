@@ -1,0 +1,74 @@
+{
+  "sections": {
+    "pour": {
+      "type": "blko-lt4-refill-pour",
+      "blocks": {
+        "step1": {
+          "type": "step",
+          "settings": {
+            "heading": "First, let it run out",
+            "text": "A finished bottle pours cleaner. Rinse it with warm water.",
+            "image": "shopify://shop_images/blocko-demo-everyday-body-wash--detail.webp"
+          }
+        },
+        "step2": {
+          "type": "step",
+          "settings": {
+            "heading": "Pour slowly",
+            "text": "Rest the spout on the rim. Stop at the shoulder.",
+            "image": "shopify://shop_images/blocko-demo-journal--why-we-sell-refills.webp"
+          }
+        },
+        "step3": {
+          "type": "step",
+          "settings": {
+            "heading": "Pump back on",
+            "text": "That's it. The same bottle, again.",
+            "image": "shopify://shop_images/blocko-demo-lifestyle--hero.webp"
+          }
+        }
+      },
+      "block_order": [
+        "step1",
+        "step2",
+        "step3"
+      ],
+      "settings": {}
+    },
+    "prices": {
+      "type": "blko-lt4-refill-prices",
+      "settings": {
+        "collection": "refills"
+      }
+    },
+    "ask": {
+      "type": "blko-lt4-refill-questions",
+      "blocks": {
+        "question1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I skip or cancel?",
+            "answer": "<p>From your account, any time before the next one ships.</p>"
+          }
+        },
+        "question2": {
+          "type": "question",
+          "settings": {
+            "question": "Can I refill a different bottle?",
+            "answer": "<p>Yes, if it's clean, dry and had a body wash in it before.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "question1",
+        "question2"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "pour",
+    "prices",
+    "ask"
+  ]
+}

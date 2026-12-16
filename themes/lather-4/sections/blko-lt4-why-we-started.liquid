@@ -1,0 +1,63 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-why-we-started.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-why blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-why__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw' %}</div>{%- endif -%}
+  <div class="blko-lt4-why__copy" data-lt4-in>
+
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+    {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather why we started",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why we started"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Wide photo, 3:2",
+      "info": "A person on the right, calm on the left."
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather why we started"
+    }
+  ]
+}
+{% endschema %}

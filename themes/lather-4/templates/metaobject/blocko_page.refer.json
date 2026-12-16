@@ -1,0 +1,38 @@
+{
+  "sections": {
+    "pass": {
+      "type": "blko-lt4-pass-the-soap",
+      "settings": {
+        "image": "shopify://shop_images/blocko-demo-shower-set--detail.webp"
+      }
+    },
+    "gets": {
+      "type": "blko-lt4-refer-how",
+      "blocks": {
+        "person1": {
+          "type": "person",
+          "settings": {
+            "who": "Your friend",
+            "text": "Gets money off a first order."
+          }
+        },
+        "person2": {
+          "type": "person",
+          "settings": {
+            "who": "You",
+            "text": "Get money off your next one, once theirs ships."
+          }
+        }
+      },
+      "block_order": [
+        "person1",
+        "person2"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "pass",
+    "gets"
+  ]
+}

@@ -1,0 +1,70 @@
+{{ 'blko-lt4-gone.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-gone blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-gone__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw', eager: true, alt: '' %}</div>{%- endif -%}
+  <div class="blko-lt4-gone__copy">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading }}</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search"><label class="blko-lt4-sr" for="lt4-gone">{{ 'lather.gone.search' | t }}</label><input class="blko-lt4-input" id="lt4-gone" type="search" name="q" placeholder="{{ 'lather.find.placeholder' | t | escape_once }}"><button class="blko-lt4-btn" type="submit">{{ 'lather.find.go' | t }}</button></form>
+    <ul>{%- if section.blocks.size > 0 -%}{%- for block in section.blocks -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: block.settings.link %}{%- endcapture -%}<li {{ block.shopify_attributes }}><a class="blko-lt4-link" href="{{ go_block | default: routes.all_products_collection_url }}">{{ block.settings.label | escape }}</a></li>{%- endfor -%}{%- else -%}<li><a class="blko-lt4-link" href="{{ routes.all_products_collection_url }}">{{ 'lather.shelf.all' | t }}</a></li>{%- endif -%}</ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather page not found",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "This page is gone."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Wide photo",
+      "info": "Keep the left side calm for the text."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "route",
+      "name": "Link",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Shop everything"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ],
+      "limit": 4
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "404"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Lather page not found"
+    }
+  ]
+}
+{% endschema %}

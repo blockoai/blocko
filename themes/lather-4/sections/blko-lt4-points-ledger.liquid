@@ -1,0 +1,93 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-points-ledger.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-ledg blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-ledg__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '(max-width: 899px) 100vw, 46vw', eager: true %}</div>{%- endif -%}
+  <div class="blko-lt4-ledg__main">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}
+    <div class="blko-lt4-ledg__who">
+      {%- if customer -%}<p>{{ 'lather.program.hello' | t: name: customer.first_name | escape_once }}</p><a class="blko-lt4-btn" href="{{ routes.account_url }}">{{ 'lather.program.account' | t }}</a>
+      {%- elsif shop.customer_accounts_enabled -%}<a class="blko-lt4-btn" href="{{ routes.account_register_url }}">{{ 'lather.program.join' | t }}</a><a class="blko-lt4-link" href="{{ routes.account_login_url }}">{{ 'lather.program.sign_in' | t }}</a>{%- endif -%}
+    </div>
+    {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+    {%- assign rows = section.blocks | where: 'type', 'line' -%}
+    {%- if rows.size > 0 -%}<table><thead><tr><th scope="col">{{ 'lather.program.did' | t }}</th><th scope="col">{{ 'lather.program.got' | t }}</th></tr></thead><tbody data-lt4-draw>{%- for block in rows -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: block.settings.link %}{%- endcapture -%}<tr {{ block.shopify_attributes }}><td>{% if go_block != blank %}<a href="{{ go_block }}">{{ block.settings.did | escape }}</a>{% else %}{{ block.settings.did | escape }}{% endif %}</td><td class="blko-lt4-num">{{ block.settings.got | escape }}</td></tr>{%- endfor -%}</tbody></table>{%- endif -%}
+    {%- if section.settings.note != blank -%}<p class="blko-lt4-small blko-lt4-muted">{{ section.settings.note }}</p>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather rewards",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "note",
+      "label": "Small note"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "line",
+      "name": "Line",
+      "settings": [
+        {
+          "type": "text",
+          "id": "did",
+          "label": "What you do",
+          "default": "Buy something"
+        },
+        {
+          "type": "text",
+          "id": "got",
+          "label": "What you get"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather rewards",
+      "blocks": [
+        {
+          "type": "line"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

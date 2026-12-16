@@ -1,0 +1,423 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Lather",
+    "theme_version": "4.0.0",
+    "theme_author": "Blocko",
+    "theme_documentation_url": "https://blocko.ai/themes/",
+    "theme_support_url": "https://blocko.ai/"
+  },
+  {
+    "name": "Logo",
+    "settings": [
+      {
+        "type": "text",
+        "id": "logo_text",
+        "label": "Brand name",
+        "info": "Shown when there is no logo image. Blank uses the store name."
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo image"
+      },
+      {
+        "type": "checkbox",
+        "id": "use_lather_logo",
+        "label": "Use the Lather sample logo",
+        "default": false
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "label": "Logo width",
+        "min": 70,
+        "max": 200,
+        "step": 2,
+        "unit": "px",
+        "default": 112
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "Background",
+            "default": "#EEE8DC"
+          },
+          {
+            "type": "color_background",
+            "id": "background_gradient",
+            "label": "Background gradient"
+          },
+          {
+            "type": "color",
+            "id": "background_alt",
+            "label": "Cards and fields",
+            "default": "#F7F3EA"
+          },
+          {
+            "type": "color",
+            "id": "text",
+            "label": "Text",
+            "default": "#262B22"
+          },
+          {
+            "type": "color",
+            "id": "text_muted",
+            "label": "Quiet text",
+            "default": "#5F6354"
+          },
+          {
+            "type": "color",
+            "id": "border",
+            "label": "Lines",
+            "default": "#D3CAB6"
+          },
+          {
+            "type": "color",
+            "id": "control",
+            "label": "Control edges",
+            "default": "#7A7E69"
+          },
+          {
+            "type": "color",
+            "id": "accent",
+            "label": "Accent",
+            "default": "#5E6B4E"
+          },
+          {
+            "type": "color",
+            "id": "button",
+            "label": "Button",
+            "default": "#2F3A2A"
+          },
+          {
+            "type": "color",
+            "id": "button_label",
+            "label": "Button text",
+            "default": "#EEE8DC"
+          },
+          {
+            "type": "color",
+            "id": "button_hover",
+            "label": "Button hover",
+            "default": "#262B22"
+          },
+          {
+            "type": "color",
+            "id": "sale",
+            "label": "Sale price",
+            "default": "#8A4B2A"
+          },
+          {
+            "type": "color",
+            "id": "success",
+            "label": "Success",
+            "default": "#4A6B3C"
+          },
+          {
+            "type": "color",
+            "id": "error",
+            "label": "Error",
+            "default": "#9A3D2C"
+          }
+        ],
+        "role": {
+          "background": {
+            "solid": "background",
+            "gradient": "background_gradient"
+          },
+          "text": "text",
+          "primary_button": "button",
+          "on_primary_button": "button_label",
+          "primary_button_border": "button",
+          "secondary_button": "background_alt",
+          "on_secondary_button": "text",
+          "secondary_button_border": "control",
+          "links": "accent",
+          "icons": "text"
+        }
+      },
+      {
+        "type": "color_scheme",
+        "id": "page_color_scheme",
+        "label": "Page color scheme",
+        "default": "oat"
+      },
+      {
+        "type": "header",
+        "content": "Fields and product colors"
+      },
+      {
+        "type": "color",
+        "id": "color_input_bg",
+        "label": "Field background",
+        "default": "#F7F3EA"
+      },
+      {
+        "type": "color",
+        "id": "color_input_text",
+        "label": "Field text",
+        "default": "#262B22"
+      },
+      {
+        "type": "color",
+        "id": "color_chamomile",
+        "label": "Chamomile",
+        "default": "#C1913F"
+      },
+      {
+        "type": "color",
+        "id": "color_leaf",
+        "label": "Sage leaf",
+        "default": "#A3AE8E"
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Page width",
+        "min": 1200,
+        "max": 1800,
+        "step": 20,
+        "unit": "px",
+        "default": 1520
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "select",
+        "id": "font_source",
+        "label": "Fonts",
+        "options": [
+          {
+            "value": "theme",
+            "label": "Lather fonts"
+          },
+          {
+            "value": "shopify",
+            "label": "Choose from Shopify"
+          }
+        ],
+        "default": "theme"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Headings",
+        "default": "assistant_n5",
+        "visible_if": "{{ settings.font_source == 'shopify' }}"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body",
+        "default": "assistant_n4",
+        "visible_if": "{{ settings.font_source == 'shopify' }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "heading_accent",
+        "label": "Second face on italic words in headings",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "number_font",
+        "label": "Narrow face for prices",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "heading_case",
+        "label": "Heading case",
+        "options": [
+          {
+            "value": "none",
+            "label": "As written"
+          },
+          {
+            "value": "uppercase",
+            "label": "All capitals"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "heading_tracking",
+        "label": "Heading letter spacing",
+        "min": -6,
+        "max": 6,
+        "step": 1,
+        "unit": "%",
+        "default": -3
+      },
+      {
+        "type": "range",
+        "id": "type_scale",
+        "label": "Text size",
+        "min": 90,
+        "max": 120,
+        "step": 5,
+        "unit": "%",
+        "default": 100
+      }
+    ]
+  },
+  {
+    "name": "Buttons and shapes",
+    "settings": [
+      {
+        "type": "select",
+        "id": "button_case",
+        "label": "Button case",
+        "options": [
+          {
+            "value": "none",
+            "label": "As written"
+          },
+          {
+            "value": "uppercase",
+            "label": "All capitals"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "radius_button",
+        "label": "Button corners",
+        "min": 0,
+        "max": 30,
+        "step": 2,
+        "unit": "px",
+        "default": 6
+      },
+      {
+        "type": "range",
+        "id": "radius_card",
+        "label": "Card and photo corners",
+        "min": 0,
+        "max": 30,
+        "step": 2,
+        "unit": "px",
+        "default": 8
+      },
+      {
+        "type": "range",
+        "id": "radius_input",
+        "label": "Field corners",
+        "min": 0,
+        "max": 30,
+        "step": 2,
+        "unit": "px",
+        "default": 6
+      }
+    ]
+  },
+  {
+    "name": "Products",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "card_show_rating",
+        "label": "Show ratings",
+        "info": "Needs a reviews app that fills reviews.rating.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Bag offers",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Only show what is set up in your admin. Create the matching discounts first."
+      },
+      {
+        "type": "number",
+        "id": "free_shipping",
+        "label": "Free shipping from",
+        "info": "Whole amount in your store currency. Blank hides it."
+      },
+      {
+        "type": "number",
+        "id": "gift_1_at",
+        "label": "First gift from"
+      },
+      {
+        "type": "product",
+        "id": "gift_1",
+        "label": "First gift"
+      },
+      {
+        "type": "number",
+        "id": "gift_2_at",
+        "label": "Second gift from"
+      },
+      {
+        "type": "product",
+        "id": "gift_2",
+        "label": "Second gift"
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "text",
+        "id": "social_instagram",
+        "label": "Instagram link"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok",
+        "label": "TikTok link"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube",
+        "label": "YouTube link"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest",
+        "label": "Pinterest link"
+      }
+    ]
+  },
+  {
+    "name": "Motion",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "motion",
+        "label": "Show motion",
+        "info": "Headings, photos and cards move in as shoppers scroll. People who ask for less motion never see it.",
+        "default": true
+      }
+    ]
+  }
+]

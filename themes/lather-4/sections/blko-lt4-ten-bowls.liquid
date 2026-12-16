@@ -1,0 +1,129 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-ten-bowls.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+<blko-lt4-pick class="blko-lt4-bowls{% if section.settings.image == blank %} is-plain{% endif %}" data-value="0" data-hover>
+  {%- if section.settings.image != blank -%}
+  <div class="blko-lt4-bowls__photo" data-lt4-still>
+    {%- render 'blko-lt4-media', image: section.settings.image, sizes: '100vw' -%}
+    {%- for block in section.blocks -%}<button type="button" data-lt4-to="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" class="{% if forloop.first %}is-on{% endif %}" style="left:{{ block.settings.x }}%;top:{{ block.settings.y }}%;--d:{{ section.settings.ring }}%" aria-label="{{ block.settings.name | escape }}"></button>{%- endfor -%}
+  </div>
+  {%- endif -%}
+  <div class="blko-lt4-wrap blko-lt4-bowls__copy">
+    <div>
+      <h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>
+      {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+    </div>
+    <dl aria-live="polite">{%- for block in section.blocks -%}<div data-lt4-pane="{{ forloop.index0 }}" class="{% if forloop.first %}is-on{% endif %}"{% unless forloop.first or section.settings.image == blank %} hidden{% endunless %} {{ block.shopify_attributes }}><dt>{{ block.settings.name | escape }}</dt><dd>{{ block.settings.job | escape }}</dd></div>{%- endfor -%}</dl>
+  </div>
+</blko-lt4-pick>
+</section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather ten bowls",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What is inside"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo, 3:2",
+      "info": "One thing per ingredient, seen from above."
+    },
+    {
+      "type": "range",
+      "id": "ring",
+      "label": "Size of the ring",
+      "default": 16,
+      "min": 6,
+      "max": 30,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Ingredient",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Ingredient"
+        },
+        {
+          "type": "text",
+          "id": "job",
+          "label": "What it does"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "label": "Across the photo",
+          "default": 50,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "Down the photo",
+          "default": 50,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 14,
+  "presets": [
+    {
+      "name": "Lather ten bowls",
+      "blocks": [
+        {
+          "type": "item"
+        },
+        {
+          "type": "item"
+        },
+        {
+          "type": "item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

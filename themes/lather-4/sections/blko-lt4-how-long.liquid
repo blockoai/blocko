@@ -1,0 +1,67 @@
+{{ 'blko-lt4-how-long.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 or product.metafields.custom.how_to_use != blank -%}
+<section id="blko-lt4-how" data-lt4-part="{{ 'lather.product.how' | t | escape_once }}" class="blko-lt4-use blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  <div class="blko-lt4-use__copy">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    <ol>
+      {%- for block in section.blocks -%}{%- if block.settings.text != blank -%}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{%- endif -%}{%- endfor -%}
+    </ol>
+    {%- if product.metafields.custom.how_to_use != blank -%}<p class="blko-lt4-muted">{{ product.metafields.custom.how_to_use.value | escape }}.</p>{%- endif -%}
+  </div>
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-use__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '(max-width: 899px) 100vw, 64vw' %}</div>{%- endif -%}
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather how to use",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How to use it"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo, 3:2"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "line",
+      "name": "Line",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "Lather how to use",
+      "blocks": [
+        {
+          "type": "line"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,95 @@
+{%- capture go_help_link -%}{% render 'blko-lt4-go', link: section.settings.help_link %}{%- endcapture -%}
+{{ 'blko-lt4-my-order.css' | asset_url | stylesheet_tag }}
+{{ 'blko-lt4-account.css' | asset_url | stylesheet_tag }}
+
+<section class="blko-lt4-acct blko-lt4-ord blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <a class="blko-lt4-link" href="{{ routes.account_url }}">{{ 'lather.account.back' | t }}</a>
+    <h1 class="blko-lt4-h1">{{ 'lather.account.order' | t: name: order.name }}</h1>
+    <p class="blko-lt4-lead blko-lt4-muted">{{ order.created_at | date: '%e %B %Y' }}</p>
+    <div class="blko-lt4-ord__steps">{%- render 'blko-lt4-order-steps', order: order -%}</div>
+    <div class="blko-lt4-ord__cols">
+      <ul>
+        {%- for line in order.line_items -%}
+        <li><span class="blko-lt4-ord__pic">{% render 'blko-lt4-media', image: line.image, sizes: '120px', alt: ' ' %}</span>
+          <div><h2 class="blko-lt4-h3">{% if line.product != blank %}<a href="{{ line.product.url }}">{{ line.title | escape }}</a>{% else %}{{ line.title | escape }}{% endif %}</h2>
+          <p class="blko-lt4-muted">{% if line.variant_title != blank %}{{ line.variant_title | escape }}, {% endif %}&times; {{ line.quantity }}</p>
+          {%- if line.fulfillment.tracking_url != blank -%}<a class="blko-lt4-link" href="{{ line.fulfillment.tracking_url }}">{{ 'lather.account.track' | t }}</a>{%- endif -%}</div>
+          <span class="blko-lt4-price">{{ line.final_line_price | money }}</span></li>
+        {%- endfor -%}
+      </ul>
+      <div class="blko-lt4-ord__sum">
+        <dl>
+          <div><dt>{{ 'lather.account.subtotal' | t }}</dt><dd>{{ order.line_items_subtotal_price | money }}</dd></div>
+          {%- for d in order.cart_level_discount_applications -%}<div><dt>{{ d.title | escape }}</dt><dd>-{{ d.total_allocated_amount | money }}</dd></div>{%- endfor -%}
+          <div><dt>{{ 'lather.account.shipping' | t }}</dt><dd>{% if order.shipping_price > 0 %}{{ order.shipping_price | money }}{% else %}{{ 'lather.account.free' | t }}{% endif %}</dd></div>
+          {%- if order.tax_price > 0 -%}<div><dt>{{ 'lather.account.tax' | t }}</dt><dd>{{ order.tax_price | money }}</dd></div>{%- endif -%}
+          <div class="is-total"><dt>{{ 'lather.account.total' | t }}</dt><dd>{{ order.total_price | money }}</dd></div>
+        </dl>
+        {%- render 'blko-lt4-order-again', order: order, class: 'blko-lt4-btn--full' -%}
+        {%- if order.shipping_address != blank -%}<div><p><b>{{ 'lather.account.to' | t }}</b></p><address>{{ order.shipping_address | format_address }}</address></div>{%- endif -%}
+        {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+        {%- if go_help_link != blank and section.settings.help_label != blank -%}<a class="blko-lt4-link" href="{{ go_help_link }}">{{ section.settings.help_label | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather order",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "help_label",
+      "label": "Help link text"
+    },
+    {
+      "type": "url",
+      "id": "help_link",
+      "label": "Help link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "customers/order"
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,34 @@
+{{ 'blko-lt4-recent.css' | asset_url | stylesheet_tag }}
+<blko-lt4-seen class="blko-lt4-seen blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}" data-now="{{ product.handle | escape }}" hidden>
+  <div class="blko-lt4-wrap">
+    <h2 class="blko-lt4-h3">{{ section.settings.heading | default: 'Recently seen' }}</h2>
+    <ul></ul>
+  </div>
+</blko-lt4-seen>
+<script src="{{ 'blko-lt4-recent.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather recently seen",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Recently seen"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather recently seen"
+    }
+  ]
+}
+{% endschema %}

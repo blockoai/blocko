@@ -1,0 +1,97 @@
+{{ 'blko-lt4-label-compare.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign pool = section.settings.collection.products | default: collections.all.products
+  assign ids = ''
+  for p in pool limit: 24
+    if p.metafields.custom.ingredients != blank
+      assign ids = ids | append: p.handle | append: '|'
+    endif
+  endfor
+  assign ids = ids | split: '|'
+-%}
+{%- if ids.size > 1 -%}
+<section class="blko-lt4-cmp blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-compare class="blko-lt4-wrap">
+    <h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>
+    <p class="blko-lt4-muted" role="status" data-lt4-js data-only="{{ 'lather.compare.only' | t | escape_once }}" data-same="{{ 'lather.compare.same' | t | escape_once }}">{{ 'lather.compare.only' | t }}</p>
+    <div class="blko-lt4-cmp__two">
+      {%- for side in (0..1) -%}
+      <blko-lt4-pick data-value="{{ side }}">
+        {%- if side == 0 -%}{%- assign name = 'lather.compare.first' | t -%}{%- else -%}{%- assign name = 'lather.compare.second' | t -%}{%- endif -%}
+        <select class="blko-lt4-input" data-lt4-choice aria-label="{{ name | escape_once }}" data-lt4-js>{%- for h in ids limit: 10 -%}<option value="{{ forloop.index0 }}"{% if forloop.index0 == side %} selected{% endif %}>{{ all_products[h].title | escape }}</option>{%- endfor -%}</select>
+        {%- for h in ids limit: 10 -%}{%- assign p = all_products[h] -%}{%- assign lines = p.metafields.custom.ingredients.value | split: ',' -%}
+        <div class="blko-lt4-cmp__pane{% if forloop.index0 == side %} is-on{% endif %}" data-lt4-pane="{{ forloop.index0 }}"{% unless forloop.index0 == side %} hidden{% endunless %}>
+          <a class="blko-lt4-cmp__pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: p, sizes: '(max-width: 749px) 46vw, 30vw', alt: ' ' %}</a>
+          <h3 class="blko-lt4-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+          <dl>
+            {%- if p.metafields.custom.good_for != blank -%}<div><dt>{{ 'lather.compare.good' | t }}</dt><dd>{{ p.metafields.custom.good_for.value | escape }}</dd></div>{%- endif -%}
+            {%- if p.metafields.custom.texture != blank -%}<div><dt>{{ 'lather.compare.feel' | t }}</dt><dd>{{ p.metafields.custom.texture.value | escape }}</dd></div>{%- endif -%}
+            <div><dt>{{ 'lather.compare.inside' | t }}</dt><dd><ul>{%- for i in lines -%}<li>{{ i | strip | escape }}</li>{%- endfor -%}</ul></dd></div>
+          </dl>
+          {%- render 'blko-lt4-add', product: p, label: '', price: true, class: 'blko-lt4-btn--line blko-lt4-btn--sm' -%}
+        </div>
+        {%- endfor -%}
+      </blko-lt4-pick>
+      {%- endfor -%}
+    </div>
+  </blko-lt4-compare>
+</section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+<script src="{{ 'blko-lt4-label-compare.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather compare two",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Put two side by side"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Products to compare",
+      "info": "Blank uses all products. Only products with an ingredients field appear."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather compare two"
+    }
+  ]
+}
+{% endschema %}

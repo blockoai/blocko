@@ -1,0 +1,162 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-offers-now.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-off blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap"><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}
+  {%- liquid
+    assign now = 'now' | date: '%s' | plus: 0
+    assign shown = 0
+  -%}
+  <blko-lt4-copy><ul>
+  {%- for block in section.blocks -%}
+    {%- assign s = block.settings -%}{%- if s.heading == blank -%}{%- continue -%}{%- endif -%}{%- if s.ends != blank -%}{%- assign end = s.ends | date: '%s' | plus: 86400 -%}{%- if end < now -%}{%- continue -%}{%- endif -%}{%- endif -%}{%- assign shown = shown | plus: 1 -%}
+    <li class="{% if s.over > 0 %}is-over{% endif %}" {{ block.shopify_attributes }}>
+      <div class="blko-lt4-off__pic">{%- if s.product != blank or s.image != blank -%}{% render 'blko-lt4-media', image: s.image, product: s.product, sizes: '(max-width: 749px) 100vw, 32vw', alt: ' ' %}{%- elsif s.over > 0 -%}{% render 'blko-lt4-icon', icon: 'bag' %}{%- endif -%}</div>
+      <div>
+        {%- assign need = s.over | times: 100 -%}
+        {%- if s.big != blank -%}<p class="blko-lt4-num blko-lt4-off__big">{{ s.big | escape }}</p>{%- endif -%}
+        <h2 class="blko-lt4-h3">{{ s.heading | escape }}</h2>
+        {%- if s.text != blank -%}<p class="blko-lt4-muted">{{ s.text | escape }}</p>{%- endif -%}
+        {%- if s.ends != blank -%}<p class="blko-lt4-small">{{ 'lather.program.until' | t: date: s.ends }}</p>{%- endif -%}
+        {%- if s.members and customer == nil -%}<a class="blko-lt4-link" href="{{ routes.account_login_url }}">{{ 'lather.program.sign_in' | t }}</a>
+        {%- elsif s.code != blank -%}<button type="button" class="blko-lt4-btn blko-lt4-btn--sm" data-copy="{{ s.code | escape }}" data-done="{{ 'lather.program.copied' | t | escape_once }}">{{ 'lather.program.copy_code' | t: code: s.code | escape_once }}</button>
+        {%- elsif s.over > 0 -%}{%- assign left = need | minus: cart.total_price -%}<p class="blko-lt4-off__left">{% if left > 0 %}{% assign m = left | money_without_trailing_zeros %}{{ 'lather.program.away' | t: amount: m }}{% else %}{{ 'lather.program.reached' | t }}{% endif %}</p>
+        {%- elsif s.link != blank and s.link_label != blank -%}<a class="blko-lt4-link" href="{{ s.link }}">{{ s.link_label | escape }}</a>{%- endif -%}
+      </div>
+    </li>
+  {%- endfor -%}
+  </ul></blko-lt4-copy>
+  {%- if shown == 0 -%}<p class="blko-lt4-lead blko-lt4-off__none">{{ 'lather.program.none_offers' | t }}</p><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a>{%- endif -%}
+  </div>
+</section>
+<script src="{{ 'blko-lt4-copy.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather offers",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 64,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "offer",
+      "name": "Offer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "big",
+          "label": "Big words"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Offer",
+          "info": "Your own offer. Blank hides it."
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "The rule, in one line"
+        },
+        {
+          "type": "range",
+          "id": "over",
+          "label": "Order total it starts at",
+          "default": 0,
+          "min": 0,
+          "max": 200,
+          "step": 5
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "Discount code"
+        },
+        {
+          "type": "checkbox",
+          "id": "members",
+          "label": "Only for signed-in customers",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "ends",
+          "label": "Last day",
+          "info": "Like 2027-01-31. The offer hides itself after that."
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Gift"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Lather offers",
+      "blocks": [
+        {
+          "type": "offer"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

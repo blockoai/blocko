@@ -1,0 +1,47 @@
+{%- capture go_finder -%}{% render 'blko-lt4-go', page: section.settings.finder, link: '/pages/finder' %}{%- endcapture -%}
+{{ 'blko-lt4-phone-bar.css' | asset_url | stylesheet_tag }}
+{%- assign where = request.page_type -%}{%- assign quiet = false -%}{%- if where == 'product' or where == 'cart' or where == 'password' or where == 'gift_card' or go_finder != blank and request.path == go_finder -%}{%- assign quiet = true -%}{%- endif -%}
+{%- unless quiet -%}
+<nav class="blko-lt4-tabs blko-lt4-scheme-{{ section.settings.color_scheme.id }}" aria-label="{{ 'lather.over.bar' | t }}">
+  <a href="{{ routes.root_url }}"{% if where == 'index' %} aria-current="page"{% endif %}>{{ 'lather.over.home' | t }}</a>
+  <a href="{{ section.settings.shop.url | default: routes.all_products_collection_url }}"{% if where == 'collection' %} aria-current="page"{% endif %}>{{ 'lather.over.shop' | t }}</a>
+  {%- if go_finder != blank -%}<a href="{{ go_finder }}">{{ 'lather.over.find' | t }}</a>{%- endif -%}
+  <a href="{{ routes.cart_url }}" data-lt4-bag>{{ 'lather.over.bag' | t }} <span class="blko-lt4-num" data-lt4-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span></a>
+</nav>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Lather phone bar",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "shop",
+      "label": "Shop goes to",
+      "info": "Blank goes to all products."
+    },
+    {
+      "type": "page",
+      "id": "finder",
+      "label": "Finder page",
+      "info": "Blank leaves this one out."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  }
+}
+{% endschema %}

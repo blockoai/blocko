@@ -1,0 +1,96 @@
+{{ 'blko-lt4-refund-request.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-refund blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <div>{%- assign yes = section.blocks | where: 'settings.kind', 'yes' -%}{%- assign no = section.blocks | where: 'settings.kind', 'no' -%}
+      {%- if yes.size > 0 -%}<h3 class="blko-lt4-h3">{{ 'lather.program.covered' | t }}</h3><ul>{%- for block in yes -%}{%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}<li {{ block.shopify_attributes }}>{% render 'blko-lt4-icon', icon: 'check' %}<span>{{ block.settings.text | escape }}</span></li>{%- endfor -%}</ul>{%- endif -%}
+      {%- if no.size > 0 -%}<h3 class="blko-lt4-h3">{{ 'lather.program.not_covered' | t }}</h3><ul class="blko-lt4-muted">{%- for block in no -%}{%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}<li {{ block.shopify_attributes }}>{% render 'blko-lt4-icon', icon: 'close' %}<span>{{ block.settings.text | escape }}</span></li>{%- endfor -%}</ul>{%- endif -%}
+    </div>
+    <div id="lt4-refund"><h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>{% form 'contact', id: 'lt4-refund-form', class: 'blko-lt4-form' %}{% render 'blko-lt4-form-state', form: form %}<input type="hidden" name="contact[topic]" value="Refund"><div class="blko-lt4-form__two"><label>{{ 'lather.form.name' | t }}<input class="blko-lt4-input" type="text" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label><label>{{ 'lather.form.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label></div><div class="blko-lt4-form__two"><label>{{ 'lather.form.order' | t }}<input class="blko-lt4-input" type="text" name="contact[order]" required></label><label>{{ 'lather.program.which' | t }}<select name="contact[product]" required><option value="">{{ 'lather.program.choose' | t }}</option>{%- assign pool = section.settings.collection.products | default: collections.all.products -%}{%- for p in pool limit: 40 -%}<option>{{ p.title | escape }}</option>{%- endfor -%}</select></label></div><label>{{ 'lather.program.opened' | t }} <span class="blko-lt4-muted">{{ 'lather.form.optional' | t }}</span><input class="blko-lt4-input" type="url" name="contact[photo]"></label><label>{{ 'lather.form.message' | t }}<textarea class="blko-lt4-input" name="contact[body]" rows="3">{{ form.body | escape }}</textarea></label><button class="blko-lt4-btn" type="submit">{{ 'lather.program.ask_refund' | t }}</button>{% endform %}</div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather refund request",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Ask for a refund"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Products in the list",
+      "info": "Blank lists all products."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Line",
+      "settings": [
+        {
+          "type": "select",
+          "id": "kind",
+          "label": "Refund it?",
+          "default": "yes",
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "What your own policy covers. Blank hides it."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather refund request"
+    }
+  ]
+}
+{% endschema %}

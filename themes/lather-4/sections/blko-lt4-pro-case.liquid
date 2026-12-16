@@ -1,0 +1,87 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-pro-case.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-case blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-case__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw', eager: true %}</div>{%- endif -%}
+  <div class="blko-lt4-wrap"><div class="blko-lt4-case__top"><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}</div>
+  {%- if section.blocks.size > 0 -%}<ul>{%- for block in section.blocks -%}{%- assign p = block.settings.product -%}{%- if p != blank -%}{%- assign v = p.variants.first -%}
+    <li {{ block.shopify_attributes }}><h2 class="blko-lt4-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h2><p>{{ 'lather.program.case' | t: count: block.settings.count }}</p>
+    {%- if block.settings.off > 0 -%}{%- assign keep = 100 | minus: block.settings.off -%}{%- assign one = v.price | times: keep | divided_by: 100 -%}{%- assign case = one | times: block.settings.count -%}<p class="blko-lt4-muted">{%- assign m = one | money -%}{{ 'lather.program.each' | t: price: m }}</p><p class="blko-lt4-num">{{ case | money_without_trailing_zeros }}</p>{%- endif -%}</li>{%- endif -%}{%- endfor -%}</ul>{%- endif -%}
+  {%- if section.settings.note != blank -%}<p class="blko-lt4-small blko-lt4-muted">{{ section.settings.note | escape }}</p>{%- endif -%}</div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather cases for pros",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Small note"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "case",
+      "name": "Case",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "range",
+          "id": "count",
+          "label": "Bottles in a case",
+          "default": 12,
+          "min": 2,
+          "max": 48,
+          "step": 1
+        },
+        {
+          "type": "range",
+          "id": "off",
+          "label": "Percent off one bottle",
+          "default": 0,
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "unit": "%"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather cases for pros"
+    }
+  ]
+}
+{% endschema %}

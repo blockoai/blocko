@@ -1,0 +1,4 @@
+{%- comment -%} Address of a product's photo for scripts, or nothing. product, width {%- endcomment -%}
+{%- assign pic = product.featured_image -%}
+{%- if pic == blank and product.tags contains 'blocko-demo' -%}{%- assign name = product.handle | prepend: 'blocko-demo-' | append: '--packshot.webp' -%}{%- assign pic = images[name] -%}{%- endif -%}
+{%- if pic != blank -%}{{ pic | image_url: width: width }}{%- endif -%}

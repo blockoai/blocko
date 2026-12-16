@@ -1,0 +1,81 @@
+{{ 'blko-lt4-refill-questions.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-lt4-rq blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap"><h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>
+  <dl>{%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><dt class="blko-lt4-h3">{{ block.settings.question | escape }}</dt><dd>{{ block.settings.answer }}</dd></div>{%- endfor -%}</dl></div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather refill questions",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Before you start"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Can I stop?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather refill questions",
+      "blocks": [
+        {
+          "type": "question"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

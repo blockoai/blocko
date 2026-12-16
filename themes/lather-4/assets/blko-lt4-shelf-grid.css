@@ -1,0 +1,34 @@
+.blko-lt4-shelf__bar{display:flex;align-items:center;gap:28px;min-height:64px;margin-bottom:12px}
+.blko-lt4-shelf__bar>p{margin-right:auto;color:var(--color-text-muted)}
+.blko-lt4-shelf__filter summary{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px;cursor:pointer;list-style:none}
+.blko-lt4-shelf__filter summary::-webkit-details-marker{display:none}
+.blko-lt4-shelf__on{min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:13px;background:var(--color-button);color:var(--color-button-text)}
+.blko-lt4-shelf__panel{position:fixed;inset:0 0 0 auto;width:min(420px,100vw);background:var(--color-bg);z-index:60;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax color-mix(in srgb,var(--color-scrim,#1c2019) 46%,transparent);animation:blko-lt4-panel .4s var(--blko-lt4-ease)}
+@keyframes blko-lt4-panel{from{translate:100% 0}}
+.blko-lt4-shelf__top{display:flex;justify-content:space-between;align-items:center;padding:0 17px 0 28px;height:72px;flex:none}
+.blko-lt4-shelf__groups{flex:1;overflow-y:auto;padding:0 28px 24px;overscroll-behavior:contain}
+.blko-lt4-shelf__groups fieldset{padding:16px 0 20px;border-top:1px solid var(--color-border)}
+.blko-lt4-shelf__groups legend{float:left;width:100%;font-weight:600;margin-bottom:6px}.blko-lt4-shelf__groups legend+*{clear:both}
+.blko-lt4-shelf__tick{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.blko-lt4-shelf__tick span:last-child{margin-left:auto}
+.blko-lt4-shelf__tick input{appearance:none;width:22px;height:22px;flex:none;border:1.5px solid var(--color-control);border-radius:5px;background:var(--color-input-bg);display:grid;place-items:center;margin:0}
+.blko-lt4-shelf__tick input:checked{background:var(--color-button);border-color:var(--color-button)}
+.blko-lt4-shelf__tick input:checked::after{content:"";width:11px;height:6px;border:solid var(--color-button-text);border-width:0 0 2px 2px;rotate:-45deg;translate:0 -2px}
+.blko-lt4-shelf__tick input:disabled~span{opacity:.5}
+.blko-lt4-shelf__price{display:grid;grid-template-columns:1fr 1fr;gap:12px}.blko-lt4-shelf__price label{display:grid;gap:6px;font-size:14px}
+.blko-lt4-shelf__foot{flex:none;padding:16px 28px 20px;background:var(--color-bg-alt);display:grid;justify-items:center;gap:4px}
+.blko-lt4-shelf__sort{position:relative;display:flex;align-items:center;gap:8px;font-weight:600}
+.blko-lt4-shelf__active{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.blko-lt4-shelf__active a{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px 6px 16px;border-radius:20px;background:var(--color-bg-alt);font-weight:600;font-size:15px}.blko-lt4-shelf__active svg{width:16px;height:16px}
+.blko-lt4-shelf__list[aria-busy=true]{opacity:.5;transition:opacity .2s .1s}
+.blko-lt4-shelf__tile{grid-column:span 2}
+@media (min-width:750px){.blko-lt4-shelf__list>li:only-child{grid-column:1/-1}.blko-lt4-shelf__list>li:only-child .blko-lt4-card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:clamp(28px,6vw,112px);align-items:center}.blko-lt4-shelf__list>li:only-child .blko-lt4-card__pic{aspect-ratio:5/4}.blko-lt4-shelf__list>li:only-child .blko-lt4-card__pic img{object-position:50% 70%}.blko-lt4-shelf__list>li:only-child h3{font-size:clamp(28px,2.8vw,44px)}}
+.blko-lt4-shelf__tile a{position:relative;display:block;height:100%;min-height:320px;border-radius:var(--blko-lt4-r-card);overflow:hidden;background:var(--color-bg-alt)}
+.blko-lt4-shelf__tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale 1.2s var(--blko-lt4-ease)}
+.blko-lt4-shelf__tile a:hover img{scale:1.03}
+.blko-lt4-shelf__tile span{position:absolute;left:0;bottom:0;padding:14px 22px;background:var(--color-bg);border-radius:0 var(--blko-lt4-r-card) 0 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;text-decoration-color:var(--color-control)}
+.blko-lt4-shelf__tile a:hover span{text-decoration-color:currentColor}
+.blko-lt4-shelf__more{display:grid;justify-items:center;gap:14px;margin-top:64px}
+.blko-lt4-shelf__none{display:grid;justify-items:start;gap:16px;padding-block:56px}
+@media (max-width:899px){.blko-lt4-shelf__tile a{min-height:0;aspect-ratio:5/4}}
+@media (max-width:519px){.blko-lt4-shelf__bar{flex-wrap:wrap;gap:0 22px;margin-bottom:8px}.blko-lt4-shelf__bar>p{width:100%;padding-top:12px}.blko-lt4-shelf__sort{margin-left:auto}.blko-lt4-shelf__panel{width:100vw}}

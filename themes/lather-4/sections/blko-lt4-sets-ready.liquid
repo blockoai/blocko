@@ -1,0 +1,87 @@
+{{ 'blko-lt4-sets-ready.css' | asset_url | stylesheet_tag }}
+{%- assign c = section.settings.collection -%}{%- if c == blank -%}{%- assign c = collection -%}{%- endif -%}
+{%- if c.products.size > 0 -%}
+<section class="blko-lt4-ready blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    <ul>
+      {%- for p in c.products limit: section.settings.limit -%}
+      <li data-lt4-in>
+        <a class="blko-lt4-ready__pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: p, sizes: '(max-width: 749px) 100vw, 42vw', alt: '' %}</a>
+        <div>
+          <h3 class="blko-lt4-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+          {%- if p.metafields.custom.tagline != blank -%}<p class="blko-lt4-muted">{{ p.metafields.custom.tagline.value | escape }}</p>{%- endif -%}
+          <p>{% render 'blko-lt4-price', variant: p.selected_or_first_available_variant, range_of: p %}</p>
+          {% render 'blko-lt4-add', product: p, label: '' %}
+        </div>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather ready sets",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Or take one that is ready"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Blank uses the collection of this page."
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Sets to show",
+      "default": 4,
+      "min": 2,
+      "max": 8,
+      "step": 1
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather ready sets"
+    }
+  ]
+}
+{% endschema %}

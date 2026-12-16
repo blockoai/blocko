@@ -1,0 +1,89 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-left-out.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-lt4-out blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h3">{{ section.settings.heading }}</h2>{%- endif -%}
+    <ul>{%- for block in section.blocks -%}<li {{ block.shopify_attributes }}><s>{{ block.settings.name | escape }}</s>{% if block.settings.why != blank %}<span>{{ block.settings.why | escape }}</span>{% endif %}</li>{%- endfor -%}</ul>
+    {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather what we leave out",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What we leave out"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Left out",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name"
+        },
+        {
+          "type": "text",
+          "id": "why",
+          "label": "Why"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather what we leave out"
+    }
+  ]
+}
+{% endschema %}

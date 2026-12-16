@@ -1,0 +1,69 @@
+{{ 'blko-lt4-rooms.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign n = 0
+-%}
+<section class="blko-lt4-rooms blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <h1 class="blko-lt4-sr">{{ page_title | escape }}</h1>
+    {%- capture rows -%}
+      {%- for c in collections -%}{%- if c.products_count > 0 and c.handle != 'frontpage' and n < section.settings.limit -%}
+      {%- assign n = n | plus: 1 -%}
+      <li><a href="{{ c.url }}"><span class="blko-lt4-rooms__name">{{ c.title | escape }}</span><span class="blko-lt4-muted">{{ c.products_count }}</span><span class="blko-lt4-rooms__pic">{% assign pic = c.featured_image %}{% if pic == blank %}{% assign pic = c.products.first.featured_image %}{% endif %}{% render 'blko-lt4-media', image: pic, sizes: '(max-width: 899px) 88px, 40vw', alt: '' %}</span></a></li>
+      {%- endif -%}{%- endfor -%}
+    {%- endcapture -%}
+    {%- if n > 0 -%}<ul>{{ rows }}</ul>{%- else -%}<p class="blko-lt4-h2">{{ 'lather.shelf.empty_title' | t }}</p><p class="blko-lt4-next"><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a></p>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather all collections",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Collections to show",
+      "default": 20,
+      "min": 4,
+      "max": 40,
+      "step": 2
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 48,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather all collections"
+    }
+  ]
+}
+{% endschema %}

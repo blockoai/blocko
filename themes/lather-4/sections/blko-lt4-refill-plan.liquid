@@ -1,0 +1,141 @@
+{{ 'blko-lt4-refill-plan.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign p = section.settings.product | default: collections.refills.products.first
+  assign v = p.variants[1] | default: p.variants.first
+-%}
+{%- if section.blocks.size > 0 and p != blank -%}
+<section class="blko-lt4-often blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-pick class="blko-lt4-wrap" data-value="0">
+    <h2 class="blko-lt4-h2" id="lt4-often">{{ section.settings.heading }}</h2>
+    <div class="blko-lt4-chips" role="group" aria-labelledby="lt4-often" data-lt4-js>{%- for block in section.blocks -%}<button type="button" class="blko-lt4-chip{% if forloop.first %} is-on{% endif %}" data-lt4-to="{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</button>{%- endfor -%}</div>
+    <div aria-live="polite">
+    {%- for block in section.blocks -%}
+      {%- assign got = false -%}{%- for g in p.selling_plan_groups -%}{%- for s in g.selling_plans -%}{%- assign words = s.name | split: ' ' -%}{%- assign n = block.settings.plan | append: '' -%}{%- if words contains n -%}{%- assign found = s -%}{%- assign got = true -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+      <div class="blko-lt4-often__say{% if forloop.first %} is-on{% endif %}" data-lt4-pane="{{ forloop.index0 }}"{% unless forloop.first %} hidden{% endunless %}>
+        <p class="blko-lt4-often__big blko-lt4-num">{{ 'lather.cost.lasts' | t: weeks: block.settings.weeks }}</p>
+        {%- if block.settings.text != blank -%}<p class="blko-lt4-lead">{{ block.settings.text | escape }}</p>{%- endif -%}
+        <form action="{{ routes.cart_add_url }}" method="post" data-lt4-add><input type="hidden" name="id" value="{{ v.id }}">
+          {%- assign price = v.price -%}{%- if got -%}<input type="hidden" name="selling_plan" value="{{ found.id }}">{%- for a in v.selling_plan_allocations -%}{%- if a.selling_plan.id == found.id -%}{%- assign price = a.price -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+          <button class="blko-lt4-btn" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"{% unless v.available %} disabled{% endunless %}><span>{% if v.available %}{% if got %}{{ found.name | escape }}{% else %}{{ 'lather.program.add_refill' | t }}{% endif %}, <span class="blko-lt4-num">{{ price | money_without_trailing_zeros }}</span>{% else %}{{ 'lather.sold_out' | t }}{% endif %}</span></button>
+          <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_error' | t: title: p.title | escape_once }}"></p></form>
+        <p class="blko-lt4-small blko-lt4-muted">{{ p.title | escape }}, {{ v.title | escape }}{% if got %}. {{ 'lather.product.stop' | t }}{% endif %}</p>
+      </div>
+    {%- endfor -%}
+    </div>
+  </blko-lt4-pick>
+</section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather how often",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How many people shower?"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "The second size is used, so pick one with a refill."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "home",
+      "name": "Household",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Just me"
+        },
+        {
+          "type": "range",
+          "id": "weeks",
+          "label": "A refill lasts",
+          "default": 20,
+          "min": 2,
+          "max": 52,
+          "step": 1,
+          "unit": "wk"
+        },
+        {
+          "type": "range",
+          "id": "plan",
+          "label": "Offer a delivery every",
+          "info": "0 sells the refill once.",
+          "default": 0,
+          "min": 0,
+          "max": 26,
+          "step": 1,
+          "unit": "wk"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "Lather how often",
+      "blocks": [
+        {
+          "type": "home",
+          "settings": {
+            "label": "Just me",
+            "weeks": 20
+          }
+        },
+        {
+          "type": "home",
+          "settings": {
+            "label": "Two of us",
+            "weeks": 10
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

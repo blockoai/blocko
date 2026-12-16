@@ -1,0 +1,125 @@
+{{ 'blko-lt4-one-voice.css' | asset_url | stylesheet_tag }}
+{%- assign n = 0 -%}{%- assign app = false -%}
+{%- for block in section.blocks -%}{%- if block.type == 'quote' and block.settings.quote != blank -%}{%- assign n = n | plus: 1 -%}{%- elsif block.type == '@app' -%}{%- assign app = true -%}{%- endif -%}{%- endfor -%}
+{%- if n > 0 or app -%}
+<section class="blko-lt4-voice blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div>
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-sr">{{ section.settings.heading | strip_html }}</h2>{%- endif -%}
+    {%- if n > 0 -%}
+      <blko-lt4-rail>
+        <ul data-lt4-track>
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'quote' and block.settings.quote != blank -%}
+              <li {{ block.shopify_attributes }}{% if block.settings.image != blank %} class="has-face"{% endif %}><figure>
+                <div>
+                  <blockquote>{{ block.settings.quote | escape }}</blockquote>
+                  <figcaption>{{ block.settings.name | escape }}{% if block.settings.product != blank %}, <a href="{{ block.settings.product.url }}">{{ block.settings.product.title | escape }}</a>{% endif %}</figcaption>
+                  {%- if block.settings.product != blank -%}{% render 'blko-lt4-add', product: block.settings.product, label: section.settings.add_label, price: true, class: 'blko-lt4-btn--line' %}{%- endif -%}
+                </div>
+                {%- if block.settings.image != blank -%}<div class="blko-lt4-voice__photo">{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 749px) 100vw, 40vw', alt: ' ' %}</div>{%- endif -%}
+              </figure></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+        {%- if n > 1 -%}<div class="blko-lt4-rail__btns" data-lt4-btns hidden><button type="button" data-to="-1" aria-label="{{ 'lather.previous' | t }}">{% render 'blko-lt4-icon', icon: 'back' %}</button><button type="button" data-to="1" aria-label="{{ 'lather.next' | t }}">{% render 'blko-lt4-icon', icon: 'arrow' %}</button></div>{%- endif -%}
+      </blko-lt4-rail>
+    {%- endif -%}
+    {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather one voice",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading for screen readers",
+      "default": "Reviews"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button text",
+      "default": "Add"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "stone"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 0,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 0,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Quote",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "info": "Use a real review from your store. Blank hides it. One signed \"Sample review\" is an example: replace or delete it."
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo of the customer, 4:5",
+          "info": "Ask before you use their photo."
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Lather one voice",
+      "blocks": [
+        {
+          "type": "quote"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

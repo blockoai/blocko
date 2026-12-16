@@ -1,0 +1,93 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-refill-pour.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-refillpour blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  {%- if section.blocks.size == 0 -%}<div class="blko-lt4-wrap blko-lt4-refillpour__bare"><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}</div>{%- endif -%}
+  <ol>
+    {%- for block in section.blocks -%}
+    <li class="{% if block.settings.image == blank %}is-plain{% endif %}" {{ block.shopify_attributes }}>
+      <div>
+        {%- if forloop.first -%}<h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}{%- endif -%}
+        <h2 class="{% if forloop.first %}blko-lt4-h3{% else %}blko-lt4-h1{% endif %}">{{ block.settings.heading | escape }}</h2>
+        {%- if block.settings.text != blank -%}<p class="{% unless forloop.first %}blko-lt4-lead{% endunless %}">{{ block.settings.text | escape }}</p>{%- endif -%}
+        {%- if forloop.last and go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-btn" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+      </div>
+      {%- if block.settings.image != blank -%}<div class="blko-lt4-refillpour__photo">{%- if forloop.first -%}{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 899px) 100vw, 62vw', eager: true %}{%- else -%}{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 899px) 100vw, 62vw' %}{%- endif -%}</div>{%- endif -%}
+    </li>
+    {%- endfor -%}
+  </ol>
+</section>
+
+{% schema %}
+{
+  "name": "Lather how refills work",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Button text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Rinse and dry"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "Lather how refills work",
+      "blocks": [
+        {
+          "type": "step"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

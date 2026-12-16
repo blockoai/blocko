@@ -1,0 +1,60 @@
+{%- liquid
+  assign ship_at = settings.free_shipping | default: 0 | times: 100
+  assign g1_at = settings.gift_1_at | default: 0 | times: 100
+  assign g2_at = settings.gift_2_at | default: 0 | times: 100
+  assign g1 = settings.gift_1
+  assign g2 = settings.gift_2
+  if g1 == blank
+    assign g1_at = 0
+  endif
+  if g2 == blank
+    assign g2_at = 0
+  endif
+  assign top = ship_at
+  if g1_at > top
+    assign top = g1_at
+  endif
+  if g2_at > top
+    assign top = g2_at
+  endif
+  assign total = cart.items_subtotal_price
+  assign has_g1 = false
+  assign has_g2 = false
+  assign handles = ''
+  for item in cart.items
+    assign handles = handles | append: '|' | append: item.product.handle | append: '|'
+    if item.properties['_lt4_gift'] == '60'
+      assign has_g1 = true
+    endif
+    if item.properties['_lt4_gift'] == '90'
+      assign has_g2 = true
+    endif
+  endfor
+-%}
+        {%- if top > 0 -%}
+          <div class="blko-lt4-bag__stops">
+            <p>
+              {%- if ship_at > 0 and total < ship_at -%}
+                {%- assign left = ship_at | minus: total | money_without_trailing_zeros -%}{{ 'lather.bag.ship_left' | t: amount: left }}
+              {%- elsif g1_at > 0 and total < g1_at -%}
+                {%- assign left = g1_at | minus: total | money_without_trailing_zeros -%}{{ 'lather.bag.gift_left' | t: amount: left, title: g1.title }}
+              {%- elsif g2_at > 0 and total < g2_at -%}
+                {%- assign left = g2_at | minus: total | money_without_trailing_zeros -%}{{ 'lather.bag.gift_left' | t: amount: left, title: g2.title }}
+              {%- elsif g1_at > 0 and g2_at > 0 and ship_at > 0 -%}{{ 'lather.bag.all_stops' | t }}
+              {%- else -%}{{ 'lather.bag.ship_done' | t }}{%- endif -%}
+            </p>
+            {%- assign pct = total | times: 100.0 | divided_by: top | at_most: 100 -%}
+            <div class="blko-lt4-bag__bar" style="--p:{{ pct }}%" aria-hidden="true">
+              <i></i>
+              {%- if ship_at > 0 -%}<span class="{% if total >= ship_at %}is-met{% endif %}" style="--x:{{ ship_at | times: 100.0 | divided_by: top }}%"><b class="blko-lt4-num">{{ ship_at | money_without_trailing_zeros }}</b></span>{%- endif -%}
+              {%- if g1_at > 0 -%}<span class="{% if total >= g1_at %}is-met{% endif %}" style="--x:{{ g1_at | times: 100.0 | divided_by: top }}%"><b class="blko-lt4-num">{{ g1_at | money_without_trailing_zeros }}</b></span>{%- endif -%}
+              {%- if g2_at > 0 -%}<span class="{% if total >= g2_at %}is-met{% endif %}" style="--x:{{ g2_at | times: 100.0 | divided_by: top }}%"><b class="blko-lt4-num">{{ g2_at | money_without_trailing_zeros }}</b></span>{%- endif -%}
+            </div>
+            {%- if g1_at > 0 and total >= g1_at and has_g1 == false and g1.available -%}
+              <button type="button" class="blko-lt4-bag__gift" data-lt4-gift="60" data-id="{{ g1.selected_or_first_available_variant.id }}"><span class="blko-lt4-bag__giftpic">{% render 'blko-lt4-media', product: g1, sizes: '56px', alt: '' %}</span>{{ 'lather.bag.gift_add' | t: title: g1.title }}{% render 'blko-lt4-icon', icon: 'plus' %}</button>
+            {%- endif -%}
+            {%- if g2_at > 0 and total >= g2_at and has_g2 == false and g2.available -%}
+              <button type="button" class="blko-lt4-bag__gift" data-lt4-gift="90" data-id="{{ g2.selected_or_first_available_variant.id }}"><span class="blko-lt4-bag__giftpic">{% render 'blko-lt4-media', product: g2, sizes: '56px', alt: '' %}</span>{{ 'lather.bag.gift_add' | t: title: g2.title }}{% render 'blko-lt4-icon', icon: 'plus' %}</button>
+            {%- endif -%}
+          </div>
+        {%- endif -%}

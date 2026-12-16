@@ -1,0 +1,15 @@
+{%- comment -%} image, or the product photo, or a placeholder. image, product, sizes, alt, eager, class. Sample products (tag blocko-demo) keep their photos in Files, found by name; kind: packshot, detail or refill {%- endcomment -%}
+{%- assign pic = image -%}
+{%- if pic == blank and product != blank -%}{%- assign pic = product.featured_image -%}{%- endif -%}
+{%- if pic == blank and product.tags contains 'blocko-demo' -%}
+  {%- assign sample = product.handle | prepend: 'blocko-demo-' | append: '--' -%}{%- assign sample_kind = kind | default: 'packshot' -%}
+  {%- assign sample_name = sample | append: sample_kind | append: '.webp' -%}{%- assign pic = images[sample_name] -%}
+  {%- if pic == blank -%}{%- assign sample_name = sample | append: 'card.webp' -%}{%- assign pic = images[sample_name] -%}{%- endif -%}
+{%- endif -%}
+{%- if pic != blank -%}
+  {%- assign load = 'lazy' -%}{%- if eager -%}{%- assign load = 'eager' -%}{%- endif -%}
+  {%- assign text = alt | default: pic.alt | default: product.title -%}
+  {{ pic | image_url: width: 2400 | image_tag: widths: '320,480,750,1100,1500,2000,2400', sizes: sizes, alt: text, loading: load, class: class }}
+{%- else -%}
+  {{ 'product-1' | placeholder_svg_tag: 'blko-lt4-ph' }}
+{%- endif -%}

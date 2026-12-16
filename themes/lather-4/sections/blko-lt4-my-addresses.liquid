@@ -1,0 +1,72 @@
+{{ 'blko-lt4-my-addresses.css' | asset_url | stylesheet_tag }}
+{{ 'blko-lt4-account.css' | asset_url | stylesheet_tag }}
+
+<section class="blko-lt4-acct blko-lt4-addr blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-addresses class="blko-lt4-wrap" data-sure="{{ 'lather.account.delete_sure' | t | escape_once }}">
+    <a class="blko-lt4-link" href="{{ routes.account_url }}">{{ 'lather.account.back' | t }}</a>
+    <h1 class="blko-lt4-h1">{{ 'lather.account.addresses' | t }}</h1>
+    <details class="blko-lt4-addr__new">
+      <summary class="blko-lt4-btn">{{ 'lather.account.add_address' | t }}</summary>
+      {%- form 'customer_address', customer.new_address, class: 'blko-lt4-form' -%}{%- render 'blko-lt4-errors', form: form -%}{%- render 'blko-lt4-address-fields', address: customer.new_address, form: form -%}{%- endform -%}
+    </details>
+    {%- if customer.addresses_count == 0 -%}<p class="blko-lt4-lead">{{ 'lather.account.no_addresses' | t }}</p>{%- endif -%}
+    <ul>
+      {%- for address in customer.addresses -%}
+      <li>
+        {%- if address.id == customer.default_address.id -%}<p><b>{{ 'lather.account.default' | t }}</b></p>{%- endif -%}
+        <address>{{ address | format_address }}</address>
+        <div class="blko-lt4-addr__do">
+          <details><summary class="blko-lt4-link">{{ 'lather.account.edit' | t }}</summary>{%- form 'customer_address', address, class: 'blko-lt4-form' -%}{%- render 'blko-lt4-errors', form: form -%}{%- render 'blko-lt4-address-fields', address: address, form: form -%}{%- endform -%}</details>
+          <form action="{{ address.url }}" method="post" data-lt4-delete><input type="hidden" name="_method" value="delete"><button class="blko-lt4-link" type="submit">{{ 'lather.account.delete' | t }}</button></form>
+        </div>
+        <p class="blko-lt4-status" role="status"></p>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </blko-lt4-addresses>
+</section>
+<script src="{{ 'blko-lt4-my-addresses.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather addresses",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "customers/addresses"
+    ]
+  }
+}
+{% endschema %}

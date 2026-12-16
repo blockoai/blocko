@@ -1,0 +1,10 @@
+.blko-lt4-which h2{margin-bottom:clamp(28px,3vw,48px)}
+.blko-lt4-which__row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto repeat(1,auto);gap:0 clamp(18px,2.6vw,44px)}
+.blko-lt4-which__row li{display:grid;grid-template-rows:subgrid;grid-row:span 3}
+.blko-lt4-which__pic{aspect-ratio:1;border-radius:var(--blko-lt4-r-card);overflow:hidden;margin-bottom:18px}
+.blko-lt4-which__pic img,.blko-lt4-which__pic svg{width:100%;height:100%;object-fit:cover}
+.blko-lt4-which dl{margin-top:14px;display:grid;grid-template-rows:repeat(4,auto)}
+.blko-lt4-which dl div{padding:12px 0;border-top:1px solid var(--color-border)}
+.blko-lt4-which dt{font-size:14px;color:var(--color-text-muted)}
+.blko-lt4-which__row+.blko-lt4-btn{margin-top:40px}
+@media (max-width:749px){.blko-lt4-which__row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--blko-lt4-gutter)*-1);padding-inline:var(--blko-lt4-gutter);scroll-padding-inline:var(--blko-lt4-gutter);scrollbar-width:none;gap:16px}.blko-lt4-which__row li{flex:0 0 72vw;display:block;scroll-snap-align:start}}

@@ -1,0 +1,17 @@
+{%- comment -%} res: predictive_search.resources, terms {%- endcomment -%}
+{%- assign total = res.products.size | plus: res.collections.size | plus: res.articles.size | plus: res.pages.size -%}
+{%- if total > 0 -%}
+<div class="blko-lt4-hits">
+  {%- if res.products.size > 0 -%}<div class="blko-lt4-hits__products"><h3 class="blko-lt4-small blko-lt4-muted">{{ 'lather.find.products' | t }}</h3><ul>
+    {%- for p in res.products -%}<li><a href="{{ p.url }}"><span class="blko-lt4-hits__pic">{% render 'blko-lt4-media', product: p, sizes: '(max-width: 749px) 72px, 18vw', alt: '' %}</span><span><b>{{ p.title | escape }}</b>{% if p.metafields.custom.tagline != blank %}<span class="blko-lt4-small blko-lt4-muted">{{ p.metafields.custom.tagline.value | escape }}</span>{% endif %}</span>{% render 'blko-lt4-price', variant: p.selected_or_first_available_variant, range_of: p %}</a></li>{%- endfor -%}
+  </ul></div>{%- endif -%}
+  {%- if res.collections.size > 0 or res.articles.size > 0 or res.pages.size > 0 -%}<div class="blko-lt4-hits__more">
+    {%- if res.collections.size > 0 -%}<h3 class="blko-lt4-small blko-lt4-muted">{{ 'lather.find.collections' | t }}</h3><ul>{%- for c in res.collections -%}<li><a href="{{ c.url }}">{{ c.title | escape }}</a></li>{%- endfor -%}</ul>{%- endif -%}
+    {%- if res.articles.size > 0 -%}<h3 class="blko-lt4-small blko-lt4-muted">{{ 'lather.find.articles' | t }}</h3><ul>{%- for a in res.articles -%}<li><a href="{{ a.url }}">{{ a.title | escape }}</a></li>{%- endfor -%}</ul>{%- endif -%}
+    {%- if res.pages.size > 0 -%}<h3 class="blko-lt4-small blko-lt4-muted">{{ 'lather.find.pages' | t }}</h3><ul>{%- for p in res.pages -%}<li><a href="{{ p.url }}">{{ p.title | escape }}</a></li>{%- endfor -%}</ul>{%- endif -%}
+  </div>{%- endif -%}
+</div>
+<a class="blko-lt4-link" href="{{ routes.search_url }}?q={{ terms | url_encode }}">{{ 'lather.find.all' | t: terms: terms }}</a>
+{%- else -%}
+<p class="blko-lt4-h3">{{ 'lather.find.none' | t: terms: terms }}</p><p>{{ 'lather.find.none_text' | t }}</p>
+{%- endif -%}

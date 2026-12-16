@@ -1,0 +1,9 @@
+{%- comment -%} order, class. Puts every line that can still be bought back in the bag. {%- endcomment -%}
+{%- assign can = 0 -%}{%- for line in order.line_items -%}{%- if line.variant.available -%}{%- assign can = can | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if can > 0 -%}
+<form class="blko-lt4-addform" action="{{ routes.cart_add_url }}" method="post" data-lt4-add>
+  {%- for line in order.line_items -%}{%- if line.variant.available -%}<input type="hidden" data-lt4-item data-qty="{{ line.quantity }}" name="items[{{ forloop.index0 }}][id]" value="{{ line.variant.id }}"><input type="hidden" name="items[{{ forloop.index0 }}][quantity]" value="{{ line.quantity }}">{%- endif -%}{%- endfor -%}
+  <button type="submit" class="blko-lt4-btn {{ class }}" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}">{{ 'lather.account.again' | t }}</button>
+  <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.bag.error' | t | escape_once }}"></p>
+</form>
+{%- endif -%}

@@ -1,0 +1,176 @@
+{{ 'blko-lt4-shelf-grid.css' | asset_url | stylesheet_tag }}
+{%- paginate collection.products by section.settings.per_page -%}
+{%- liquid
+  assign active = 0
+  for f in collection.filters
+    assign active = active | plus: f.active_values.size
+    if f.type == 'price_range'
+      if f.min_value.value != blank or f.max_value.value != blank
+        assign active = active | plus: 1
+      endif
+    endif
+  endfor
+  assign sort = collection.sort_by | default: collection.default_sort_by
+-%}
+<section class="blko-lt4-shelf blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-shelf class="blko-lt4-wrap" data-section="{{ section.id }}" data-error="{{ 'lather.shelf.error' | t | escape_once }}">
+    {%- if collection.all_products_count == 0 or collection.products_count == 0 and active == 0 -%}
+      <div class="blko-lt4-shelf__none"><h2 class="blko-lt4-h2">{{ 'lather.shelf.empty_title' | t }}</h2><p>{{ 'lather.shelf.empty_text' | t }}</p><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.shelf.all' | t }}</a></div>
+    {%- else -%}
+    <form class="blko-lt4-shelf__bar" action="{{ collection.url }}" method="get" data-lt4-filters>
+      <p role="status">{{ 'lather.shelf.count' | t: count: collection.products_count }}</p>
+      {%- if collection.filters.size > 0 -%}
+      <details class="blko-lt4-shelf__filter" data-lt4-panel>
+        <summary>{% render 'blko-lt4-icon', icon: 'filter' %}{{ 'lather.shelf.filter' | t }}{% if active > 0 %}<span class="blko-lt4-shelf__on">{{ active }}</span>{% endif %}</summary>
+        <div class="blko-lt4-shelf__panel" role="group" aria-label="{{ 'lather.shelf.filter' | t }}">
+          <div class="blko-lt4-shelf__top"><p class="blko-lt4-h3">{{ 'lather.shelf.filter' | t }}</p><button class="blko-lt4-x" type="button" data-lt4-shut aria-label="{{ 'lather.close' | t }}">{% render 'blko-lt4-icon', icon: 'close' %}</button></div>
+          <div class="blko-lt4-shelf__groups">
+          {%- for f in collection.filters -%}
+            <fieldset><legend>{{ f.label | escape }}</legend>
+            {%- if f.type == 'price_range' -%}
+              <div class="blko-lt4-shelf__price">
+                <label>{{ 'lather.shelf.from' | t }}<input class="blko-lt4-input" type="number" inputmode="numeric" min="0" max="{{ f.range_max | divided_by: 100 | ceil }}" name="{{ f.min_value.param_name }}" value="{% if f.min_value.value %}{{ f.min_value.value | divided_by: 100 }}{% endif %}" placeholder="0"></label>
+                <label>{{ 'lather.shelf.to' | t }}<input class="blko-lt4-input" type="number" inputmode="numeric" min="0" max="{{ f.range_max | divided_by: 100 | ceil }}" name="{{ f.max_value.param_name }}" value="{% if f.max_value.value %}{{ f.max_value.value | divided_by: 100 }}{% endif %}" placeholder="{{ f.range_max | divided_by: 100 | ceil }}"></label>
+              </div>
+            {%- else -%}
+              {%- for v in f.values -%}
+                <label class="blko-lt4-shelf__tick"><input type="checkbox" name="{{ v.param_name }}" value="{{ v.value | escape }}"{% if v.active %} checked{% endif %}{% if v.count == 0 and v.active == false %} disabled{% endif %}><span>{{ v.label | escape }}</span><span class="blko-lt4-muted blko-lt4-small">{{ v.count }}</span></label>
+              {%- endfor -%}
+            {%- endif -%}
+            </fieldset>
+          {%- endfor -%}
+          </div>
+          <div class="blko-lt4-shelf__foot"><button class="blko-lt4-btn blko-lt4-btn--full" type="submit" data-lt4-shut>{{ 'lather.shelf.show' | t: count: collection.products_count }}</button>{% if active > 0 %}<a class="blko-lt4-link" href="{{ collection.url }}" data-lt4-go>{{ 'lather.shelf.clear' | t }}</a>{% endif %}</div>
+        </div>
+      </details>
+      {%- endif -%}
+      {%- if collection.sort_options.size > 0 -%}
+      <label class="blko-lt4-shelf__sort"><span>{{ 'lather.shelf.sort' | t }}</span><select class="is-sm" name="sort_by">{%- for o in collection.sort_options -%}<option value="{{ o.value }}"{% if o.value == sort %} selected{% endif %}>{{ o.name | escape }}</option>{%- endfor -%}</select></label>
+      <noscript><button class="blko-lt4-btn blko-lt4-btn--sm" type="submit">{{ 'lather.shelf.sort' | t }}</button></noscript>
+      {%- endif -%}
+    </form>
+    {%- if active > 0 -%}
+      <ul class="blko-lt4-shelf__active">
+        {%- for f in collection.filters -%}
+          {%- for v in f.active_values -%}<li><a href="{{ v.url_to_remove }}" data-lt4-go aria-label="{{ 'lather.shelf.remove' | t: name: v.label | escape_once }}">{{ v.label | escape }}{% render 'blko-lt4-icon', icon: 'close' %}</a></li>{%- endfor -%}
+          {%- if f.type == 'price_range' -%}{%- if f.min_value.value != blank or f.max_value.value != blank -%}<li><a href="{{ f.url_to_remove }}" data-lt4-go aria-label="{{ 'lather.shelf.remove' | t: name: f.label | escape_once }}">{{ f.min_value.value | default: 0 | money_without_trailing_zeros }} - {{ f.max_value.value | default: f.range_max | money_without_trailing_zeros }}{% render 'blko-lt4-icon', icon: 'close' %}</a></li>{%- endif -%}{%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    <p class="blko-lt4-status" data-lt4-shelf-status role="status"></p>
+    {%- if collection.products.size == 0 -%}
+      <div class="blko-lt4-shelf__none"><h2 class="blko-lt4-h2">{{ 'lather.shelf.none_title' | t }}</h2><p>{{ 'lather.shelf.none_text' | t }}</p><a class="blko-lt4-btn" href="{{ collection.url }}" data-lt4-go>{{ 'lather.shelf.clear' | t }}</a></div>
+    {%- else -%}
+    <ul class="blko-lt4-cards blko-lt4-shelf__list" data-lt4-list>
+      {%- for p in collection.products -%}
+        {%- assign at = forloop.index -%}
+        {%- for block in section.blocks -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: block.settings.link %}{%- endcapture -%}{%- if block.type == 'tile' and active == 0 and paginate.current_page == 1 and at == block.settings.after and collection.products_count > block.settings.after -%}
+          <li class="blko-lt4-shelf__tile" {{ block.shopify_attributes }}><a href="{{ go_block | default: routes.all_products_collection_url }}">{% if block.settings.image != blank %}{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 899px) 100vw, 48vw', alt: '' %}{% endif %}<span class="blko-lt4-h3">{{ block.settings.heading | escape }}</span></a></li>
+        {%- endif -%}{%- endfor -%}
+        <li>{%- assign soon = false -%}{%- if forloop.index < 5 -%}{%- assign soon = true -%}{%- endif -%}{%- render 'blko-lt4-card', product: p, sizes: '(max-width: 899px) 50vw, 24vw', eager: soon -%}</li>
+      {%- endfor -%}
+    </ul>
+    {%- endif -%}
+    {%- if paginate.pages > 1 -%}
+      <div class="blko-lt4-shelf__more" data-lt4-more>
+        <p class="blko-lt4-small blko-lt4-muted">{{ 'lather.shelf.page' | t: page: paginate.current_page, pages: paginate.pages }}</p>
+        {%- if paginate.next -%}<a class="blko-lt4-btn blko-lt4-btn--line" href="{{ paginate.next.url }}" data-lt4-next>{{ 'lather.shelf.more' | t }}</a>{%- endif -%}
+        {%- if paginate.previous -%}<a class="blko-lt4-link" href="{{ paginate.previous.url }}">{{ 'lather.shelf.prev' | t }}</a>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- endif -%}
+  </blko-lt4-shelf>
+  {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div class="blko-lt4-wrap" {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+</section>
+{%- endpaginate -%}
+<script src="{{ 'blko-lt4-shelf-grid.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather product grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "per_page",
+      "label": "Products per page",
+      "default": 16,
+      "min": 8,
+      "max": 48,
+      "step": 4
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 24,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Photo tile",
+      "settings": [
+        {
+          "type": "range",
+          "id": "after",
+          "label": "Show after product",
+          "default": 4,
+          "min": 2,
+          "max": 24,
+          "step": 1
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Text",
+          "default": "Not sure which one?"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ],
+      "limit": 2
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather product grid"
+    }
+  ]
+}
+{% endschema %}

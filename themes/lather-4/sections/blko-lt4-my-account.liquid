@@ -1,0 +1,134 @@
+{%- capture go_saved_page -%}{% render 'blko-lt4-go', page: section.settings.saved_page, link: '/pages/wishlist' %}{%- endcapture -%}
+{{ 'blko-lt4-account.css' | asset_url | stylesheet_tag }}
+
+<section class="blko-lt4-acct blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <div class="blko-lt4-acct__top">
+      <h1 class="blko-lt4-h1">{% if customer.first_name != blank %}{{ 'lather.account.hello' | t: name: customer.first_name }}{% else %}{{ 'lather.account.hello_plain' | t }}{% endif %}</h1>
+      <nav class="blko-lt4-acct__nav" aria-label="{{ 'lather.account.hello_plain' | t }}">
+        <a class="blko-lt4-link" href="{{ routes.account_addresses_url }}">{{ 'lather.account.addresses' | t }}</a>
+        {%- if go_saved_page != blank -%}<a class="blko-lt4-link" href="{{ go_saved_page }}">{{ 'lather.account.saved' | t }}</a>{%- endif -%}
+        {%- for block in section.blocks -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: block.settings.link %}{%- endcapture -%}{%- if block.type == 'link' and block.settings.label != blank and go_block != blank -%}<a class="blko-lt4-link" href="{{ go_block }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>{%- endif -%}{%- endfor -%}
+        <a class="blko-lt4-link" href="{{ routes.account_logout_url }}">{{ 'lather.account.sign_out' | t }}</a>
+      </nav>
+    </div>
+    {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+    {%- liquid
+      assign due = ''
+      assign now = 'now' | date: '%s' | plus: 0
+      for order in customer.orders limit: 10
+        if due == blank and order.cancelled != true
+          assign then = order.created_at | date: '%s' | plus: 0
+          assign weeks = now | minus: then | divided_by: 604800 | floor
+          if weeks >= section.settings.weeks
+            for line in order.line_items
+              if due == blank and line.product != blank and line.variant.available
+                assign due = line
+                assign due_weeks = weeks
+              endif
+            endfor
+          endif
+        endif
+      endfor
+    -%}
+    {%- if due != blank -%}
+    <div class="blko-lt4-due">
+      <a class="blko-lt4-due__pic" href="{{ due.product.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: due.product, sizes: '(max-width: 899px) 100vw, 46vw', alt: ' ', eager: true %}</a>
+      <div class="blko-lt4-due__copy"><h2 class="blko-lt4-h2">{{ 'lather.account.due' | t }}</h2><p>{{ 'lather.account.due_text' | t: weeks: due_weeks }}</p>
+        <p><b>{{ due.product.title | escape }}</b>{% if due.variant_title != blank %}, {{ due.variant_title | escape }}{% endif %}</p>
+        <form class="blko-lt4-addform" action="{{ routes.cart_add_url }}" method="post" data-lt4-add><input type="hidden" name="id" value="{{ due.variant.id }}"><button class="blko-lt4-btn" type="submit" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"><span>{{ 'lather.product.add' | t: title: due.product.title }}, <span class="blko-lt4-num">{{ due.variant.price | money_without_trailing_zeros }}</span></span></button><p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.bag.error' | t | escape_once }}"></p></form>
+      </div>
+    </div>
+    {%- endif -%}
+    <h2 class="blko-lt4-h3">{{ 'lather.account.orders' | t }}</h2>
+    {%- if customer.orders.size == 0 -%}
+      <div class="blko-lt4-blank"><p class="blko-lt4-h2">{{ 'lather.account.none_title' | t }}</p><p>{{ 'lather.account.none_text' | t }}</p><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.shelf.all' | t }}</a></div>
+    {%- else -%}
+      {%- paginate customer.orders by 10 -%}
+      <ul>{%- for order in customer.orders -%}{%- render 'blko-lt4-order-row', order: order -%}{%- endfor -%}</ul>
+      {%- if paginate.pages > 1 -%}<nav class="blko-lt4-acct__nav" aria-label="{{ 'lather.shelf.pages' | t }}">{%- if paginate.previous -%}<a class="blko-lt4-link" href="{{ paginate.previous.url }}">{{ 'lather.shelf.prev' | t }}</a>{%- endif -%}{%- if paginate.next -%}<a class="blko-lt4-link" href="{{ paginate.next.url }}">{{ 'lather.shelf.more' | t }}</a>{%- endif -%}</nav>{%- endif -%}
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather account",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "page",
+      "id": "saved_page",
+      "label": "Saved items page"
+    },
+    {
+      "type": "range",
+      "id": "weeks",
+      "label": "Suggest buying again after",
+      "default": 7,
+      "min": 2,
+      "max": 26,
+      "step": 1,
+      "unit": "w"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 64,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Link",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ],
+      "limit": 3
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "customers/account"
+    ]
+  }
+}
+{% endschema %}

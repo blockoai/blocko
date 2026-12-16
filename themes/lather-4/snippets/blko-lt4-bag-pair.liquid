@@ -1,0 +1,33 @@
+{%- comment -%} pairs: products to suggest. The first one not in the bag, or the first store product not in the bag. {%- endcomment -%}
+{%- assign handles = '' -%}{%- for item in cart.items -%}{%- assign handles = handles | append: '|' | append: item.product.handle | append: '|' -%}{%- endfor -%}
+        {%- liquid
+          assign pair = ''
+          for p in pairs
+            assign key = '|' | append: p.handle | append: '|'
+            unless handles contains key
+              if p.available and pair == blank
+                assign pair = p
+              endif
+            endunless
+          endfor
+          if pair == blank
+            for p in collections.all.products limit: 12
+              assign key = '|' | append: p.handle | append: '|'
+              unless handles contains key
+                if p.available and pair == blank
+                  assign pair = p
+                endif
+              endunless
+            endfor
+          endif
+        -%}
+        {%- if pair != blank -%}
+          <div class="blko-lt4-bag__pair">
+            <p><b>{{ 'lather.bag.pair' | t }}</b></p>
+            <div class="blko-lt4-bag__one">
+              <a class="blko-lt4-bag__pic" href="{{ pair.url }}">{% render 'blko-lt4-media', product: pair, sizes: '96px' %}</a>
+              <div><a href="{{ pair.url }}">{{ pair.title | escape }}</a>{% if pair.metafields.custom.tagline != blank %}<p class="blko-lt4-small blko-lt4-muted">{{ pair.metafields.custom.tagline.value | escape }}</p>{% endif %}</div>
+              {% render 'blko-lt4-add', product: pair, label: 'Add', price: true, class: 'blko-lt4-btn--line blko-lt4-btn--sm' %}
+            </div>
+          </div>
+        {%- endif -%}

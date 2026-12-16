@@ -1,0 +1,118 @@
+{%- capture go_saved_page -%}{% render 'blko-lt4-go', page: section.settings.saved_page, link: '/pages/wishlist' %}{%- endcapture -%}{%- capture go_help_page -%}{% render 'blko-lt4-go', page: section.settings.help_page, link: '/pages/faq' %}{%- endcapture -%}{%- assign help_title = section.settings.help_page.title | default: pages['faq'].title | default: metaobjects.blocko_page['faq'].title.value -%}
+{{ 'blko-lt4-header.css' | asset_url | stylesheet_tag }}
+{%- assign menu = section.settings.menu -%}
+<blko-lt4-header class="blko-lt4-head{% if template.name == 'index' and section.settings.overlay %} is-over{% endif %} blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-lt4-head__bar">
+    <button class="blko-lt4-head__burger" type="button" aria-haspopup="dialog" aria-label="{{ 'lather.header.menu' | t }}" data-lt4-menu>{% render 'blko-lt4-icon', icon: 'menu' %}</button>
+    <a class="blko-lt4-head__logo" href="{{ routes.root_url }}" style="--w:{{ settings.logo_width }}px">{% render 'blko-lt4-logo' %}</a>
+    <nav class="blko-lt4-head__nav" aria-label="{{ 'lather.header.main' | t }}">
+      <ul>
+        {%- for link in menu.links -%}
+          <li{% if link.links.size > 0 %} data-lt4-drop{% endif %}>
+            <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+            {%- if link.links.size > 0 -%}
+              <button class="blko-lt4-head__more" type="button" aria-expanded="false" aria-controls="lt4-drop-{{ forloop.index }}" aria-label="{{ 'lather.header.open' | t: title: link.title | escape_once }}">{% render 'blko-lt4-icon', icon: 'down' %}</button>
+              <div class="blko-lt4-drop" id="lt4-drop-{{ forloop.index }}">
+                <div class="blko-lt4-drop__in">
+                  {%- assign list = link.object.products -%}
+                  {%- if list == blank -%}{%- assign list = collections.all.products -%}{%- endif -%}
+                  {%- if list.size > 0 -%}
+                    <ul class="blko-lt4-drop__packs">
+                      {%- for p in list limit: 4 -%}
+                        <li><a href="{{ p.url }}">
+                          <span class="blko-lt4-drop__pic">{% render 'blko-lt4-media', product: p, sizes: '160px', alt: '' %}</span>
+                          <span><b>{{ p.title | escape }}</b>{% if p.metafields.custom.tagline != blank %}<span class="blko-lt4-muted">{{ p.metafields.custom.tagline.value | escape }}</span>{% endif %}</span>
+                        </a></li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                  <ul class="blko-lt4-drop__links">
+                    {%- for child in link.links -%}<li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>{%- endfor -%}
+                  </ul>
+                </div>
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+    <div class="blko-lt4-head__tools">
+      <a class="blko-lt4-head__tool" href="{{ routes.search_url }}" data-lt4-search aria-label="{{ 'lather.header.search' | t }}">{% render 'blko-lt4-icon', icon: 'search' %}</a>
+      {%- if shop.customer_accounts_enabled -%}<a class="blko-lt4-head__tool blko-lt4-head__tool--wide" href="{{ routes.account_url }}" aria-label="{{ 'lather.header.account' | t }}">{% render 'blko-lt4-icon', icon: 'account' %}</a>{%- endif -%}
+      {%- if go_saved_page != blank -%}<a class="blko-lt4-head__tool blko-lt4-head__tool--wide" href="{{ go_saved_page }}" aria-label="{{ 'lather.header.saved' | t }}">{% render 'blko-lt4-icon', icon: 'heart' %}</a>{%- endif -%}
+      <a class="blko-lt4-head__bag" href="{{ routes.cart_url }}" data-lt4-bag>{{ 'lather.header.bag' | t }} <span class="blko-lt4-num" data-lt4-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span></a>
+    </div>
+  </div>
+  <dialog class="blko-lt4-dialog blko-lt4-nav blko-lt4-scheme-{{ section.settings.color_scheme.id }}" aria-label="{{ 'lather.header.menu' | t }}">
+    <div class="blko-lt4-nav__top"><span class="blko-lt4-head__logo" style="--w:{{ settings.logo_width }}px">{% render 'blko-lt4-logo' %}</span><button class="blko-lt4-x" type="button" data-lt4-close aria-label="{{ 'lather.close' | t }}">{% render 'blko-lt4-icon', icon: 'close' %}</button></div>
+    <ul class="blko-lt4-nav__list">
+      {%- for link in menu.links -%}
+        <li>
+          {%- if link.links.size > 0 -%}
+            <details{% if forloop.first %} open{% endif %}><summary>{{ link.title | escape }}{% render 'blko-lt4-icon', icon: 'down' %}</summary>
+              <ul>{%- for child in link.links -%}<li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>{%- endfor -%}</ul></details>
+          {%- else -%}<a href="{{ link.url }}">{{ link.title | escape }}</a>{%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+    <ul class="blko-lt4-nav__foot">
+      {%- if shop.customer_accounts_enabled -%}<li><a href="{{ routes.account_url }}">{{ 'lather.header.account' | t }}</a></li>{%- endif -%}
+      {%- if go_saved_page != blank -%}<li><a href="{{ go_saved_page }}">{{ 'lather.header.saved' | t }}</a></li>{%- endif -%}
+      {%- if go_help_page != blank -%}<li><a href="{{ go_help_page }}">{{ help_title | escape }}</a></li>{%- endif -%}
+    </ul>
+  </dialog>
+</blko-lt4-header>
+<script src="{{ 'blko-lt4-header.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather header",
+  "tag": "header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "info": "An item with a submenu opens a panel with its first four products.",
+      "default": "main-menu"
+    },
+    {
+      "type": "page",
+      "id": "saved_page",
+      "label": "Saved items page"
+    },
+    {
+      "type": "page",
+      "id": "help_page",
+      "label": "Help page"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Keep in view while scrolling",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "overlay",
+      "label": "Lay it over the first photo on the home page",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  }
+}
+{% endschema %}

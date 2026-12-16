@@ -1,0 +1,80 @@
+{{ 'blko-lt4-student-terms.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-lt4-who2 blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap"><h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2><div>{%- for block in section.blocks -%}<details {{ block.shopify_attributes }}><summary class="blko-lt4-h3">{{ block.settings.question | escape }}{% render 'blko-lt4-icon', icon: 'plus' %}</summary><div>{{ block.settings.answer }}</div></details>{%- endfor -%}</div></div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather student rules",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Who it’s for"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Who can use it?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather student rules",
+      "blocks": [
+        {
+          "type": "question"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

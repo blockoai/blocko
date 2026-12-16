@@ -1,0 +1,143 @@
+{%- comment -%} The buying form, shared by the product page and quick view. product, box (section settings), uid, quick, blocks {%- endcomment -%}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign rows = false
+  if product.options.size == 1 and product.variants.size > 1 and product.variants.size < 5
+    assign rows = true
+  endif
+  assign mate = box.companion | default: product.metafields.custom.pairs_with.value
+  if mate.id == product.id or mate.available == false or quick
+    assign mate = ''
+  endif
+  assign mv = mate.selected_or_first_available_variant
+  assign fid = 'lt4-buy-' | append: uid
+  assign rating = product.metafields.reviews.rating.value
+  assign rcount = product.metafields.reviews.rating_count.value
+  assign low = box.low_stock | default: 0
+-%}
+<blko-lt4-buy class="blko-lt4-buy{% if quick %} is-quick{% endif %}" data-handle="{{ product.handle | escape }}" data-title="{{ product.title | escape }}" data-url="{{ product.url }}" data-image="{% render 'blko-lt4-photo-url', product: product, width: 200 %}" data-low="{{ low }}" data-points="{{ box.points | default: 0 }}" data-bag="{{ cart.total_price }}">
+  <script type="application/json" data-lt4-variants>[{%- for x in product.variants -%}{"id":{{ x.id }},"t":{{ x.title | json }},"p":{{ x.price }},"c":{{ x.compare_at_price | default: 0 }},"ok":{{ x.available }},"q":{% if x.inventory_management == 'shopify' and x.inventory_policy == 'deny' %}{{ x.inventory_quantity | default: 0 }}{% else %}null{% endif %},"o":{{ x.options | json }},"m":{{ x.featured_media.id | default: x.featured_image.id | json }},"u":{% capture unit %}{% render 'blko-lt4-unit', variant: x %}{% endcapture %}{{ unit | strip_html | strip | json }},"s":{{ x.sku | json }},"pl":{ {%- for a in x.selling_plan_allocations -%}"{{ a.selling_plan.id }}":{{ a.price }}{% unless forloop.last %},{% endunless %}{%- endfor -%} }}{% unless forloop.last %},{% endunless %}{%- endfor -%}]</script>
+  <div class="blko-lt4-buy__head">
+    {%- if quick -%}<h2 class="blko-lt4-h2"><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>{%- else -%}<h1 class="blko-lt4-h1">{{ product.title | escape }}</h1>{%- endif -%}
+    {%- render 'blko-lt4-heart', product: product -%}
+  </div>
+  {%- if product.metafields.custom.tagline != blank -%}<p class="blko-lt4-lead">{{ product.metafields.custom.tagline.value | escape }}</p>{%- endif -%}
+  <div class="blko-lt4-buy__price">
+    <span data-lt4-price>{% render 'blko-lt4-price', variant: v %}</span>
+    <span class="blko-lt4-unit" data-lt4-unit>{% capture unit %}{% render 'blko-lt4-unit', variant: v %}{% endcapture %}{{ unit | strip_html | strip }}</span>
+    {%- if rating.rating != blank and rcount > 0 -%}<a class="blko-lt4-rating" href="{% if quick %}{{ product.url }}{% endif %}#blko-lt4-reviews">{% render 'blko-lt4-icon', icon: 'star' %}<span>{{ 'lather.product.reviews_link' | t: rating: rating.rating, count: rcount }}</span></a>{%- endif -%}
+  </div>
+  {%- form 'product', product, id: fid, class: 'blko-lt4-buy__form', data-lt4-add: 'true' -%}
+    {%- if product.variants.size == 1 -%}
+      <input type="hidden" name="id" value="{{ v.id }}">
+      {%- unless product.has_only_default_variant -%}<p class="blko-lt4-small blko-lt4-muted">{{ product.options_with_values[0].name | escape }}: {{ v.title | escape }}</p>{%- endunless -%}
+    {%- elsif rows -%}
+      <fieldset class="blko-lt4-opt" data-lt4-options>
+        <legend>{{ product.options_with_values[0].name | escape }}</legend>
+        {%- for x in product.variants -%}
+          <label class="blko-lt4-opt__row">
+            <input type="radio" name="id" value="{{ x.id }}"{% if x.id == v.id %} checked{% endif %}>
+            <span><b>{{ x.title | escape }}</b>{% if x.available == false %}<span class="blko-lt4-small">{{ 'lather.sold_out' | t }}</span>{% elsif x.metafields.custom.lasts != blank %}<span class="blko-lt4-small blko-lt4-muted">{{ x.metafields.custom.lasts.value | escape }}</span>{% endif %}</span>
+            <span class="blko-lt4-opt__cost">{% render 'blko-lt4-price', variant: x, unit: true %}</span>
+          </label>
+        {%- endfor -%}
+      </fieldset>
+    {%- else -%}
+      <label class="blko-lt4-buy__all"><span>{{ 'lather.product.option' | t }}</span><select class="blko-lt4-input" name="id">{%- for x in product.variants -%}<option value="{{ x.id }}"{% if x.id == v.id %} selected{% endif %}>{{ x.title | escape }}, {{ x.price | money_without_trailing_zeros }}{% unless x.available %} ({{ 'lather.sold_out' | t }}){% endunless %}</option>{%- endfor -%}</select></label>
+      <div data-lt4-options hidden>
+        {%- for o in product.options_with_values -%}
+          <fieldset class="blko-lt4-opt blko-lt4-opt--chips">
+            <legend>{{ o.name | escape }}</legend>
+            {%- assign at = forloop.index0 -%}
+            {%- for value in o.values -%}<label><input type="radio" name="lt4-o{{ at }}-{{ uid }}" data-lt4-opt="{{ at }}" value="{{ value | escape }}"{% if v.options[at] == value %} checked{% endif %}><span>{{ value | escape }}</span></label>{%- endfor -%}
+          </fieldset>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+    {%- if product.selling_plan_groups.size > 0 -%}
+      {%- assign first = v.selling_plan_allocations[0] -%}
+      {%- assign default_plan = first.selling_plan.id -%}
+      {%- for a in v.selling_plan_allocations -%}{%- if forloop.index == 2 -%}{%- assign default_plan = a.selling_plan.id -%}{%- endif -%}{%- endfor -%}
+      <fieldset class="blko-lt4-opt blko-lt4-opt--plan">
+        <legend class="blko-lt4-sr">{{ 'lather.product.deliver' | t }}</legend>
+        {%- unless product.requires_selling_plan -%}
+          <label class="blko-lt4-opt__row"><input type="radio" name="lt4-how-{{ uid }}" value="once" data-lt4-how checked><span><b>{{ 'lather.product.once' | t }}</b></span><span class="blko-lt4-opt__cost"><span class="blko-lt4-price" data-lt4-once>{{ v.price | money_without_trailing_zeros }}</span></span></label>
+        {%- endunless -%}
+        <div class="blko-lt4-opt__row blko-lt4-opt__row--plan">
+          <input type="radio" id="lt4-sub-{{ uid }}" name="lt4-how-{{ uid }}" value="plan" data-lt4-how{% if product.requires_selling_plan %} checked{% endif %}>
+          <span><label for="lt4-sub-{{ uid }}"><b>{{ 'lather.product.subscribe' | t }}</b>{% if first.price < v.price %}<span class="blko-lt4-small" data-lt4-save-pct>{% assign off = v.price | minus: first.price | times: 100 | divided_by: v.price %}{{ 'lather.product.save_pct' | t: percent: off }}</span>{% endif %}</label>
+            <select class="is-sm" name="selling_plan" aria-label="{{ 'lather.product.deliver' | t }}"{% unless product.requires_selling_plan %} disabled{% endunless %}>{%- for g in product.selling_plan_groups -%}{%- for s in g.selling_plans -%}<option value="{{ s.id }}"{% if s.id == default_plan %} selected{% endif %}>{{ s.name | escape }}</option>{%- endfor -%}{%- endfor -%}</select></span>
+          <span class="blko-lt4-opt__cost"><span class="blko-lt4-price" data-lt4-sub>{{ first.price | money_without_trailing_zeros }}</span></span>
+          <p class="blko-lt4-small blko-lt4-muted blko-lt4-opt__note" data-lt4-plan-note hidden>{{ box.plan_note | default: '' | escape }}{% if box.plan_note == blank %}{{ 'lather.product.stop' | t }}{% endif %}</p>
+        </div>
+      </fieldset>
+    {%- endif -%}
+    {%- if mate != blank and mv != blank -%}
+      <label class="blko-lt4-opt__row blko-lt4-opt__row--mate">
+        <input type="checkbox" data-lt4-item data-lt4-mate="{{ mv.price }}" value="{{ mv.id }}">
+        <span class="blko-lt4-opt__pic">{% render 'blko-lt4-media', product: mate, sizes: '56px', alt: '' %}</span>
+        <span><b>{{ 'lather.product.with' | t: title: mate.title }}</b>{% if mate.variants.size > 1 %}<span class="blko-lt4-small blko-lt4-muted">{{ mv.title | escape }}</span>{% endif %}{% if mate.metafields.custom.tagline != blank %}<span class="blko-lt4-small blko-lt4-muted">{{ mate.metafields.custom.tagline.value | escape }}</span>{% endif %}</span>
+        <span class="blko-lt4-opt__cost">{% render 'blko-lt4-price', variant: mv %}</span>
+      </label>
+    {%- endif -%}
+    <div class="blko-lt4-buy__go">
+      <div class="blko-lt4-qty" data-lt4-qty hidden>
+        <button type="button" data-step="-1" aria-label="{{ 'lather.product.less' | t }}">{% render 'blko-lt4-icon', icon: 'minus' %}</button>
+        <input class="blko-lt4-num" type="text" inputmode="numeric" name="quantity" value="1" aria-label="{{ 'lather.product.quantity' | t }}">
+        <button type="button" data-step="1" aria-label="{{ 'lather.product.more' | t }}">{% render 'blko-lt4-icon', icon: 'plus' %}</button>
+      </div>
+      <button type="submit" class="blko-lt4-btn" data-lt4-main data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}" data-one="{{ 'lather.product.add' | t: title: product.title | escape_once }}" data-two="{{ 'lather.product.add_both' | t | escape_once }}" data-out="{{ 'lather.sold_out' | t | escape_once }}" data-none="{{ 'lather.product.unavailable' | t | escape_once }}"{% unless v.available %} disabled{% endunless %}>{% if v.available %}<span>{{ 'lather.product.add' | t: title: product.title }}, <span class="blko-lt4-num">{{ v.price | money_without_trailing_zeros }}</span></span>{% else %}{{ 'lather.sold_out' | t }}{% endif %}</button>
+    </div>
+    <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_error' | t: title: product.title | escape_once }}"></p>
+    {%- if box.payment_terms and quick != true -%}{{ form | payment_terms }}{%- endif -%}
+  {%- endform -%}
+  <div class="blko-lt4-buy__back" data-lt4-back{% if v.available %} hidden{% endif %}>
+    {%- assign back_id = 'lt4-back-' | append: uid -%}
+    {%- form 'contact', id: back_id -%}
+      {%- if form.posted_successfully? -%}<p role="status">{{ 'lather.product.told' | t }}</p>{%- else -%}
+        <p><b>{{ 'lather.product.back_title' | t }}</b> <span class="blko-lt4-muted">{{ 'lather.product.back_text' | t }}</span></p>
+        <input type="hidden" name="contact[body]" value="{{ product.title | escape }}, {{ v.title | escape }}" data-lt4-back-body>
+        <div class="blko-lt4-field"><input class="blko-lt4-input" type="email" name="contact[email]" required autocomplete="email" placeholder="{{ 'lather.product.email' | t }}" aria-label="{{ 'lather.product.email' | t }}"><button class="blko-lt4-btn" type="submit">{{ 'lather.product.tell' | t }}</button></div>
+        {{ form.errors | default_errors }}
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+  {%- unless quick -%}
+    <ul class="blko-lt4-buy__facts">
+      <li data-lt4-stock data-few="{{ 'lather.product.low_stock' | t: count: 2 | replace: '2', '%' | escape_once }}" data-in="{{ 'lather.product.in_stock' | t | escape_once }}"{% unless v.available %} hidden{% endunless %}>{% render 'blko-lt4-icon', icon: 'check' %}<span><span data-lt4-stock-text>{%- if low > 0 and v.inventory_management == 'shopify' and v.inventory_policy == 'deny' and v.inventory_quantity > 0 and v.inventory_quantity <= low -%}{{ 'lather.product.low_stock' | t: count: v.inventory_quantity }}{%- else -%}{{ 'lather.product.in_stock' | t }}{%- endif -%}</span>{% if box.ship_note != blank %}. {{ box.ship_note | escape }}{% endif %}</span></li>
+      {%- if settings.free_shipping > 0 and product.gift_card? != true -%}
+        {%- assign bar = settings.free_shipping | times: 100 -%}{%- assign sum = cart.total_price | plus: v.price -%}{%- assign left = bar | minus: sum -%}
+        <li{% unless v.available %} hidden{% endunless %} data-lt4-ship="{{ bar }}" data-more="{{ 'lather.product.ship_more' | t: amount: '%' | escape_once }}" data-free="{{ 'lather.product.ship_free' | t | escape_once }}">{% render 'blko-lt4-icon', icon: 'check' %}<span>{% if left > 0 %}{% assign amount = left | money_without_trailing_zeros %}{{ 'lather.product.ship_more' | t: amount: amount }}{% else %}{{ 'lather.product.ship_free' | t }}{% endif %}</span></li>
+      {%- endif -%}
+      {%- for b in blocks -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: b.settings.link %}{%- endcapture -%}
+        {%- if b.type == 'promise' and b.settings.text != blank -%}<li {{ b.shopify_attributes }}>{% render 'blko-lt4-icon', icon: 'check' %}<span>{% if go_block != blank %}<a href="{{ go_block }}">{{ b.settings.text | escape }}</a>{% else %}{{ b.settings.text | escape }}{% endif %}</span></li>{%- endif -%}
+      {%- endfor -%}
+      {%- if box.points > 0 -%}<li>{% render 'blko-lt4-icon', icon: 'check' %}<span data-lt4-points data-text="{{ 'lather.product.points' | t: count: '%' | escape_once }}">{% assign pts = v.price | times: box.points | divided_by: 100 %}{{ 'lather.product.points' | t: count: pts }}</span></li>{%- endif -%}
+    </ul>
+    {%- for b in blocks -%}{%- if b.type == '@app' -%}<div {{ b.shopify_attributes }}>{% render b %}</div>{%- endif -%}{%- endfor -%}
+    {%- liquid
+      assign about = product.description | split: '<h3>How to use</h3>' | first | replace: '<h1', '<h2' | replace: '</h1>', '</h2>'
+      assign about_text = about | strip_html | strip
+      assign line = product.metafields.custom.tagline.value | default: '' | strip
+    -%}
+    {%- if about_text != blank and about_text != line -%}
+      {%- if about_text.size > 420 -%}<details class="blko-lt4-buy__about"><summary>{{ 'lather.product.about' | t }}{% render 'blko-lt4-icon', icon: 'plus' %}</summary><div class="rte">{{ about }}</div></details>
+      {%- else -%}<div class="blko-lt4-buy__about rte">{{ about }}</div>{%- endif -%}
+    {%- endif -%}
+    {%- assign good = product.metafields.custom.good_for.value -%}{%- assign nope = product.metafields.custom.not_for.value -%}
+    {%- if good != blank or nope != blank -%}
+      <dl class="blko-lt4-buy__who">
+        {%- if good != blank -%}<div><dt>{{ 'lather.product.good' | t }}</dt><dd>{{ good | escape }}</dd></div>{%- endif -%}
+        {%- if nope != blank -%}<div><dt>{{ 'lather.product.not' | t }}</dt><dd>{{ nope | escape }}</dd></div>{%- endif -%}
+      </dl>
+      {%- if box.finder_link != blank and box.finder_label != blank -%}<a class="blko-lt4-link" href="{{ box.finder_link }}">{{ box.finder_label | escape }}</a>{%- endif -%}
+    {%- endif -%}
+    <div class="blko-lt4-buy__bar" data-lt4-bar inert>
+      <span class="blko-lt4-buy__barpic">{% render 'blko-lt4-media', product: product, sizes: '56px', alt: '' %}</span>
+      <p><b>{{ product.title | escape }}</b><span class="blko-lt4-small blko-lt4-muted"><span data-lt4-bar-text>{% unless product.variants.size == 1 %}{{ v.title | escape }}{% endunless %}</span></span></p>
+      <nav class="blko-lt4-buy__parts" aria-label="{{ 'lather.product.parts' | t }}" data-lt4-parts></nav>
+      {%- unless product.variants.size == 1 and product.selling_plan_groups.size == 0 -%}<button type="button" class="blko-lt4-link" data-lt4-edit>{{ 'lather.product.edit' | t }}</button>{%- endunless -%}
+      <button type="submit" form="{{ fid }}" class="blko-lt4-btn" data-lt4-main data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}" data-one="{{ 'lather.add' | t | escape_once }}" data-two="{{ 'lather.product.add_both' | t | escape_once }}" data-out="{{ 'lather.sold_out' | t | escape_once }}" data-none="{{ 'lather.sold_out' | t | escape_once }}">{{ 'lather.add' | t }}</button>
+    </div>
+  {%- endunless -%}
+</blko-lt4-buy>

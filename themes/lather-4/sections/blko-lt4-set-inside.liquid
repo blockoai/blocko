@@ -1,0 +1,75 @@
+{{ 'blko-lt4-set-inside.css' | asset_url | stylesheet_tag }}
+{%- assign items = section.settings.products | default: product.metafields.custom.set_items.value -%}
+{%- if items.size > 0 -%}
+<section class="blko-lt4-inside blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- assign sum = 0 -%}
+    <ul>
+      {%- for p in items -%}{%- assign sum = sum | plus: p.price -%}
+        <li><a class="blko-lt4-photo" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: p, sizes: '(max-width: 749px) 50vw, 33vw', alt: ' ' %}</a>
+          <h3 class="blko-lt4-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+          <p class="blko-lt4-muted">{{ p.metafields.custom.tagline.value | escape }}</p></li>
+      {%- endfor -%}
+    </ul>
+    {%- if sum > product.price -%}{%- assign less = sum | minus: product.price | money_without_trailing_zeros -%}<p class="blko-lt4-lead">{{ 'lather.product.inside_save' | t: amount: less }}</p>{%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather inside the set",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "In this set"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Products",
+      "info": "Blank uses the product field custom.set_items.",
+      "limit": 4
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather inside the set"
+    }
+  ]
+}
+{% endschema %}

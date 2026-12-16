@@ -1,0 +1,19 @@
+{%- comment -%} four packs edge to edge. list, label, pane (number, when there are tabs), on {%- endcomment -%}
+<ul class="blko-lt4-row__list{% if on %} is-on{% endif %}"{% if pane != blank %} data-lt4-pane="{{ pane }}"{% unless on %} hidden{% endunless %}{% endif %} {{ attrs }}>
+  {%- for product in list limit: 4 -%}
+    {%- assign v = product.selected_or_first_available_variant -%}
+    <li>
+      <a class="blko-lt4-row__pic" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: product, sizes: '(max-width: 899px) 74vw, 25vw', alt: ' ' %}{%- if product.images[1] != blank -%}<span>{% render 'blko-lt4-media', image: product.images[1], sizes: '(max-width: 899px) 1px, 25vw', alt: ' ' %}</span>{%- endif -%}</a>
+      <div class="blko-lt4-row__line">
+        <div>
+          <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+          {%- if product.metafields.custom.tagline != blank -%}<p class="blko-lt4-muted">{{ product.metafields.custom.tagline.value | escape }}</p>{%- endif -%}
+          {%- assign r = product.metafields.reviews.rating.value -%}
+          {%- if v.compare_at_price > v.price -%}<p class="blko-lt4-row__save">{%- assign cut = v.compare_at_price | minus: v.price | money_without_trailing_zeros -%}{{ 'lather.row.saves' | t: amount: cut }}</p>
+          {%- elsif settings.card_show_rating and r.rating != blank and product.metafields.reviews.rating_count.value > 0 -%}<p class="blko-lt4-rating" role="img" aria-label="{{ 'lather.rating' | t: rating: r.rating }}">{% render 'blko-lt4-icon', icon: 'star' %}<span>{{ r.rating }} <span class="blko-lt4-muted">{{ 'lather.reviews' | t: count: product.metafields.reviews.rating_count.value }}</span></span></p>{%- endif -%}
+        </div>
+        {%- render 'blko-lt4-add', product: product, label: label, price: true, class: 'blko-lt4-btn--line blko-lt4-btn--sm' -%}
+      </div>
+    </li>
+  {%- endfor -%}
+</ul>

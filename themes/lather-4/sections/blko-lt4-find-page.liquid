@@ -1,0 +1,94 @@
+{%- capture go_finder_link -%}{% render 'blko-lt4-go', link: section.settings.finder_link %}{%- endcapture -%}
+{{ 'blko-lt4-find-page.css' | asset_url | stylesheet_tag }}
+{%- paginate search.results by 24 -%}
+<section class="blko-lt4-findp blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <h1 class="{% if search.performed %}blko-lt4-sr{% else %}blko-lt4-h1{% endif %}">{{ 'lather.find.title' | t }}</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <label class="blko-lt4-sr" for="lt4-findp-q">{{ 'lather.find.label' | t }}</label>
+      <input class="blko-lt4-input" id="lt4-findp-q" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'lather.find.placeholder' | t | escape_once }}" enterkeyhint="search">
+      <button class="blko-lt4-btn" type="submit">{{ 'lather.find.go' | t }}</button>
+    </form>
+    {%- if search.performed and search.results_count > 0 -%}
+      <p class="blko-lt4-findp__count" role="status">{{ 'lather.find.count' | t: count: search.results_count, terms: search.terms }}</p>
+      <ul class="blko-lt4-cards">{%- for item in search.results -%}{%- if item.object_type == 'product' -%}<li>{%- render 'blko-lt4-card', product: item, sizes: '(max-width: 899px) 50vw, 24vw' -%}</li>{%- endif -%}{%- endfor -%}</ul>
+      <ul class="blko-lt4-findp__reads">{%- for item in search.results -%}{%- if item.object_type != 'product' -%}<li><a href="{{ item.url }}"><b>{{ item.title | escape }}</b><span class="blko-lt4-muted">{{ item.excerpt | default: item.content | strip_html | truncatewords: 16 }}</span></a></li>{%- endif -%}{%- endfor -%}</ul>
+      {%- if paginate.pages > 1 -%}<nav class="blko-lt4-findp__pages" aria-label="{{ 'lather.shelf.pages' | t }}">{%- if paginate.previous -%}<a class="blko-lt4-link" href="{{ paginate.previous.url }}">{{ 'lather.shelf.prev' | t }}</a>{%- endif -%}<span>{{ 'lather.shelf.page' | t: page: paginate.current_page, pages: paginate.pages }}</span>{%- if paginate.next -%}<a class="blko-lt4-link" href="{{ paginate.next.url }}">{{ 'lather.shelf.more' | t }}</a>{%- endif -%}</nav>{%- endif -%}
+    {%- else -%}
+      {%- if search.performed -%}<div class="blko-lt4-findp__none" role="status"><p class="blko-lt4-h2">{{ 'lather.find.none' | t: terms: search.terms }}</p><p>{{ 'lather.find.none_text' | t }}</p>{%- if section.settings.finder_label != blank and go_finder_link != blank -%}<a class="blko-lt4-link" href="{{ go_finder_link }}">{{ section.settings.finder_label | escape }}</a>{%- endif -%}</div>{%- endif -%}
+      {%- assign c = section.settings.collection -%}{%- if c == blank -%}{%- assign c = collections.all -%}{%- endif -%}
+      {%- if c.products.size > 0 -%}<h2 class="blko-lt4-h3">{{ section.settings.heading | escape }}</h2><ul class="blko-lt4-cards">{%- for p in c.products limit: 4 -%}<li>{%- render 'blko-lt4-card', product: p, sizes: '(max-width: 899px) 50vw, 24vw' -%}</li>{%- endfor -%}</ul>{%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Lather search results",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading when there is nothing to show",
+      "default": "Most people start here"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Products to show then"
+    },
+    {
+      "type": "text",
+      "id": "finder_label",
+      "label": "Finder link text"
+    },
+    {
+      "type": "url",
+      "id": "finder_link",
+      "label": "Finder link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 56,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "search"
+    ]
+  },
+  "presets": [
+    {
+      "name": "Lather search results"
+    }
+  ]
+}
+{% endschema %}

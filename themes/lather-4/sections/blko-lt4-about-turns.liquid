@@ -1,0 +1,92 @@
+{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-about-turns.css' | asset_url | stylesheet_tag }}
+{%- capture filled -%}{%- for block in section.blocks -%}{{ block.settings.text }}{% if block.settings.image != blank %}1{% endif %}{%- endfor -%}{%- endcapture -%}
+{%- if filled != blank -%}
+<section class="blko-lt4-turns blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  {%- for block in section.blocks -%}{%- if block.settings.text == blank and block.settings.image == blank -%}{%- continue -%}{%- endif -%}
+  <div class="blko-lt4-wrap blko-lt4-turns__one{% if block.settings.image == blank %} is-plain{% endif %}" {{ block.shopify_attributes }}>
+    {%- if block.settings.image != blank -%}<div class="blko-lt4-turns__pic">{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 749px) 100vw, 56vw' %}</div>{%- endif -%}
+    <div class="blko-lt4-turns__copy" data-lt4-in>{%- if block.settings.heading != blank -%}<h2 class="blko-lt4-h2">{{ block.settings.heading }}</h2>{%- endif -%}<div class="blko-lt4-lead">{{ block.settings.text }}</div></div>
+  </div>
+  {%- endfor -%}
+</section>
+{%- elsif own_body != blank -%}
+<section class="blko-lt4-turns blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}"><div class="blko-lt4-wrap blko-lt4-turns__text">{{ own_body }}<p class="blko-lt4-next"><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a></p></div></section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather story chapters",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 96,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 120,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "chapter",
+      "name": "Chapter",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "What happened first"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "info": "One part of your story. A chapter with no text and no photo is hidden."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather story chapters",
+      "blocks": [
+        {
+          "type": "chapter"
+        },
+        {
+          "type": "chapter"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

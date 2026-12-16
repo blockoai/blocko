@@ -1,0 +1,221 @@
+{{ 'blko-lt4-ledge-hero.css' | asset_url | stylesheet_tag }}
+{%- assign shown = section.blocks | size -%}
+<blko-lt4-pick class="blko-lt4-ledge blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}" data-value="0" data-auto="{{ section.settings.auto }}" style="--front:{{ section.settings.front_x }}%">
+  <div class="blko-lt4-ledge__stage" data-lt4-swipe>
+    {%- for block in section.blocks -%}
+      {%- assign p = block.settings.product -%}{%- if p == blank -%}{%- assign idx = forloop.index0 -%}{%- assign p = collections.all.products[idx] -%}{%- endif -%}
+      <div class="blko-lt4-ledge__layer{% if forloop.first %} is-on{% endif %}{% if block.settings.image == blank %} is-plain{% endif %}" data-lt4-pane="{{ forloop.index0 }}" data-lt4-layer aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}" {{ block.shopify_attributes }}>
+        <div class="blko-lt4-ledge__frame">
+          {%- assign eager = forloop.first -%}
+          {%- capture alt -%}{% if block.settings.image.alt != blank %}{{ block.settings.image.alt | escape }}{% else %}{{ p.title | escape }}{% endif %}{%- endcapture -%}
+          {%- if block.settings.image != blank -%}
+            <span class="blko-lt4-ledge__wall" aria-hidden="true">{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 899px) 177vw, 90vw', alt: ' ', eager: eager %}</span>
+          {%- endif -%}
+          {%- render 'blko-lt4-media', image: block.settings.image, product: p, sizes: '(max-width: 899px) 177vw, 90vw', alt: alt, eager: eager -%}
+          {%- if block.settings.image != blank and section.settings.rear_links -%}
+            {%- assign front = forloop.index0 -%}{%- assign slot = 0 -%}
+            {%- for other in section.blocks -%}
+              {%- if forloop.index0 != front and slot < 3 -%}
+                {%- assign slot = slot | plus: 1 -%}{%- assign x = 'rear_' | append: slot -%}
+                <button type="button" class="blko-lt4-ledge__spot" data-lt4-to="{{ forloop.index0 }}" tabindex="-1" aria-hidden="true" style="--x:{{ section.settings[x] }}%"></button>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+    <span class="blko-lt4-ledge__foam" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </div>
+  <div class="blko-lt4-ledge__copy">
+    {%- if section.settings.heading != blank -%}<h1 class="blko-lt4-h1">{{ section.settings.heading }}</h1>{%- endif -%}
+    {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}
+    {%- if shown > 1 -%}
+      <fieldset class="blko-lt4-ledge__names">
+        <legend class="blko-lt4-sr">{{ section.settings.pick_label | escape }}</legend>
+        {%- for block in section.blocks -%}
+          {%- assign p = block.settings.product -%}{%- if p == blank -%}{%- assign idx = forloop.index0 -%}{%- assign p = collections.all.products[idx] -%}{%- endif -%}
+          {%- assign label = block.settings.label | default: p.title | default: 'Product name' -%}
+          <label><input type="radio" name="lt4-pack-{{ section.id }}" value="{{ forloop.index0 }}" data-lt4-choice{% if forloop.first %} checked{% endif %}><span>{{ label | escape }}</span></label>
+        {%- endfor -%}
+        {%- if section.settings.auto -%}<button type="button" class="blko-lt4-ledge__hold" aria-label="{{ 'lather.pause' | t }}">{% render 'blko-lt4-icon', icon: 'pause' %}</button>{%- endif -%}
+      </fieldset>
+    {%- endif -%}
+    <div class="blko-lt4-ledge__buy" aria-live="polite">
+      {%- for block in section.blocks -%}
+        {%- assign p = block.settings.product -%}{%- if p == blank -%}{%- assign idx = forloop.index0 -%}{%- assign p = collections.all.products[idx] -%}{%- endif -%}
+        <div data-lt4-pane="{{ forloop.index0 }}" class="{% if forloop.first %}is-on{% endif %}"{% unless forloop.first %} hidden{% endunless %}>
+          {%- assign line = block.settings.text | default: p.metafields.custom.tagline.value -%}
+          {%- if section.settings.show_line -%}<p>{% if line != blank %}{{ line | escape }}{% endif %}{% if p.metafields.custom.size != blank %}{% if line != blank %}, {% endif %}{{ p.metafields.custom.size.value | escape }}{% endif %}</p>{%- endif -%}
+          {%- if p != blank -%}
+            {% render 'blko-lt4-add', product: p, label: section.settings.add_label, name: true, price: true %}
+            {%- if section.settings.more_label != blank -%}<a class="blko-lt4-link" href="{{ p.url }}">{{ section.settings.more_label | escape }}</a>{%- endif -%}
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</blko-lt4-pick>
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+<script src="{{ 'blko-lt4-ledge-hero.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather ledge hero",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Italic words use the second face.",
+      "default": "Made for every <em>day.</em>"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "pick_label",
+      "label": "Choice label for screen readers",
+      "default": "Choose a product"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button text",
+      "default": "Add"
+    },
+    {
+      "type": "text",
+      "id": "more_label",
+      "label": "Link text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line",
+      "label": "Show the product line and size",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "auto",
+      "label": "Show each product in turn",
+      "info": "One round, six seconds each. Stops when a shopper picks one or presses pause. Never runs with reduced motion.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Photos"
+    },
+    {
+      "type": "checkbox",
+      "id": "rear_links",
+      "label": "Tap the products behind to bring them forward",
+      "info": "For photos that show the other products in block order, left to right.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "front_x",
+      "label": "Front product, from left",
+      "default": 56,
+      "min": 20,
+      "max": 80,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "rear_1",
+      "label": "Second product, from left",
+      "default": 70,
+      "min": 20,
+      "max": 96,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "rear_2",
+      "label": "Third product, from left",
+      "default": 81,
+      "min": 20,
+      "max": 96,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "rear_3",
+      "label": "Fourth product, from left",
+      "default": 90,
+      "min": 20,
+      "max": 96,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pack",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product",
+          "info": "Blank uses the next product in your store."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Wide photo, 3:2",
+          "info": "The same scene in every photo, with this product in front. Blank shows the product photo."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Name shown"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "One line"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Lather ledge hero",
+      "blocks": [
+        {
+          "type": "pack"
+        },
+        {
+          "type": "pack"
+        },
+        {
+          "type": "pack"
+        },
+        {
+          "type": "pack"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

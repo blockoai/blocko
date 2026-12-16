@@ -1,0 +1,73 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-take-apart.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-apart blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  <div class="blko-lt4-wrap blko-lt4-apart__top"><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}</div>
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-apart__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw', eager: true %}</div>{%- endif -%}
+  {%- if section.blocks.size > 0 -%}<ul>{%- for block in section.blocks -%}<li {{ block.shopify_attributes }}><h2 class="blko-lt4-h3">{{ block.settings.name | escape }}</h2><p>{{ block.settings.text | escape }}</p></li>{%- endfor -%}</ul>{%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Lather bottle parts",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Four parts laid out from left to right."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "part",
+      "name": "Part",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Part",
+          "default": "The pump"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Where it goes"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Lather bottle parts",
+      "blocks": [
+        {
+          "type": "part"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

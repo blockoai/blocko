@@ -1,0 +1,72 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}
+{{ 'blko-lt4-saved.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-saved blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-saved class="blko-lt4-wrap" data-one="{{ 'lather.saved_page.count' | t: count: 1 | escape_once }}" data-many="{{ 'lather.saved_page.count' | t: count: 2 | replace: '2', '%n' | escape_once }}">
+    <div class="blko-lt4-saved__top"><div><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1><p class="blko-lt4-muted" role="status" data-lt4-say>{{ 'lather.saved_page.loading' | t }}</p></div>
+      <button type="button" class="blko-lt4-btn" data-lt4-all hidden data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}">{{ 'lather.saved_page.all' | t }}</button></div>
+    <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.bag.error' | t | escape_once }}"></p>
+    <ul data-lt4-draw></ul>
+    <div data-lt4-none hidden class="blko-lt4-saved__none">
+      <p class="blko-lt4-h3">{{ 'lather.saved_page.empty_title' | t }}</p><p>{{ 'lather.saved_page.empty_text' | t }}</p>
+      {%- assign c = section.settings.collection -%}{%- if c == blank -%}{%- assign c = collections.all -%}{%- endif -%}
+      {%- if c.products.size > 0 -%}<div class="blko-lt4-cards">{%- for p in c.products limit: 4 -%}{%- render 'blko-lt4-card', product: p, sizes: '(max-width: 899px) 50vw, 24vw' -%}{%- endfor -%}</div>{%- endif -%}
+    </div>
+    <noscript><style>.blko-lt4-saved [data-lt4-say]{display:none}.blko-lt4-saved__none[hidden]{display:grid!important}</style></noscript>
+  </blko-lt4-saved>
+</section>
+<script src="{{ 'blko-lt4-saved.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather saved",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Products when nothing is saved"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 56,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather saved"
+    }
+  ]
+}
+{% endschema %}

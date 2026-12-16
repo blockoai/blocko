@@ -1,0 +1,36 @@
+{%- comment -%} The key of a gift line whose bag total has dropped below its threshold. {%- endcomment -%}
+{%- liquid
+  assign ship_at = settings.free_shipping | default: 0 | times: 100
+  assign g1_at = settings.gift_1_at | default: 0 | times: 100
+  assign g2_at = settings.gift_2_at | default: 0 | times: 100
+  assign g1 = settings.gift_1
+  assign g2 = settings.gift_2
+  if g1 == blank
+    assign g1_at = 0
+  endif
+  if g2 == blank
+    assign g2_at = 0
+  endif
+  assign top = ship_at
+  if g1_at > top
+    assign top = g1_at
+  endif
+  if g2_at > top
+    assign top = g2_at
+  endif
+  assign total = cart.items_subtotal_price
+  assign stale = ''
+  for item in cart.items
+    if item.properties['_lt4_gift'] == '60'
+      if total < g1_at
+        assign stale = item.key
+      endif
+    endif
+    if item.properties['_lt4_gift'] == '90'
+      if total < g2_at
+        assign stale = item.key
+      endif
+    endif
+  endfor
+-%}
+{{ stale }}

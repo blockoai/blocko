@@ -1,0 +1,154 @@
+{%- capture go_write_link -%}{% render 'blko-lt4-go', link: section.settings.write_link %}{%- endcapture -%}
+{{ 'blko-lt4-reviews.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value
+  assign total = product.metafields.reviews.rating_count.value
+  assign n = 0
+  assign app = false
+  assign skins = ''
+  assign pics = 0
+  for block in section.blocks
+    if block.type == '@app'
+      assign app = true
+    elsif block.settings.quote != blank
+      assign n = n | plus: 1
+      if block.settings.photo != blank
+        assign pics = pics | plus: 1
+      endif
+      if block.settings.skin != blank
+        unless skins contains block.settings.skin
+          assign skins = skins | append: '|' | append: block.settings.skin
+        endunless
+      endif
+    endif
+  endfor
+  assign skins = skins | remove_first: '|' | split: '|'
+-%}
+{%- if n > 0 or app -%}
+<section id="blko-lt4-reviews" data-lt4-part="{{ section.settings.heading | strip_html | escape }}" class="blko-lt4-revs blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if n > 0 -%}
+    <blko-lt4-reviews>
+      <div class="blko-lt4-revs__head">
+        {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if rating.rating != blank and total > 0 -%}<p class="blko-lt4-rating" role="img" aria-label="{{ 'lather.rating' | t: rating: rating.rating }}">{% render 'blko-lt4-icon', icon: 'star' %}<span>{{ 'lather.product.reviews_link' | t: rating: rating.rating, count: total }}</span></p>{%- endif -%}
+      </div>
+      {%- if skins.size > 1 or pics > 0 -%}
+        <div class="blko-lt4-revs__by" role="group" aria-label="{{ 'lather.product.filter_reviews' | t }}" data-lt4-by hidden>
+          <button type="button" aria-pressed="true" data-skin="">{{ 'lather.product.all_reviews' | t }}</button>
+          {%- if pics > 0 -%}<button type="button" aria-pressed="false" data-pic="1">{{ 'lather.product.with_photo' | t }}</button>{%- endif -%}
+          {%- for s in skins -%}<button type="button" aria-pressed="false" data-skin="{{ s | escape }}">{{ s | escape }}</button>{%- endfor -%}
+        </div>
+      {%- endif -%}
+      <ul>
+        {%- for block in section.blocks -%}{%- if block.type == 'review' and block.settings.quote != blank -%}
+          <li data-skin="{{ block.settings.skin | escape }}"{% if block.settings.photo != blank %} data-has-pic{% endif %} {{ block.shopify_attributes }}>
+            <blockquote>{{ block.settings.quote | escape }}</blockquote>
+            <p class="blko-lt4-muted">{{ block.settings.name | escape }}{% if block.settings.skin != blank %}, {{ block.settings.skin | downcase | escape }}{% endif %}</p>
+            {%- if block.settings.photo != blank -%}<div class="blko-lt4-revs__pic">{% render 'blko-lt4-media', image: block.settings.photo, sizes: '(max-width: 749px) 120px, 180px' %}</div>{%- endif -%}
+          </li>
+        {%- endif -%}{%- endfor -%}
+      </ul>
+      {%- if go_write_link != blank and section.settings.write_label != blank -%}<a class="blko-lt4-btn blko-lt4-btn--line" href="{{ go_write_link }}">{{ section.settings.write_label | escape }}</a>{%- endif -%}
+    </blko-lt4-reviews>
+    {%- endif -%}
+    {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-reviews.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Reviews"
+    },
+    {
+      "type": "text",
+      "id": "write_label",
+      "label": "Button text"
+    },
+    {
+      "type": "url",
+      "id": "write_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Review",
+          "info": "Use a real review from your store. Blank hides it. One signed \"Sample review\" is an example: replace or delete it."
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name"
+        },
+        {
+          "type": "text",
+          "id": "skin",
+          "label": "Skin type",
+          "info": "Used for the filter."
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "Photo from the customer"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "max_blocks": 16,
+  "presets": [
+    {
+      "name": "Lather reviews",
+      "blocks": []
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,81 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-partner-brief.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-brief blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  <div class="blko-lt4-brief__top"><div><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}</div>{%- if section.settings.image != blank -%}<div class="blko-lt4-brief__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '(max-width: 899px) 100vw, 56vw', eager: true %}</div>{%- endif -%}</div>
+  {%- if section.blocks.size > 0 -%}<div class="blko-lt4-wrap blko-lt4-brief__two">{%- assign kinds = 'say,never' | split: ',' -%}{%- for k in kinds -%}{%- assign rows = section.blocks | where: 'settings.kind', k -%}{%- if rows.size > 0 -%}<div class="is-{{ k }}"><h2 class="blko-lt4-h3">{%- if k == 'say' -%}{{ 'lather.program.say' | t }}{%- else -%}{{ 'lather.program.never' | t }}{%- endif -%}</h2><ul>{%- for block in rows -%}{%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}<li {{ block.shopify_attributes }}>{%- if k == 'never' -%}<s>{{ block.settings.text | escape }}</s>{%- else -%}{{ block.settings.text | escape }}{%- endif -%}</li>{%- endfor -%}</ul></div>{%- endif -%}{%- endfor -%}</div>{%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Lather partner brief",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "line",
+      "name": "Line",
+      "settings": [
+        {
+          "type": "select",
+          "id": "kind",
+          "label": "Group",
+          "default": "say",
+          "options": [
+            {
+              "value": "say",
+              "label": "Say"
+            },
+            {
+              "value": "never",
+              "label": "Please don’t"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Words",
+          "info": "A line partners may or may not say. Blank hides it."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather partner brief",
+      "blocks": [
+        {
+          "type": "line"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

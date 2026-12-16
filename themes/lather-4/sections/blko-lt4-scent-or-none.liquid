@@ -1,0 +1,148 @@
+{{ 'blko-lt4-scent-or-none.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-scent blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    <div class="blko-lt4-scent__wall">
+      {%- for block in section.blocks -%}
+        {%- assign c = block.settings.collection -%}
+        {%- assign items = block.settings.products -%}
+        {%- if items.size == 0 and c != blank -%}{%- assign items = c.products -%}{%- endif -%}
+        {%- if items.size == 0 -%}{%- assign items = collections.all.products -%}{%- endif -%}
+        <div class="blko-lt4-scent__half" {{ block.shopify_attributes }}>
+          <div class="blko-lt4-scent__bg">{% if block.settings.image != blank %}{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 899px) 100vw, 60vw', alt: '' %}{% endif %}</div>
+          <div class="blko-lt4-scent__text">
+            <h3 class="blko-lt4-h2">{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}<p class="blko-lt4-lead">{{ block.settings.text | escape }}</p>{%- endif -%}
+            {%- if items.size > 0 -%}
+            <ul>
+              {%- for p in items limit: block.settings.limit -%}
+                {%- assign v = p.selected_or_first_available_variant -%}
+                <li><a href="{{ p.url }}">{{ p.title | escape }}</a>{% render 'blko-lt4-price', variant: v, range_of: p %}{% render 'blko-lt4-add', product: p, label: section.settings.add_label, class: 'blko-lt4-btn--sm' %}</li>
+              {%- endfor -%}
+            </ul>
+            {%- endif -%}
+            {%- if c != blank and block.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ c.url }}">{{ block.settings.link_label | escape }}</a>{%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather scent or none",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Scent, or none?"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button text",
+      "default": "Add"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 120,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 120,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "side",
+      "name": "Side",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "None"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background photo"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products",
+          "info": "Blank uses the collection.",
+          "limit": 4
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "range",
+          "id": "limit",
+          "label": "Products shown",
+          "default": 3,
+          "min": 1,
+          "max": 4,
+          "step": 1
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link text"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 2,
+  "presets": [
+    {
+      "name": "Lather scent or none",
+      "blocks": [
+        {
+          "type": "side"
+        },
+        {
+          "type": "side",
+          "settings": {
+            "title": "A little"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,61 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-announcement.css' | asset_url | stylesheet_tag }}
+{%- if request.page_type == 'index' or section.settings.all_pages -%}
+{%- if section.settings.text != blank -%}
+<div class="blko-lt4-note blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <p>{{ section.settings.text }}{% if go_link != blank and section.settings.link_label != blank %} <a href="{{ go_link }}"{% if section.settings.drawer %} data-lt4-offers{% endif %}>{{ section.settings.link_label }}</a>{% endif %}</p>
+</div>
+{%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather announcement",
+  "tag": "aside",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "checkbox",
+      "id": "drawer",
+      "label": "Open the offers drawer instead",
+      "info": "The link still works without JavaScript.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "all_pages",
+      "label": "Show on every page",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,1395 @@
+{
+ "_note": "Blocko sample catalogue: bodycare (washes, creams, bars and refills). Read https://raw.githubusercontent.com/blockoai/blocko/main/seed/README-v2.md first. Sample data only: tag blocko-demo, remove before launch.",
+ "industry": "bodycare",
+ "currency": "USD",
+ "tag": "blocko-demo",
+ "guide": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/README-v2.md",
+ "images_ready": true,
+ "metafields": [
+  {
+   "key": "custom.tagline",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.short_description",
+   "owner": "product",
+   "type": "multi_line_text_field"
+  },
+  {
+   "key": "custom.size",
+   "owner": "product",
+   "type": "single_line_text_field",
+   "note": "size when the product has one variant"
+  },
+  {
+   "key": "custom.good_for",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.not_for",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.ingredients",
+   "owner": "product",
+   "type": "multi_line_text_field",
+   "note": "comma separated, label order"
+  },
+  {
+   "key": "custom.texture",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.scent",
+   "owner": "product",
+   "type": "single_line_text_field",
+   "note": "None or the scent name"
+  },
+  {
+   "key": "custom.allergens",
+   "owner": "product",
+   "type": "single_line_text_field",
+   "note": "None or the list"
+  },
+  {
+   "key": "custom.ph",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.how_to_use",
+   "owner": "product",
+   "type": "single_line_text_field"
+  },
+  {
+   "key": "custom.packaging",
+   "owner": "product",
+   "type": "multi_line_text_field",
+   "note": "refill and recycling note"
+  },
+  {
+   "key": "custom.faq",
+   "owner": "product",
+   "type": "json",
+   "note": "[{\"question\": text, \"answer\": text}]"
+  },
+  {
+   "key": "custom.pairs_with",
+   "owner": "product",
+   "type": "product_reference",
+   "note": "a product handle in this file"
+  },
+  {
+   "key": "custom.set_items",
+   "owner": "product",
+   "type": "list.product_reference",
+   "note": "sets: product handles in this file"
+  },
+  {
+   "key": "custom.contents",
+   "owner": "product",
+   "type": "multi_line_text_field",
+   "note": "sets: what is inside"
+  },
+  {
+   "key": "custom.lasts",
+   "owner": "variant",
+   "type": "single_line_text_field",
+   "note": "how long this size lasts"
+  },
+  {
+   "key": "custom.mobile_image",
+   "owner": "collection",
+   "type": "file_reference",
+   "note": "4:5 version of the collection image, for phone-size banners"
+  },
+  {
+   "key": "custom.product",
+   "owner": "article",
+   "type": "product_reference",
+   "note": "the product the article is about"
+  },
+  {
+   "key": "custom.related_products",
+   "owner": "article",
+   "type": "list.product_reference",
+   "note": "product handles in this file"
+  },
+  {
+   "key": "custom.listing_image",
+   "owner": "article",
+   "type": "file_reference",
+   "note": "image"
+  }
+ ],
+ "collections": [
+  {
+   "title": "Washes",
+   "handle": "washes",
+   "tag": "washes",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--washes.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--washes--mobile.webp"
+   }
+  },
+  {
+   "title": "Moisturisers",
+   "handle": "moisturisers",
+   "tag": "moisturisers",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--moisturisers.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--moisturisers--mobile.webp"
+   }
+  },
+  {
+   "title": "Refills",
+   "handle": "refills",
+   "tag": "refill",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--refills.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--refills--mobile.webp"
+   }
+  },
+  {
+   "title": "Sets",
+   "handle": "sets",
+   "tag": "set",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--sets.webp",
+   "template": "sets",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--sets--mobile.webp"
+   }
+  },
+  {
+   "title": "Best sellers",
+   "handle": "best-sellers",
+   "tag": "bestseller",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--best-sellers.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--best-sellers--mobile.webp"
+   }
+  },
+  {
+   "title": "New",
+   "handle": "new",
+   "tag": "new",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--new.webp",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--new--mobile.webp"
+   }
+  },
+  {
+   "title": "Scented",
+   "handle": "scent",
+   "tag": "scented",
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--scent.webp",
+   "template": "scent",
+   "metafields": {
+    "custom.mobile_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/collection--scent--mobile.webp"
+   }
+  },
+  {
+   "title": "Fragrance-free",
+   "handle": "fragrance-free",
+   "tag": "fragrance-free"
+  },
+  {
+   "title": "Very dry skin",
+   "handle": "very-dry",
+   "tag": "very-dry"
+  },
+  {
+   "title": "Reactive skin",
+   "handle": "reactive",
+   "tag": "reactive"
+  },
+  {
+   "title": "Little ones",
+   "handle": "little-ones",
+   "tag": "little-ones"
+  }
+ ],
+ "products": [
+  {
+   "title": "Everyday body wash",
+   "type": "Washes",
+   "tags": [
+    "washes",
+    "refill",
+    "fragrance-free",
+    "dry",
+    "bestseller"
+   ],
+   "price": 18,
+   "description": "A mild gel wash for every day and every skin. It foams a little, rinses clean and leaves skin soft, not tight. No added fragrance.",
+   "metafields": {
+    "custom.tagline": "Mild wash for every day",
+    "custom.short_description": "Low foam, no added fragrance, pH 5.5",
+    "custom.good_for": "Every skin, every day",
+    "custom.not_for": "Very dry patches: use the oat cream wash",
+    "custom.ingredients": "Water, glycerin, coco glucoside, oat extract, citric acid",
+    "custom.texture": "Clear, light gel",
+    "custom.scent": "None",
+    "custom.allergens": "None",
+    "custom.ph": "5.5",
+    "custom.how_to_use": "Lather a small amount on wet skin, then rinse.",
+    "custom.pairs_with": "light-body-lotion",
+    "custom.packaging": "Glass bottle with a pump you keep. Refill it from the 1 litre pouch; the pouch goes back to us for recycling.",
+    "custom.faq": [
+     {
+      "question": "Is it safe for daily use?",
+      "answer": "Yes. It is mild enough to use every day, morning and evening."
+     },
+     {
+      "question": "How do I refill the bottle?",
+      "answer": "Unscrew the pump, pour from the pouch, screw the pump back on. One pouch fills the bottle two and a half times."
+     }
+    ]
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/everyday-body-wash--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/everyday-body-wash--detail.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/everyday-body-wash--refill.webp"
+   ],
+   "option": "Format",
+   "variants": [
+    {
+     "Format": "Bottle 400 ml",
+     "price": 18,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/everyday-body-wash--packshot.webp",
+     "metafields": {
+      "custom.lasts": "About 8 weeks"
+     }
+    },
+    {
+     "Format": "Refill 1 L",
+     "price": 34,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/everyday-body-wash--refill.webp",
+     "metafields": {
+      "custom.lasts": "About 20 weeks"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Oat cream wash",
+   "type": "Washes",
+   "tags": [
+    "washes",
+    "refill",
+    "dry",
+    "itchy",
+    "very-dry",
+    "fragrance-free",
+    "bestseller"
+   ],
+   "price": 20,
+   "description": "A creamy wash for dry and itchy skin. Oat and a little oil stay on the skin after you rinse, so it does not feel tight.",
+   "metafields": {
+    "custom.tagline": "Creamy wash for dry skin",
+    "custom.short_description": "For dry and itchy skin",
+    "custom.good_for": "Dry, itchy or very dry skin",
+    "custom.not_for": "Oily skin that likes a fresh rinse",
+    "custom.ingredients": "Water, glycerin, oat kernel flour, sunflower seed oil, decyl glucoside, citric acid",
+    "custom.texture": "Soft lotion",
+    "custom.scent": "None",
+    "custom.allergens": "Oat",
+    "custom.ph": "5.5",
+    "custom.how_to_use": "Smooth over wet skin, wait a few seconds, then rinse with warm water.",
+    "custom.pairs_with": "rich-body-cream"
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/oat-cream-wash--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/oat-cream-wash--detail.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/oat-cream-wash--refill.webp"
+   ],
+   "option": "Format",
+   "variants": [
+    {
+     "Format": "Bottle 400 ml",
+     "price": 20,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/oat-cream-wash--packshot.webp",
+     "metafields": {
+      "custom.lasts": "About 8 weeks"
+     }
+    },
+    {
+     "Format": "Refill 1 L",
+     "price": 38,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/oat-cream-wash--refill.webp",
+     "metafields": {
+      "custom.lasts": "About 20 weeks"
+     },
+     "sold_out": true
+    }
+   ]
+  },
+  {
+   "title": "Chamomile body wash",
+   "type": "Washes",
+   "tags": [
+    "washes",
+    "refill",
+    "scented",
+    "new"
+   ],
+   "price": 20,
+   "description": "A gentle gel wash with a soft chamomile scent. Same mild base as the everyday wash, with a calm scent for the evening.",
+   "metafields": {
+    "custom.tagline": "Soft chamomile scent",
+    "custom.short_description": "Gentle, lightly scented",
+    "custom.good_for": "Normal skin that likes a scent",
+    "custom.not_for": "Skin that reacts to fragrance",
+    "custom.ingredients": "Water, glycerin, coco glucoside, chamomile flower extract, fragrance, citric acid",
+    "custom.texture": "Clear, light gel",
+    "custom.scent": "Chamomile",
+    "custom.allergens": "Linalool",
+    "custom.ph": "5.5",
+    "custom.how_to_use": "Lather on wet skin, then rinse.",
+    "custom.pairs_with": "light-body-lotion"
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/chamomile-body-wash--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/chamomile-body-wash--detail.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/chamomile-body-wash--refill.webp"
+   ],
+   "option": "Format",
+   "variants": [
+    {
+     "Format": "Bottle 400 ml",
+     "price": 20,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/chamomile-body-wash--packshot.webp",
+     "metafields": {
+      "custom.lasts": "About 8 weeks"
+     }
+    },
+    {
+     "Format": "Refill 1 L",
+     "price": 38,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/chamomile-body-wash--refill.webp",
+     "metafields": {
+      "custom.lasts": "About 20 weeks"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Little ones hair and body wash",
+   "type": "Washes",
+   "tags": [
+    "washes",
+    "little-ones",
+    "reactive",
+    "fragrance-free"
+   ],
+   "price": 14,
+   "description": "One very mild wash for hair and body, made for small children. It does not sting the eyes more than water does and has no added fragrance.",
+   "metafields": {
+    "custom.tagline": "Hair and body in one",
+    "custom.short_description": "Very mild, for small children",
+    "custom.size": "250 ml",
+    "custom.good_for": "Children from six months, reactive skin",
+    "custom.not_for": "Babies under six months: use water only",
+    "custom.ingredients": "Water, glycerin, decyl glucoside, oat extract, citric acid",
+    "custom.texture": "Light gel",
+    "custom.scent": "None",
+    "custom.allergens": "None",
+    "custom.ph": "5.5",
+    "custom.how_to_use": "Use a small amount on wet hair and skin, then rinse well.",
+    "custom.pairs_with": "soothing-balm"
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/little-ones-hair-and-body-wash--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/little-ones-hair-and-body-wash--detail.webp"
+   ]
+  },
+  {
+   "title": "Rich body cream",
+   "type": "Moisturisers",
+   "tags": [
+    "moisturisers",
+    "refill",
+    "very-dry",
+    "dry",
+    "fragrance-free",
+    "bestseller"
+   ],
+   "price": 26,
+   "compare_at": 30,
+   "description": "A thick cream for very dry skin and rough patches. It feels rich when you put it on and sinks in within a few minutes.",
+   "metafields": {
+    "custom.tagline": "Rich cream for dry patches",
+    "custom.short_description": "Thick, not greasy",
+    "custom.good_for": "Very dry skin, elbows, knees and heels",
+    "custom.not_for": "Hot days: try the light lotion",
+    "custom.ingredients": "Water, shea butter, glycerin, sunflower seed oil, cetearyl alcohol, oat extract",
+    "custom.texture": "Thick cream",
+    "custom.scent": "None",
+    "custom.allergens": "None",
+    "custom.how_to_use": "Smooth on after a shower while skin is still damp.",
+    "custom.pairs_with": "oat-cream-wash",
+    "custom.packaging": "Glass jar you keep. The refill is a soft pouch: squeeze it into the jar."
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/rich-body-cream--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/rich-body-cream--detail.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/rich-body-cream--refill.webp"
+   ],
+   "option": "Format",
+   "variants": [
+    {
+     "Format": "Jar 200 ml",
+     "price": 26,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/rich-body-cream--packshot.webp",
+     "metafields": {
+      "custom.lasts": "About 6 weeks"
+     }
+    },
+    {
+     "Format": "Refill 200 ml",
+     "price": 22,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/rich-body-cream--refill.webp",
+     "metafields": {
+      "custom.lasts": "About 6 weeks"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Light body lotion",
+   "type": "Moisturisers",
+   "tags": [
+    "moisturisers",
+    "refill",
+    "dry",
+    "scented"
+   ],
+   "price": 22,
+   "description": "A light lotion that sinks in fast, so you can get dressed straight away. A soft fig leaf scent that fades after an hour.",
+   "metafields": {
+    "custom.tagline": "Light, sinks in fast",
+    "custom.short_description": "Light lotion, fig leaf scent",
+    "custom.good_for": "Normal to dry skin, every day",
+    "custom.not_for": "Skin that reacts to fragrance",
+    "custom.ingredients": "Water, glycerin, squalane, caprylic triglyceride, fig leaf extract, fragrance",
+    "custom.texture": "Light lotion",
+    "custom.scent": "Fig leaf",
+    "custom.allergens": "Limonene",
+    "custom.how_to_use": "Smooth over the body after a shower.",
+    "custom.pairs_with": "everyday-body-wash"
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/light-body-lotion--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/light-body-lotion--detail.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/light-body-lotion--refill.webp"
+   ],
+   "option": "Format",
+   "variants": [
+    {
+     "Format": "Bottle 250 ml",
+     "price": 22,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/light-body-lotion--packshot.webp",
+     "metafields": {
+      "custom.lasts": "About 5 weeks"
+     }
+    },
+    {
+     "Format": "Refill 1 L",
+     "price": 48,
+     "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/light-body-lotion--refill.webp",
+     "metafields": {
+      "custom.lasts": "About 20 weeks"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Body oil",
+   "type": "Moisturisers",
+   "tags": [
+    "moisturisers",
+    "very-dry",
+    "scented",
+    "new"
+   ],
+   "price": 28,
+   "description": "A dry-touch oil for damp skin after a bath or shower. Four plant oils, a light neroli scent, and no greasy feel on clothes.",
+   "metafields": {
+    "custom.tagline": "Dry-touch oil for damp skin",
+    "custom.short_description": "Four plant oils, neroli scent",
+    "custom.size": "100 ml",
+    "custom.good_for": "Very dry skin, after a bath",
+    "custom.not_for": "Skin prone to spots on the back",
+    "custom.ingredients": "Sunflower seed oil, jojoba seed oil, squalane, sweet almond oil, neroli oil",
+    "custom.texture": "Light oil",
+    "custom.scent": "Neroli",
+    "custom.allergens": "Linalool, almond",
+    "custom.how_to_use": "Press a few drops into damp skin.",
+    "custom.pairs_with": "chamomile-body-wash"
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/body-oil--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/body-oil--detail.webp"
+   ]
+  },
+  {
+   "title": "Soothing balm",
+   "type": "Moisturisers",
+   "tags": [
+    "moisturisers",
+    "itchy",
+    "reactive",
+    "very-dry",
+    "fragrance-free",
+    "new"
+   ],
+   "price": 16,
+   "description": "A small jar of balm for itchy, cracked or reactive spots. A thin layer stays put and calms the feel of tight skin.",
+   "metafields": {
+    "custom.tagline": "For itchy, cracked spots",
+    "custom.short_description": "Small jar, no fragrance",
+    "custom.size": "50 ml",
+    "custom.good_for": "Itchy or cracked spots, reactive skin",
+    "custom.not_for": "Broken or weeping skin: ask a pharmacist",
+    "custom.ingredients": "Shea butter, sunflower seed oil, beeswax, oat oil, tocopherol",
+    "custom.texture": "Firm balm",
+    "custom.scent": "None",
+    "custom.allergens": "None",
+    "custom.how_to_use": "Warm a little between your fingers and press onto the spot."
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/soothing-balm--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/soothing-balm--detail.webp"
+   ]
+  },
+  {
+   "title": "Oat soap bar",
+   "type": "Bars",
+   "tags": [
+    "bars",
+    "dry",
+    "fragrance-free"
+   ],
+   "price": 9,
+   "description": "A gentle bar with fine oat for dry skin. It lasts about six weeks on a draining dish and comes in a paper wrap.",
+   "metafields": {
+    "custom.tagline": "Gentle bar that lasts",
+    "custom.short_description": "Plastic-free, no added fragrance",
+    "custom.size": "100 g",
+    "custom.good_for": "Dry skin, hands and body",
+    "custom.not_for": "Face: use a face cleanser",
+    "custom.ingredients": "Sodium olivate, sodium cocoate, glycerin, oat kernel flour, water",
+    "custom.texture": "Firm bar",
+    "custom.scent": "None",
+    "custom.allergens": "Oat",
+    "custom.how_to_use": "Lather between wet hands or on a cloth; keep it dry between uses.",
+    "custom.packaging": "Paper wrap, no plastic."
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/oat-soap-bar--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/oat-soap-bar--detail.webp"
+   ]
+  },
+  {
+   "title": "Cedar soap bar",
+   "type": "Bars",
+   "tags": [
+    "bars",
+    "scented"
+   ],
+   "price": 9,
+   "compare_at": 11,
+   "description": "A fresh bar with a woody cedar scent. Rich lather, rinses clean, and the paper wrap goes in the recycling.",
+   "metafields": {
+    "custom.tagline": "Woody and fresh",
+    "custom.short_description": "Cedar scent, plastic-free",
+    "custom.size": "100 g",
+    "custom.good_for": "Normal skin",
+    "custom.not_for": "Skin that reacts to fragrance",
+    "custom.ingredients": "Sodium olivate, sodium cocoate, glycerin, cedarwood oil, water",
+    "custom.texture": "Firm bar",
+    "custom.scent": "Cedar",
+    "custom.allergens": "None",
+    "custom.how_to_use": "Lather between wet hands or on a cloth; keep it dry between uses.",
+    "custom.packaging": "Paper wrap, no plastic."
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/cedar-soap-bar--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/cedar-soap-bar--detail.webp"
+   ]
+  },
+  {
+   "title": "Trial trio",
+   "type": "Trial sizes",
+   "tags": [
+    "trial-sizes",
+    "set"
+   ],
+   "price": 15,
+   "description": "Three washes in 60 ml bottles: everyday, oat cream and chamomile. Try them for a week each before you pick a full size.",
+   "template": "set",
+   "metafields": {
+    "custom.tagline": "Three washes to try",
+    "custom.short_description": "3 × 60 ml",
+    "custom.size": "3 × 60 ml",
+    "custom.set_items": [
+     "everyday-body-wash",
+     "oat-cream-wash",
+     "chamomile-body-wash"
+    ],
+    "custom.contents": "Everyday body wash, 60 ml\nOat cream wash, 60 ml\nChamomile body wash, 60 ml"
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/trial-trio--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/trial-trio--detail.webp"
+   ]
+  },
+  {
+   "title": "Shower set",
+   "type": "Sets",
+   "tags": [
+    "set",
+    "bestseller"
+   ],
+   "price": 45,
+   "compare_at": 49,
+   "description": "The everyday wash, the light lotion and an oat bar in one box. A simple routine for the shower, or a gift.",
+   "template": "set",
+   "metafields": {
+    "custom.tagline": "Wash, bar and lotion",
+    "custom.short_description": "Three full sizes in a gift box",
+    "custom.set_items": [
+     "everyday-body-wash",
+     "light-body-lotion",
+     "oat-soap-bar"
+    ],
+    "custom.contents": "Everyday body wash, 400 ml\nLight body lotion, 250 ml\nOat soap bar, 100 g"
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/shower-set--packshot.webp",
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/shower-set--detail.webp"
+   ]
+  },
+  {
+   "title": "Gift card",
+   "type": "Gift cards",
+   "tags": [
+    "gift-card"
+   ],
+   "price": 25,
+   "description": "A gift card for anything in the shop. It is sent by email.",
+   "template": "gift-card",
+   "gift_card": true,
+   "metafields": {
+    "custom.tagline": "For anything in the shop"
+   },
+   "images": [
+    "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/gift-card--card.webp"
+   ],
+   "option": "Amount",
+   "variants": [
+    {
+     "Amount": "$25",
+     "price": 25
+    },
+    {
+     "Amount": "$50",
+     "price": 50
+    },
+    {
+     "Amount": "$100",
+     "price": 100
+    }
+   ]
+  }
+ ],
+ "page_entries": {
+  "type": "blocko_page",
+  "url": "/pages/blocko_page/<handle>",
+  "definition": {
+   "type": "blocko_page",
+   "name": "Sample page",
+   "displayNameKey": "title",
+   "access": {
+    "storefront": "PUBLIC_READ"
+   },
+   "fieldDefinitions": [
+    {
+     "key": "title",
+     "name": "Title",
+     "type": "single_line_text_field",
+     "required": true
+    },
+    {
+     "key": "body",
+     "name": "Body",
+     "type": "rich_text_field"
+    },
+    {
+     "key": "template",
+     "name": "Template",
+     "type": "single_line_text_field"
+    }
+   ],
+   "capabilities": {
+    "publishable": {
+     "enabled": true
+    },
+    "renderable": {
+     "enabled": true,
+     "data": {
+      "metaTitleKey": "title"
+     }
+    },
+    "onlineStore": {
+     "enabled": true,
+     "data": {
+      "urlHandle": "blocko_page"
+     }
+    }
+   }
+  }
+ },
+ "pages": [
+  {
+   "handle": "about",
+   "title": "About us",
+   "entry": true,
+   "template": "about",
+   "body": "We make a short list of washes, creams and bars for skin that gets dry or reacts easily. Every product says what it is for and what it is not for, so choosing takes a minute."
+  },
+  {
+   "handle": "contact",
+   "title": "Contact",
+   "template": "contact",
+   "body": "Questions about an order, a product or a return? Send us a message with the form on this page."
+  },
+  {
+   "handle": "ingredients",
+   "title": "Ingredients",
+   "entry": true,
+   "template": "ingredients",
+   "body": "What goes into each product and what every ingredient does, in plain words. Full lists are on each product page."
+  },
+  {
+   "handle": "concerns",
+   "title": "Skin concerns",
+   "entry": true,
+   "template": "concerns",
+   "body": "Dry, itchy, very dry or reactive skin, and little ones: where to start for each."
+  },
+  {
+   "handle": "routine",
+   "title": "Routine",
+   "entry": true,
+   "template": "routine",
+   "body": "A simple shower routine: wash, then moisturise while skin is still damp. Pick one of each for your skin."
+  },
+  {
+   "handle": "finder",
+   "title": "Product finder",
+   "entry": true,
+   "template": "finder",
+   "body": "Answer three questions about your skin and we suggest a wash and a moisturiser to start with."
+  },
+  {
+   "handle": "faq",
+   "title": "FAQ",
+   "entry": true,
+   "template": "faq",
+   "body": "Answers about products, orders, delivery, refills and returns."
+  },
+  {
+   "handle": "order-tracking",
+   "title": "Track your order",
+   "entry": true,
+   "template": "order-tracking",
+   "body": "Sign in to see where your order is, or use the link in your shipping email."
+  },
+  {
+   "handle": "wishlist",
+   "title": "Wishlist",
+   "entry": true,
+   "template": "wishlist",
+   "body": "Products you saved appear here, so you can come back to them later."
+  },
+  {
+   "handle": "legal",
+   "title": "Legal and policies",
+   "entry": true,
+   "template": "legal",
+   "body": "The terms that apply when you shop here: orders, payment, delivery and returns."
+  },
+  {
+   "handle": "accessibility",
+   "title": "Accessibility",
+   "entry": true,
+   "template": "accessibility",
+   "body": "We want every shopper to be able to browse, choose and check out. Tell us if any part of the shop is hard to use."
+  },
+  {
+   "handle": "sitemap",
+   "title": "Sitemap",
+   "entry": true,
+   "template": "sitemap",
+   "body": "Every page of the shop in one list."
+  },
+  {
+   "handle": "subscribe",
+   "title": "Subscribe and save",
+   "entry": true,
+   "template": "subscribe",
+   "body": "Get your wash or cream on a schedule you choose."
+  },
+  {
+   "handle": "rewards",
+   "title": "Rewards",
+   "entry": true,
+   "template": "rewards",
+   "body": "Sign in to your account to see your orders and any rewards."
+  },
+  {
+   "handle": "refer",
+   "title": "Refer a friend",
+   "entry": true,
+   "template": "refer",
+   "body": "Know someone who would like the shop? Send them the link."
+  },
+  {
+   "handle": "promotions",
+   "title": "Offers",
+   "entry": true,
+   "template": "promotions",
+   "body": "Current offers and codes appear here when they run."
+  },
+  {
+   "handle": "store-locator",
+   "title": "Where to find us",
+   "entry": true,
+   "template": "store-locator",
+   "body": "Looking for our products near you? Write to us."
+  },
+  {
+   "handle": "guarantee",
+   "title": "Our guarantee",
+   "entry": true,
+   "template": "guarantee",
+   "body": "If a product does not suit your skin, write to us and tell us what happened."
+  },
+  {
+   "handle": "planet",
+   "title": "Packaging and planet",
+   "entry": true,
+   "template": "planet",
+   "body": "How we think about packs, refills and what happens when they are empty."
+  },
+  {
+   "handle": "recycling",
+   "title": "Recycling",
+   "entry": true,
+   "template": "recycling",
+   "body": "What to do with an empty pouch, bottle or jar. Check the symbol on the pack and the rules where you live."
+  },
+  {
+   "handle": "student",
+   "title": "Student discount",
+   "entry": true,
+   "template": "student",
+   "body": "Are you a student? Write to us from your school email address and ask what we can do."
+  },
+  {
+   "handle": "pro",
+   "title": "For professionals",
+   "entry": true,
+   "template": "pro",
+   "body": "For spas, salons and care workers who use our products at work. Write to us and tell us about yours."
+  },
+  {
+   "handle": "partners",
+   "title": "Stockists and partners",
+   "entry": true,
+   "template": "partners",
+   "body": "For shops that would like to carry our products. Write to us and tell us about yours."
+  },
+  {
+   "handle": "events",
+   "title": "Events",
+   "entry": true,
+   "template": "events",
+   "body": "Dates and places of our events appear here."
+  }
+ ],
+ "menus": [
+  {
+   "handle": "main-menu",
+   "title": "Main menu",
+   "items": [
+    {
+     "title": "Shop",
+     "link": "collection:all",
+     "items": [
+      {
+       "title": "Washes",
+       "link": "collection:washes"
+      },
+      {
+       "title": "Moisturisers",
+       "link": "collection:moisturisers"
+      },
+      {
+       "title": "Refills",
+       "link": "collection:refills"
+      },
+      {
+       "title": "Sets",
+       "link": "collection:sets"
+      },
+      {
+       "title": "Gift card",
+       "link": "product:gift-card"
+      }
+     ]
+    },
+    {
+     "title": "Skin",
+     "link": "page:concerns",
+     "items": [
+      {
+       "title": "Very dry skin",
+       "link": "collection:very-dry"
+      },
+      {
+       "title": "Reactive skin",
+       "link": "collection:reactive"
+      },
+      {
+       "title": "Little ones",
+       "link": "collection:little-ones"
+      },
+      {
+       "title": "Fragrance-free",
+       "link": "collection:fragrance-free"
+      },
+      {
+       "title": "Scented",
+       "link": "collection:scent"
+      }
+     ]
+    },
+    {
+     "title": "Best sellers",
+     "link": "collection:best-sellers"
+    },
+    {
+     "title": "New",
+     "link": "collection:new"
+    },
+    {
+     "title": "Learn",
+     "link": "page:ingredients",
+     "items": [
+      {
+       "title": "Product finder",
+       "link": "page:finder"
+      },
+      {
+       "title": "Ingredients",
+       "link": "page:ingredients"
+      },
+      {
+       "title": "Routine",
+       "link": "page:routine"
+      },
+      {
+       "title": "Journal",
+       "link": "blog:journal"
+      }
+     ]
+    },
+    {
+     "title": "Help",
+     "link": "page:faq",
+     "items": [
+      {
+       "title": "FAQ",
+       "link": "page:faq"
+      },
+      {
+       "title": "Contact",
+       "link": "page:contact"
+      },
+      {
+       "title": "Track your order",
+       "link": "page:order-tracking"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "handle": "category-row",
+   "title": "Category row",
+   "items": [
+    {
+     "title": "Best sellers",
+     "link": "collection:best-sellers"
+    },
+    {
+     "title": "Washes",
+     "link": "collection:washes"
+    },
+    {
+     "title": "Moisturisers",
+     "link": "collection:moisturisers"
+    },
+    {
+     "title": "Refills",
+     "link": "collection:refills"
+    },
+    {
+     "title": "Sets",
+     "link": "collection:sets"
+    },
+    {
+     "title": "New",
+     "link": "collection:new"
+    }
+   ]
+  },
+  {
+   "handle": "footer",
+   "title": "Footer menu",
+   "items": [
+    {
+     "title": "Search",
+     "link": "search"
+    },
+    {
+     "title": "About us",
+     "link": "page:about"
+    },
+    {
+     "title": "Contact",
+     "link": "page:contact"
+    },
+    {
+     "title": "FAQ",
+     "link": "page:faq"
+    }
+   ]
+  },
+  {
+   "handle": "footer-shop",
+   "title": "Footer: shop",
+   "items": [
+    {
+     "title": "Shop all",
+     "link": "collection:all"
+    },
+    {
+     "title": "Washes",
+     "link": "collection:washes"
+    },
+    {
+     "title": "Moisturisers",
+     "link": "collection:moisturisers"
+    },
+    {
+     "title": "Refills",
+     "link": "collection:refills"
+    },
+    {
+     "title": "Sets",
+     "link": "collection:sets"
+    },
+    {
+     "title": "Best sellers",
+     "link": "collection:best-sellers"
+    }
+   ]
+  },
+  {
+   "handle": "footer-help",
+   "title": "Footer: help",
+   "items": [
+    {
+     "title": "FAQ",
+     "link": "page:faq"
+    },
+    {
+     "title": "Contact",
+     "link": "page:contact"
+    },
+    {
+     "title": "Track your order",
+     "link": "page:order-tracking"
+    },
+    {
+     "title": "Our guarantee",
+     "link": "page:guarantee"
+    },
+    {
+     "title": "Where to find us",
+     "link": "page:store-locator"
+    },
+    {
+     "title": "Legal and policies",
+     "link": "page:legal"
+    },
+    {
+     "title": "Accessibility",
+     "link": "page:accessibility"
+    },
+    {
+     "title": "Sitemap",
+     "link": "page:sitemap"
+    }
+   ]
+  },
+  {
+   "handle": "footer-programs",
+   "title": "Footer: programs",
+   "items": [
+    {
+     "title": "Subscribe and save",
+     "link": "page:subscribe"
+    },
+    {
+     "title": "Rewards",
+     "link": "page:rewards"
+    },
+    {
+     "title": "Refer a friend",
+     "link": "page:refer"
+    },
+    {
+     "title": "Offers",
+     "link": "page:promotions"
+    },
+    {
+     "title": "Wishlist",
+     "link": "page:wishlist"
+    },
+    {
+     "title": "Recycling",
+     "link": "page:recycling"
+    },
+    {
+     "title": "Packaging and planet",
+     "link": "page:planet"
+    },
+    {
+     "title": "Student discount",
+     "link": "page:student"
+    },
+    {
+     "title": "For professionals",
+     "link": "page:pro"
+    },
+    {
+     "title": "Stockists and partners",
+     "link": "page:partners"
+    },
+    {
+     "title": "Events",
+     "link": "page:events"
+    }
+   ]
+  },
+  {
+   "handle": "footer-about",
+   "title": "Footer: about",
+   "items": [
+    {
+     "title": "About us",
+     "link": "page:about"
+    },
+    {
+     "title": "Ingredients",
+     "link": "page:ingredients"
+    },
+    {
+     "title": "Skin concerns",
+     "link": "page:concerns"
+    },
+    {
+     "title": "Routine",
+     "link": "page:routine"
+    },
+    {
+     "title": "Journal",
+     "link": "blog:journal"
+    }
+   ]
+  }
+ ],
+ "blog": {
+  "handle": "journal",
+  "title": "Journal",
+  "articles": [
+   {
+    "handle": "how-to-care-for-very-dry-skin-in-winter",
+    "title": "How to care for very dry skin in winter",
+    "tags": [
+     "dry skin",
+     "routine"
+    ],
+    "body": "Keep showers short and warm, not hot. Use a creamy wash, and pat skin dry instead of rubbing.\n\nPut cream on within three minutes, while skin is still damp. A thicker cream at night does more than a light one twice a day.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/journal--how-to-care-for-very-dry-skin-in-winter.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/journal--how-to-care-for-very-dry-skin-in-winter--listing.webp",
+     "custom.product": "rich-body-cream",
+     "custom.related_products": [
+      "oat-cream-wash",
+      "rich-body-cream",
+      "soothing-balm"
+     ]
+    }
+   },
+   {
+    "handle": "why-we-sell-refills",
+    "title": "Why we sell refills",
+    "tags": [
+     "refills",
+     "planet"
+    ],
+    "body": "A refill pouch uses far less material than a new bottle. Keep the bottle and pump, and refill them from the pouch.\n\nWhen the pouch is empty, send it back with the label in the box and we recycle it.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/journal--why-we-sell-refills.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/journal--why-we-sell-refills--listing.webp",
+     "custom.product": "everyday-body-wash",
+     "custom.related_products": [
+      "everyday-body-wash",
+      "light-body-lotion"
+     ]
+    }
+   },
+   {
+    "handle": "bath-time-for-little-ones",
+    "title": "Bath time for little ones",
+    "tags": [
+     "little ones",
+     "routine"
+    ],
+    "body": "Small children need very little soap. Water does most of the work; use a mild wash only where it is needed.\n\nAfter the bath, a thin layer of balm on dry spots is enough.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/journal--bath-time-for-little-ones.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/journal--bath-time-for-little-ones--listing.webp",
+     "custom.product": "little-ones-hair-and-body-wash",
+     "custom.related_products": [
+      "little-ones-hair-and-body-wash",
+      "soothing-balm"
+     ]
+    }
+   },
+   {
+    "handle": "scented-or-fragrance-free",
+    "title": "Scented or fragrance-free?",
+    "tags": [
+     "scent",
+     "ingredients"
+    ],
+    "body": "Fragrance makes a product nicer to use, but it is also a common cause of reactions.\n\nIf your skin reacts easily, start with a fragrance-free wash. If it does not, pick the scent you like.",
+    "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/journal--scented-or-fragrance-free.webp",
+    "metafields": {
+     "custom.listing_image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/journal--scented-or-fragrance-free--listing.webp",
+     "custom.product": "chamomile-body-wash",
+     "custom.related_products": [
+      "chamomile-body-wash",
+      "everyday-body-wash",
+      "body-oil"
+     ]
+    }
+   }
+  ]
+ },
+ "theme_images": [
+  {
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/lifestyle--hero.webp",
+   "alt": "Hands rinsing under a warm shower",
+   "use": "hero, desktop 16:9",
+   "file": "blocko-demo-lifestyle--hero.webp"
+  },
+  {
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/lifestyle--hero--mobile.webp",
+   "alt": "Hands rinsing under a warm shower",
+   "use": "hero, phone 4:5",
+   "file": "blocko-demo-lifestyle--hero--mobile.webp"
+  },
+  {
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/lifestyle--campaign.webp",
+   "alt": "Cream smoothed onto a shoulder after a bath",
+   "use": "campaign, desktop 16:9",
+   "file": "blocko-demo-lifestyle--campaign.webp"
+  },
+  {
+   "image": "https://raw.githubusercontent.com/blockoai/blocko/main/seed/img/bodycare/lifestyle--campaign--mobile.webp",
+   "alt": "Cream smoothed onto a shoulder after a bath",
+   "use": "campaign, phone 4:5",
+   "file": "blocko-demo-lifestyle--campaign--mobile.webp"
+  }
+ ],
+ "cleanup": {
+  "products_tagged": "blocko-demo",
+  "handle_prefix": "demo-",
+  "collections": [
+   "washes",
+   "moisturisers",
+   "refills",
+   "sets",
+   "best-sellers",
+   "new",
+   "scent",
+   "fragrance-free",
+   "very-dry",
+   "reactive",
+   "little-ones"
+  ],
+  "pages": [
+   "about",
+   "contact",
+   "ingredients",
+   "concerns",
+   "routine",
+   "finder",
+   "faq",
+   "order-tracking",
+   "wishlist",
+   "legal",
+   "accessibility",
+   "sitemap",
+   "subscribe",
+   "rewards",
+   "refer",
+   "promotions",
+   "store-locator",
+   "guarantee",
+   "planet",
+   "recycling",
+   "student",
+   "pro",
+   "partners",
+   "events"
+  ],
+  "page_entries": "blocko_page",
+  "menus": [
+   "category-row",
+   "footer-shop",
+   "footer-help",
+   "footer-programs",
+   "footer-about"
+  ],
+  "menus_reset_to_default": [
+   "main-menu",
+   "footer"
+  ],
+  "blogs": [
+   "journal"
+  ],
+  "files_prefix": "blocko-demo-"
+ }
+}

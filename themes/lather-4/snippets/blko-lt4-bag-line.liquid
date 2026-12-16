@@ -1,0 +1,45 @@
+{%- comment -%} item: one line of the bag {%- endcomment -%}
+            {%- assign gift = item.properties['_lt4_gift'] -%}
+            <li data-lt4-line="{{ item.key }}" data-title="{{ item.product.title | escape }}" data-id="{{ item.variant_id }}" data-qty="{{ item.quantity }}" data-plan="{{ item.selling_plan_allocation.selling_plan.id }}">
+              <a class="blko-lt4-bag__pic" href="{{ item.url }}">{% render 'blko-lt4-media', image: item.image, product: item.product, sizes: '96px' %}</a>
+              <div class="blko-lt4-bag__body">
+                <div class="blko-lt4-bag__row">
+                  <a href="{{ item.url }}"><b>{{ item.product.title | escape }}</b></a>
+                  {%- if item.final_line_price == 0 -%}<span class="blko-lt4-price">{{ 'lather.bag.free' | t }}</span>{%- else -%}<span class="blko-lt4-price">{% if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money_without_trailing_zeros }}</s>{% endif %}<span>{{ item.final_line_price | money_without_trailing_zeros }}</span></span>{%- endif -%}
+                </div>
+                <p class="blko-lt4-small blko-lt4-muted">{% if gift %}{{ 'lather.bag.gift_in' | t }}{% elsif item.product.has_only_default_variant %}{{ item.product.metafields.custom.size.value | escape }}{% else %}{{ item.variant.title | escape }}{% endif %}</p>
+                {%- unless gift -%}
+                  {%- liquid
+                    assign better = ''
+                    for v in item.product.variants
+                      if v.available and v.unit_price and item.variant.unit_price and v.unit_price < item.variant.unit_price
+                        assign better = v
+                      endif
+                    endfor
+                  -%}
+                  {%- if better != blank -%}
+                    {%- assign better_price = better.price | money_without_trailing_zeros -%}
+                    <button type="button" class="blko-lt4-bag__swap" data-lt4-swap="{{ better.id }}">{{ 'lather.bag.to_refill' | t: title: better.title, price: better_price }}</button>
+                  {%- endif -%}
+                  {%- if item.product.selling_plan_groups.size > 0 -%}
+                    <label class="blko-lt4-bag__plan"><span class="blko-lt4-sr">{{ 'lather.bag.deliver' | t: title: item.product.title }}</span>
+                      <select class="is-sm" data-lt4-plan>
+                        {%- unless item.product.requires_selling_plan -%}<option value="">{{ 'lather.bag.once' | t }}</option>{%- endunless -%}
+                        {%- for group in item.product.selling_plan_groups -%}{%- for plan in group.selling_plans -%}
+                          <option value="{{ plan.id }}"{% if plan.id == item.selling_plan_allocation.selling_plan.id %} selected{% endif %}>{{ plan.name }}{% if plan.price_adjustments[0].value_type == 'percentage' and plan.price_adjustments[0].value > 0 %}, {{ plan.price_adjustments[0].value }}% off{% endif %}</option>
+                        {%- endfor -%}{%- endfor -%}
+                      </select></label>
+                  {%- endif -%}
+                  <div class="blko-lt4-bag__row">
+                    <div class="blko-lt4-qty">
+                      <button type="button" data-lt4-step="-1" aria-label="{{ 'lather.bag.less' | t: title: item.product.title | escape_once }}">{% render 'blko-lt4-icon', icon: 'minus' %}</button>
+                      <span class="blko-lt4-num" role="status" aria-label="{{ 'lather.bag.quantity' | t: title: item.product.title | escape_once }}">{{ item.quantity }}</span>
+                      <button type="button" data-lt4-step="1" aria-label="{{ 'lather.bag.more' | t: title: item.product.title | escape_once }}">{% render 'blko-lt4-icon', icon: 'plus' %}</button>
+                    </div>
+                    <a class="blko-lt4-link blko-lt4-small" href="{{ item.url_to_remove }}" data-lt4-remove aria-label="{{ 'lather.bag.remove_name' | t: title: item.product.title | escape_once }}">{{ 'lather.bag.remove' | t }}</a>
+                  </div>
+                {%- else -%}
+                  <a class="blko-lt4-link blko-lt4-small" href="{{ item.url_to_remove }}" data-lt4-remove aria-label="{{ 'lather.bag.remove_name' | t: title: item.product.title | escape_once }}">{{ 'lather.bag.remove' | t }}</a>
+                {%- endunless -%}
+              </div>
+            </li>

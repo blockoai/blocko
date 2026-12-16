@@ -1,0 +1,123 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-three-doors.css' | asset_url | stylesheet_tag }}
+{%- comment -%} No collection picked: the shop's own ones, in shop order, with three products or more. {%- endcomment -%}
+{%- capture open -%}{%- for x in collections -%}{%- if x.products_count > 2 and x.handle != 'frontpage' and x.handle != 'all' -%}{{ x.handle }},{%- endif -%}{%- endfor -%}{%- endcapture -%}{%- assign open = open | split: ',' -%}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-lt4-doors blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <div class="blko-lt4-doors__head">
+      {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+      {%- if go_link != blank and section.settings.link_label != blank -%}<p>{% if section.settings.link_text != blank %}<span>{{ section.settings.link_text | escape }}</span>{% endif %}<a class="blko-lt4-btn blko-lt4-btn--line" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a></p>{%- endif -%}
+    </div>
+    <ul>
+      {%- for block in section.blocks -%}
+        {%- assign c = block.settings.collection -%}{%- if c == blank and block.settings.label == blank -%}{%- assign idx = forloop.index0 -%}{%- assign name = open[idx] -%}{%- if name != blank -%}{%- assign c = collections[name] -%}{%- endif -%}{%- endif -%}
+        {%- if c == blank and block.settings.label == blank and open.size > 0 -%}{%- continue -%}{%- endif -%}
+        {%- assign pic = block.settings.image | default: c.image -%}
+        <li {{ block.shopify_attributes }}><a class="blko-lt4-photo{% if pic == blank %} is-plain{% endif %}" href="{{ c.url | default: routes.all_products_collection_url }}">{% render 'blko-lt4-media', image: pic, product: c.products.first, sizes: '(max-width: 899px) 100vw, 33vw', alt: ' ' %}<span>{{ block.settings.label | default: c.title | default: 'Collection' | escape }}</span></a></li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather three doors",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by skin"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "Text before the button"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Button text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "door",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection",
+          "info": "Blank uses the next collection in your store."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo, 4:5"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Name shown"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Lather three doors",
+      "blocks": [
+        {
+          "type": "door"
+        },
+        {
+          "type": "door"
+        },
+        {
+          "type": "door"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,19 @@
+{%- if product != blank -%}{%- assign v = product.selected_or_first_available_variant -%}
+<li data-lt4-item-of="{{ product.handle | escape }}">
+  <a class="blko-lt4-saved__pic" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: product, sizes: '(max-width: 749px) 112px, 220px', alt: ' ' %}</a>
+  <div><h2 class="blko-lt4-h3"><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>{%- if product.metafields.custom.tagline != blank -%}<p class="blko-lt4-muted">{{ product.metafields.custom.tagline.value | escape }}</p>{%- endif -%}<p>{% render 'blko-lt4-price', variant: v, unit: true, range_of: product %}</p></div>
+  <div class="blko-lt4-saved__do">
+    {%- if product.variants.size == 1 or product.available == false -%}{%- render 'blko-lt4-add', product: product, label: '', class: 'blko-lt4-btn--sm blko-lt4-btn--full' -%}{%- else -%}<a class="blko-lt4-btn blko-lt4-btn--sm blko-lt4-btn--full" href="{{ product.url }}" data-lt4-quick>{{ 'lather.choose' | t }}</a>{%- endif -%}
+    <button type="button" class="blko-lt4-link" data-lt4-drop="{{ product.handle | escape }}" aria-label="{{ 'lather.saved' | t: title: product.title | escape_once }}">{{ 'lather.saved_page.remove' | t }}</button>
+  </div>
+  {%- if v.available -%}<input type="hidden" data-lt4-variant value="{{ v.id }}">{%- endif -%}
+</li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather saved item",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

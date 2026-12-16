@@ -1,0 +1,126 @@
+{%- capture go_end_link -%}{% render 'blko-lt4-go', link: section.settings.end_link %}{%- endcapture -%}{%- assign own_title = page.title | default: metaobject.title.value -%}
+{{ 'blko-lt4-answers.css' | asset_url | stylesheet_tag }}
+{%- capture groups -%}{%- for block in section.blocks -%}{%- if block.type == 'question' and block.settings.question != blank -%}{{ block.settings.group | strip | default: '~' }}|{%- endif -%}{%- endfor -%}{%- endcapture -%}
+{%- assign groups = groups | split: '|' | uniq -%}
+<section class="blko-lt4-ans blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-answers class="blko-lt4-wrap" data-one="{{ 'lather.help.count' | t: count: 1 | escape_once }}" data-many="{{ 'lather.help.count' | t: count: 2 | replace: '2', '%n' | escape_once }}" data-none="{{ 'lather.help.none' | t | escape_once }}">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>
+    {%- if groups.size > 0 -%}<form role="search" data-lt4-js><label class="blko-lt4-sr" for="lt4-ans">{{ 'lather.help.search' | t }}</label><input class="blko-lt4-input" id="lt4-ans" type="search" placeholder="{{ section.settings.placeholder | escape }}" autocomplete="off"><p role="status" class="blko-lt4-muted"></p></form>{%- endif -%}
+    <div class="blko-lt4-ans__cols">
+      {%- if groups.size > 1 -%}<nav aria-label="{{ section.settings.heading | default: own_title | strip_html | escape }}"><ul>{%- for g in groups -%}{%- if g == '~' -%}{%- continue -%}{%- endif -%}<li><a href="#lt4-g-{{ forloop.index }}">{{ g | escape }}</a></li>{%- endfor -%}</ul></nav>{%- endif -%}
+      <div>
+        {%- for g in groups -%}
+          <div class="blko-lt4-ans__group" id="lt4-g-{{ forloop.index }}" data-lt4-group>
+            {%- if g != '~' -%}<h2 class="blko-lt4-h3">{{ g | escape }}</h2>{%- endif -%}
+            {%- for block in section.blocks -%}{%- if block.type == 'question' -%}{%- assign bg = block.settings.group | strip | default: '~' -%}{%- if bg == g and block.settings.question != blank -%}<details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}{% render 'blko-lt4-icon', icon: 'plus' %}</summary><div>{{ block.settings.answer }}</div></details>{%- endif -%}{%- endif -%}{%- endfor -%}
+          </div>
+        {%- endfor -%}
+        {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+        {% if section.settings.end_label != blank and go_end_link != blank %}<div class="blko-lt4-ans__end"><p class="blko-lt4-h3">{{ section.settings.end_heading | escape }}</p><a class="blko-lt4-btn" href="{{ go_end_link }}">{{ section.settings.end_label | escape }}</a></div>{% endif %}
+      </div>
+    </div>
+  </blko-lt4-answers>
+</section>
+<script src="{{ 'blko-lt4-answers.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather help answers",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Text in the search field",
+      "default": "Search help"
+    },
+    {
+      "type": "text",
+      "id": "end_heading",
+      "label": "Text after the answers",
+      "default": "Still stuck?"
+    },
+    {
+      "type": "text",
+      "id": "end_label",
+      "label": "Button text",
+      "default": "Write to us"
+    },
+    {
+      "type": "url",
+      "id": "end_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 64,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "group",
+          "label": "Topic",
+          "default": "Orders"
+        },
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "info": "A question shoppers ask. Blank hides it."
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "info": "A short, plain answer."
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather help answers"
+    }
+  ]
+}
+{% endschema %}

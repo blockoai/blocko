@@ -1,0 +1,2 @@
+{%- comment -%} product. Saved on this device, shown on the Saved page. {%- endcomment -%}
+<button type="button" class="blko-lt4-heart" data-lt4-save="{{ product.handle | escape }}" aria-pressed="false" data-on="{{ 'lather.saved' | t: title: product.title | escape_once }}" data-off="{{ 'lather.save' | t: title: product.title | escape_once }}" aria-label="{{ 'lather.save' | t: title: product.title | escape_once }}">{% render 'blko-lt4-icon', icon: 'heart' %}</button>

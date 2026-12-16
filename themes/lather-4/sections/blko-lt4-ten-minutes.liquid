@@ -1,0 +1,185 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-ten-minutes.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign all = collections.all.products
+-%}
+<blko-lt4-pick class="blko-lt4-ten blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}" data-value="0">
+  <div class="blko-lt4-wrap">
+    <h2 class="blko-lt4-ten__say" data-lt4-in>
+      <label for="lt4-feel-{{ section.id }}">{{ section.settings.sentence | escape }}</label>
+      <span class="blko-lt4-ten__pick"><select class="is-inline" id="lt4-feel-{{ section.id }}" data-lt4-choice>
+        {%- for block in section.blocks -%}<option value="{{ forloop.index0 }}">{{ block.settings.answer | escape }}</option>{%- endfor -%}
+      </select></span>
+    </h2>
+    <div class="blko-lt4-ten__body">
+      <div class="blko-lt4-photo blko-lt4-ten__photo">{% render 'blko-lt4-media', image: section.settings.image, product: all.first, sizes: '(max-width: 899px) 100vw, 58vw' %}</div>
+      <div class="blko-lt4-ten__side" aria-live="polite">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign a = block.settings.product_a
+            assign b = block.settings.product_b
+            if a == blank
+              assign a = all[0]
+            endif
+            if b == blank
+              assign b = all[1]
+            endif
+            assign va = a.selected_or_first_available_variant
+            assign vb = b.selected_or_first_available_variant
+            assign sum = 0
+            if va.available
+              assign sum = sum | plus: va.price
+            endif
+            if vb.available
+              assign sum = sum | plus: vb.price
+            endif
+          -%}
+          <div data-lt4-pane="{{ forloop.index0 }}" class="{% if forloop.first %}is-on{% endif %}"{% unless forloop.first %} hidden{% endunless %} {{ block.shopify_attributes }}>
+            {%- if block.settings.advice != blank -%}<p class="blko-lt4-lead">{{ block.settings.advice | escape }}</p>{%- endif -%}
+            {%- if a != blank -%}
+              <form action="{{ routes.cart_add_url }}" method="post" data-lt4-add>
+                {%- assign pair = '0,1' | split: ',' -%}
+                {%- for n in pair -%}
+                  {%- if n == '0' -%}{%- assign p = a -%}{%- assign v = va -%}{%- else -%}{%- assign p = b -%}{%- assign v = vb -%}{%- endif -%}
+                  {%- if p != blank -%}
+                    <div class="blko-lt4-ten__row">
+                      <a href="{{ p.url }}" class="blko-lt4-ten__pic">{% render 'blko-lt4-media', product: p, sizes: '140px' %}</a>
+                      <div><a href="{{ p.url }}"><b>{{ p.title | escape }}</b></a>{% if p.metafields.custom.tagline != blank %}<p class="blko-lt4-small">{{ p.metafields.custom.tagline.value | escape }}</p>{% endif %}
+                      {% if v.available %}{% unless p.variants.size > 1 and p.price_varies %}{% render 'blko-lt4-price', variant: v %}{% endunless %}{% render 'blko-lt4-size-pick', product: p %}{% else %}<span class="blko-lt4-small blko-lt4-muted">{{ 'lather.sold_out' | t }}</span>{% endif %}</div>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+                <button type="submit" class="blko-lt4-btn blko-lt4-btn--full"{% if sum == 0 %} disabled{% endif %} data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"><span>{% if sum == 0 %}{{ 'lather.sold_out' | t }}{% elsif va.available and vb.available %}{{ section.settings.both_label | escape }}, <span class="blko-lt4-num" data-lt4-total>{{ sum | money_without_trailing_zeros }}</span>{% else %}{{ section.settings.one_label | escape }}, <span class="blko-lt4-num" data-lt4-total>{{ sum | money_without_trailing_zeros }}</span>{% endif %}</span></button>
+                <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_both_error' | t | escape_once }}"></p>
+              </form>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+        {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</blko-lt4-pick>
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather ten minutes",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "sentence",
+      "label": "Start of the sentence",
+      "default": "Ten minutes after a shower, my skin feels"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "text",
+      "id": "both_label",
+      "label": "Button text",
+      "default": "Add both"
+    },
+    {
+      "type": "text",
+      "id": "one_label",
+      "label": "Button text with one left",
+      "default": "Add"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "answer",
+      "name": "Answer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "answer",
+          "label": "Last words of the sentence",
+          "default": "tight."
+        },
+        {
+          "type": "textarea",
+          "id": "advice",
+          "label": "Advice"
+        },
+        {
+          "type": "product",
+          "id": "product_a",
+          "label": "First product",
+          "info": "Blank uses products from your store."
+        },
+        {
+          "type": "product",
+          "id": "product_b",
+          "label": "Second product"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Lather ten minutes",
+      "blocks": [
+        {
+          "type": "answer",
+          "settings": {
+            "answer": "tight."
+          }
+        },
+        {
+          "type": "answer",
+          "settings": {
+            "answer": "fine."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

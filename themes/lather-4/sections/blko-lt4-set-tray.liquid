@@ -1,0 +1,178 @@
+{{ 'blko-lt4-set-tray.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign two = section.settings.two_off
+  assign three = section.settings.three_off
+  assign ready = 0
+  for block in section.blocks
+    assign c = block.settings.collection
+    if c == blank
+      assign c = collections.all
+    endif
+    if c.products.size > 0
+      assign ready = ready | plus: 1
+    endif
+  endfor
+-%}
+{%- if ready > 1 -%}
+<section class="blko-lt4-tray blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-tray class="blko-lt4-wrap" data-two="{{ two }}" data-three="{{ three }}" data-saves="{{ 'lather.sets.saves' | t: percent: '%n' | escape_once }}" data-more="{{ 'lather.sets.more' | t: percent: '%n' | escape_once }}" data-pick="{{ 'lather.sets.pick' | t | escape_once }}" data-add="{{ 'lather.sets.add' | t | escape_once }}">
+    <div class="blko-lt4-tray__look">
+      {%- for block in section.blocks -%}
+        {%- assign c = block.settings.collection -%}{%- if c == blank -%}{%- assign c = collections.all -%}{%- endif -%}
+        {%- assign first = c.products | first -%}{%- if block.settings.collection == blank and forloop.index == 2 and c.products[1] != blank -%}{%- assign first = c.products[1] -%}{%- endif -%}
+        <div class="blko-lt4-tray__slot{% if forloop.index < 3 and first != blank %} is-full{% endif %}" data-slot="{{ forloop.index }}" aria-hidden="true">{% if forloop.index < 3 and first != blank %}{% render 'blko-lt4-media', product: first, sizes: '(max-width: 899px) 33vw, 24vw', alt: '', eager: true %}{% endif %}</div>
+      {%- endfor -%}
+    </div>
+    <form class="blko-lt4-tray__form" action="{{ routes.cart_add_url }}" method="post" data-lt4-add>
+      <h1 class="blko-lt4-h2">{{ section.settings.heading }}</h1>
+      {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- assign c = block.settings.collection -%}{%- if c == blank -%}{%- assign c = collections.all -%}{%- endif -%}
+        {%- assign n = forloop.index -%}
+        <fieldset {{ block.shopify_attributes }}><legend>{{ block.settings.label | escape }}</legend>
+          <div class="blko-lt4-tray__picks">
+          {%- assign shown = 0 -%}{%- assign want = 1 -%}{%- if block.settings.collection == blank and n == 2 and c.products.size > 1 -%}{%- assign want = 2 -%}{%- endif -%}
+          {%- for p in c.products limit: 12 -%}
+            {%- assign v = p.selected_or_first_available_variant -%}
+            {%- if p.available and v.available and p.gift_card? != true and p.metafields.custom.set_items == blank and shown < 5 -%}
+            {%- assign shown = shown | plus: 1 -%}
+            <label class="blko-lt4-tray__pick"><input class="blko-lt4-sr" type="radio" name="lt4-slot-{{ n }}" data-lt4-item value="{{ v.id }}" data-slot="{{ n }}" data-price="{{ v.price }}" data-src="{% render 'blko-lt4-photo-url', product: p, width: 900 %}"{% if n < 3 and shown == want %} checked{% endif %}><span><b>{{ p.title | escape }}{% if p.variants.size > 1 %}<span class="blko-lt4-small blko-lt4-muted">, {{ v.title | escape }}</span>{% endif %}</b><span class="blko-lt4-num">{{ v.price | money_without_trailing_zeros }}</span></span></label>
+            {%- endif -%}
+          {%- endfor -%}
+          <label class="blko-lt4-tray__pick"><input class="blko-lt4-sr" type="radio" name="lt4-slot-{{ n }}" value="" data-slot="{{ n }}" data-price="0"{% if n > 2 %} checked{% endif %}><span><b>{{ 'lather.sets.none' | t }}</b></span></label>
+          </div>
+        </fieldset>
+      {%- endfor -%}
+      <p class="blko-lt4-tray__save" role="status" data-lt4-save-line></p>
+      <button class="blko-lt4-btn blko-lt4-btn--full" type="submit" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"><span>{{ 'lather.sets.add' | t }}<span data-lt4-sum></span></span></button>
+      <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.bag.error' | t | escape_once }}"></p>
+    </form>
+  </blko-lt4-tray>
+</section>
+{%- else -%}
+<section class="blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}"><div class="blko-lt4-wrap">
+  <h1 class="blko-lt4-h1">{{ collection.title | default: section.settings.heading }}</h1>
+  <p class="blko-lt4-lead">{{ 'lather.shelf.empty_text' | t }}</p>
+</div></section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-set-tray.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather build a set",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build your own set"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "range",
+      "id": "two_off",
+      "label": "Percent off two products",
+      "default": 0,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "three_off",
+      "label": "Percent off three products",
+      "default": 0,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "header",
+      "content": "Needs matching automatic discounts"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 56,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Pick one"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        }
+      ],
+      "limit": 3
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Lather build a set",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "label": "Pick one"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "Pick another"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "Add a third"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

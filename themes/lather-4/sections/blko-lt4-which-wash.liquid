@@ -1,0 +1,131 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-which-wash.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign list = section.settings.products
+  if list == blank or list.size < 2
+    assign list = collection.products
+  endif
+  if list == blank or list.size < 2
+    assign list = collections.all.products
+  endif
+  assign has = false
+  for p in list limit: 4
+    if p.metafields.custom.good_for != blank or p.metafields.custom.texture != blank
+      assign has = true
+    endif
+  endfor
+-%}
+{%- if has and list.size > 1 -%}
+<section class="blko-lt4-which blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    <ul class="blko-lt4-which__row" tabindex="0" aria-label="{{ section.settings.heading | strip_html | escape }}">
+      {%- for p in list limit: 4 -%}
+      {%- assign m = p.metafields.custom -%}
+      <li>
+        <a class="blko-lt4-which__pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% if p.images[1] != blank %}{% render 'blko-lt4-media', image: p.images[1], sizes: '(max-width: 749px) 72vw, 24vw', alt: ' ' %}{% else %}{% render 'blko-lt4-media', product: p, sizes: '(max-width: 749px) 72vw, 24vw', alt: ' ' %}{% endif %}</a>
+        <h3 class="blko-lt4-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+        <dl>
+          {%- if section.settings.label_1 != blank -%}<div><dt>{{ section.settings.label_1 | escape }}</dt><dd>{{ m.texture.value | default: '-' | escape }}</dd></div>{%- endif -%}
+          {%- if section.settings.label_2 != blank -%}<div><dt>{{ section.settings.label_2 | escape }}</dt><dd>{{ m.scent.value | default: '-' | escape }}</dd></div>{%- endif -%}
+          {%- if section.settings.label_3 != blank -%}<div><dt>{{ section.settings.label_3 | escape }}</dt><dd>{{ m.good_for.value | default: '-' | escape }}</dd></div>{%- endif -%}
+          {%- if section.settings.label_4 != blank -%}<div><dt>{{ section.settings.label_4 | escape }}</dt><dd>{{ m.not_for.value | default: '-' | escape }}</dd></div>{%- endif -%}
+        </dl>
+      </li>
+      {%- endfor -%}
+    </ul>
+    {%- if section.settings.link_label != blank -%}<a class="blko-lt4-btn blko-lt4-btn--line" href="{{ go_link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather compare products",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Which one is yours?"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Products",
+      "info": "Up to four. Blank uses the products of this collection. Facts come from product metafields.",
+      "limit": 4
+    },
+    {
+      "type": "text",
+      "id": "label_1",
+      "label": "Label for texture",
+      "default": "Feels like"
+    },
+    {
+      "type": "text",
+      "id": "label_2",
+      "label": "Label for scent",
+      "default": "Scent"
+    },
+    {
+      "type": "text",
+      "id": "label_3",
+      "label": "Label for good for",
+      "default": "Good for"
+    },
+    {
+      "type": "text",
+      "id": "label_4",
+      "label": "Label for not for",
+      "default": "Not for"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Button text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather compare products"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,13 @@
+.blko-lt4-label__in{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:clamp(28px,4vw,72px)}
+.blko-lt4-label__side{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:24px}
+.blko-lt4-label__side h2{max-width:15ch;font-size:calc(clamp(24px,2vw,32px)*var(--blko-lt4-scale))}
+.blko-lt4-label__text{font:500 calc(clamp(30px,4.1vw,70px)*var(--blko-lt4-scale))/1.2 var(--blko-lt4-font-heading);letter-spacing:-.035em;color:var(--color-text-muted);margin-top:-.16em}
+.blko-lt4-label__text button{display:inline;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;transition:color .25s;text-decoration:underline transparent;text-decoration-thickness:2px;text-underline-offset:.16em;border-radius:4px}
+.blko-lt4-label__text button:hover{color:var(--color-text)}
+.blko-lt4-label__text button.is-on{color:var(--color-text);text-decoration-color:currentColor}
+.blko-lt4-label__text s{text-decoration:none;color:var(--color-control);background:linear-gradient(var(--color-chamomile),var(--color-chamomile)) 0 57%/100% 3px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html.blko-lt4-motion .blko-lt4-label__text s{background-size:0 3px;transition:background-size .7s var(--blko-lt4-ease) calc(.25s + var(--n)*.22s)}
+html.blko-lt4-motion .blko-lt4-label__text.is-in s{background-size:100% 3px}
+.blko-lt4-label__job{margin-top:clamp(32px,4vw,64px);min-height:4.4em;max-width:40em}
+.blko-lt4-label__job b{font-weight:600;display:block}.blko-lt4-label__job b::first-letter{text-transform:uppercase}
+@media (max-width:899px){.blko-lt4-label__in{grid-template-columns:1fr}.blko-lt4-label__side .blko-lt4-link{display:none}.blko-lt4-label__text{font-size:calc(clamp(29px,8.2vw,48px)*var(--blko-lt4-scale));line-height:1.28}.blko-lt4-label__text button{padding-block:3px}.blko-lt4-label__job{position:sticky;bottom:0;background:var(--color-bg);margin-inline:-20px;padding:18px 20px 22px;min-height:6.6em}.blko-lt4-label__job::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:40px;background:linear-gradient(transparent,var(--color-bg));pointer-events:none}}

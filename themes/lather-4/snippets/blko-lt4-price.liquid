@@ -1,0 +1,18 @@
+{%- comment -%} variant: required. unit: show the unit price. size: show the variant title. range_of: the product, on cards before a size is chosen: shows "From" and the lowest price when its sizes cost different amounts. {%- endcomment -%}
+{%- assign from = false -%}
+{%- if range_of != blank and range_of.price_varies -%}
+  {%- assign from = true -%}
+  {%- unless variant.price == range_of.price_min -%}
+    {%- for x in range_of.variants -%}{%- if x.price == range_of.price_min -%}{%- assign variant = x -%}{%- break -%}{%- endif -%}{%- endfor -%}
+  {%- endunless -%}
+{%- endif -%}
+{%- assign on_sale = false -%}
+{%- if variant.compare_at_price > variant.price -%}{%- assign on_sale = true -%}{%- endif -%}
+<span class="blko-lt4-price{% if on_sale %} blko-lt4-price--sale{% endif %}">
+  {%- if on_sale -%}<span class="blko-lt4-sr">{{ 'lather.sale_price' | t }}</span>{%- endif -%}
+  <span>{% if from %}{{ 'lather.shelf.from' | t }} {% endif %}{{ variant.price | money_without_trailing_zeros }}</span>
+  {%- if on_sale -%}<span class="blko-lt4-sr">{{ 'lather.was_price' | t }}</span><s>{{ variant.compare_at_price | money_without_trailing_zeros }}</s>{%- endif -%}
+</span>
+{%- if unit and variant.unit_price_measurement -%}
+  {%- render 'blko-lt4-unit', variant: variant -%}
+{%- endif -%}

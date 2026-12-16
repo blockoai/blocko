@@ -1,0 +1,203 @@
+{{ 'blko-lt4-footer.css' | asset_url | stylesheet_tag }}
+<div class="blko-lt4-foot blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-lt4-wrap">
+    <div class="blko-lt4-foot__top">
+      {%- if section.settings.heading != blank -%}<p class="blko-lt4-foot__line">{{ section.settings.heading }}</p>{%- endif -%}
+      {%- if section.settings.show_email -%}
+        <div class="blko-lt4-foot__mail">
+          {%- if section.settings.email_text != blank -%}<p>{{ section.settings.email_text }}</p>{%- endif -%}
+          {%- form 'customer', id: 'lt4-join' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            {%- if form.posted_successfully? -%}
+              <p role="status"><b>{{ 'lather.footer.joined' | t }}</b></p>
+            {%- else -%}
+              <div class="blko-lt4-foot__field">
+                <label class="blko-lt4-sr" for="lt4-join-email">{{ 'lather.footer.email' | t }}</label>
+                <input class="blko-lt4-input" id="lt4-join-email" type="email" name="contact[email]" autocomplete="email" placeholder="{{ 'lather.footer.email' | t }}" required{% if form.errors %} aria-invalid="true" aria-describedby="lt4-join-error"{% endif %}>
+                <button class="blko-lt4-btn" type="submit">{{ 'lather.footer.join' | t }}</button>
+              </div>
+              {%- if form.errors -%}<p class="blko-lt4-status" id="lt4-join-error">{{ 'lather.footer.email_error' | t }}</p>{%- endif -%}
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </div>
+    {%- liquid
+      comment
+        A long menu splits into columns of equal length; the footer never has one tall column beside an empty half.
+        sizes: links per menu. tall: the longest column allowed. units: columns in the whole row.
+      endcomment
+      assign spare = 'main-menu,footer' | split: ','
+      assign own = ''
+      for block in section.blocks
+        if block.settings.menu.links.size > 0
+          assign own = own | append: block.settings.menu.links.size | append: ','
+        endif
+      endfor
+      assign sizes = own
+      if own == ''
+        for name in spare
+          if linklists[name].links.size > 0
+            assign sizes = sizes | append: linklists[name].links.size | append: ','
+          endif
+        endfor
+      endif
+      assign sizes = sizes | split: ','
+      assign most = 4
+      assign tall = 5
+      case sizes.size
+        when 1
+          assign tall = 1
+        when 3
+          assign most = 6
+          assign tall = 6
+        when 4
+          assign most = 6
+          assign tall = 8
+      endcase
+      for step in (1..60)
+        assign units = 0
+        for n in sizes
+          assign rows = n | times: 1.0 | divided_by: tall | ceil
+          assign units = units | plus: rows
+        endfor
+        if units <= most
+          break
+        endif
+        assign tall = tall | plus: 1
+      endfor
+      comment
+        Phones have two columns: two menus of like length share a row, any other menu takes the full row.
+      endcomment
+      assign wide = ''
+      assign skip = false
+      for n in sizes
+        if skip
+          assign skip = false
+          assign wide = wide | append: '0,'
+          continue
+        endif
+        assign here = n | plus: 0
+        assign after = sizes[forloop.index] | default: 99 | plus: 0
+        assign gap = here | minus: after | abs
+        if here <= 8 and after <= 8 and gap <= 4
+          assign skip = true
+          assign wide = wide | append: '0,'
+        else
+          assign wide = wide | append: '1,'
+        endif
+      endfor
+      assign wide = wide | split: ','
+      assign at = 0
+    -%}
+    {%- if sizes.size > 0 -%}
+    <div class="blko-lt4-foot__cols{% if units > 4 and sizes.size == 4 %} is-pairs{% elsif units > 5 %} is-thirds{% endif %}" style="--units:{{ units }}">
+      {%- if own == '' -%}
+        {%- for name in spare -%}
+          {%- assign list = linklists[name] -%}
+          {%- if list.links.size > 0 -%}
+            {%- assign span = list.links.size | times: 1.0 | divided_by: tall | ceil -%}{%- assign rows = list.links.size | times: 1.0 | divided_by: span | ceil -%}{%- assign half = list.links.size | times: 0.5 | ceil -%}
+            <nav{% if wide[at] == '1' %} class="is-wide"{% endif %} style="--span:{{ span }};--rows:{{ rows }};--half:{{ half }}" aria-label="{{ list.title | escape }}"><p class="blko-lt4-foot__title">{% if name == 'footer' %}{{ 'lather.footer.help' | t }}{% else %}{{ 'lather.footer.shop' | t }}{% endif %}</p><ul>{%- for link in list.links -%}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{%- endfor -%}</ul></nav>
+            {%- assign at = at | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- assign list = block.settings.menu -%}
+        {%- if list.links.size > 0 -%}
+          {%- assign span = list.links.size | times: 1.0 | divided_by: tall | ceil -%}{%- assign rows = list.links.size | times: 1.0 | divided_by: span | ceil -%}{%- assign half = list.links.size | times: 0.5 | ceil -%}
+          <nav{% if wide[at] == '1' %} class="is-wide"{% endif %} style="--span:{{ span }};--rows:{{ rows }};--half:{{ half }}" aria-label="{{ block.settings.title | default: list.title | escape }}" {{ block.shopify_attributes }}>
+            <p class="blko-lt4-foot__title">{{ block.settings.title | default: list.title | escape }}</p>
+            <ul>{%- for link in list.links -%}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{%- endfor -%}</ul>
+          </nav>
+          {%- assign at = at | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- endif -%}
+    <div class="blko-lt4-foot__end">
+      <p>&copy; {{ 'now' | date: '%Y' }} {{ settings.logo_text | default: shop.name | escape }}</p>
+      {%- if shop.policies.size > 0 -%}<ul>{%- for policy in shop.policies -%}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{%- endfor -%}<li><button type="button" data-lt4-cookies hidden>{{ 'lather.over.cookie_link' | t }}</button></li></ul>{%- endif -%}
+      {%- assign nets = 'Instagram,TikTok,YouTube,Pinterest' | split: ',' -%}
+      <ul>{%- for n in nets -%}{%- assign key = 'social_' | append: n | downcase -%}{%- if settings[key] != blank -%}<li><a href="{{ settings[key] }}" rel="noopener">{{ n }}</a></li>{%- endif -%}{%- endfor -%}</ul>
+      {%- if localization.available_countries.size > 1 -%}
+        {%- form 'localization', class: 'blko-lt4-foot__loc' -%}
+          <label class="blko-lt4-sr" for="lt4-country">{{ 'lather.footer.country' | t }}</label>
+          <select class="is-sm" id="lt4-country" name="country_code" data-lt4-submit>{%- for c in localization.available_countries -%}<option value="{{ c.iso_code }}"{% if c.iso_code == localization.country.iso_code %} selected{% endif %}>{{ c.name }}, {{ c.currency.iso_code }}</option>{%- endfor -%}</select>
+          {%- if localization.available_languages.size > 1 -%}
+            <label class="blko-lt4-sr" for="lt4-language">{{ 'lather.footer.language' | t }}</label>
+            <select class="is-sm" id="lt4-language" name="locale_code" data-lt4-submit>{%- for l in localization.available_languages -%}<option value="{{ l.iso_code }}"{% if l.iso_code == localization.language.iso_code %} selected{% endif %}>{{ l.endonym_name }}</option>{%- endfor -%}</select>
+          {%- endif -%}
+          <noscript><button class="blko-lt4-btn blko-lt4-btn--sm" type="submit">{{ 'lather.footer.update' | t }}</button></noscript>
+        {%- endform -%}
+      {%- endif -%}
+      {%- if section.settings.show_payment and shop.enabled_payment_types.size > 0 -%}<ul class="blko-lt4-foot__pay">{%- for type in shop.enabled_payment_types -%}<li>{{ type | payment_type_svg_tag }}</li>{%- endfor -%}</ul>{%- endif -%}
+    </div>
+  </div>
+</div>
+<script src="{{ 'blko-lt4-footer.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather footer",
+  "tag": "footer",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Large line"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_email",
+      "label": "Show email field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "email_text",
+      "label": "Email text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment",
+      "label": "Show payment marks",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "enabled_on": {
+    "groups": [
+      "footer"
+    ]
+  }
+}
+{% endschema %}

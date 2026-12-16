@@ -1,0 +1,87 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-bottle-count.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign weeks = section.settings.weeks | at_least: 1
+  assign times = section.settings.times | divided_by: 10.0
+  assign first = 2
+  assign all = 52.0 | times: first | divided_by: weeks | round
+  assign less = all | minus: 1
+  assign pouches = less | divided_by: times | ceil
+-%}
+<section class="blko-lt4-count blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-count__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw', eager: true %}</div>{%- endif -%}
+  <blko-lt4-bottles class="blko-lt4-wrap" data-weeks="{{ weeks }}" data-times="{{ times }}" data-one="{{ 'lather.program.people_count.one' | t: count: 1 | escape_once }}" data-other="{{ 'lather.program.people_count.other' | t: count: 99 | escape_once }}" data-label-one="{{ 'lather.program.bottles.one' | t | escape_once }}" data-label-other="{{ 'lather.program.bottles.other' | t | escape_once }}" data-refills="{{ 'lather.program.instead' | t: count: 99 | escape_once }}">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}
+    {%- if section.settings.weeks > 0 -%}<div class="blko-lt4-count__who" data-lt4-js><button type="button" data-step="-1" aria-label="{{ 'lather.program.fewer' | t | escape_once }}">{% render 'blko-lt4-icon', icon: 'minus' %}</button><output data-who>{{ 'lather.program.people_count.other' | t: count: 2 }}</output><button type="button" data-step="1" aria-label="{{ 'lather.program.more' | t | escape_once }}">{% render 'blko-lt4-icon', icon: 'plus' %}</button></div>
+    <div aria-live="polite"><p class="blko-lt4-num blko-lt4-count__big" data-big>{{ less }}</p><p class="blko-lt4-lead" data-label>{{ 'lather.program.bottles.other' | t }}</p><p data-refills-line>{{ 'lather.program.instead' | t: count: pouches }}</p></div>
+    {%- if section.settings.sum != blank -%}<p class="blko-lt4-small">{{ section.settings.sum | escape }}</p>{%- endif -%}{%- else -%}<p class="blko-lt4-next"><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a></p>{%- endif -%}
+  </blko-lt4-bottles>
+</section>
+<script src="{{ 'blko-lt4-bottle-count.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather bottle count",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "range",
+      "id": "weeks",
+      "label": "One person finishes a bottle in",
+      "default": 0,
+      "min": 0,
+      "max": 26,
+      "step": 1,
+      "unit": "wk",
+      "info": "Your own number. 0 hides the bottle count."
+    },
+    {
+      "type": "range",
+      "id": "times",
+      "label": "Bottles in one refill, times ten",
+      "default": 25,
+      "min": 10,
+      "max": 60,
+      "step": 5
+    },
+    {
+      "type": "text",
+      "id": "sum",
+      "label": "How it is counted",
+      "info": "Say how the number is worked out. The numbers are in the settings above."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Works best with plain space on the left."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather bottle count"
+    }
+  ]
+}
+{% endschema %}

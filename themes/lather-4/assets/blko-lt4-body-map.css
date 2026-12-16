@@ -1,0 +1,14 @@
+.blko-lt4-body blko-lt4-areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.blko-lt4-body blko-lt4-areas:not(:has(.blko-lt4-body__photo)){grid-template-columns:minmax(0,820px);justify-content:center}
+.blko-lt4-body__photo{position:sticky;top:72px;height:calc(100svh - 72px);overflow:hidden;background:var(--color-bg-alt)}
+.blko-lt4-body__layer{position:absolute;inset:0;opacity:0;transition:opacity .7s var(--blko-lt4-ease)}.blko-lt4-body__layer.is-on{opacity:1}.blko-lt4-body__layer img{width:100%;height:100%;object-fit:cover}
+html.blko-lt4-motion .blko-lt4-body__layer img{scale:1.06;transition:scale 1.4s var(--blko-lt4-ease)}html.blko-lt4-motion .blko-lt4-body__layer.is-on img{scale:1}
+.blko-lt4-body__copy{padding:clamp(48px,5.4vw,100px) clamp(20px,5.4vw,104px) clamp(64px,6vw,112px)}
+.blko-lt4-body h1{font-size:calc(clamp(42px,4.6vw,76px)*var(--blko-lt4-scale));margin-bottom:16px}
+.blko-lt4-body__list{margin-top:clamp(28px,3vw,48px)}
+.blko-lt4-body summary{display:flex;justify-content:space-between;align-items:center;min-height:68px;padding:12px 0;border-top:1px solid var(--color-border);cursor:pointer;list-style:none}.blko-lt4-body summary::-webkit-details-marker{display:none}
+.blko-lt4-body summary h2{font-size:calc(clamp(26px,2.3vw,36px)*var(--blko-lt4-scale));font-weight:500;letter-spacing:-.025em;line-height:1.15}
+.blko-lt4-body summary svg{transition:rotate .25s}.blko-lt4-body [open]>summary svg{rotate:45deg}
+.blko-lt4-body details>div{display:grid;gap:12px;padding:0 0 32px;max-width:58ch}.blko-lt4-body .blko-lt4-mini{margin-top:12px}
+@media (max-width:899px){.blko-lt4-body blko-lt4-areas{grid-template-columns:1fr!important}.blko-lt4-body__photo{position:relative;top:0;height:100vw}.blko-lt4-body__copy{padding:32px 20px 64px}}
+@media (min-width:900px){.blko-lt4-body blko-lt4-areas:not(:has(.blko-lt4-body__photo,details)){grid-template-columns:minmax(0,1fr)}.blko-lt4-body blko-lt4-areas:not(:has(.blko-lt4-body__photo,details)) .blko-lt4-body__copy{width:100%;max-width:var(--blko-lt4-page,none);margin-inline:auto;padding-inline:var(--blko-lt4-gutter)}}

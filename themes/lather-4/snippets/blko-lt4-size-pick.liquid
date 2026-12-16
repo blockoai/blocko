@@ -1,0 +1,7 @@
+{%- comment -%} One product inside a button that adds several. Several sizes: a list to choose from. One size: hidden. product {%- endcomment -%}
+{%- assign v = product.selected_or_first_available_variant -%}
+{%- if product.variants.size > 1 -%}
+  <select class="is-sm" data-lt4-item aria-label="{{ 'lather.size_of' | t: title: product.title | escape_once }}">
+    {%- for x in product.variants -%}<option value="{{ x.id }}" data-price="{{ x.price }}"{% if x.id == v.id %} selected{% endif %}{% unless x.available %} disabled{% endunless %}>{{ x.title | escape }}{% if product.price_varies %}, {{ x.price | money_without_trailing_zeros | strip_html }}{% endif %}</option>{%- endfor -%}
+  </select>
+{%- else -%}<input type="hidden" data-lt4-item value="{{ v.id }}" data-price="{{ v.price }}">{%- endif -%}

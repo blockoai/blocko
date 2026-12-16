@@ -1,0 +1,86 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-back-label.css' | asset_url | stylesheet_tag }}
+{%- assign m = product.metafields.custom -%}
+{%- assign list = m.ingredients.value | default: section.settings.ingredients -%}
+{%- if list != blank -%}
+<section id="blko-lt4-inside" data-lt4-part="{{ section.settings.heading | strip_html | escape }}" class="blko-lt4-label blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h3" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    <p class="blko-lt4-label__list" data-lt4-lit>{{ list | escape | replace: ', ', ',&#8201; ' }}.</p>
+    <div class="blko-lt4-label__foot">
+      <dl>
+        {%- if m.texture.value != blank -%}<div><dt>{{ 'lather.product.texture' | t }}</dt><dd>{{ m.texture.value | escape }}</dd></div>{%- endif -%}
+        {%- if m.scent.value != blank -%}<div><dt>{{ 'lather.product.scent' | t }}</dt><dd>{{ m.scent.value | escape }}{% if m.allergens.value != blank %}. {{ m.allergens.value | escape }}{% endif %}</dd></div>{%- endif -%}
+        {%- if m.ph.value != blank -%}<div><dt>pH</dt><dd>{{ m.ph.value | escape }}</dd></div>{%- endif -%}
+      </dl>
+      {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather back label",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What is in it"
+    },
+    {
+      "type": "textarea",
+      "id": "ingredients",
+      "label": "Ingredients",
+      "info": "Used when the product field custom.ingredients is empty. The section hides when both are empty."
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather back label"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,32 @@
+{{ 'blko-lt4-quick-view.css' | asset_url | stylesheet_tag }}
+{%- if product != blank and section.id == 'blko-lt4-quick-view' -%}
+<div class="blko-lt4-quick__in blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id | default: 'oat' }}" data-lt4-quick-body>
+  <div class="blko-lt4-quick__pic">{% render 'blko-lt4-media', product: product, sizes: '(max-width: 749px) 100vw, 420px', eager: true %}</div>
+  <div class="blko-lt4-quick__box">{% render 'blko-lt4-buybox', product: product, quick: true, uid: 'quick' %}<a class="blko-lt4-link" href="{{ product.url }}">{{ 'lather.product.details' | t }}</a></div>
+</div>
+{%- else -%}
+<blko-lt4-quick><dialog class="blko-lt4-dialog blko-lt4-quick" aria-label="{{ 'lather.choose' | t }}"><button type="button" class="blko-lt4-x" data-lt4-shut aria-label="{{ 'lather.close' | t }}">{% render 'blko-lt4-icon', icon: 'close' %}</button><div data-lt4-slot></div></dialog></blko-lt4-quick>
+{{ 'blko-lt4-buy.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'blko-lt4-buybox.js' | asset_url }}" defer></script>
+{%- endif -%}
+<script src="{{ 'blko-lt4-quick-view.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather quick view",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  }
+}
+{% endschema %}

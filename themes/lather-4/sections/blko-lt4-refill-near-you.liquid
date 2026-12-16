@@ -1,0 +1,102 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-refill-near-you.css' | asset_url | stylesheet_tag }}
+{%- assign stores = section.blocks | where: 'type', 'store' -%}
+<section class="blko-lt4-near blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  <div class="blko-lt4-near__main"><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}
+  {%- if stores.size > 0 -%}<blko-lt4-sift>
+    <form role="search" data-lt4-js><label class="blko-lt4-sr" for="lt4-near">{{ 'lather.program.find' | t }}</label><input class="blko-lt4-input" id="lt4-near" type="search" placeholder="{{ 'lather.program.find' | t | escape_once }}" autocomplete="off"><label class="blko-lt4-near__only"><input type="checkbox" class="blko-lt4-sr" data-sift><span class="blko-lt4-chip">{{ 'lather.program.only_station' | t }}</span></label></form>
+    <ul>{%- for block in stores -%}{%- assign s = block.settings -%}<li data-sift-item data-sift-yes="{{ s.station }}" {{ block.shopify_attributes }}><div><h2 class="blko-lt4-h3">{{ s.name | escape }}</h2><address>{{ s.address | escape }}{% if s.city != blank %}<br>{{ s.city | escape }}{% endif %}</address></div><div><p class="blko-lt4-muted">{{ s.hours | newline_to_br }}</p>{%- if s.station -%}<p class="blko-lt4-near__yes">{% render 'blko-lt4-icon', icon: 'check' %}{{ 'lather.program.station' | t }}</p>{%- endif -%}</div>{%- assign q = s.address | append: ', ' | append: s.city | url_encode -%}<a class="blko-lt4-link" href="{{ s.link | default: 'https://www.google.com/maps/search/?api=1&query=' }}{% if s.link == blank %}{{ q }}{% endif %}" target="_blank" rel="noopener" aria-label="{{ 'lather.program.directions' | t }}, {{ s.name | escape }}">{{ 'lather.program.directions' | t }}</a></li>{%- endfor -%}</ul>
+    <p data-sift-none hidden role="status">{{ 'lather.program.no_match' | t }}</p>
+  </blko-lt4-sift>{%- else -%}<p class="blko-lt4-lead">{{ 'lather.program.no_stores' | t }}</p><p><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a></p>{%- endif -%}
+  {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}</div>
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-near__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '(max-width: 899px) 100vw, 46vw', eager: true %}</div>{%- endif -%}
+</section>
+<script src="{{ 'blko-lt4-sift.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather store list",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "store",
+      "name": "Store",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Our counter"
+        },
+        {
+          "type": "text",
+          "id": "address",
+          "label": "Street"
+        },
+        {
+          "type": "text",
+          "id": "city",
+          "label": "City"
+        },
+        {
+          "type": "textarea",
+          "id": "hours",
+          "label": "Opening hours"
+        },
+        {
+          "type": "checkbox",
+          "id": "station",
+          "label": "Has a refill station",
+          "default": false
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Directions link"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather store list",
+      "blocks": [
+        {
+          "type": "store"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

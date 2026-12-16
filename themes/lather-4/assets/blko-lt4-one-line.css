@@ -1,0 +1,11 @@
+.blko-lt4-line{position:relative;overflow:hidden}
+.blko-lt4-line__photo{height:var(--lt4-tall,clamp(620px,56vw,920px))}
+.blko-lt4-line__photo img{width:100%;height:100%;object-fit:cover}
+.blko-lt4-line__copy{position:absolute;left:max(var(--blko-lt4-gutter),calc((100vw - var(--blko-lt4-page))/2 + var(--blko-lt4-gutter)));max-width:min(44vw,680px)}
+.blko-lt4-line.is-plain .blko-lt4-line__copy{position:static;max-width:none;padding:104px max(var(--blko-lt4-gutter),calc((100vw - var(--blko-lt4-page))/2 + var(--blko-lt4-gutter)))}
+
+.blko-lt4-line__copy{top:50%;translate:0 -50%;max-width:min(40vw,620px)}
+.blko-lt4-line.is-plain .blko-lt4-line__copy{translate:none}
+.blko-lt4-line h2{font-size:calc(clamp(40px,4.7vw,82px)*var(--blko-lt4-scale));line-height:1.02}
+.blko-lt4-line .blko-lt4-link{margin-top:24px}
+@media (max-width:899px){.blko-lt4-line__photo{height:108vw}.blko-lt4-line__photo img{object-position:86% 50%}.blko-lt4-line__copy{position:static;translate:none;max-width:none;padding:32px 20px 64px}.blko-lt4-line h2{font-size:38px}.blko-lt4-line .blko-lt4-link{margin-top:8px}}

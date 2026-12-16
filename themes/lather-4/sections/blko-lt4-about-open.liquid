@@ -1,0 +1,49 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}
+{{ 'blko-lt4-about-open.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-open blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-open__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw', eager: true %}</div>{%- endif -%}
+  <div class="blko-lt4-wrap blko-lt4-open__text">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>
+    {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- elsif section.settings.image == blank and page.content == blank and metaobject == blank -%}<p class="blko-lt4-next"><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a></p>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather story opening",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Wide photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather story opening"
+    }
+  ]
+}
+{% endschema %}

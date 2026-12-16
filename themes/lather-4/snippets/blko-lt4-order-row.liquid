@@ -1,0 +1,9 @@
+{%- comment -%} order, one line in a list {%- endcomment -%}
+{%- assign follow = '' -%}{%- for line in order.line_items -%}{%- if follow == blank and line.fulfillment.tracking_url != blank -%}{%- assign follow = line.fulfillment.tracking_url -%}{%- endif -%}{%- endfor -%}
+<li class="blko-lt4-order">
+  <div><h3 class="blko-lt4-h3"><a href="{{ order.customer_url }}">{{ 'lather.account.order' | t: name: order.name }}</a></h3>
+    <p class="blko-lt4-muted">{{ order.created_at | date: '%e %B %Y' }}, {{ 'lather.account.items' | t: count: order.item_count }}, <span class="blko-lt4-num">{{ order.total_price | money }}</span></p>
+    <div class="blko-lt4-order__pics" aria-hidden="true">{%- for line in order.line_items limit: 4 -%}<span>{% render 'blko-lt4-media', image: line.image, sizes: '64px', alt: ' ' %}</span>{%- endfor -%}</div></div>
+  <div>{%- render 'blko-lt4-order-steps', order: order -%}</div>
+  <div class="blko-lt4-order__do">{%- render 'blko-lt4-order-again', order: order, class: 'blko-lt4-btn--line blko-lt4-btn--sm blko-lt4-btn--full' -%}{%- if follow != blank -%}<a class="blko-lt4-link" href="{{ follow }}">{{ 'lather.account.track' | t }}</a>{%- else -%}<a class="blko-lt4-link" href="{{ order.customer_url }}">{{ 'lather.account.view' | t }}</a>{%- endif -%}</div>
+</li>

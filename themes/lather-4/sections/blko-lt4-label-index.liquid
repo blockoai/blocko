@@ -1,0 +1,109 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-label-index.css' | asset_url | stylesheet_tag }}
+{%- capture jobs -%}{%- for block in section.blocks -%}{{ block.settings.job | strip }}|{%- endfor -%}{%- endcapture -%}{%- assign jobs = jobs | split: '|' | uniq | compact -%}
+<section class="blko-lt4-lbl blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-sift class="blko-lt4-wrap">
+    <div class="blko-lt4-lbl__side">
+      <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>
+      {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+      {%- if section.settings.image != blank -%}<div class="blko-lt4-lbl__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '(max-width: 899px) 100vw, 38vw', eager: true %}</div>{%- endif -%}
+      {%- if section.blocks.size == 0 and own_body == blank -%}<p class="blko-lt4-next"><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a></p>{%- endif -%}
+    </div>
+    <div>
+      {%- if jobs.size > 1 -%}<div class="blko-lt4-chips" data-lt4-js><button type="button" class="blko-lt4-chip" data-sift="" aria-pressed="true">{{ 'lather.sift.all' | t }}</button>{%- for j in jobs -%}{%- if j != blank -%}<button type="button" class="blko-lt4-chip" data-sift="{{ j | escape }}" aria-pressed="false">{{ j | escape }}</button>{%- endif -%}{%- endfor -%}</div>{%- endif -%}
+      {%- if section.blocks.size > 0 -%}<ol data-lt4-draw>{%- for block in section.blocks -%}{%- if block.settings.name == blank -%}{%- continue -%}{%- endif -%}<li data-sift-item="{{ block.settings.job | strip | escape }}" {{ block.shopify_attributes }}><h2>{{ block.settings.name | escape }}</h2><p>{{ block.settings.text | escape }}</p></li>{%- endfor -%}</ol>{%- endif -%}
+      {%- if section.blocks.size == 0 -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div><p class="blko-lt4-next"><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a></p>{%- endif -%}{%- endif -%}
+    </div>
+  </blko-lt4-sift>
+</section>
+<script src="{{ 'blko-lt4-sift.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather ingredient list",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 64,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "ingredient",
+      "name": "Ingredient",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "info": "The name on your label. Blank hides it."
+        },
+        {
+          "type": "text",
+          "id": "job",
+          "label": "What it does",
+          "info": "What it does, in two words. Also the filter."
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "In plain words"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather ingredient list",
+      "blocks": [
+        {
+          "type": "ingredient"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

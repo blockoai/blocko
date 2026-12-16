@@ -1,0 +1,95 @@
+{{ 'blko-lt4-refer-how.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-lt4-gets blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap"><div class="blko-lt4-gets__two">{%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><h2 class="blko-lt4-h3">{{ block.settings.who | escape }}</h2>{%- if block.settings.amount != blank -%}<p class="blko-lt4-num">{{ block.settings.amount | escape }}</p>{%- endif -%}<p>{{ block.settings.text | escape }}</p></div>{%- endfor -%}</div>
+  {%- if section.settings.note != blank -%}<p class="blko-lt4-small blko-lt4-muted">{{ section.settings.note }}</p>{%- endif -%}</div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather who gets what",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "note",
+      "label": "Small note"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 88,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 88,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "person",
+      "name": "Person",
+      "settings": [
+        {
+          "type": "text",
+          "id": "who",
+          "label": "Who",
+          "default": "Your friend"
+        },
+        {
+          "type": "text",
+          "id": "amount",
+          "label": "Amount"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 2,
+  "presets": [
+    {
+      "name": "Lather who gets what",
+      "blocks": [
+        {
+          "type": "person",
+          "settings": {
+            "who": "Your friend"
+          }
+        },
+        {
+          "type": "person",
+          "settings": {
+            "who": "You"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

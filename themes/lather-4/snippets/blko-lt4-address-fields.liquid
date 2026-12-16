@@ -1,0 +1,16 @@
+{%- comment -%} address, form, uid {%- endcomment -%}
+<div class="blko-lt4-form__two">
+  <label>{{ 'lather.account.first' | t }}<input class="blko-lt4-input" name="address[first_name]" autocomplete="given-name" value="{{ form.first_name | default: address.first_name | escape }}"></label>
+  <label>{{ 'lather.account.last' | t }}<input class="blko-lt4-input" name="address[last_name]" autocomplete="family-name" value="{{ form.last_name | default: address.last_name | escape }}"></label>
+</div>
+<label>{{ 'lather.account.address1' | t }}<input class="blko-lt4-input" name="address[address1]" autocomplete="address-line1" required value="{{ form.address1 | default: address.address1 | escape }}"></label>
+<label>{{ 'lather.account.address2' | t }}<input class="blko-lt4-input" name="address[address2]" autocomplete="address-line2" value="{{ form.address2 | default: address.address2 | escape }}"></label>
+<div class="blko-lt4-form__two">
+  <label>{{ 'lather.account.city' | t }}<input class="blko-lt4-input" name="address[city]" autocomplete="address-level2" required value="{{ form.city | default: address.city | escape }}"></label>
+  <label>{{ 'lather.account.zip' | t }}<input class="blko-lt4-input" name="address[zip]" autocomplete="postal-code" value="{{ form.zip | default: address.zip | escape }}"></label>
+  <label>{{ 'lather.account.country' | t }}<select class="blko-lt4-input" name="address[country]" autocomplete="country-name" data-lt4-country data-default="{{ form.country | default: address.country | escape }}">{{ all_country_option_tags }}</select></label>
+  <label data-lt4-province hidden>{{ 'lather.account.province' | t }}<select class="blko-lt4-input" name="address[province]" autocomplete="address-level1" data-default="{{ form.province | default: address.province | escape }}" disabled></select></label>
+</div>
+<label>{{ 'lather.account.phone' | t }}<input class="blko-lt4-input" type="tel" name="address[phone]" autocomplete="tel" value="{{ form.phone | default: address.phone | escape }}"></label>
+<label class="blko-lt4-addr__tick">{{ form.set_as_default_checkbox }}{{ 'lather.account.make_default' | t }}</label>
+<button class="blko-lt4-btn" type="submit">{{ 'lather.account.save' | t }}</button>

@@ -1,0 +1,23 @@
+.blko-lt4-pour{display:block;position:relative;overflow:hidden}
+.blko-lt4-pour__photo{height:clamp(640px,62vw,1000px);position:relative}
+.blko-lt4-pour__photo img,.blko-lt4-pour__photo svg{width:100%;height:100%;object-fit:cover;object-position:0 50%}
+.blko-lt4-pour__box{position:absolute;right:max(var(--blko-lt4-gutter),calc((100vw - var(--blko-lt4-page))/2 + var(--blko-lt4-gutter)));top:50%;transform:translateY(-50%);width:min(37vw,480px)}
+.blko-lt4-pour__box>.blko-lt4-lead{margin-top:14px}
+.blko-lt4-pour__which{display:flex;align-items:center;gap:14px;margin-top:26px;font-weight:600}
+.blko-lt4-pour__select{position:relative;flex:1}
+.blko-lt4-pour form{margin-top:28px;display:grid;gap:8px}
+.blko-lt4-pour form[hidden]{display:none}
+.blko-lt4-pour__row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;border-radius:var(--blko-lt4-r-card);background:color-mix(in srgb,var(--color-bg-alt) 62%,transparent);cursor:pointer;transition:background-color .2s;min-height:76px}
+.blko-lt4-pour__row:hover{background:color-mix(in srgb,var(--color-bg-alt) 84%,transparent)}
+.blko-lt4-pour__row:has(:checked){background:var(--color-bg-alt)}
+.blko-lt4-pour__row input{appearance:none;width:22px;height:22px;margin:0;border:2px solid var(--color-control);border-radius:50%;display:grid;place-items:center}
+.blko-lt4-pour__row input:checked{border-color:var(--color-button)}
+.blko-lt4-pour__row input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--color-button)}
+.blko-lt4-pour__again{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 18px;font-weight:500;cursor:pointer}
+.blko-lt4-pour__again input{width:22px;height:22px;margin:0;accent-color:var(--color-button)}
+.blko-lt4-pour__row b{display:block;font-weight:600;font-size:18px}
+.blko-lt4-pour__row.is-out{cursor:not-allowed}
+.blko-lt4-pour__cost{text-align:right}.blko-lt4-pour__cost .blko-lt4-unit{display:block;margin-top:3px;color:var(--color-text)}
+.blko-lt4-pour__box>.blko-lt4-link{margin-top:8px}
+@media (min-width:900px){.blko-lt4-pour.is-plain .blko-lt4-pour__photo{width:50%;height:clamp(600px,52vw,860px)}.blko-lt4-pour.is-plain .blko-lt4-pour__photo img{object-position:50% 50%}}
+@media (max-width:899px){.blko-lt4-pour__photo{height:104vw}.blko-lt4-pour__photo img{object-position:14% 50%}.blko-lt4-pour__box{position:static;transform:none;width:auto;padding:32px 20px 56px}}

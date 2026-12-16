@@ -1,0 +1,20 @@
+.blko-lt4-foot li:has(>[hidden]){display:none}
+.blko-lt4-foot{padding-block:clamp(64px,8vw,128px) 32px}
+.blko-lt4-foot a{display:inline-block;padding:6px 0}
+.blko-lt4-foot a:hover{text-decoration:underline;text-underline-offset:5px}
+.blko-lt4-foot__top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:40px;justify-content:space-between;align-items:end}
+.blko-lt4-foot__line{font:500 clamp(52px,8.4vw,148px)/.92 var(--blko-lt4-font-heading);letter-spacing:-.05em;margin-left:-.04em}
+.blko-lt4-foot__mail>p{font-size:18px;margin-bottom:16px;text-wrap:balance}
+.blko-lt4-foot__field{display:flex;gap:8px}
+.blko-lt4-foot__field .blko-lt4-btn{flex:none}
+.blko-lt4-foot__cols{display:grid;grid-template-columns:repeat(var(--units),minmax(0,1fr));align-items:start;gap:40px 32px;margin-top:clamp(56px,7vw,112px)}
+.blko-lt4-foot nav{grid-column:span var(--span)}
+.blko-lt4-foot nav ul{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);grid-auto-columns:minmax(0,1fr);gap:0 32px}
+@media (max-width:1199px){.blko-lt4-foot__cols.is-pairs{grid-template-columns:repeat(2,minmax(0,1fr))}.is-pairs nav,.is-thirds nav{grid-column:auto}.blko-lt4-foot__cols.is-thirds{grid-template-columns:repeat(3,minmax(0,1fr))}.blko-lt4-foot .is-thirds ul{display:block}}
+.blko-lt4-foot__title{font-size:20px;font-weight:500;letter-spacing:-.01em;margin-bottom:10px;color:var(--color-text-muted)}
+.blko-lt4-foot__end{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;margin-top:clamp(48px,6vw,88px);font-size:14px;color:var(--color-text-muted)}
+.blko-lt4-foot__end ul{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px}.blko-lt4-foot__end li{display:flex}
+.blko-lt4-foot__loc{margin-left:auto;display:flex;gap:8px}
+.blko-lt4-foot__loc option{color:var(--color-input-text);background:var(--color-input-bg)}
+.blko-lt4-foot__pay svg{width:34px;height:auto}
+@media (max-width:749px){.blko-lt4-foot__top{grid-template-columns:1fr;gap:36px}.blko-lt4-foot__line{font-size:21vw}.blko-lt4-foot .blko-lt4-foot__cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}.blko-lt4-foot nav{grid-column:auto}.blko-lt4-foot nav ul{display:block}.blko-lt4-foot nav.is-wide{grid-column:1/-1}.blko-lt4-foot nav.is-wide ul{display:grid;grid-template-rows:repeat(var(--half),auto);gap:0 20px}.blko-lt4-foot__end{flex-direction:column;align-items:flex-start;gap:12px}.blko-lt4-foot__loc{margin-left:0;order:-1}.blko-lt4-foot a{padding:8px 0}}

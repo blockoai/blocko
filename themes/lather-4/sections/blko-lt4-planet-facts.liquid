@@ -1,0 +1,97 @@
+{{ 'blko-lt4-planet-facts.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-lt4-facts2 blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap"><h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>
+  {%- assign kinds = 'done,not_yet' | split: ',' -%}{%- for k in kinds -%}{%- assign rows = section.blocks | where: 'settings.kind', k -%}{%- if rows.size > 0 -%}<div class="blko-lt4-facts2__row"><h3 class="blko-lt4-h3">{%- if k == 'done' -%}{{ 'lather.program.done' | t }}{%- else -%}{{ 'lather.program.not_yet' | t }}{%- endif -%}</h3><ul data-lt4-draw>{%- for block in rows -%}<li {{ block.shopify_attributes }}><p class="blko-lt4-h3">{{ block.settings.heading | escape }}</p>{{ block.settings.text }}</li>{%- endfor -%}</ul></div>{%- endif -%}{%- endfor -%}</div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather done and not yet",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What we do, and what we don’t yet"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Fact",
+      "settings": [
+        {
+          "type": "select",
+          "id": "kind",
+          "label": "Group",
+          "default": "done",
+          "options": [
+            {
+              "value": "done",
+              "label": "Done"
+            },
+            {
+              "value": "not_yet",
+              "label": "Not yet"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Refills"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather done and not yet",
+      "blocks": [
+        {
+          "type": "fact"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

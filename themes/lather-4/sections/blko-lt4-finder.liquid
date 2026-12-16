@@ -1,0 +1,126 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}
+{{ 'blko-lt4-finder.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign washes = section.settings.washes.products | default: collections.all.products
+  assign creams = section.settings.creams.products
+-%}
+<section class="blko-lt4-fnd blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <blko-lt4-finder data-both="{{ 'lather.finder.both' | t | escape_once }}" data-one="{{ 'lather.finder.one' | t | escape_once }}" data-why="{{ 'lather.finder.why' | t | escape_once }}">
+    {%- assign pics = 0 -%}{%- for block in section.blocks -%}{%- if block.settings.image != blank -%}{%- assign pics = pics | plus: 1 -%}{%- endif -%}{%- endfor -%}
+    {%- if pics > 0 -%}<div class="blko-lt4-fnd__photo" aria-hidden="true">{%- for block in section.blocks -%}<div{% if forloop.first %} class="is-on"{% endif %}>{%- if block.settings.image != blank -%}{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 899px) 100vw, 46vw', eager: forloop.first, alt: ' ' %}{%- endif -%}</div>{%- endfor -%}<div data-lt4-end></div></div>{%- endif -%}
+    <div class="blko-lt4-fnd__main">
+      <div data-lt4-ask data-lt4-js>
+        <h1 class="blko-lt4-sr">{{ section.settings.heading | default: own_title | strip_html }}</h1>
+        {%- for block in section.blocks -%}{%- assign lines = block.settings.answers | newline_to_br | split: '<br />' -%}
+        <fieldset data-lt4-q{% unless forloop.first %} hidden{% endunless %} {{ block.shopify_attributes }}>
+          <p class="blko-lt4-fnd__step" aria-hidden="true">{{ 'lather.finder.step' | t: n: forloop.index, total: section.blocks.size }}</p>
+          <legend class="blko-lt4-h2" tabindex="-1">{{ block.settings.question | escape }}</legend>
+          {%- for line in lines -%}{%- assign bits = line | split: '=' -%}{%- assign name = bits[0] | strip -%}{%- if name != blank -%}<button type="button" data-tags="{{ bits[1] | strip | escape }}">{{ name | escape }}{% render 'blko-lt4-icon', icon: 'arrow' %}</button>{%- endif -%}{%- endfor -%}
+        </fieldset>
+        {%- endfor -%}
+        <button type="button" class="blko-lt4-link" data-lt4-back hidden>{{ 'lather.finder.back' | t }}</button>
+      </div>
+      <div data-lt4-result>
+        <h2 class="blko-lt4-h1" tabindex="-1">{{ section.settings.heading | default: own_title }}</h2>
+        <p class="blko-lt4-lead" data-lt4-why></p>
+        <div class="blko-lt4-fnd__rows" data-lt4-rows>
+          {%- for p in washes limit: 24 -%}{%- if p.available and p.type != 'Gift cards' -%}<div data-group="a" data-tags="{{ p.tags | join: ',' | escape }}" data-title="{{ p.title | escape }}" data-ids="{% for v in p.variants limit: 2 %}{% if v.available %}{{ v.id }}:{{ v.price }}{% endif %},{% endfor %}"{% if p.featured_image %} data-pic="{{ p.featured_image | image_url: width: 1100 }}"{% endif %}>{% render 'blko-lt4-mini', product: p %}</div>{%- endif -%}{%- endfor -%}
+          {%- for p in creams limit: 24 -%}{%- if p.available -%}<div data-group="b" data-tags="{{ p.tags | join: ',' | escape }}" data-title="{{ p.title | escape }}" data-ids="{% for v in p.variants limit: 2 %}{% if v.available %}{{ v.id }}:{{ v.price }}{% endif %},{% endfor %}">{% render 'blko-lt4-mini', product: p %}</div>{%- endif -%}{%- endfor -%}
+        </div>
+        <div data-lt4-js>
+          <button type="button" class="blko-lt4-btn" data-lt4-both data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}" hidden><span>{{ 'lather.finder.add' | t }}, <span class="blko-lt4-num"></span></span></button>
+          <p class="blko-lt4-status" role="status" data-lt4-said data-error="{{ 'lather.add_both_error' | t | escape_once }}"></p>
+          <div class="blko-lt4-fnd__or" hidden><p class="blko-lt4-muted">{{ 'lather.finder.or' | t }}</p><div data-lt4-or></div></div>
+          <button type="button" class="blko-lt4-link" data-lt4-again>{{ 'lather.finder.again' | t }}</button>
+        </div>
+        {%- if section.settings.offer != blank -%}
+        {% form 'customer', id: 'lt4-finder-mail', class: 'blko-lt4-fnd__mail' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}<p class="blko-lt4-form__ok" role="status">{{ 'lather.footer.joined' | t }}</p>{%- else -%}<label for="lt4-finder-email">{{ section.settings.offer | escape }}</label><div class="blko-lt4-field"><input class="blko-lt4-input" id="lt4-finder-email" type="email" name="contact[email]" autocomplete="email" required placeholder="{{ 'lather.footer.email' | t | escape_once }}"><button type="submit" class="blko-lt4-btn blko-lt4-btn--line">{{ 'lather.footer.join' | t }}</button></div>{%- if form.errors -%}<p class="blko-lt4-status" role="alert">{{ 'lather.footer.email_error' | t }}</p>{%- endif -%}{%- endif -%}
+        {% endform %}
+        {%- endif -%}
+      </div>
+    </div>
+  </blko-lt4-finder>
+</section>
+<script src="{{ 'blko-lt4-finder.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather finder",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "collection",
+      "id": "washes",
+      "label": "First product comes from",
+      "info": "Blank uses all products."
+    },
+    {
+      "type": "collection",
+      "id": "creams",
+      "label": "Second product comes from",
+      "info": "Leave blank to suggest one product only."
+    },
+    {
+      "type": "text",
+      "id": "offer",
+      "label": "Email line after the result",
+      "info": "Optional. Blank hides the email field."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "How does it feel?"
+        },
+        {
+          "type": "textarea",
+          "id": "answers",
+          "label": "Answers",
+          "info": "One per line: the answer, then = and product tags. +tag means it must have the tag, -tag means it must not. Use refill to suggest the second size.",
+          "default": "Dry = dry\nVery dry = very-dry\nIt reacts = reactive"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Lather finder",
+      "blocks": [
+        {
+          "type": "question"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

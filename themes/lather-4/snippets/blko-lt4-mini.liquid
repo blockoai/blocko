@@ -1,0 +1,8 @@
+{%- comment -%} one product as a row. product, line (text under the name), add (false hides the button) {%- endcomment -%}
+{%- if product != blank -%}
+<div class="blko-lt4-mini">
+  <a class="blko-lt4-mini__pic" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: product, sizes: '84px', alt: ' ' %}</a>
+  <div><strong><a href="{{ product.url }}">{{ product.title | escape }}</a></strong>{%- assign l = line | default: product.metafields.custom.tagline.value -%}{%- if l != blank -%}<p class="blko-lt4-small blko-lt4-muted">{{ l | escape }}</p>{%- endif -%}</div>
+  {%- unless add == false -%}{% render 'blko-lt4-add', product: product, label: '', price: true, class: 'blko-lt4-btn--line blko-lt4-btn--sm' %}{%- endunless -%}
+</div>
+{%- endif -%}

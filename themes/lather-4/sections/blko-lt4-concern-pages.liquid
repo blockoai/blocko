@@ -1,0 +1,89 @@
+{{ 'blko-lt4-concern-pages.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-feel blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>
+    <div>
+      <ul data-lt4-draw>{%- for block in section.blocks -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: block.settings.link %}{%- endcapture -%}{%- if go_block != blank -%}<li {{ block.shopify_attributes }}><a href="{{ go_block }}"><span>{{ block.settings.label | escape }}</span><span class="blko-lt4-muted">{{ block.settings.text | escape }}</span>{% render 'blko-lt4-icon', icon: 'arrow' %}</a></li>{%- endif -%}{%- endfor -%}</ul>
+      {%- if section.settings.doctor != blank -%}<div class="blko-lt4-feel__doctor">{{ section.settings.doctor }}</div>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather shop by feeling",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Start from how it feels"
+    },
+    {
+      "type": "richtext",
+      "id": "doctor",
+      "label": "When to see a doctor"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feeling",
+      "name": "Feeling",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Feeling",
+          "default": "Tight"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "One line"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather shop by feeling"
+    }
+  ]
+}
+{% endschema %}

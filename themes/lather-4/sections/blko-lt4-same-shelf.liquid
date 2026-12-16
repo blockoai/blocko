@@ -1,0 +1,73 @@
+{{ 'blko-lt4-same-shelf.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  if recommendations.performed and recommendations.products_count > 0
+    assign list = recommendations.products
+  else
+    assign list = product.collections.first.products
+    if list == blank or list.size < 5
+      assign list = collections.all.products
+    endif
+  endif
+  assign shown = 0
+-%}
+{%- if list.size > 1 -%}
+<section class="blko-lt4-more blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-recs class="blko-lt4-wrap" data-url="{{ routes.product_recommendations_url }}?product_id={{ product.id }}&limit=4&section_id={{ section.id }}"{% if recommendations.performed %} data-done{% endif %}>
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h3">{{ section.settings.heading }}</h2>{%- endif -%}
+    <div class="blko-lt4-cards">
+      {%- for p in list -%}{%- if p.id != product.id and shown < 4 -%}{%- render 'blko-lt4-card', product: p, sizes: '(max-width: 899px) 50vw, 24vw' -%}{%- assign shown = shown | plus: 1 -%}{%- endif -%}{%- endfor -%}
+    </div>
+  </blko-lt4-recs>
+</section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-same-shelf.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather you may also like",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "You may also like"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 96,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 96,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather you may also like"
+    }
+  ]
+}
+{% endschema %}

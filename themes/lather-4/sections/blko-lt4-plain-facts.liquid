@@ -1,0 +1,94 @@
+{{ 'blko-lt4-plain-facts.css' | asset_url | stylesheet_tag }}
+{%- capture filled -%}{%- for block in section.blocks -%}{{ block.settings.text }}{%- endfor -%}{%- endcapture -%}
+{%- if filled != blank -%}
+<section class="blko-lt4-facts blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-sr">{{ section.settings.heading | strip_html }}</h2>{%- endif -%}
+  <ul class="blko-lt4-wrap">{%- for block in section.blocks -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: block.settings.link %}{%- endcapture -%}{%- if block.settings.text != blank -%}<li {{ block.shopify_attributes }}>{% if go_block != blank %}<a href="{{ go_block }}">{% endif %}<b>{{ block.settings.text | escape }}</b>{% if block.settings.more != blank %}<span>{{ block.settings.more | escape }}</span>{% endif %}{% if go_block != blank %}</a>{% endif %}</li>{%- endif -%}{%- endfor -%}</ul>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather plain facts",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading for screen readers",
+      "default": "Good to know"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 32,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 32,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Fact",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Fact",
+          "info": "A fact shoppers ask about. Blank hides it."
+        },
+        {
+          "type": "text",
+          "id": "more",
+          "label": "One more line"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Lather plain facts",
+      "blocks": [
+        {
+          "type": "fact"
+        },
+        {
+          "type": "fact"
+        },
+        {
+          "type": "fact"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,2 @@
+{%- assign m = variant.unit_price_measurement -%}
+{%- if m -%}<span class="blko-lt4-unit">{{ variant.unit_price | money }} {{ 'lather.per' | t }} {% if m.reference_value != 1 %}{{ m.reference_value }} {% endif %}{{ m.reference_unit }}</span>{%- endif -%}

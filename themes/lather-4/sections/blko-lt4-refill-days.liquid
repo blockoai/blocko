@@ -1,0 +1,101 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-refill-days.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign now = 'now' | date: '%s' | plus: 0
+  assign coming = 0
+  for block in section.blocks
+    assign at = block.settings.date | date: '%s' | plus: 86400
+    if at >= now
+      assign coming = coming | plus: 1
+    endif
+  endfor
+-%}
+<section class="blko-lt4-days blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-days__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw', eager: true %}</div>{%- endif -%}
+  <blko-lt4-days class="blko-lt4-wrap"><div class="blko-lt4-days__top"><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}</div>
+  <div class="blko-lt4-days__two"><div>
+    {%- if section.blocks.size > 0 -%}<ol>{%- for block in section.blocks -%}{%- assign s = block.settings -%}{%- assign at = s.date | date: '%s' | plus: 86400 -%}{%- assign name = s.date | date: '%e %B' | strip | append: ', ' | append: s.place -%}
+      <li class="{% if at < now %}is-past{% endif %}" {{ block.shopify_attributes }}><time datetime="{{ s.date | escape }}"><span class="blko-lt4-num">{{ s.date | date: '%e' | strip }}</span> {{ s.date | date: '%B' }}</time><div><h2 class="blko-lt4-h3">{{ s.place | escape }}</h2><p class="blko-lt4-muted">{{ s.details | escape }}</p></div>
+      {%- if at < now -%}<p class="blko-lt4-muted">{{ 'lather.program.past' | t }}</p>{%- elsif s.full -%}<p class="blko-lt4-muted">{{ 'lather.program.full' | t }}</p>{%- else -%}<a class="blko-lt4-btn blko-lt4-btn--line blko-lt4-btn--sm" href="#lt4-place" data-day="{{ name | escape }}" aria-label="{{ 'lather.program.save_place' | t }}, {{ name | escape }}">{{ 'lather.program.save_place' | t }}</a>{%- endif -%}</li>{%- endfor -%}</ol>{%- endif -%}
+    {%- if coming == 0 -%}<p class="blko-lt4-lead">{{ 'lather.program.no_days' | t }}</p>{%- endif -%}
+  </div>
+  <div id="lt4-place">{%- if coming > 0 -%}<h2 class="blko-lt4-h3">{{ section.settings.form_heading }}</h2>{% form 'contact', id: 'lt4-day', class: 'blko-lt4-form' %}{% render 'blko-lt4-form-state', form: form %}<input type="hidden" name="contact[topic]" value="Refill day"><label>{{ 'lather.form.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label><label>{{ 'lather.program.day' | t }}<select name="contact[day]" required><option value="">{{ 'lather.program.choose' | t }}</option>{%- for block in section.blocks -%}{%- assign s = block.settings -%}{%- assign at = s.date | date: '%s' | plus: 86400 -%}{%- if at >= now -%}{%- assign name = s.date | date: '%e %B' | strip | append: ', ' | append: s.place -%}<option{% if s.full %} disabled{% endif %}>{{ name | escape }}</option>{%- endif -%}{%- endfor -%}</select></label><label>{{ 'lather.program.bring' | t }}<select name="contact[people]"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button class="blko-lt4-btn" type="submit">{{ 'lather.program.save_place' | t }}</button>{% endform %}{%- else -%}{% form 'contact', id: 'lt4-day-none', class: 'blko-lt4-form' %}{% render 'blko-lt4-form-state', form: form %}<input type="hidden" name="contact[topic]" value="Refill day news"><label>{{ 'lather.form.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label><button class="blko-lt4-btn" type="submit">{{ 'lather.program.tell' | t }}</button>{% endform %}{%- endif -%}</div></div>
+  </blko-lt4-days>
+</section>
+<script src="{{ 'blko-lt4-refill-days.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather refill days",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Form heading",
+      "default": "Save a place"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "day",
+      "name": "Day",
+      "settings": [
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Date",
+          "info": "Like 2027-03-14."
+        },
+        {
+          "type": "text",
+          "id": "place",
+          "label": "Place"
+        },
+        {
+          "type": "text",
+          "id": "details",
+          "label": "Time and address"
+        },
+        {
+          "type": "checkbox",
+          "id": "full",
+          "label": "Full",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather refill days"
+    }
+  ]
+}
+{% endschema %}

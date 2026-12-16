@@ -1,0 +1,130 @@
+{{ 'blko-lt4-buy.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-pdp blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-lt4-pdp__grid">
+    <blko-lt4-gallery class="blko-lt4-gal" aria-label="{{ 'lather.product.gallery' | t: title: product.title | escape_once }}" role="group">
+      <ul data-lt4-track>
+        {%- for media in product.media -%}
+          <li data-media="{{ media.id }}">
+            {%- case media.media_type -%}
+              {%- when 'video' -%}{{ media | video_tag: controls: true, muted: true, playsinline: true, loop: true }}
+              {%- when 'external_video' -%}{{ media | external_video_tag }}
+              {%- when 'model' -%}{{ media | model_viewer_tag }}
+              {%- else -%}
+                {%- assign eager = false -%}{%- if forloop.first -%}{%- assign eager = true -%}{%- endif -%}
+                <a href="{{ media | image_url: width: 2400 }}" data-lt4-zoom="{{ forloop.index0 }}" aria-label="{{ 'lather.product.photo' | t: n: forloop.index }}">{% render 'blko-lt4-media', image: media, product: product, sizes: '(max-width: 899px) 100vw, 60vw', eager: eager %}</a>
+            {%- endcase -%}
+          </li>
+        {%- endfor -%}
+        {%- if product.media.size == 0 -%}
+          {%- assign found = 0 -%}
+          {%- if product.tags contains 'blocko-demo' -%}{%- assign kinds = 'packshot,detail,refill,card' | split: ',' -%}
+            {%- for kind in kinds -%}{%- assign name = 'blocko-demo-' | append: product.handle | append: '--' | append: kind | append: '.webp' -%}{%- assign pic = images[name] -%}
+              {%- if pic != blank -%}<li><a href="{{ pic | image_url: width: 2400 }}" data-lt4-zoom="{{ found }}" aria-label="{{ 'lather.product.photo' | t: n: forloop.index }}">{% render 'blko-lt4-media', image: pic, product: product, sizes: '(max-width: 899px) 100vw, 60vw' %}</a></li>{%- assign found = found | plus: 1 -%}{%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- if found == 0 -%}<li>{{ 'product-1' | placeholder_svg_tag: 'blko-lt4-ph' }}</li>{%- endif -%}
+        {%- endif -%}
+      </ul>
+      {%- if product.media.size > 1 -%}<p class="blko-lt4-gal__n" data-lt4-n data-text="{{ 'lather.product.of' | t: n: '%', total: product.media.size | escape_once }}" aria-hidden="true">{{ 'lather.product.of' | t: n: 1, total: product.media.size }}</p>{%- endif -%}
+      <dialog class="blko-lt4-dialog blko-lt4-gal__big" aria-label="{{ 'lather.product.zoom' | t }}">
+        <button type="button" class="blko-lt4-x" data-lt4-shut aria-label="{{ 'lather.product.close_zoom' | t }}">{% render 'blko-lt4-icon', icon: 'close' %}</button>
+        <img alt="" width="1600" height="2000" hidden>
+        <div class="blko-lt4-rail__btns"><button type="button" data-go="-1" aria-label="{{ 'lather.previous' | t }}">{% render 'blko-lt4-icon', icon: 'back' %}</button><button type="button" data-go="1" aria-label="{{ 'lather.next' | t }}">{% render 'blko-lt4-icon', icon: 'arrow' %}</button></div>
+      </dialog>
+    </blko-lt4-gallery>
+    <div class="blko-lt4-pdp__box">
+      {%- render 'blko-lt4-buybox', product: product, box: section.settings, blocks: section.blocks, uid: section.id -%}
+    </div>
+  </div>
+</section>
+<script src="{{ 'blko-lt4-buybox.js' | asset_url }}" defer></script>
+<script src="{{ 'blko-lt4-buy.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather product",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "companion",
+      "label": "Add-on beside the button",
+      "info": "Blank uses the product field custom.pairs_with. No add-on when both are blank."
+    },
+    {
+      "type": "text",
+      "id": "ship_note",
+      "label": "Delivery note",
+      "info": "For example: Order by 2pm, ships tomorrow. Blank hides it."
+    },
+    {
+      "type": "range",
+      "id": "low_stock",
+      "label": "Show the count when stock is at or below",
+      "default": 0,
+      "min": 0,
+      "max": 20,
+      "step": 1
+    },
+    {
+      "type": "text",
+      "id": "plan_note",
+      "label": "Note under Subscribe",
+      "info": "Blank says: Skip or cancel any time."
+    },
+    {
+      "type": "range",
+      "id": "points",
+      "label": "Points for each 1.00 spent",
+      "default": 0,
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "payment_terms",
+      "label": "Show pay later",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "finder_label",
+      "label": "Finder link text"
+    },
+    {
+      "type": "url",
+      "id": "finder_link",
+      "label": "Finder link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "Promise",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "max_blocks": 6
+}
+{% endschema %}

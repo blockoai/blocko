@@ -1,0 +1,35 @@
+.blko-lt4-row blko-lt4-pick{display:block}
+.blko-lt4-row__list[hidden]{display:none}
+.blko-lt4-row__tools{display:flex;align-items:center;gap:clamp(20px,2.4vw,44px);flex:none}
+.blko-lt4-row__tabs{display:flex;gap:clamp(18px,2vw,34px)}
+.blko-lt4-row__tabs button{min-height:44px;font-size:17px;font-weight:500;color:var(--color-text-muted);text-decoration:underline transparent;text-decoration-thickness:2px;text-underline-offset:8px;transition:color .2s,text-decoration-color .2s}
+.blko-lt4-row__tabs button:hover,.blko-lt4-row__tabs .is-on{color:var(--color-text)}.blko-lt4-row__tabs .is-on{text-decoration-color:currentColor}
+html:not(.blko-lt4-js) .blko-lt4-row__tabs{display:none}
+.blko-lt4-row__line .blko-lt4-rating{font-size:14px;margin-top:8px}.blko-lt4-row__save{color:var(--color-sale);font-weight:600}
+html.blko-lt4-motion [data-turned] .blko-lt4-row__list.is-on li{animation:blko-lt4-turn .7s var(--blko-lt4-ease) both;animation-delay:calc((sibling-index() - 1)*70ms)}
+@keyframes blko-lt4-turn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+.blko-lt4-row__head .blko-lt4-link,.blko-lt4-doors__head .blko-lt4-link{flex:none}
+.blko-lt4-row__head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:clamp(28px,3.4vw,56px)}
+.blko-lt4-row__list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.blko-lt4-row__pic{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--color-bg-alt)}
+.blko-lt4-row__pic img,.blko-lt4-row__pic svg{width:100%;height:100%;object-fit:cover}
+.blko-lt4-row__pic span{position:absolute;inset:0;opacity:0;transition:opacity .5s var(--blko-lt4-ease)}
+@media (hover:hover){.blko-lt4-row__list li:hover .blko-lt4-row__pic span{opacity:1}}
+.blko-lt4-row__line{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px clamp(16px,1.6vw,28px) 0}
+.blko-lt4-row__list li:first-child .blko-lt4-row__line{padding-left:var(--blko-lt4-gutter)}
+.blko-lt4-row__list li:nth-child(4) .blko-lt4-row__line{padding-right:var(--blko-lt4-gutter)}
+.blko-lt4-row h3{font-size:clamp(20px,1.5vw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.25}
+.blko-lt4-row h3 a{display:inline-block;padding:6px 0;margin:-6px 0}
+.blko-lt4-row__line p{font-size:15px;line-height:1.45;margin-top:4px;text-wrap:balance}
+.blko-lt4-row__line .blko-lt4-btn{white-space:nowrap}
+@media (max-width:1199px) and (min-width:900px){.blko-lt4-row__line p{display:none}}
+@media (max-width:899px){
+  .blko-lt4-row__list{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:74vw;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .blko-lt4-row__list::-webkit-scrollbar{display:none}
+  .blko-lt4-row__list li{scroll-snap-align:start}
+  .blko-lt4-row__line{padding:16px 18px 0}.blko-lt4-row__line p.blko-lt4-muted{display:none}
+  .blko-lt4-row__head:has(.blko-lt4-row__tabs){flex-direction:column;align-items:flex-start;gap:10px}.blko-lt4-row__head:has(.blko-lt4-row__tabs) .blko-lt4-row__tools{width:100%;justify-content:space-between}
+  .blko-lt4-row__list li:first-child .blko-lt4-row__line{padding-left:20px}
+}
+/* Narrow columns: the button sits under the name, level across the row. */
+@media (max-width:1199px){.blko-lt4-row__list:not([hidden]) li{display:flex;flex-direction:column}.blko-lt4-row__line{flex:1;flex-direction:column;gap:12px}.blko-lt4-row__line>.blko-lt4-addform{margin-top:auto}}

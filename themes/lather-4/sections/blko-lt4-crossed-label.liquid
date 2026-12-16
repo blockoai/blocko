@@ -1,0 +1,125 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-crossed-label.css' | asset_url | stylesheet_tag }}
+{%- assign has = 0 -%}{%- for block in section.blocks -%}{%- if block.type == 'word' and block.settings.name != blank -%}{%- assign has = has | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if has > 0 -%}
+<section class="blko-lt4-label blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-pick class="blko-lt4-wrap blko-lt4-label__in">
+    <div class="blko-lt4-label__side">
+      {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h3">{{ section.settings.heading }}</h2>{%- endif -%}
+      {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+    </div>
+    <div class="blko-lt4-label__main">
+      <p class="blko-lt4-label__text" data-lt4-strike>
+        {%- assign n = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.settings.name != blank -%}
+            {%- if block.settings.out -%}
+              {%- assign n = n | plus: 1 -%}<s style="--n:{{ n }}" {{ block.shopify_attributes }}><span class="blko-lt4-sr">{{ section.settings.out_label | escape }} </span>{{ block.settings.name | escape }}</s>
+            {%- else -%}
+              <button type="button" data-lt4-to="{{ forloop.index0 }}" class="{% if forloop.first %}is-on{% endif %}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.name | escape }}</button>
+            {%- endif -%}
+            {%- unless forloop.last -%}<span aria-hidden="true">, </span>{%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </p>
+      <div class="blko-lt4-label__job" aria-live="polite">
+        {%- for block in section.blocks -%}{%- unless block.settings.out -%}
+          <p class="blko-lt4-lead{% if forloop.first %} is-on{% endif %}" data-lt4-pane="{{ forloop.index0 }}"{% unless forloop.first %} hidden{% endunless %}><b>{{ block.settings.name | escape }}</b> {{ block.settings.job | escape }}</p>
+        {%- endunless -%}{%- endfor -%}
+      </div>
+    </div>
+  </blko-lt4-pick>
+</section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+<script src="{{ 'blko-lt4-crossed-label.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather crossed label",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "out_label",
+      "label": "Screen reader text for crossed-out words",
+      "default": "Left out:"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 128,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 128,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "word",
+      "name": "Ingredient",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name"
+        },
+        {
+          "type": "text",
+          "id": "job",
+          "label": "What it does"
+        },
+        {
+          "type": "checkbox",
+          "id": "out",
+          "label": "Crossed out",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "Lather crossed label"
+    }
+  ]
+}
+{% endschema %}

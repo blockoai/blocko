@@ -1,0 +1,102 @@
+{{ 'blko-lt4-bag-drawer.css' | asset_url | stylesheet_tag }}
+{%- capture stale -%}{%- render 'blko-lt4-bag-stale' -%}{%- endcapture -%}
+<blko-lt4-bag-drawer data-section="{{ section.id }}" data-count="{{ cart.item_count }}" data-total="{{ cart.total_price }}" data-stale="{{ stale | strip | escape }}" data-removed="{{ 'lather.bag.removed' | t: title: '%' | escape_once }}" data-error="{{ 'lather.bag.error' | t | escape_once }}">
+  <dialog class="blko-lt4-dialog blko-lt4-bag blko-lt4-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="lt4-bag-title">
+    <div class="blko-lt4-bag__in" data-lt4-bag-body>
+      <div class="blko-lt4-bag__top">
+        <h2 class="blko-lt4-h3" id="lt4-bag-title">{{ 'lather.bag.title' | t }}</h2>
+        <button class="blko-lt4-x" type="button" data-lt4-close aria-label="{{ 'lather.close' | t }}">{% render 'blko-lt4-icon', icon: 'close' %}</button>
+      </div>
+      <div class="blko-lt4-bag__undo" data-lt4-undo hidden><span role="status"></span><button type="button" class="blko-lt4-link">{{ 'lather.bag.undo' | t }}</button></div>
+      <p class="blko-lt4-status" data-lt4-bag-status role="status"></p>
+      {%- if cart.item_count == 0 -%}
+        {%- assign start = section.settings.start -%}
+        {%- if start == blank -%}{%- assign start = collections.all.products | first -%}{%- endif -%}
+        <div class="blko-lt4-bag__empty">
+          <p class="blko-lt4-h2">{{ 'lather.bag.empty_title' | t }}</p>
+          {%- if start != blank -%}
+            <p>{{ 'lather.bag.empty_text' | t }}</p>
+            <div class="blko-lt4-bag__one">
+              <a href="{{ start.url }}" class="blko-lt4-bag__pic">{% render 'blko-lt4-media', product: start, sizes: '160px' %}</a>
+              <div><a href="{{ start.url }}"><b>{{ start.title | escape }}</b></a>{% if start.metafields.custom.tagline != blank %}<p class="blko-lt4-small blko-lt4-muted">{{ start.metafields.custom.tagline.value | escape }}</p>{% endif %}
+              {% render 'blko-lt4-add', product: start, label: 'Add', price: true, class: 'blko-lt4-btn--sm' %}</div>
+            </div>
+          {%- endif -%}
+          <a class="blko-lt4-link" href="{{ routes.all_products_collection_url }}">{{ 'lather.bag.shop' | t }}</a>
+        </div>
+      {%- else -%}
+        {%- render 'blko-lt4-bag-stops' -%}
+        <ul class="blko-lt4-bag__lines">
+          {%- for item in cart.items -%}{%- render 'blko-lt4-bag-line', item: item -%}{%- endfor -%}
+        </ul>
+        {%- render 'blko-lt4-bag-pair', pairs: section.settings.pairs -%}
+        {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+        <div class="blko-lt4-bag__extras">
+          {%- if section.settings.show_note -%}<details{% if cart.note != blank %} open{% endif %}><summary>{{ 'lather.bag.note' | t }}{% render 'blko-lt4-icon', icon: 'plus' %}</summary><label class="blko-lt4-sr" for="lt4-bag-note">{{ 'lather.bag.note_label' | t }}</label><textarea class="blko-lt4-input" id="lt4-bag-note" rows="3" data-lt4-note>{{ cart.note | escape }}</textarea></details>{%- endif -%}
+          {%- if section.settings.show_code -%}<details><summary>{{ 'lather.bag.code' | t }}{% render 'blko-lt4-icon', icon: 'plus' %}</summary><form data-lt4-code><label class="blko-lt4-sr" for="lt4-bag-code">{{ 'lather.bag.code' | t }}</label><input class="blko-lt4-input" id="lt4-bag-code" name="code" autocomplete="off" required><button class="blko-lt4-btn blko-lt4-btn--line" type="submit">{{ 'lather.bag.code_apply' | t }}</button></form><p class="blko-lt4-small blko-lt4-muted" role="status" data-lt4-code-say data-ok="{{ 'lather.bag.code_ok' | t: code: '%' | escape_once }}" data-no="{{ 'lather.bag.code_no' | t: code: '%' | escape_once }}">{{ 'lather.bag.code_hint' | t }}</p></details>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="blko-lt4-bag__foot" data-lt4-bag-foot{% if cart.item_count == 0 %} hidden{% endif %}>
+      {%- for d in cart.cart_level_discount_applications -%}<p class="blko-lt4-bag__row blko-lt4-small"><span>{{ d.title | escape }}</span><span>-{{ d.total_allocated_amount | money_without_trailing_zeros }}</span></p>{%- endfor -%}
+      <p class="blko-lt4-bag__row"><b>{{ 'lather.bag.subtotal' | t }}</b><span class="blko-lt4-price">{{ cart.total_price | money_without_trailing_zeros }}</span></p>
+      <p class="blko-lt4-small blko-lt4-muted">{{ 'lather.bag.taxes' | t }}</p>
+      <form action="{{ routes.cart_url }}" method="post"><button class="blko-lt4-btn blko-lt4-btn--full" type="submit" name="checkout">{{ 'lather.bag.checkout' | t }}</button></form>
+      <a class="blko-lt4-link" href="{{ routes.cart_url }}">{{ 'lather.bag.view' | t }}</a>
+    </div>
+  </dialog>
+</blko-lt4-bag-drawer>
+<script src="{{ 'blko-lt4-bag.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather bag drawer",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "product",
+      "id": "start",
+      "label": "Product in an empty bag"
+    },
+    {
+      "type": "product_list",
+      "id": "pairs",
+      "label": "Products to suggest",
+      "info": "The first one that is not in the bag shows. Blank uses your store products.",
+      "limit": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_note",
+      "label": "Show order note",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_code",
+      "label": "Show discount code",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  }
+}
+{% endschema %}

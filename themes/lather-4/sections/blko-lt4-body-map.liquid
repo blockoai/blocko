@@ -1,0 +1,100 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-body-map.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-body blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <blko-lt4-areas>
+    {%- assign pics = 0 -%}{%- for block in section.blocks -%}{%- if block.settings.image != blank -%}{%- assign pics = pics | plus: 1 -%}{%- endif -%}{%- endfor -%}
+    {%- if pics > 0 -%}<div class="blko-lt4-body__photo">{%- for block in section.blocks -%}<div class="blko-lt4-body__layer{% if forloop.first %} is-on{% endif %}">{%- if block.settings.image != blank -%}{% render 'blko-lt4-media', image: block.settings.image, sizes: '(max-width: 899px) 100vw, 50vw', eager: forloop.first %}{%- endif -%}</div>{%- endfor -%}</div>{%- endif -%}
+    <div class="blko-lt4-body__copy">
+      <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>
+      {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+      <div class="blko-lt4-body__list">
+      {%- for block in section.blocks -%}
+        <details name="lt4-area-{{ section.id }}"{% if forloop.first %} open{% endif %} {{ block.shopify_attributes }}>
+          <summary><h2>{{ block.settings.name | escape }}</h2>{% render 'blko-lt4-icon', icon: 'plus' %}</summary>
+          <div>
+            {%- if block.settings.why != blank -%}<p>{{ block.settings.why | escape }}</p>{%- endif -%}
+            {%- if block.settings.helps != blank -%}<p>{{ block.settings.helps | escape }}</p>{%- endif -%}
+            {%- render 'blko-lt4-mini', product: block.settings.product -%}
+          </div>
+        </details>
+      {%- endfor -%}
+      </div>
+      {%- if section.blocks.size == 0 and own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}
+    </div>
+  </blko-lt4-areas>
+</section>
+<script src="{{ 'blko-lt4-body-map.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather guide by body part",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "area",
+      "name": "Body part",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Hands"
+        },
+        {
+          "type": "text",
+          "id": "why",
+          "label": "Why it dries out"
+        },
+        {
+          "type": "text",
+          "id": "helps",
+          "label": "What helps"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather guide by body part",
+      "blocks": [
+        {
+          "type": "area"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

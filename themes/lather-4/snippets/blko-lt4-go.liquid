@@ -1,0 +1,32 @@
+{%- comment -%} A link that never leads to a missing page. link: a url setting. page: a picked page. Prints the address, or nothing. {%- endcomment -%}
+{%- liquid
+  assign go = link | append: ''
+  if page != blank
+    assign go = page.url
+  endif
+  assign start = go | slice: 0, 1
+  if start == '/'
+    assign path = go | split: '#' | first | split: '?' | first
+    assign tail = go | remove_first: path
+    assign parts = path | split: '/pages/'
+    if parts.size == 2
+      assign name = parts | last
+      unless name contains '/'
+        if pages[name].url == blank
+          assign go = metaobjects.blocko_page[name].system.url
+          if go != blank
+            assign go = go | append: tail
+          endif
+        endif
+      endunless
+    endif
+    assign parts = path | split: '/collections/'
+    if parts.size == 2
+      assign name = parts | last | split: '/' | first
+      if name != 'all' and collections[name].url == blank
+        assign go = routes.all_products_collection_url
+      endif
+    endif
+  endif
+  echo go
+-%}

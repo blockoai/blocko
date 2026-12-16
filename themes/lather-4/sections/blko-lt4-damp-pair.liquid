@@ -1,0 +1,91 @@
+{{ 'blko-lt4-damp-pair.css' | asset_url | stylesheet_tag }}
+{%- assign two_ok = section.settings.product_b | default: collections.all.products[1] -%}
+{%- if two_ok != blank -%}
+<section class="blko-lt4-pair blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-pair__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw' %}</div>{%- endif -%}
+  <div class="blko-lt4-pair__copy" data-lt4-in>
+
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- liquid
+      assign a = section.settings.product_a | default: collections.all.products[0]
+      assign b = section.settings.product_b | default: collections.all.products[1]
+      assign va = a.selected_or_first_available_variant
+      assign vb = b.selected_or_first_available_variant
+      assign sum = 0
+      if va.available
+        assign sum = sum | plus: va.price
+      endif
+      if vb.available
+        assign sum = sum | plus: vb.price
+      endif
+    -%}
+    {%- if sum > 0 -%}
+      <form action="{{ routes.cart_add_url }}" method="post" data-lt4-add>
+        <p class="blko-lt4-lead">{% if va.available %}<a href="{{ a.url }}">{{ a.title | escape }}</a>{% endif %}{% if va.available and vb.available %} {{ section.settings.and_label | escape }} {% endif %}{% if vb.available %}<a href="{{ b.url }}">{{ b.title | escape }}</a>{% endif %}</p>
+        {%- if va.available -%}<div class="blko-lt4-pair__size">{% render 'blko-lt4-size-pick', product: a %}</div>{%- endif -%}{%- if vb.available -%}<div class="blko-lt4-pair__size">{% render 'blko-lt4-size-pick', product: b %}</div>{%- endif -%}
+        <button type="submit" class="blko-lt4-btn" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"><span>{{ section.settings.add_label | escape }}, <span class="blko-lt4-num" data-lt4-total>{{ sum | money_without_trailing_zeros }}</span></span></button>
+        <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_both_error' | t | escape_once }}"></p>
+      </form>
+    {%- endif -%}
+
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather damp pair",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Two that go together"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Wide photo, 3:2",
+      "info": "Keep the left side calm for the text."
+    },
+    {
+      "type": "product",
+      "id": "product_a",
+      "label": "First product"
+    },
+    {
+      "type": "product",
+      "id": "product_b",
+      "label": "Second product"
+    },
+    {
+      "type": "text",
+      "id": "and_label",
+      "label": "Word between the names",
+      "default": "and"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button text",
+      "default": "Add both"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather damp pair"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,28 @@
+{%- comment -%} product, sizes, eager, level (heading tag) {%- endcomment -%}
+{%- assign v = product.selected_or_first_available_variant -%}
+<article class="blko-lt4-card">
+  <div class="blko-lt4-card__pic">
+    <a href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+      {%- render 'blko-lt4-media', product: product, sizes: sizes, alt: '', eager: eager -%}
+      {%- if product.images[1] != blank -%}<span class="blko-lt4-card__more">{% render 'blko-lt4-media', image: product.images[1], sizes: sizes, alt: ' ' %}</span>{%- endif -%}
+    </a>
+    {%- render 'blko-lt4-heart', product: product -%}
+    {%- unless product.available -%}<span class="blko-lt4-card__flag">{{ 'lather.sold_out' | t }}</span>{%- endunless -%}
+  </div>
+  <div class="blko-lt4-card__body">
+    <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+    {%- if product.metafields.custom.tagline != blank -%}<p class="blko-lt4-small blko-lt4-muted">{{ product.metafields.custom.tagline.value | escape }}</p>{%- endif -%}
+    {%- assign r = product.metafields.reviews.rating.value -%}
+    {%- if settings.card_show_rating and r.rating != blank and product.metafields.reviews.rating_count.value > 0 -%}
+      <p class="blko-lt4-rating" role="img" aria-label="{{ 'lather.rating' | t: rating: r.rating }}">{% render 'blko-lt4-icon', icon: 'star' %}<span>{{ r.rating }} <span class="blko-lt4-muted">{{ 'lather.reviews' | t: count: product.metafields.reviews.rating_count.value }}</span></span></p>
+    {%- endif -%}
+    <div class="blko-lt4-card__buy">
+      <span>{% render 'blko-lt4-price', variant: v, unit: true, range_of: product %}</span>
+      {%- if product.variants.size == 1 or product.available == false -%}
+        {%- render 'blko-lt4-add', product: product, label: '', class: 'blko-lt4-btn--line blko-lt4-btn--sm' -%}
+      {%- else -%}
+        <a class="blko-lt4-btn blko-lt4-btn--line blko-lt4-btn--sm" href="{{ product.url }}" data-lt4-quick aria-label="{{ 'lather.choose_name' | t: title: product.title | escape_once }}">{{ 'lather.choose' | t }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

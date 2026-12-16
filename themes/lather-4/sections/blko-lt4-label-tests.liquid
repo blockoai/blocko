@@ -1,0 +1,77 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-label-tests.css' | asset_url | stylesheet_tag }}
+{%- capture filled -%}{%- for block in section.blocks -%}{{ block.settings.text }}{%- endfor -%}{%- endcapture -%}
+{%- if filled != blank -%}
+<section class="blko-lt4-test blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  <div class="blko-lt4-test__copy">
+    <h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>
+    <ol>{%- for block in section.blocks -%}{%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}<li {{ block.shopify_attributes }}><span class="blko-lt4-num" aria-hidden="true">{{ forloop.index }}</span><p>{{ block.settings.text | escape }}</p></li>{%- endfor -%}</ol>
+    {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+  </div>
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-test__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '(max-width: 899px) 100vw, 58vw' %}</div>{%- endif -%}
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather patch test",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Try a little first"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Step",
+          "info": "One step of your own advice. Blank hides it."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather patch test",
+      "blocks": [
+        {
+          "type": "step"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

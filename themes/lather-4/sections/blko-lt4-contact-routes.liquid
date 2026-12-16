@@ -1,0 +1,110 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}
+{{ 'blko-lt4-contact-routes.css' | asset_url | stylesheet_tag }}
+{%- assign topics = 0 -%}{%- for block in section.blocks -%}{%- if block.type == 'topic' -%}{%- assign topics = topics | plus: 1 -%}{%- endif -%}{%- endfor -%}
+<section class="blko-lt4-con blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-con__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '(max-width: 899px) 100vw, 42vw', eager: true %}</div>{%- endif -%}
+  <div class="blko-lt4-con__main">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>
+    {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+    <blko-lt4-topics>
+    {% form 'contact', id: 'lt4-contact', class: 'blko-lt4-form' %}
+      {% render 'blko-lt4-form-state', form: form %}
+      {%- if topics > 1 -%}
+      <fieldset class="blko-lt4-con__topics"><legend class="blko-lt4-sr">{{ 'lather.form.topic' | t }}</legend>
+        {%- assign n = 0 -%}{%- for block in section.blocks -%}{%- if block.type == 'topic' -%}<label {{ block.shopify_attributes }}><input class="blko-lt4-sr" type="radio" name="contact[topic]" value="{{ block.settings.label | escape }}" data-i="{{ n }}" data-order="{{ block.settings.ask_order }}"{% if n == 0 %} checked{% endif %}><span>{{ block.settings.label | escape }}</span></label>{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      </fieldset>
+      {%- assign n = 0 -%}{%- for block in section.blocks -%}{%- if block.type == 'topic' -%}<p class="blko-lt4-con__tip" data-tip="{{ n }}"{% if n > 0 %} hidden{% endif %}>{{ block.settings.answer }}</p>{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      {%- endif -%}
+      <div class="blko-lt4-form__two">
+        <label>{{ 'lather.form.name' | t }}<input class="blko-lt4-input" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label>
+        <label>{{ 'lather.form.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+      </div>
+      <label data-lt4-order>{{ 'lather.form.order' | t }} <span class="blko-lt4-muted">{{ 'lather.form.optional' | t }}</span><input class="blko-lt4-input" name="contact[order]" autocomplete="off"></label>
+      <label>{{ 'lather.form.message' | t }}<textarea class="blko-lt4-input" name="contact[body]" rows="5" required>{{ form.body | escape }}</textarea></label>
+      <button class="blko-lt4-btn" type="submit">{{ 'lather.form.send' | t }}</button>
+    {% endform %}
+    </blko-lt4-topics>
+    {%- if section.settings.email != blank or section.settings.hours != blank -%}<p class="blko-lt4-con__else">{% if section.settings.email != blank %}<a class="blko-lt4-link" href="mailto:{{ section.settings.email | escape }}">{{ section.settings.email | escape }}</a>{% endif %}{% if section.settings.hours != blank %}<span>{{ section.settings.hours | escape }}</span>{% endif %}</p>{%- endif -%}
+    {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+  </div>
+</section>
+<script src="{{ 'blko-lt4-contact-routes.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather contact",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "hours",
+      "label": "Opening hours"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "topic",
+      "name": "Topic",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Topic",
+          "default": "A question"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "answer",
+          "label": "Fastest answer",
+          "info": "Shown above the form when this topic is chosen."
+        },
+        {
+          "type": "checkbox",
+          "id": "ask_order",
+          "label": "Ask for an order number",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather contact"
+    }
+  ]
+}
+{% endschema %}

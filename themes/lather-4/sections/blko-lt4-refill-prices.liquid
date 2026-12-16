@@ -1,0 +1,112 @@
+{{ 'blko-lt4-refill-prices.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign pool = section.settings.collection.products | default: collections.refills.products
+  assign many = 0
+  assign subs = 0
+  assign pct = 0
+  for p in pool limit: 12
+    if p.variants.size > 1 and p.gift_card? != true
+      assign many = many | plus: 1
+      if p.selling_plan_groups.size > 0
+        assign subs = subs | plus: 1
+        assign adj = p.selling_plan_groups.first.selling_plans.first.price_adjustments.first
+        if adj.value_type == 'percentage'
+          assign pct = adj.value
+        endif
+      endif
+    endif
+  endfor
+-%}
+<section class="blko-lt4-prices blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-pick class="blko-lt4-wrap" data-value="once">
+    <div class="blko-lt4-prices__top"><h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>
+    {%- if subs > 0 -%}<div class="blko-lt4-chips" data-lt4-js><button type="button" class="blko-lt4-chip is-on" data-lt4-to="once" aria-pressed="true">{{ 'lather.program.once' | t }}</button><button type="button" class="blko-lt4-chip" data-lt4-to="sub" aria-pressed="false">{% if pct > 0 %}{{ 'lather.program.subscribe' | t: percent: pct }}{% else %}{{ 'lather.program.subscribe_plain' | t }}{% endif %}</button></div>{%- endif -%}</div>
+    {%- if many == 0 -%}<p class="blko-lt4-lead">{{ 'lather.program.no_refills' | t }}</p><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a>
+    {%- else -%}<ul data-lt4-pane="once" class="is-on">{%- for p in pool limit: 12 -%}{%- if p.variants.size > 1 and p.gift_card? != true -%}
+        <li><a class="blko-lt4-prices__pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: p, sizes: '96px', alt: ' ' %}</a>
+          <h3 class="blko-lt4-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+          {%- for v in p.variants limit: 2 -%}
+          <form action="{{ routes.cart_add_url }}" method="post" data-lt4-add class="blko-lt4-prices__one"><input type="hidden" name="id" value="{{ v.id }}">
+            <p><span class="blko-lt4-muted">{{ v.title | escape }}</span>{%- assign price = v.price -%}<span class="blko-lt4-num">{{ price | money_without_trailing_zeros }}</span>{% render 'blko-lt4-unit', variant: v %}</p>
+            
+            <button class="blko-lt4-btn blko-lt4-btn--sm{% if forloop.first %} blko-lt4-btn--line{% endif %}" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}" aria-label="{{ 'lather.add' | t | escape_once }} {{ p.title | escape }}, {{ v.title | escape }}"{% unless v.available %} disabled{% endunless %}><span>{% if v.available %}{{ 'lather.add' | t }}{% else %}{{ 'lather.sold_out' | t }}{% endif %}</span></button>
+            <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_error' | t: title: p.title | escape_once }}"></p></form>
+          {%- endfor -%}</li>
+      {%- endif -%}{%- endfor -%}</ul>
+    {%- if subs > 0 -%}<ul data-lt4-pane="sub" hidden>{%- for p in pool limit: 12 -%}{%- if p.variants.size > 1 and p.gift_card? != true -%}
+        {%- assign group = p.selling_plan_groups.first -%}{%- if group == blank -%}{%- continue -%}{%- endif -%}
+        <li><a class="blko-lt4-prices__pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: p, sizes: '96px', alt: ' ' %}</a>
+          <h3 class="blko-lt4-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h3>
+          {%- for v in p.variants limit: 2 -%}
+          <form action="{{ routes.cart_add_url }}" method="post" data-lt4-add class="blko-lt4-prices__one"><input type="hidden" name="id" value="{{ v.id }}">
+            <p><span class="blko-lt4-muted">{{ v.title | escape }}</span>{%- assign price = v.price -%}{%- assign price = v.selling_plan_allocations.first.price | default: v.price -%}<span class="blko-lt4-num">{{ price | money_without_trailing_zeros }}</span>{% render 'blko-lt4-unit', variant: v %}</p>
+            <select class="is-sm" name="selling_plan" aria-label="{{ 'lather.program.deliver' | t }}, {{ p.title | escape }}, {{ v.title | escape }}">{%- for s in group.selling_plans -%}<option value="{{ s.id }}"{% if forloop.index == 2 %} selected{% endif %}>{{ s.name | escape }}</option>{%- endfor -%}</select>
+            <button class="blko-lt4-btn blko-lt4-btn--sm{% if forloop.first %} blko-lt4-btn--line{% endif %}" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}" aria-label="{{ 'lather.add' | t | escape_once }} {{ p.title | escape }}, {{ v.title | escape }}"{% unless v.available %} disabled{% endunless %}><span>{% if v.available %}{{ 'lather.add' | t }}{% else %}{{ 'lather.sold_out' | t }}{% endif %}</span></button>
+            <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_error' | t: title: p.title | escape_once }}"></p></form>
+          {%- endfor -%}</li>
+      {%- endif -%}{%- endfor -%}</ul>{%- endif -%}{%- endif -%}
+    {%- if section.settings.note != blank -%}<p class="blko-lt4-small blko-lt4-muted">{{ section.settings.note | escape }}</p>{%- endif -%}
+  </blko-lt4-pick>
+</section>
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather refill prices",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Bottle once, refill after"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Products",
+      "info": "Blank uses the Refills collection. Products with two sizes appear."
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Small note"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather refill prices"
+    }
+  ]
+}
+{% endschema %}

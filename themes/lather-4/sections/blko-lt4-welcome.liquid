@@ -1,0 +1,88 @@
+{{ 'blko-lt4-welcome.css' | asset_url | stylesheet_tag }}
+{%- assign where = request.page_type -%}{%- assign quiet = false -%}{%- if where == 'product' or where == 'cart' or where == 'password' or where contains 'customers' or where == 'gift_card' -%}{%- assign quiet = true -%}{%- endif -%}
+{%- if section.settings.heading != blank and customer == nil -%}{%- unless quiet -%}
+<blko-lt4-welcome data-wait="{{ section.settings.wait }}" data-key="{{ section.settings.heading | strip_html | handleize }}">
+  <section class="blko-lt4-wel blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}" aria-labelledby="lt4-wel" hidden>
+    <button class="blko-lt4-x" type="button" data-lt4-no aria-label="{{ 'lather.over.close' | t }}">{% render 'blko-lt4-icon', icon: 'close' %}</button>
+    {%- if section.settings.image != blank -%}<div class="blko-lt4-wel__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '220px', alt: ' ' %}</div>{%- endif -%}
+    <div class="blko-lt4-wel__copy"><h2 class="blko-lt4-h3" id="lt4-wel">{{ section.settings.heading }}</h2>
+      {% form 'customer', id: 'lt4-welcome' %}
+        <input type="hidden" name="contact[tags]" value="newsletter,welcome">
+        {%- if form.posted_successfully? -%}<p role="status" data-lt4-back>{{ 'lather.over.joined' | t }}</p>
+          {%- if section.settings.code != blank -%}{%- assign code = section.settings.code | escape -%}<blko-lt4-copy><button type="button" class="blko-lt4-btn blko-lt4-btn--full" data-copy="{{ code }}" data-done="{{ 'lather.over.copied' | t | escape_once }}">{{ 'lather.over.copy' | t: code: code }}</button></blko-lt4-copy>{%- endif -%}
+        {%- else -%}
+          {%- if section.settings.text != blank -%}<p class="blko-lt4-muted">{{ section.settings.text | escape }}</p>{%- endif -%}
+          <label class="blko-lt4-sr" for="lt4-wel-mail">{{ 'lather.over.email' | t }}</label>
+          <input class="blko-lt4-input" id="lt4-wel-mail" type="email" name="contact[email]" autocomplete="email" required placeholder="{{ 'lather.over.email' | t | escape_once }}" value="{{ form.email | escape }}">
+          {%- if form.errors -%}<p class="blko-lt4-status" role="alert" data-lt4-back>{{ 'lather.over.email_error' | t }}</p>{%- endif -%}
+          <button type="submit" class="blko-lt4-btn blko-lt4-btn--full">{{ section.settings.button | escape }}</button>
+        {%- endif -%}
+      {% endform %}
+    </div>
+  </section>
+</blko-lt4-welcome>
+<script src="{{ 'blko-lt4-copy.js' | asset_url }}" defer></script>
+{%- endunless -%}{%- endif -%}
+<script src="{{ 'blko-lt4-welcome.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather welcome offer",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Offer",
+      "info": "Blank turns this off. Only promise an offer you run."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "One line under it"
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Button",
+      "default": "Show me the code"
+    },
+    {
+      "type": "text",
+      "id": "code",
+      "label": "Discount code",
+      "info": "Shown after they join. Create it in Discounts first."
+    },
+    {
+      "type": "range",
+      "id": "wait",
+      "label": "Seconds before it shows",
+      "default": 20,
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "unit": "s"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  }
+}
+{% endschema %}

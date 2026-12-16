@@ -1,0 +1,55 @@
+/* Motion. Final state is the default; html.blko-lt4-motion arms it and the script clears each mark once it has played. */
+html.blko-lt4-motion{--lt4-out:cubic-bezier(.22,1,.36,1);--lt4-io:cubic-bezier(.6,.02,.2,1)}
+html.blko-lt4-motion:not(.blko-lt4-armed) main :is(.blko-lt4-h1,.blko-lt4-h2,.blko-lt4-voice blockquote){opacity:0;animation:blko-lt4-show .01s 2.6s forwards}
+@keyframes blko-lt4-show{to{opacity:1}}
+/* 1. lines: every word rises out of its own line */
+.blko-lt4-w{display:inline-block;overflow:clip;overflow-clip-margin:0;padding:.14em .04em .2em;margin:-.14em -.04em -.2em;vertical-align:top}
+.blko-lt4-w>span{display:inline-block;transform:translateY(125%)}
+.is-in>.blko-lt4-w>span,.is-in>em .blko-lt4-w>span,.is-in .blko-lt4-w>span{transform:none;transition:transform 1s var(--lt4-out);transition-delay:calc(var(--l,0)*95ms)}
+/* 2. focus: text comes out of a soft blur */
+html.blko-lt4-motion [data-lt4-in=blur]{opacity:0;transform:translateY(14px);filter:blur(7px)}
+html.blko-lt4-motion [data-lt4-in=blur].is-in{opacity:1;transform:none;filter:none;transition:opacity .75s var(--blko-lt4-ease),transform .75s var(--blko-lt4-ease),filter .75s var(--blko-lt4-ease);transition-delay:calc(160ms + var(--i,0)*80ms)}
+/* 3. settle: cards and small pictures */
+html.blko-lt4-motion [data-lt4-in=settle]{opacity:0;transform:translateY(26px) scale(.965)}
+html.blko-lt4-motion [data-lt4-in=settle].is-in{opacity:1;transform:none;transition:opacity .85s var(--lt4-out),transform .95s var(--lt4-out);transition-delay:calc(var(--i,0)*95ms)}
+/* 4. photo: the picture opens from the edge while it eases back from a slight zoom */
+html.blko-lt4-motion [data-lt4-in=photo]{overflow:hidden;clip-path:inset(14% 0 0 0)}
+html.blko-lt4-motion [data-lt4-in=photo] :is(img,svg.blko-lt4-ph){transform:scale(1.12)}
+html.blko-lt4-motion [data-lt4-in=photo].is-in{clip-path:inset(0);transition:clip-path 1.1s var(--lt4-out)}
+html.blko-lt4-motion [data-lt4-in=photo].is-in :is(img,svg.blko-lt4-ph){transform:none;transition:transform 1.7s var(--lt4-out)}
+/* 5. draw: hairlines between rows */
+html.blko-lt4-motion [data-lt4-in=draw]{border-image:linear-gradient(90deg,var(--color-border) 0 0) 1;clip-path:inset(0 60% 0 0);opacity:.01}
+html.blko-lt4-motion [data-lt4-in=draw].is-in{clip-path:inset(-4px 0);opacity:1;transition:clip-path 1s var(--lt4-out),opacity .5s;transition-delay:calc(var(--i,0)*90ms)}
+/* signature: words light up with the scroll, and the photo behind them moves slowly */
+html.blko-lt4-motion .blko-lt4-lit-w{opacity:var(--o,.22);transition:opacity .25s linear}
+@supports (animation-timeline:view()){
+  html.blko-lt4-motion .blko-lt4-drift{overflow:hidden}
+  html.blko-lt4-motion .blko-lt4-drift :is(img,svg.blko-lt4-ph){animation:blko-lt4-drift linear both;animation-timeline:--lt4-drift}
+  html.blko-lt4-motion .blko-lt4-drift{view-timeline:--lt4-drift block}
+}
+@keyframes blko-lt4-drift{from{transform:scale(1.16) translateY(-5%)}to{transform:scale(1.04) translateY(2%)}}
+/* hover and state changes */
+@media (hover:hover){
+  html.blko-lt4-motion :is(.blko-lt4-card__pic,.blko-lt4-row__pic,.blko-lt4-doors a,.blko-lt4-ready__pic,.blko-lt4-which__pic,.blko-lt4-find__pic) img{transition:transform 1.4s var(--blko-lt4-ease)}
+  html.blko-lt4-motion :is(.blko-lt4-card__pic,.blko-lt4-row__pic,.blko-lt4-doors a,.blko-lt4-ready__pic,.blko-lt4-which__pic,.blko-lt4-find__pic):hover img{transform:scale(1.045)}
+  html.blko-lt4-motion .blko-lt4-films__row li{transition:opacity .45s var(--blko-lt4-ease),filter .45s var(--blko-lt4-ease)}
+  html.blko-lt4-motion .blko-lt4-films__row:has(li:hover) li:not(:hover){opacity:.55;filter:blur(1.5px)}
+}
+html.blko-lt4-motion details[open]>:not(summary,.blko-lt4-shelf__panel){animation:blko-lt4-answer .45s var(--blko-lt4-ease)}
+@keyframes blko-lt4-answer{from{opacity:0;filter:blur(4px);transform:translateY(-6px)}}
+html.blko-lt4-motion dialog[open] .blko-lt4-bag__lines>li,html.blko-lt4-motion dialog[open] .blko-lt4-find__start li,html.blko-lt4-motion [data-lt4-hits] li{animation:blko-lt4-line .5s var(--blko-lt4-ease) both;animation-delay:calc(min(sibling-index(),6)*45ms)}
+html.blko-lt4-motion dialog[open] [data-lt4-still] .blko-lt4-bag__lines>li{animation:none}
+@keyframes blko-lt4-line{from{opacity:0;transform:translateY(12px);filter:blur(4px)}}
+html.blko-lt4-motion .blko-lt4-tick{animation:blko-lt4-tick .42s var(--blko-lt4-ease)}
+@keyframes blko-lt4-tick{from{opacity:.2;transform:translateY(6px)}}
+/* hero: focus pull, then a thin line shows how long this bottle stays */
+html.blko-lt4-motion .blko-lt4-ledge:not([data-picked]) .blko-lt4-ledge__layer.is-on .blko-lt4-ledge__frame{animation:blko-lt4-arrive 2.2s var(--lt4-out)}
+@keyframes blko-lt4-arrive{from{transform:scale(1.1);filter:blur(10px)}55%{filter:none}}
+.blko-lt4-ledge__names label{position:relative}
+html.blko-lt4-motion .blko-lt4-ledge.is-auto .blko-lt4-ledge__names input:checked+span{text-decoration-color:transparent}
+html.blko-lt4-motion .blko-lt4-ledge.is-auto .blko-lt4-ledge__names input:checked+span::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:currentColor;transform-origin:0 50%;animation:blko-lt4-hold-line 6s linear both}
+html.blko-lt4-motion .blko-lt4-ledge.is-held .blko-lt4-ledge__names span::after{animation-play-state:paused!important}
+@keyframes blko-lt4-hold-line{from{transform:scaleX(0)}}
+.blko-lt4-ledge__hold{display:none}
+.is-auto .blko-lt4-ledge__hold{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:50%}
+.blko-lt4-ledge__hold svg{width:20px}

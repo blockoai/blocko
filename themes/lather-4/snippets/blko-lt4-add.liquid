@@ -1,0 +1,16 @@
+{%- comment -%} One product, one button. A product with several sizes opens the size picker instead of adding the first one. product, label ("Add"), name (say the product), price (say the price), class, plan {%- endcomment -%}
+{%- assign v = product.selected_or_first_available_variant -%}
+{%- assign btn = label -%}{%- if btn == blank -%}{%- assign btn = 'lather.add' | t -%}{%- endif -%}
+{%- if product.available and product.variants.size > 1 -%}
+  <div class="blko-lt4-addform"><a class="blko-lt4-btn {{ class }}" href="{{ product.url }}" data-lt4-quick{% unless name %} aria-label="{{ 'lather.choose_name' | t: title: product.title | escape_once }}{% if price %}, {% if product.price_varies %}{{ 'lather.from_inline' | t }} {% endif %}{{ product.price_min | money_without_trailing_zeros | escape_once }}{% endif %}"{% endunless %}><span>{{ 'lather.choose' | t }}{% if name %} {{ product.title | escape }}{% endif %}{% if price %}, {% if product.price_varies %}{{ 'lather.from_inline' | t }} {% endif %}<span class="blko-lt4-num">{{ product.price_min | money_without_trailing_zeros }}</span>{% endif %}</span></a></div>
+{%- elsif v != blank -%}
+  <form class="blko-lt4-addform" action="{{ routes.cart_add_url }}" method="post" data-lt4-add>
+    <input type="hidden" name="id" value="{{ v.id }}">
+    <button type="submit" class="blko-lt4-btn {{ class }}" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"{% unless v.available %} disabled{% endunless %}{% unless name %} aria-label="{{ btn | escape_once }} {{ product.title | escape }}"{% endunless %}>
+      {%- if v.available -%}
+        <span>{{ btn }}{% if name %} {{ product.title | escape }}{% endif %}{% if price %}, <span class="blko-lt4-num">{{ v.price | money_without_trailing_zeros }}</span>{% endif %}</span>
+      {%- else -%}{{ 'lather.sold_out' | t }}{%- endif -%}
+    </button>
+    <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_error' | t: title: product.title | escape_once }}"></p>
+  </form>
+{%- endif -%}

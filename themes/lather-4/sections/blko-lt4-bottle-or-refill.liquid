@@ -1,0 +1,138 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-bottle-or-refill.css' | asset_url | stylesheet_tag }}
+{%- capture fits -%}{%- for x in collections.all.products limit: 50 -%}{%- if x.options.size == 1 and x.variants.size > 1 and x.variants.size < 4 and x.available and x.type != 'Gift cards' and x.template_suffix != 'gift-card' -%}{{ x.handle }},{%- endif -%}{%- endfor -%}{%- endcapture -%}{%- assign fits = fits | split: ',' -%}
+{%- assign lead = section.blocks.first.settings.product -%}{%- if lead == blank and fits.size > 0 -%}{%- assign lead = all_products[fits.first] -%}{%- endif -%}
+{%- if lead != blank -%}
+<blko-lt4-pick class="blko-lt4-pour{% if section.settings.image == blank %} is-plain{% endif %} blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}" data-value="0">
+  <div class="blko-lt4-pour__photo">{% render 'blko-lt4-media', image: section.settings.image, product: lead, sizes: '100vw' %}</div>
+  <div class="blko-lt4-pour__box">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}
+    {%- if section.blocks.size > 1 and lead != blank -%}
+      <label class="blko-lt4-pour__which"><span>{{ section.settings.which_label | escape }}</span>
+        <span class="blko-lt4-pour__select"><select data-lt4-choice>{%- for block in section.blocks -%}{%- assign p = block.settings.product -%}{%- if p == blank -%}{%- assign idx = forloop.index0 -%}{%- assign fit = fits[idx] -%}{%- if fit != blank -%}{%- assign p = all_products[fit] -%}{%- endif -%}{%- endif -%}{%- if p != blank -%}<option value="{{ forloop.index0 }}">{{ p.title | escape }}</option>{%- endif -%}{%- endfor -%}</select></span></label>
+    {%- endif -%}
+    {%- for block in section.blocks -%}
+      {%- assign p = block.settings.product -%}{%- if p == blank -%}{%- assign idx = forloop.index0 -%}{%- assign fit = fits[idx] -%}{%- if fit != blank -%}{%- assign p = all_products[fit] -%}{%- endif -%}{%- endif -%}
+      {%- if p != blank -%}
+        {%- assign chosen = p.selected_or_first_available_variant -%}
+        {%- assign plan = blank -%}{%- if section.settings.repeat -%}{%- assign plans = p.selling_plan_groups[0].selling_plans -%}{%- assign plan = plans[1] | default: plans[0] -%}{%- endif -%}
+        <form action="{{ routes.cart_add_url }}" method="post" data-lt4-add data-lt4-pane="{{ forloop.index0 }}" class="{% if forloop.first %}is-on{% endif %}"{% unless forloop.first %} hidden{% endunless %} {{ block.shopify_attributes }}>
+          {%- for v in p.variants limit: 3 -%}
+            {%- assign note = block.settings.note_1 -%}{%- if forloop.index == 2 -%}{%- assign note = block.settings.note_2 -%}{%- elsif forloop.index == 3 -%}{%- assign note = '' -%}{%- endif -%}
+            <label class="blko-lt4-pour__row{% unless v.available %} is-out{% endunless %}">
+              <input type="radio" name="id" value="{{ v.id }}" data-price="{{ v.price }}"{% if plan != blank %}{% for a in v.selling_plan_allocations %}{% if a.selling_plan.id == plan.id %} data-plan-price="{{ a.price }}"{% endif %}{% endfor %}{% endif %}{% if v.id == chosen.id %} checked{% endif %}{% unless v.available %} disabled{% endunless %}>
+              <span><b>{% if p.has_only_default_variant %}{{ p.title | escape }}{% else %}{{ v.title | escape }}{% endif %}</b>{% if v.available %}{% if note != blank %}<span class="blko-lt4-small">{{ note | escape }}</span>{% endif %}{% else %}<span class="blko-lt4-small">{{ 'lather.sold_out' | t }}</span>{% endif %}</span>
+              <span class="blko-lt4-pour__cost">{% render 'blko-lt4-price', variant: v, unit: true %}</span>
+            </label>
+          {%- endfor -%}
+          {%- if plan != blank -%}{%- assign cut = plan.price_adjustments[0] -%}<label class="blko-lt4-pour__again"><input type="checkbox" name="selling_plan" value="{{ plan.id }}" data-lt4-plan><span>{% if cut.value_type == 'percentage' and cut.value > 0 %}{{ 'lather.again' | t: plan: plan.name, percent: cut.value }}{% else %}{{ plan.name | escape }}{% endif %}</span></label>{%- endif -%}
+          <button class="blko-lt4-btn blko-lt4-btn--full" type="submit"{% unless p.available %} disabled{% endunless %} data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"><span>{% if p.available %}{{ section.settings.add_label | escape }}, <span class="blko-lt4-num" data-lt4-total>{{ chosen.price | money_without_trailing_zeros }}</span>{% else %}{{ 'lather.sold_out' | t }}{% endif %}</span></button>
+          <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_error' | t: title: p.title | escape_once }}"></p>
+        </form>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+  </div>
+</blko-lt4-pick>
+{%- endif -%}
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather bottle or refill",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Wide photo, 3:2",
+      "info": "Keep the right third calm for the text."
+    },
+    {
+      "type": "text",
+      "id": "which_label",
+      "label": "Product choice label",
+      "default": "Which one?"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button text",
+      "default": "Add"
+    },
+    {
+      "type": "checkbox",
+      "id": "repeat",
+      "label": "Offer a repeat order",
+      "info": "Shows when the product has a subscription plan.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "choice",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product",
+          "info": "Best with a bottle and a refill as options."
+        },
+        {
+          "type": "text",
+          "id": "note_1",
+          "label": "Note for the first option"
+        },
+        {
+          "type": "text",
+          "id": "note_2",
+          "label": "Note for the second option"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Lather bottle or refill",
+      "blocks": [
+        {
+          "type": "choice"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

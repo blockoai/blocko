@@ -1,0 +1,64 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{%- assign offer = false -%}{%- if section.settings.text != blank -%}{%- assign offer = true -%}{%- endif -%}
+{{ 'blko-lt4-pass-the-soap.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-pass blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-lt4-wrap blko-lt4-pass__top"><div><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}</div>
+    <div>{%- assign apps = section.blocks | where: 'type', '@app' -%}{%- if apps.size > 0 -%}{%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+    {%- elsif section.settings.share != blank -%}<blko-lt4-copy><button class="blko-lt4-btn" type="button" data-copy="{{ section.settings.share | escape }}" data-done="{{ 'lather.program.copied' | t | escape_once }}">{{ 'lather.program.share' | t }}</button></blko-lt4-copy>
+    {%- else -%}{% form 'contact', id: 'lt4-refer', class: 'blko-lt4-form' %}{% render 'blko-lt4-form-state', form: form %}<input type="hidden" name="contact[topic]" value="Refer a friend"><label>{{ 'lather.form.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label><button class="blko-lt4-btn" type="submit">{% if offer %}{{ 'lather.program.friend_button' | t }}{% else %}{{ 'lather.program.ask' | t }}{% endif %}</button>{% endform %}{%- if offer -%}<p class="blko-lt4-small blko-lt4-muted">{{ 'lather.program.friend_note' | t }}</p>{%- endif -%}{%- endif -%}</div>
+  </div>
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-pass__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw', eager: true %}</div>{%- endif -%}
+</section>
+<script src="{{ 'blko-lt4-copy.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather refer a friend",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text",
+      "info": "Write your offer here. Until then the button says Ask us."
+    },
+    {
+      "type": "text",
+      "id": "share",
+      "label": "Your referral page address",
+      "info": "From your referral app. Blank shows an email form instead. Adding an app block replaces both."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather refer a friend"
+    }
+  ]
+}
+{% endschema %}

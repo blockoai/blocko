@@ -1,0 +1,15 @@
+.blko-lt4-ask{display:grid;grid-template-columns:1fr 1fr;min-height:clamp(620px,50vw,860px)}
+.blko-lt4-ask.is-plain{grid-template-columns:1fr;min-height:0}
+.blko-lt4-ask__photo{position:relative}.blko-lt4-ask__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.blko-lt4-ask__copy{align-self:center;padding:clamp(56px,7vw,112px) max(var(--blko-lt4-gutter),calc((100vw - var(--blko-lt4-page))/2 + var(--blko-lt4-gutter))) clamp(56px,7vw,112px) clamp(32px,6vw,104px)}
+.blko-lt4-ask.is-plain .blko-lt4-ask__copy{padding-left:max(var(--blko-lt4-gutter),calc((100vw - var(--blko-lt4-page))/2 + var(--blko-lt4-gutter)))}
+.blko-lt4-ask h2{margin-bottom:clamp(28px,3vw,48px)}
+.blko-lt4-ask details{border-top:1px solid var(--color-border)}
+.blko-lt4-ask details:last-child{border-bottom:1px solid var(--color-border)}
+.blko-lt4-ask summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:72px;padding:14px 0;font-size:clamp(18px,1.4vw,21px);font-weight:500;letter-spacing:-.01em;cursor:pointer;list-style:none}
+.blko-lt4-ask summary::-webkit-details-marker{display:none}
+.blko-lt4-ask summary svg{transition:rotate .25s}.blko-lt4-ask details[open] summary svg{rotate:45deg}
+.blko-lt4-ask details div{padding:0 44px 24px 0;max-width:36em}
+.blko-lt4-ask details a{text-decoration:underline;text-underline-offset:4px}
+.blko-lt4-ask__copy>.blko-lt4-link{margin-top:20px}
+@media (max-width:899px){.blko-lt4-ask{grid-template-columns:1fr}.blko-lt4-ask__photo{height:74vw}.blko-lt4-ask__copy{padding:48px 20px 64px}}

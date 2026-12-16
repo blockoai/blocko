@@ -1,0 +1,152 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-routine-week.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-week blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <div class="blko-lt4-week__top"><h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- endif -%}</div>
+    {%- if section.blocks.size > 0 -%}
+    <table>
+      <thead><tr><th scope="col"><span class="blko-lt4-sr">{{ 'lather.week.what' | t }}</span></th><th scope="col">{{ 'lather.week.mon' | t }}</th><th scope="col">{{ 'lather.week.tue' | t }}</th><th scope="col">{{ 'lather.week.wed' | t }}</th><th scope="col">{{ 'lather.week.thu' | t }}</th><th scope="col">{{ 'lather.week.fri' | t }}</th><th scope="col">{{ 'lather.week.sat' | t }}</th><th scope="col">{{ 'lather.week.sun' | t }}</th></tr></thead>
+      <tbody>
+      {%- for block in section.blocks -%}{%- assign p = block.settings.product -%}
+        <tr {{ block.shopify_attributes }}>
+          <th scope="row">{%- if p != blank -%}<a class="blko-lt4-week__pic" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', product: p, sizes: '96px', alt: ' ' %}</a>{%- endif -%}<span>{%- if p != blank -%}<a href="{{ p.url }}">{{ block.settings.label | default: p.title | escape }}</a>{%- else -%}{{ block.settings.label | escape }}{%- endif -%}{%- if block.settings.note != blank -%}<small>{{ block.settings.note | escape }}</small>{%- endif -%}</span></th>
+          <td><i{% if block.settings.mon %} class="is-on"{% endif %}></i><span class="blko-lt4-sr">{% if block.settings.mon %}{{ 'lather.week.yes' | t }}{% else %}{{ 'lather.week.no' | t }}{% endif %}</span></td><td><i{% if block.settings.tue %} class="is-on"{% endif %}></i><span class="blko-lt4-sr">{% if block.settings.tue %}{{ 'lather.week.yes' | t }}{% else %}{{ 'lather.week.no' | t }}{% endif %}</span></td><td><i{% if block.settings.wed %} class="is-on"{% endif %}></i><span class="blko-lt4-sr">{% if block.settings.wed %}{{ 'lather.week.yes' | t }}{% else %}{{ 'lather.week.no' | t }}{% endif %}</span></td><td><i{% if block.settings.thu %} class="is-on"{% endif %}></i><span class="blko-lt4-sr">{% if block.settings.thu %}{{ 'lather.week.yes' | t }}{% else %}{{ 'lather.week.no' | t }}{% endif %}</span></td><td><i{% if block.settings.fri %} class="is-on"{% endif %}></i><span class="blko-lt4-sr">{% if block.settings.fri %}{{ 'lather.week.yes' | t }}{% else %}{{ 'lather.week.no' | t }}{% endif %}</span></td><td><i{% if block.settings.sat %} class="is-on"{% endif %}></i><span class="blko-lt4-sr">{% if block.settings.sat %}{{ 'lather.week.yes' | t }}{% else %}{{ 'lather.week.no' | t }}{% endif %}</span></td><td><i{% if block.settings.sun %} class="is-on"{% endif %}></i><span class="blko-lt4-sr">{% if block.settings.sun %}{{ 'lather.week.yes' | t }}{% else %}{{ 'lather.week.no' | t }}{% endif %}</span></td>
+        </tr>
+      {%- endfor -%}
+      </tbody>
+    </table>
+    {%- else -%}{%- if own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}<p class="blko-lt4-next"><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.program.shop' | t }}</a></p>{%- endif -%}
+  </div>
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-week__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw' %}</div>{%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Lather one week",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Wide photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 64,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 0,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Name",
+          "default": "Wash"
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Note"
+        },
+        {
+          "type": "checkbox",
+          "id": "mon",
+          "label": "Monday",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "tue",
+          "label": "Tuesday",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "wed",
+          "label": "Wednesday",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "thu",
+          "label": "Thursday",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "fri",
+          "label": "Friday",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "sat",
+          "label": "Saturday",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "sun",
+          "label": "Sunday",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather one week",
+      "blocks": [
+        {
+          "type": "row"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

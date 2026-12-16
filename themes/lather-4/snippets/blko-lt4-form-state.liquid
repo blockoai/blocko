@@ -1,0 +1,2 @@
+{%- comment -%} form: the contact form object {%- endcomment -%}
+{%- if form.posted_successfully? -%}<p class="blko-lt4-form__ok" role="status" tabindex="-1">{% render 'blko-lt4-icon', icon: 'check' %}{{ 'lather.form.sent' | t }}</p>{%- elsif form.errors -%}<p class="blko-lt4-status" role="alert">{{ 'lather.form.error' | t }}</p>{%- endif -%}

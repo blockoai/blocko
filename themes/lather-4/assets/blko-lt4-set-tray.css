@@ -1,0 +1,19 @@
+.blko-lt4-tray blko-lt4-tray{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,4.4vw,80px);align-items:start}
+.blko-lt4-tray__look{position:sticky;top:96px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:var(--blko-lt4-gap,12px);height:min(calc(100svh - 136px),820px)}
+.blko-lt4-tray__slot{border-radius:var(--blko-lt4-r-card);overflow:hidden;position:relative;border:2px dashed var(--color-control);transition:border-color .3s}
+.blko-lt4-tray__slot:first-child{grid-row:1/-1}
+.blko-lt4-tray__slot.is-full{border-color:transparent;border-width:0}
+.blko-lt4-tray__slot img,.blko-lt4-tray__slot svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:blko-lt4-tray .6s var(--blko-lt4-ease)}
+@keyframes blko-lt4-tray{from{opacity:0;scale:1.04}}
+.blko-lt4-tray__form{display:grid;gap:18px}
+.blko-lt4-tray fieldset{margin-top:10px}
+.blko-lt4-tray legend{font-weight:600;margin-bottom:8px}
+.blko-lt4-tray__picks{display:grid;gap:6px}
+.blko-lt4-tray__pick>span{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:50px;padding:10px 16px;border-radius:var(--blko-lt4-r-input);background:color-mix(in srgb,var(--color-bg-alt) 72%,transparent);cursor:pointer;transition:background-color .2s,box-shadow .2s}
+.blko-lt4-tray__pick b{font-weight:500}.blko-lt4-tray__pick .blko-lt4-num{font-size:17px}
+.blko-lt4-tray__pick>span:hover{background:var(--color-bg-alt)}
+.blko-lt4-tray__pick input:checked+span{background:var(--color-bg-alt);box-shadow:inset 0 0 0 2px var(--color-text)}
+.blko-lt4-tray__pick input:checked+span b{font-weight:600}
+.blko-lt4-tray__pick input:focus-visible+span{outline:2px solid var(--color-accent);outline-offset:3px}
+.blko-lt4-tray__save{font-weight:600}.blko-lt4-tray__save:empty{display:none}
+@media (max-width:899px){.blko-lt4-tray blko-lt4-tray{grid-template-columns:1fr}.blko-lt4-tray__look{position:static;height:auto;grid-template:auto/repeat(3,1fr);gap:8px}.blko-lt4-tray__slot,.blko-lt4-tray__slot:first-child{grid-row:auto;aspect-ratio:3/4}}

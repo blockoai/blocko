@@ -1,0 +1,81 @@
+{%- assign offer = false -%}{%- if section.settings.text != blank or section.settings.note != blank -%}{%- assign offer = true -%}{%- endif -%}
+{{ 'blko-lt4-send-back.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-back2 blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if section.settings.image != blank -%}<div class="blko-lt4-back2__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '(max-width: 899px) 100vw, 50vw' %}</div>{%- endif -%}
+    <div><h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}
+    {%- assign apps = section.blocks | where: 'type', '@app' -%}{%- if apps.size > 0 -%}{%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}{%- else -%}{% form 'contact', id: 'lt4-back', class: 'blko-lt4-form' %}{% render 'blko-lt4-form-state', form: form %}<input type="hidden" name="contact[topic]" value="Send back empties"><div class="blko-lt4-form__two"><label>{{ 'lather.form.name' | t }}<input class="blko-lt4-input" type="text" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label><label>{{ 'lather.form.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label></div>{%- if offer -%}<label>{{ 'lather.program.address' | t }}<textarea class="blko-lt4-input" name="contact[address]" rows="3" autocomplete="street-address" required></textarea></label>{%- else -%}<label>{{ 'lather.form.message' | t }}<textarea class="blko-lt4-input" name="contact[body]" rows="3" required></textarea></label>{%- endif -%}<button class="blko-lt4-btn" type="submit">{% if offer %}{{ 'lather.program.ask_label' | t }}{% else %}{{ 'lather.program.ask' | t }}{% endif %}</button>{% endform %}{%- endif -%}
+    {%- if section.settings.note != blank -%}<p class="blko-lt4-small blko-lt4-muted">{{ section.settings.note | escape }}</p>{%- endif -%}</div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather send back empties",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Ask about your empties"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text",
+      "info": "Write what you take back and what shoppers get. Until then the form is a plain question to you."
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Small note"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather send back empties"
+    }
+  ]
+}
+{% endschema %}

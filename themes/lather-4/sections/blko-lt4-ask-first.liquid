@@ -1,0 +1,106 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-ask-first.css' | asset_url | stylesheet_tag }}
+{%- assign n = 0 -%}{%- for block in section.blocks -%}{%- if block.settings.question != blank -%}{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if n > 0 -%}
+<section id="blko-lt4-ask" data-lt4-part="{{ 'lather.product.questions' | t | escape_once }}" class="blko-lt4-qa blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap blko-lt4-qa__in">
+    <div>{%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- if go_link != blank and section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+    {%- if section.settings.ask -%}<details class="blko-lt4-qa__ask" id="lt4-ask-us"><summary class="blko-lt4-btn blko-lt4-btn--line">{{ 'lather.product.ask' | t }}</summary>
+      {%- form 'contact', id: 'lt4-ask-form', class: 'blko-lt4-form' -%}
+        {%- if form.posted_successfully? -%}<p class="blko-lt4-form__ok" role="status">{{ 'lather.product.asked' | t }}</p>{%- else -%}
+        {%- if form.errors -%}<p class="blko-lt4-status" role="alert">{{ 'lather.product.ask_error' | t }}</p>{%- endif -%}
+        <input type="hidden" name="contact[product]" value="{{ product.title | escape }}">
+        <label>{{ 'lather.product.your_question' | t }}<textarea class="blko-lt4-input" name="contact[body]" rows="3" required></textarea></label>
+        <label>{{ 'lather.product.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" required autocomplete="email" value="{{ customer.email | escape }}"></label>
+        <button class="blko-lt4-btn" type="submit">{{ 'lather.product.ask_send' | t }}</button>{%- endif -%}
+      {%- endform -%}</details>{%- endif -%}</div>
+    <dl>{%- for block in section.blocks -%}{%- if block.settings.question != blank -%}<div {{ block.shopify_attributes }}><dt>{{ block.settings.question | escape }}</dt><dd>{{ block.settings.answer }}</dd></div>{%- endif -%}{%- endfor -%}</dl>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather product questions",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Good to know"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "checkbox",
+      "id": "ask",
+      "label": "Let shoppers ask a question",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "Lather product questions"
+    }
+  ]
+}
+{% endschema %}

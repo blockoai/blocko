@@ -1,0 +1,140 @@
+{{ 'blko-lt4-routine-cost.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign a = 0
+  assign b = 0
+  assign n = 0
+  for block in section.blocks
+    assign p = block.settings.product
+    if p != blank
+      assign n = n | plus: 1
+      assign v = p.variants[0]
+      assign w = block.settings.weeks_bottle | at_least: 1
+      assign x = v.price | divided_by: w
+      assign a = a | plus: x
+      if p.variants.size > 1
+        assign v = p.variants[1]
+        assign w = block.settings.weeks_refill | at_least: 1
+      endif
+      assign x = v.price | divided_by: w
+      assign b = b | plus: x
+    endif
+  endfor
+-%}
+{%- if n > 0 -%}
+<section class="blko-lt4-cost blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-pick class="blko-lt4-wrap" data-value="0">
+    <div>
+      <h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>
+      {%- if a != b -%}<fieldset class="blko-lt4-chips" data-lt4-js><legend class="blko-lt4-sr">{{ section.settings.heading | strip_html }}</legend><label><input class="blko-lt4-sr" type="radio" name="lt4-cost" value="0" data-lt4-choice checked><span class="blko-lt4-chip">{{ section.settings.bottle_label | escape }}</span></label><label><input class="blko-lt4-sr" type="radio" name="lt4-cost" value="1" data-lt4-choice><span class="blko-lt4-chip">{{ section.settings.refill_label | escape }}</span></label></fieldset>{%- endif -%}
+    </div>
+    {%- for s in (0..1) -%}
+    <div class="blko-lt4-cost__pane{% if s == 0 %} is-on{% endif %}" data-lt4-pane="{{ s }}"{% if s == 1 %} hidden{% endif %}>
+      {%- if s == 0 -%}{%- assign week = a -%}{%- else -%}{%- assign week = b -%}{%- endif -%}{%- assign price = week | money -%}
+      <p class="blko-lt4-cost__sum blko-lt4-num">{{ 'lather.cost.a_week' | t: price: price }}</p>
+      <form action="{{ routes.cart_add_url }}" method="post" data-lt4-add>
+        <ul>{%- assign sum = 0 -%}{%- assign items = 0 -%}{%- for block in section.blocks -%}{%- assign p = block.settings.product -%}{%- if p != blank -%}{%- assign v = p.variants[0] -%}{%- assign w = block.settings.weeks_bottle -%}{%- if s == 1 and p.variants.size > 1 -%}{%- assign v = p.variants[1] -%}{%- assign w = block.settings.weeks_refill -%}{%- endif -%}
+          <li {{ block.shopify_attributes }}><span><a href="{{ p.url }}">{{ p.title | escape }}</a>{% unless v.title == 'Default Title' %}, {{ v.title | escape }}{% endunless %}</span><span class="blko-lt4-muted">{{ 'lather.cost.lasts' | t: weeks: w }}</span><span class="blko-lt4-num">{% if v.available %}{{ v.price | money_without_trailing_zeros }}{% else %}{{ 'lather.sold_out' | t }}{% endif %}</span>{%- if v.available -%}{%- assign sum = sum | plus: v.price -%}{%- assign items = items | plus: 1 -%}<input type="hidden" data-lt4-item value="{{ v.id }}">{%- endif -%}</li>
+        {%- endif -%}{%- endfor -%}</ul>
+        {%- if items > 0 -%}<button type="submit" class="blko-lt4-btn" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"><span>{% if items > 1 %}{{ 'lather.cost.add' | t }}{% else %}{{ 'lather.add' | t }}{% endif %}, <span class="blko-lt4-num">{{ sum | money_without_trailing_zeros }}</span></span></button>{%- endif -%}
+        <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_both_error' | t | escape_once }}"></p>
+      </form>
+    </div>
+    {%- endfor -%}
+  </blko-lt4-pick>
+</section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather weekly cost",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What that costs"
+    },
+    {
+      "type": "text",
+      "id": "bottle_label",
+      "label": "First choice",
+      "default": "Bottles"
+    },
+    {
+      "type": "text",
+      "id": "refill_label",
+      "label": "Second choice",
+      "default": "Refills"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "range",
+          "id": "weeks_bottle",
+          "label": "Weeks the first size lasts",
+          "default": 8,
+          "min": 1,
+          "max": 52,
+          "step": 1
+        },
+        {
+          "type": "range",
+          "id": "weeks_refill",
+          "label": "Weeks the second size lasts",
+          "default": 20,
+          "min": 1,
+          "max": 52,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Lather weekly cost"
+    }
+  ]
+}
+{% endschema %}

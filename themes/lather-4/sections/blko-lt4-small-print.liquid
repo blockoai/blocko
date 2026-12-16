@@ -1,0 +1,118 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-small-print.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-law blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>
+    {%- if shop.policies.size > 0 -%}
+    <ul data-lt4-draw>
+      {%- for p in shop.policies -%}
+      <li><h2 class="blko-lt4-h3"><a href="{{ p.url }}">{{ p.title | escape }}</a></h2>
+        {%- assign short = '' -%}{%- for block in section.blocks -%}{%- if block.settings.policy != 'other' and p.url contains block.settings.policy -%}{%- assign short = block.settings.text -%}{%- endif -%}{%- endfor -%}
+        {%- if short != blank -%}<p>{{ short | escape }}</p>{%- endif -%}</li>
+      {%- endfor -%}
+      {%- for block in section.blocks -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: block.settings.link %}{%- endcapture -%}{%- if block.settings.policy == 'other' and go_block != blank -%}<li {{ block.shopify_attributes }}><h2 class="blko-lt4-h3"><a href="{{ go_block }}">{{ block.settings.title | escape }}</a></h2>{%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}</li>{%- endif -%}{%- endfor -%}
+    </ul>
+    {%- elsif own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather policies in short",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 64,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "short",
+      "name": "In short",
+      "settings": [
+        {
+          "type": "select",
+          "id": "policy",
+          "label": "Policy",
+          "default": "refund",
+          "options": [
+            {
+              "value": "refund",
+              "label": "Refunds"
+            },
+            {
+              "value": "shipping",
+              "label": "Shipping"
+            },
+            {
+              "value": "privacy",
+              "label": "Privacy"
+            },
+            {
+              "value": "terms",
+              "label": "Terms"
+            },
+            {
+              "value": "other",
+              "label": "Another page"
+            }
+          ]
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "In one or two lines"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title, for another page"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link, for another page"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather policies in short"
+    }
+  ]
+}
+{% endschema %}

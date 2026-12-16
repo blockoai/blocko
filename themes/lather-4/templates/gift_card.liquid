@@ -1,0 +1,26 @@
+{% layout 'theme' %}
+{{ 'blko-lt4-issued.css' | asset_url | stylesheet_tag }}
+{%- assign live = false -%}{%- if gift_card.enabled and gift_card.expired == false -%}{%- assign live = true -%}{%- endif -%}
+<section class="blko-lt4-scheme blko-lt4-scheme-cream">
+  <div class="blko-lt4-wrap blko-lt4-card4">
+    <div class="blko-lt4-card4__face blko-lt4-scheme blko-lt4-scheme-moss">{% render 'blko-lt4-logo' %}<span class="blko-lt4-num">{{ gift_card.initial_value | money_without_trailing_zeros }}</span></div>
+    <blko-lt4-issued class="blko-lt4-card4__copy">
+      <h1 class="blko-lt4-h1">{{ 'lather.issued.title' | t }}</h1>
+      {%- if gift_card.message != blank -%}<p class="blko-lt4-lead">{{ gift_card.message | escape | newline_to_br }}</p>{%- endif -%}
+      <p>{{ 'lather.issued.balance' | t }} <strong class="blko-lt4-num">{{ gift_card.balance | money }}</strong></p>
+      {%- if gift_card.expired -%}<p class="blko-lt4-form__ok">{{ 'lather.issued.expired' | t }}</p>{%- elsif gift_card.enabled == false -%}<p class="blko-lt4-form__ok">{{ 'lather.issued.off' | t }}</p>{%- endif -%}
+      {%- if live -%}
+        <p>{{ 'lather.issued.code' | t }}</p>
+        <p class="blko-lt4-card4__code blko-lt4-num" data-code>{{ gift_card.code | format_code }}</p>
+        {%- if gift_card.expires_on != blank -%}{%- assign until = gift_card.expires_on | date: '%-d %B %Y' -%}<p class="blko-lt4-muted">{{ 'lather.issued.until' | t: date: until }}</p>{%- endif -%}
+        {%- if gift_card.qr_identifier != blank -%}<div class="blko-lt4-card4__qr" data-qr="{{ gift_card.qr_identifier | escape }}" role="img" aria-label="{{ 'lather.issued.qr' | t | escape_once }}" hidden></div>{%- endif -%}
+      {%- endif -%}
+      <div class="blko-lt4-card4__row"{% unless live %} hidden{% endunless %}><button type="button" class="blko-lt4-btn blko-lt4-btn--line" data-lt4-js data-copy="{{ gift_card.code | remove: ' ' | escape }}" data-done="{{ 'lather.issued.copied' | t | escape_once }}">{{ 'lather.issued.copy' | t }}</button><button type="button" class="blko-lt4-btn blko-lt4-btn--line" data-lt4-js data-print>{{ 'lather.issued.print' | t }}</button></div>
+      <p role="status"></p>
+      {%- if live and gift_card.pass_url != blank -%}<a class="blko-lt4-link" href="{{ gift_card.pass_url }}">{{ 'lather.issued.wallet' | t }}</a>{%- endif -%}
+      <a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.issued.shop' | t }}</a>
+    </blko-lt4-issued>
+  </div>
+</section>
+{%- if live -%}<script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>{%- endif -%}
+<script src="{{ 'blko-lt4-issued.js' | asset_url }}" defer></script>

@@ -1,0 +1,120 @@
+{%- capture go_link -%}{% render 'blko-lt4-go', link: section.settings.link %}{%- endcapture -%}
+{{ 'blko-lt4-open-row.css' | asset_url | stylesheet_tag }}
+{%- assign tabs = 0 -%}{%- for block in section.blocks -%}{%- if block.settings.collection.products.size > 0 or block.settings.products.size > 0 -%}{%- assign tabs = tabs | plus: 1 -%}{%- endif -%}{%- endfor -%}
+<section class="blko-lt4-row blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+<blko-lt4-pick data-value="0">
+  <div class="blko-lt4-wrap blko-lt4-row__head">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    <div class="blko-lt4-row__tools">
+      {%- if tabs > 1 -%}<div class="blko-lt4-row__tabs" role="group" aria-label="{{ 'lather.row.tabs' | t }}" data-lt4-js>{%- assign n = 0 -%}{%- for block in section.blocks -%}{%- if block.settings.collection.products.size > 0 or block.settings.products.size > 0 -%}<button type="button" data-lt4-to="{{ n }}" aria-pressed="{% if n == 0 %}true{% else %}false{% endif %}" class="{% if n == 0 %}is-on{% endif %}">{{ block.settings.label | default: block.settings.collection.title | escape }}</button>{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor -%}</div>{%- endif -%}
+      {%- if section.settings.link_label != blank -%}<a class="blko-lt4-link" href="{{ go_link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>{%- endif -%}
+    </div>
+  </div>
+  {%- if tabs > 0 -%}
+    {%- assign n = 0 -%}
+    {%- for block in section.blocks -%}
+      {%- assign list = block.settings.products -%}{%- if list == blank -%}{%- assign list = block.settings.collection.products -%}{%- endif -%}
+      {%- if list.size > 0 -%}{%- assign on = false -%}{%- if n == 0 -%}{%- assign on = true -%}{%- endif -%}{% render 'blko-lt4-row-list', list: list, label: section.settings.add_label, pane: n, on: on, attrs: block.shopify_attributes %}{%- assign n = n | plus: 1 -%}{%- endif -%}
+    {%- endfor -%}
+  {%- elsif collections.all.products.size > 0 -%}
+    {%- render 'blko-lt4-row-list', list: collections.all.products, label: section.settings.add_label, on: true -%}
+  {%- else -%}
+    <ul class="blko-lt4-row__list">{%- for i in (1..4) -%}<li><span class="blko-lt4-row__pic">{{ 'product-' | append: i | placeholder_svg_tag: 'blko-lt4-ph' }}</span><div class="blko-lt4-row__line"><h3>{{ 'lather.example_product' | t }}</h3></div></li>{%- endfor -%}</ul>
+  {%- endif -%}
+</blko-lt4-pick>
+</section>
+<script src="{{ 'blko-lt4-pick.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather open row",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Start with <em>one.</em>"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button text",
+      "default": "Add"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link text",
+      "default": "Shop everything"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 96,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tab name",
+          "info": "Blank uses the collection name."
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Or pick products",
+          "info": "Up to four.",
+          "limit": 4
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Lather open row"
+    }
+  ]
+}
+{% endschema %}

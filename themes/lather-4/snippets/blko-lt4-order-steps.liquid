@@ -1,0 +1,19 @@
+{%- comment -%} order. Steps come from Shopify's fulfilment status and the order field custom.delivery_status (packed, on_its_way, delivered). {%- endcomment -%}
+{%- liquid
+  assign at = 1
+  assign state = order.metafields.custom.delivery_status.value
+  if order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'partial' or state == 'on_its_way'
+    assign at = 3
+  elsif state == 'packed'
+    assign at = 2
+  endif
+  if state == 'delivered'
+    assign at = 4
+  endif
+-%}
+{%- if order.cancelled -%}<p class="blko-lt4-muted">{{ 'lather.account.cancelled' | t }}</p>{%- else -%}
+{%- capture k -%}lather.account.step_{{ at }}{%- endcapture -%}{%- assign now = k | t -%}
+<ol class="blko-lt4-steps" aria-label="{{ 'lather.account.step_of' | t: n: at, name: now | escape_once }}">
+  {%- for n in (1..4) -%}{%- capture k -%}lather.account.step_{{ n }}{%- endcapture -%}<li class="{% if n <= at %}is-done{% endif %}{% if n == at %} is-now{% endif %}"{% if n == at %} aria-current="step"{% endif %}>{{ k | t }}</li>{%- endfor -%}
+</ol>
+{%- endif -%}

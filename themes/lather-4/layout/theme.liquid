@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" data-root="{{ routes.root_url }}" data-choose="{{ 'lather.product.option' | t | escape_once }}" data-money="{{ shop.money_format | strip_html | escape }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- endif -%}
+    {%- assign brand = settings.logo_text | default: shop.name -%}
+    <title>{% if page_title == blank or page_title == shop.name %}{{ brand | escape }}{% else %}{{ page_title | escape_once }} | {{ brand | escape }}{% endif %}</title>
+    {% if page_description != blank %}<meta name="description" content="{{ page_description | replace: '&amp;', '&' | escape_once }}">{% endif %}
+    <meta property="og:site_name" content="{{ brand | escape }}">
+    <meta property="og:title" content="{{ page_title | default: brand | escape_once }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    {% if page_image %}<meta property="og:image" content="https:{{ page_image | image_url: width: 1200 }}">{% endif %}
+    {% if request.page_type == 'product' %}<script type="application/ld+json">{{ product | structured_data }}</script>{% endif %}
+    {{ content_for_header }}
+    {{ 'blko-lt4-base.css' | asset_url | stylesheet_tag }}
+    {%- liquid
+      assign heading_font = '"Lather Urbanist", "Urbanist", system-ui, sans-serif'
+      assign body_font = heading_font
+      if settings.font_source == 'shopify'
+        assign heading_font = settings.font_heading.family | append: ', ' | append: settings.font_heading.fallback_families
+        assign body_font = settings.font_body.family | append: ', ' | append: settings.font_body.fallback_families
+      endif
+    -%}
+    {% style %}
+      {% if settings.font_source == 'shopify' %}
+        {{ settings.font_heading | font_face: font_display: 'swap' }}
+        {{ settings.font_body | font_face: font_display: 'swap' }}
+      {% else %}
+        @font-face{font-family:"Lather Urbanist";src:url({{ 'blko-lt4-urbanist.woff2' | asset_url }}) format("woff2");font-weight:300 700;font-display:swap}
+      {% endif %}
+      @font-face{font-family:"Lather Yeseva";src:url({{ 'blko-lt4-yeseva.woff2' | asset_url }}) format("woff2");font-weight:400;font-display:swap}
+      @font-face{font-family:"Lather Antonio";src:url({{ 'blko-lt4-antonio.woff2' | asset_url }}) format("woff2");font-weight:600;font-display:swap}
+      .blko-lt4{
+        --blko-lt4-font-heading:{{ heading_font }};
+        --blko-lt4-font-body:{{ body_font }};
+        --blko-lt4-font-accent:{% if settings.heading_accent %}"Lather Yeseva", Georgia, serif{% else %}{{ heading_font }}{% endif %};
+        --blko-lt4-font-num:{% if settings.number_font %}"Lather Antonio", "Arial Narrow", sans-serif{% else %}{{ body_font }}{% endif %};
+        --blko-lt4-case:{{ settings.heading_case }};
+        --blko-lt4-track:{{ settings.heading_tracking | divided_by: 100.0 }}em;
+        --blko-lt4-scale:{{ settings.type_scale | divided_by: 100.0 }};
+        --blko-lt4-page:{{ settings.page_width }}px;
+        --blko-lt4-btn-case:{{ settings.button_case }};
+        --blko-lt4-r-btn:{{ settings.radius_button }}px;
+        --blko-lt4-r-card:{{ settings.radius_card }}px;
+        --blko-lt4-r-input:{{ settings.radius_input }}px;
+        --color-input-bg:{{ settings.color_input_bg }};
+        --color-input-text:{{ settings.color_input_text }};
+        --color-chamomile:{{ settings.color_chamomile }};
+        --color-leaf:{{ settings.color_leaf }};
+      }
+      {% for scheme in settings.color_schemes %}
+        .blko-lt4-scheme-{{ scheme.id }}{
+          --color-bg:{{ scheme.settings.background }};
+          --color-bg-alt:{{ scheme.settings.background_alt }};
+          --color-text:{{ scheme.settings.text }};
+          --color-text-muted:{{ scheme.settings.text_muted }};
+          --color-border:{{ scheme.settings.border }};
+          --color-control:{{ scheme.settings.control }};
+          --color-accent:{{ scheme.settings.accent }};
+          --color-button:{{ scheme.settings.button }};
+          --color-button-text:{{ scheme.settings.button_label }};
+          --color-button-hover:{{ scheme.settings.button_hover }};
+          --color-sale:{{ scheme.settings.sale }};
+          --color-success:{{ scheme.settings.success }};
+          --color-error:{{ scheme.settings.error }};
+        }
+      {% endfor %}
+    {% endstyle %}
+    <script>
+      (function(r,on){r.classList.add('blko-lt4-js');if(!on||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]motion=off\b/.test(location.search)||!('IntersectionObserver' in window))return;r.classList.add('blko-lt4-motion');setTimeout(function(){if(!window.blkoLt4)r.classList.remove('blko-lt4-motion')},2500)})(document.documentElement,{{ settings.motion | json }});
+    </script>
+    <script src="{{ 'blko-lt4-base.js' | asset_url }}" defer></script>
+    {%- if settings.motion -%}{{ 'blko-lt4-motion.css' | asset_url | stylesheet_tag }}<script src="{{ 'blko-lt4-motion.js' | asset_url }}" defer></script>{%- endif %}
+  </head>
+  <body class="blko-lt4 blko-lt4-scheme-{{ settings.page_color_scheme.id | default: 'oat' }}">
+    <a class="blko-lt4-skip blko-lt4-sr" href="#blko-lt4-main">{{ 'lather.skip' | t }}</a>
+    {% sections 'header-group' %}
+    <main id="blko-lt4-main" tabindex="-1">{{ content_for_layout }}</main>
+    {% sections 'footer-group' %}
+    {% sections 'overlay-group' %}
+  </body>
+</html>

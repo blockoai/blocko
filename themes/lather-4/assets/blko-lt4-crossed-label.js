@@ -1,0 +1,1 @@
+(() => { const go = r => r.querySelectorAll('[data-lt4-strike]:not(.is-in)').forEach(el => { const io = new IntersectionObserver(([x]) => { if (x.isIntersecting) { el.classList.add('is-in'); io.disconnect(); } }, { threshold: .45 }); io.observe(el); }); go(document); document.addEventListener('shopify:section:load', e => go(e.target)); })();

@@ -1,0 +1,90 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}{%- assign own_body = page.content -%}{%- if own_body == blank and metaobject.body.value != blank -%}{%- assign own_body = metaobject.body | metafield_tag -%}{%- endif -%}{%- assign own_body = own_body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' -%}
+{{ 'blko-lt4-for-everyone.css' | asset_url | stylesheet_tag }}
+{%- capture filled -%}{%- for block in section.blocks -%}{{ block.settings.text }}{%- endfor -%}{%- endcapture -%}
+<section class="blko-lt4-all blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>
+    {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+    {%- if filled != blank -%}<div class="blko-lt4-all__rows">{%- for block in section.blocks -%}{%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}<div {{ block.shopify_attributes }}><h2 class="blko-lt4-h3">{{ block.settings.heading | escape }}</h2><div class="blko-lt4-rte">{{ block.settings.text }}</div></div>{%- endfor -%}</div>{%- elsif own_body != blank -%}<div class="blko-lt4-rte">{{ own_body }}</div>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather accessibility",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 72,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "part",
+      "name": "Part",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "What works"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "info": "Write it in plain words. Blank hides this part."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather accessibility",
+      "blocks": [
+        {
+          "type": "part"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

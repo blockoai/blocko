@@ -1,0 +1,54 @@
+{{ 'blko-lt4-gift.css' | asset_url | stylesheet_tag }}
+{%- assign v = product.selected_or_first_available_variant -%}
+<section class="blko-lt4-gift blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-lt4-gift__card">
+    {%- render 'blko-lt4-media', image: section.settings.image, product: product, sizes: '(max-width: 899px) 100vw, 60vw', eager: true -%}
+  </div>
+  <div class="blko-lt4-gift__box">
+    <h1 class="blko-lt4-h1">{{ product.title | escape }}</h1>
+    <p class="blko-lt4-lead">{{ 'lather.gift.note' | t }}</p>
+    <blko-lt4-gift>
+    {%- assign gid = 'lt4-gift-' | append: section.id -%}
+    {%- form 'product', product, id: gid, data-lt4-add: 'true' -%}
+      <fieldset class="blko-lt4-gift__sum"><legend>{{ 'lather.gift.amount' | t }}</legend>
+        {%- for x in product.variants -%}<label><input type="radio" name="id" value="{{ x.id }}" data-money="{{ x.price | money_without_trailing_zeros }}"{% if x.id == v.id %} checked{% endif %}{% unless x.available %} disabled{% endunless %}><span class="blko-lt4-num">{{ x.price | money_without_trailing_zeros }}</span></label>{%- endfor -%}
+      </fieldset>
+      <fieldset class="blko-lt4-gift__who"><legend class="blko-lt4-sr">{{ 'lather.gift.to_other' | t }}</legend>
+        <label><input type="radio" name="lt4-to" value="" checked>{{ 'lather.gift.to_me' | t }}</label>
+        <label><input type="radio" name="lt4-to" value="on">{{ 'lather.gift.to_other' | t }}</label>
+      </fieldset>
+      <div class="blko-lt4-gift__fields" data-lt4-them hidden>
+        <input type="hidden" name="properties[__shopify_send_gift_card_to_recipient]" value="on" disabled>
+        <label>{{ 'lather.gift.email' | t }}<input class="blko-lt4-input" type="email" name="properties[Recipient email]" autocomplete="off" required disabled></label>
+        <label>{{ 'lather.gift.name' | t }}<input class="blko-lt4-input" type="text" name="properties[Recipient name]" maxlength="255" autocomplete="off" disabled></label>
+        <label>{{ 'lather.gift.message' | t }}<textarea class="blko-lt4-input" name="properties[Message]" maxlength="200" rows="3" disabled></textarea></label>
+        <label>{{ 'lather.gift.date' | t }}<input class="blko-lt4-input" type="date" name="properties[Send on]" data-lt4-date disabled></label>
+        <input type="hidden" name="properties[__shopify_offset]" data-lt4-offset disabled>
+      </div>
+      <button type="submit" class="blko-lt4-btn blko-lt4-btn--full" data-adding="{{ 'lather.adding' | t | escape_once }}" data-added="{{ 'lather.added' | t | escape_once }}"{% unless product.available %} disabled{% endunless %}><span>{{ 'lather.product.add' | t: title: product.title }}, <span class="blko-lt4-num" data-lt4-sum>{{ v.price | money_without_trailing_zeros }}</span></span></button>
+      <p class="blko-lt4-status" data-lt4-status role="status" data-error="{{ 'lather.add_error' | t: title: product.title | escape_once }}"></p>
+    {%- endform -%}
+    </blko-lt4-gift>
+  </div>
+</section>
+<script src="{{ 'blko-lt4-gift.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather gift card",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    }
+  ]
+}
+{% endschema %}

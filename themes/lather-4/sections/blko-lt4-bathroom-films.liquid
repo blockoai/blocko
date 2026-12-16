@@ -1,0 +1,112 @@
+{{ 'blko-lt4-bathroom-films.css' | asset_url | stylesheet_tag }}
+{%- assign clips = 0 -%}{%- for block in section.blocks -%}{%- if block.type == 'clip' and block.settings.video != blank -%}{%- assign clips = clips | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- assign app = false -%}{%- for block in section.blocks -%}{%- if block.type == '@app' -%}{%- assign app = true -%}{%- endif -%}{%- endfor -%}
+{%- if clips > 0 or app -%}
+<section class="blko-lt4-films blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <blko-lt4-films class="blko-lt4-wrap" data-play="{{ 'lather.play' | t | escape_once }}" data-pause="{{ 'lather.pause' | t | escape_once }}">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- if clips > 0 -%}
+    <ul class="blko-lt4-films__row">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'clip' and block.settings.video != blank -%}
+          {%- assign p = block.settings.product -%}
+          <li data-lt4-clip {{ block.shopify_attributes }}>
+            <div class="blko-lt4-films__frame blko-lt4-photo">
+              {{ block.settings.video | video_tag: image_size: '900x', muted: true, loop: true, playsinline: true, controls: false, preload: 'none' }}
+              <button type="button" aria-label="{{ 'lather.play' | t | escape_once }}" aria-pressed="false"><span>{% render 'blko-lt4-icon', icon: 'play' %}{% render 'blko-lt4-icon', icon: 'pause' %}</span></button>
+            </div>
+            {%- if block.settings.caption != blank -%}<p>{{ block.settings.caption | escape }}</p>{%- endif -%}
+            {%- if p != blank -%}<div class="blko-lt4-films__buy"><a href="{{ p.url }}"><b>{{ p.title | escape }}</b></a>{% render 'blko-lt4-add', product: p, label: section.settings.add_label, price: true, class: 'blko-lt4-btn--line blko-lt4-btn--sm' %}</div>{%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+    {%- endif -%}
+    {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+  </blko-lt4-films>
+</section>
+{%- endif -%}
+<script src="{{ 'blko-lt4-bathroom-films.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather bathroom films",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button text",
+      "default": "Add"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 120,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 120,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "clip",
+      "name": "Clip",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video",
+          "info": "Portrait, under 20 seconds. The section stays hidden until one clip is added."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Lather bathroom films"
+    }
+  ]
+}
+{% endschema %}

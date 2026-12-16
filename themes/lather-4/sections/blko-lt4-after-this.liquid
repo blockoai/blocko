@@ -1,0 +1,71 @@
+{{ 'blko-lt4-after-this.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign mate = section.settings.product | default: product.metafields.custom.pairs_with.value
+  if mate == blank or mate.id == product.id
+    assign mate = ''
+    for p in collections.all.products limit: 12
+      if p.id != product.id and p.available and p.type != product.type and p.gift_card? == false
+        assign mate = p
+        break
+      endif
+    endfor
+  endif
+-%}
+{%- if mate != blank -%}
+<section class="blko-lt4-next blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <a class="blko-lt4-next__pic" href="{{ mate.url }}" tabindex="-1" aria-hidden="true">{% render 'blko-lt4-media', image: section.settings.image, product: mate, sizes: '(max-width: 899px) 100vw, 50vw', alt: ' ' %}</a>
+  <div class="blko-lt4-next__copy" data-lt4-in>
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+    <p class="blko-lt4-lead"><a href="{{ mate.url }}">{{ mate.title | escape }}</a>{% if mate.metafields.custom.tagline != blank %}<br><span class="blko-lt4-muted">{{ mate.metafields.custom.tagline.value | escape }}</span>{% endif %}</p>
+    {%- render 'blko-lt4-add', product: mate, label: section.settings.add_label, price: true -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather goes with",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Goes with it"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "Blank uses the product field custom.pairs_with, then another product type from your store."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Blank uses the product photo."
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "Button text",
+      "default": "Add"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather goes with"
+    }
+  ]
+}
+{% endschema %}

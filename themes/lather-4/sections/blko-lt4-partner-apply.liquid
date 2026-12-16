@@ -1,0 +1,67 @@
+{{ 'blko-lt4-partner-apply.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-join blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap"><h2 class="blko-lt4-h2">{{ section.settings.heading }}</h2>{%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text }}</p>{%- endif -%}
+  {% form 'contact', id: 'lt4-partner', class: 'blko-lt4-form' %}{% render 'blko-lt4-form-state', form: form %}<input type="hidden" name="contact[topic]" value="Partner"><div class="blko-lt4-form__two"><label>{{ 'lather.form.name' | t }}<input class="blko-lt4-input" type="text" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label><label>{{ 'lather.form.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label></div><div class="blko-lt4-form__two"><label>{{ 'lather.program.profile' | t }}<input class="blko-lt4-input" type="url" name="contact[profile]" required></label><label>{{ 'lather.program.audience' | t }}<select name="contact[audience]" required><option value="">{{ 'lather.program.choose' | t }}</option>{%- assign list = section.settings.sizes | newline_to_br | split: '<br />' -%}{%- for o in list -%}{%- assign v = o | strip -%}{%- if v != blank -%}<option>{{ v | escape }}</option>{%- endif -%}{%- endfor -%}</select></label></div><label>{{ 'lather.program.why' | t }}<textarea class="blko-lt4-input" name="contact[body]" rows="3">{{ form.body | escape }}</textarea></label><button class="blko-lt4-btn" type="submit">{{ 'lather.program.apply_partner' | t }}</button>{% endform %}</div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather partner form",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Work with us"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "textarea",
+      "id": "sizes",
+      "label": "Choices in the list",
+      "info": "One on each line.",
+      "default": "Under 1,000\n1,000 to 10,000\n10,000 to 100,000\nMore"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 104,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather partner form"
+    }
+  ]
+}
+{% endschema %}

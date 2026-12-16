@@ -1,0 +1,103 @@
+{%- assign own_title = page.title | default: metaobject.title.value -%}
+{{ 'blko-lt4-where-is-it.css' | asset_url | stylesheet_tag }}
+{{ 'blko-lt4-account.css' | asset_url | stylesheet_tag }}
+
+<section class="blko-lt4-acct blko-lt4-trk blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: own_title }}</h1>
+    {%- if customer and customer.orders.size > 0 -%}
+      <h2 class="blko-lt4-sr">{{ 'lather.track.latest' | t }}</h2>
+      <ul class="blko-lt4-trk__list">{%- for order in customer.orders limit: 3 -%}{%- render 'blko-lt4-order-row', order: order -%}{%- endfor -%}</ul>
+      <a class="blko-lt4-link" href="{{ routes.account_url }}">{{ 'lather.account.orders' | t }}</a>
+    {%- else -%}
+      {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+      <div class="blko-lt4-trk__ways">
+        {%- for block in section.blocks -%}{%- if block.type == '@app' -%}<div class="is-app" {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}{%- endfor -%}
+        {%- if customer -%}<div><h2 class="blko-lt4-h3">{{ 'lather.account.none_title' | t }}</h2><p>{{ 'lather.account.none_text' | t }}</p><a class="blko-lt4-btn" href="{{ routes.all_products_collection_url }}">{{ 'lather.shelf.all' | t }}</a></div>
+        {%- elsif shop.customer_accounts_enabled -%}<div><h2 class="blko-lt4-h3">{{ section.settings.in_heading | escape }}</h2><p>{{ section.settings.in_text | escape }}</p><a class="blko-lt4-btn" href="{{ routes.account_login_url }}">{{ 'lather.account.sign_in' | t }}</a></div>{%- endif -%}
+        <div><h2 class="blko-lt4-h3">{{ 'lather.track.ask' | t }}</h2>
+          {%- form 'contact', class: 'blko-lt4-form', id: 'lt4-track' -%}
+            {%- if form.posted_successfully? -%}<p class="blko-lt4-form__ok" role="status">{{ 'lather.track.sent' | t }}</p>{%- else -%}
+            {%- render 'blko-lt4-errors', form: form -%}
+            <input type="hidden" name="contact[topic]" value="{{ own_title | escape }}">
+            <label>{{ 'lather.track.order' | t }}<input class="blko-lt4-input" name="contact[order]" required autocomplete="off" placeholder="#1042"></label>
+            <label>{{ 'lather.account.email' | t }}<input class="blko-lt4-input" type="email" name="contact[email]" required autocomplete="email"></label>
+            <button class="blko-lt4-btn blko-lt4-btn--line" type="submit">{{ 'lather.track.send' | t }}</button>{%- endif -%}
+          {%- endform -%}</div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather track an order",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the page title."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "The tracking link is in the email we sent when your order shipped."
+    },
+    {
+      "type": "text",
+      "id": "in_heading",
+      "label": "Sign in heading",
+      "default": "Have an account?"
+    },
+    {
+      "type": "text",
+      "id": "in_text",
+      "label": "Sign in text",
+      "default": "Sign in to see every order and where it is."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 64,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather track an order"
+    }
+  ]
+}
+{% endschema %}

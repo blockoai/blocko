@@ -1,0 +1,44 @@
+{{ 'blko-lt4-cookies.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.enabled -%}
+<blko-lt4-cookies>
+  <section class="blko-lt4-ck blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="lt4-ck" hidden>
+    <h2 class="blko-lt4-h3" id="lt4-ck" tabindex="-1">{{ 'lather.over.cookies' | t }}</h2>
+    <p>{{ 'lather.over.cookies_text' | t }}{% if shop.privacy_policy != blank %} <a class="blko-lt4-link" href="{{ shop.privacy_policy.url }}">{{ 'lather.over.privacy' | t }}</a>{% endif %}</p>
+    <details><summary class="blko-lt4-link">{{ 'lather.over.choose' | t }}</summary><div><label><input type="checkbox" name="preferences"><span>{{ 'lather.over.preferences' | t }}</span></label><label><input type="checkbox" name="analytics"><span>{{ 'lather.over.analytics' | t }}</span></label><label><input type="checkbox" name="marketing"><span>{{ 'lather.over.marketing' | t }}</span></label><label><input type="checkbox" name="sale_of_data"><span>{{ 'lather.over.sale_of_data' | t }}</span></label><button type="button" class="blko-lt4-btn blko-lt4-btn--sm blko-lt4-btn--line" data-choice="custom">{{ 'lather.over.save' | t }}</button></div></details>
+    <div class="blko-lt4-ck__row"><button type="button" class="blko-lt4-btn blko-lt4-btn--sm blko-lt4-btn--line" data-choice="none">{{ 'lather.over.needed' | t }}</button><button type="button" class="blko-lt4-btn blko-lt4-btn--sm blko-lt4-btn--line" data-choice="all">{{ 'lather.over.accept' | t }}</button></div>
+    <p class="blko-lt4-status" role="alert" data-error="{{ 'lather.over.cookie_error' | t | escape_once }}"></p>
+  </section>
+</blko-lt4-cookies>
+{%- endif -%}
+<script src="{{ 'blko-lt4-cookies.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather cookie choices",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Ask about cookies",
+      "info": "Shows only where Shopify's privacy settings ask for it, and steps aside when Shopify's own banner or a consent app is on.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  }
+}
+{% endschema %}

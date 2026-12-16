@@ -1,0 +1,81 @@
+{{ 'blko-lt4-finder-notes.css' | asset_url | stylesheet_tag }}
+{%- if section.blocks.size > 0 -%}
+<section class="blko-lt4-fn blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">{%- if section.settings.heading != blank -%}<h2 class="blko-lt4-sr">{{ section.settings.heading | strip_html }}</h2>{%- endif -%}<ul>{%- for block in section.blocks -%}<li {{ block.shopify_attributes }}><h3 class="blko-lt4-h3">{{ block.settings.heading | escape }}</h3><div>{{ block.settings.text }}</div></li>{%- endfor -%}</ul></div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather finder notes",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title for screen readers",
+      "default": "Good to know"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 72,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 72,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Note",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Good to know"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Lather finder notes",
+      "blocks": [
+        {
+          "type": "note"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

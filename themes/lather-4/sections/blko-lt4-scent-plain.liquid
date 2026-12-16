@@ -1,0 +1,63 @@
+{{ 'blko-lt4-scent-plain.css' | asset_url | stylesheet_tag }}
+{%- capture filled -%}{%- for block in section.blocks -%}{{ block.settings.title }}{{ block.settings.text }}{%- endfor -%}{%- endcapture -%}
+<section class="blko-lt4-plain blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}">
+  <div class="blko-lt4-plain__pic">{% assign pic = section.settings.image | default: collection.image %}{% if pic != blank %}{% render 'blko-lt4-media', image: pic, sizes: '(max-width: 899px) 100vw, 50vw', eager: true, alt: '' %}{% else %}{% render 'blko-lt4-media', product: collection.products.first, sizes: '(max-width: 899px) 100vw, 50vw', eager: true, alt: '' %}{% endif %}</div>
+  <div class="blko-lt4-plain__text">
+    <h1 class="blko-lt4-h2">{{ section.settings.heading | default: collection.title }}</h1>
+    {%- if filled != blank -%}<dl>{%- for block in section.blocks -%}{%- if block.settings.title == blank and block.settings.text == blank -%}{%- continue -%}{%- endif -%}<div {{ block.shopify_attributes }}><dt>{{ block.settings.title | escape }}</dt><dd>{{ block.settings.text }}</dd></div>{%- endfor -%}</dl>{%- elsif collection.description != blank -%}<div class="blko-lt4-lead">{{ collection.description }}</div>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather plain facts",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the collection title."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Fact",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "info": "A plain fact about the scent. Blank title and text hide it."
+        },
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather plain facts"
+    }
+  ]
+}
+{% endschema %}

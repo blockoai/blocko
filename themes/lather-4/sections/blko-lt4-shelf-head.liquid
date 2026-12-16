@@ -1,0 +1,74 @@
+{{ 'blko-lt4-shelf-head.css' | asset_url | stylesheet_tag }}
+{%- assign pic = section.settings.image -%}{%- if pic == blank -%}{%- assign pic = collection.image -%}{%- endif -%}
+<section class="blko-lt4-shead blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if pic != blank %} has-pic{% endif %}">
+  {%- if pic != blank -%}<div class="blko-lt4-shead__pic">{% render 'blko-lt4-media', image: pic, sizes: '100vw', eager: true, alt: '' %}</div>{%- endif -%}
+  <div class="blko-lt4-wrap blko-lt4-shead__text">
+    <h1 class="blko-lt4-h1">{{ section.settings.heading | default: collection.title }}</h1>
+    {%- if section.settings.text != blank -%}<p class="blko-lt4-lead">{{ section.settings.text | escape }}</p>{%- elsif collection.description != blank -%}<div class="blko-lt4-lead">{{ collection.description }}</div>{%- endif -%}
+  </div>
+</section>
+{%- if section.blocks.size > 0 -%}
+<nav class="blko-lt4-shead__nav blko-lt4-wrap" aria-label="{{ collection.title | escape }}"><ul>
+  {%- for block in section.blocks -%}{%- assign c = block.settings.collection -%}{%- if c != blank -%}<li {{ block.shopify_attributes }}><a href="{{ c.url }}"{% if c.handle == collection.handle %} aria-current="page"{% endif %}>{{ block.settings.label | default: c.title | escape }}</a></li>{%- endif -%}{%- endfor -%}
+</ul></nav>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather collection title",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Blank shows the collection title."
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "info": "Blank shows the collection description."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "Blank shows the collection image. Without one, the title stands alone."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "sage"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "shelf",
+      "name": "Link to a collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather collection title"
+    }
+  ]
+}
+{% endschema %}

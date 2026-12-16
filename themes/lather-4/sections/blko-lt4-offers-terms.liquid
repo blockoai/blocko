@@ -1,0 +1,76 @@
+{{ 'blko-lt4-offers-terms.css' | asset_url | stylesheet_tag }}
+{%- capture filled -%}{%- for block in section.blocks -%}{{ block.settings.text }}{%- endfor -%}{%- endcapture -%}
+{%- if filled != blank -%}
+<section class="blko-lt4-terms blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap"><h2 class="blko-lt4-h3">{{ section.settings.heading }}</h2><ul>{%- for block in section.blocks -%}{%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}<li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>{%- endfor -%}</ul></div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather offer terms",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The rules"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 72,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 72,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "rule",
+      "name": "Rule",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Rule",
+          "info": "A rule of your own offer. Blank hides it."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lather offer terms",
+      "blocks": [
+        {
+          "type": "rule"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

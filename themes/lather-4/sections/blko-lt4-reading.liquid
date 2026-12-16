@@ -1,0 +1,76 @@
+{{ 'blko-lt4-reading.css' | asset_url | stylesheet_tag }}
+{%- assign words = article.content | strip_html | split: ' ' | size -%}{%- assign mins = words | divided_by: 200 | floor | plus: 1 -%}
+<article class="blko-lt4-read blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <header class="blko-lt4-read__col"><a class="blko-lt4-link" href="{{ blog.url }}">{{ 'lather.journal.back' | t }}</a><h1 class="blko-lt4-h1">{{ article.title | escape }}</h1>
+  <p class="blko-lt4-muted"><time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%-d %B %Y' }}</time>, {{ 'lather.journal.read' | t: count: mins }}</p></header>
+  {%- if article.image -%}<div class="blko-lt4-read__photo">{% render 'blko-lt4-media', image: article.image, sizes: '100vw', eager: true %}</div>{%- endif -%}
+  <div class="blko-lt4-read__col">
+    <div class="blko-lt4-rte">{{ article.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>
+    {%- assign p = article.metafields.custom.product.value -%}
+    {%- if p != blank -%}<aside><h2 class="blko-lt4-h3">{{ 'lather.journal.mentioned' | t }}</h2>{% render 'blko-lt4-mini', product: p %}</aside>{%- endif -%}
+    {%- for block in section.blocks -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endfor -%}
+    {%- if blog.comments_enabled? -%}
+    <section class="blko-lt4-read__talk" id="comments">
+      {%- if article.comments_count > 0 -%}<h2 class="blko-lt4-h3">{{ 'lather.journal.comments' | t }}</h2><ul>{%- for comment in article.comments -%}<li id="{{ comment.id }}"><p><b>{{ comment.author | escape }}</b> <time class="blko-lt4-muted">{{ comment.created_at | date: '%-d %B %Y' }}</time></p><div>{{ comment.content }}</div></li>{%- endfor -%}</ul>{%- endif -%}
+      <h2 class="blko-lt4-h3">{{ 'lather.journal.leave' | t }}</h2>
+      {% form 'new_comment', article, class: 'blko-lt4-form' %}
+        {%- if form.posted_successfully? -%}<p class="blko-lt4-form__ok" role="status">{% if blog.moderated? %}{{ 'lather.journal.held' | t }}{% else %}{{ 'lather.journal.posted' | t }}{% endif %}</p>{%- elsif form.errors -%}<p class="blko-lt4-status" role="alert">{{ 'lather.form.error' | t }}</p>{%- endif -%}
+        <div class="blko-lt4-form__two"><label>{{ 'lather.form.name' | t }}<input class="blko-lt4-input" name="comment[author]" autocomplete="name" required value="{{ form.author | escape }}"></label><label>{{ 'lather.form.email' | t }}<input class="blko-lt4-input" type="email" name="comment[email]" autocomplete="email" required value="{{ form.email | escape }}"></label></div>
+        <label>{{ 'lather.journal.comment' | t }}<textarea class="blko-lt4-input" name="comment[body]" rows="4" required>{{ form.body | escape }}</textarea></label>
+        <button class="blko-lt4-btn" type="submit">{{ 'lather.journal.post' | t }}</button>
+      {% endform %}
+    </section>
+    {%- endif -%}
+  </div>
+  {%- assign next = blog.previous_article -%}{%- if next == blank -%}{%- for a in blog.articles limit: 3 -%}{%- if a.handle != article.handle and next == blank -%}{%- assign next = a -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+  {%- if next != blank -%}<a class="blko-lt4-read__next blko-lt4-wrap" href="{{ next.url }}"><span><span class="blko-lt4-muted">{{ 'lather.journal.next' | t }}</span><strong class="blko-lt4-h2">{{ next.title | escape }}</strong></span>{%- if next.image -%}<span class="blko-lt4-read__thumb">{% render 'blko-lt4-media', image: next.image, sizes: '(max-width: 749px) 40vw, 320px', alt: ' ' %}</span>{%- endif -%}</a>{%- endif -%}
+</article>
+
+{% schema %}
+{
+  "name": "Lather article",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 80,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "article"
+    ]
+  }
+}
+{% endschema %}

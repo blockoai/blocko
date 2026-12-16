@@ -1,0 +1,89 @@
+{{ 'blko-lt4-on-skin.css' | asset_url | stylesheet_tag }}
+{%- assign n = 0 -%}{%- for block in section.blocks -%}{%- if block.settings.video != blank or block.settings.image != blank -%}{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if n > 0 -%}
+<section class="blko-lt4-skin blko-lt4-scheme blko-lt4-pad blko-lt4-scheme-{{ section.settings.color_scheme.id }}" style="--blko-lt4-pt:{{ section.settings.padding_top }};--blko-lt4-pb:{{ section.settings.padding_bottom }}">
+  <div class="blko-lt4-wrap">
+    {%- if section.settings.heading != blank -%}<h2 class="blko-lt4-h2" data-lt4-in>{{ section.settings.heading }}</h2>{%- endif -%}
+    <ul tabindex="0" aria-label="{{ section.settings.heading | strip_html | default: product.title | escape }}">
+      {%- for block in section.blocks -%}{%- assign s = block.settings -%}{%- if s.video != blank or s.image != blank -%}
+      <li {{ block.shopify_attributes }}><div class="blko-lt4-skin__pic">{%- if s.video != blank -%}{{ s.video | video_tag: controls: true, muted: true, playsinline: true, loop: true, preload: 'none' }}{%- else -%}{% render 'blko-lt4-media', image: s.image, sizes: '(max-width: 749px) 66vw, 24vw' %}{%- endif -%}</div>{%- if s.text != blank -%}<p>{{ s.text | escape }}</p>{%- endif -%}</li>
+      {%- endif -%}{%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lather customer clips",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "In your bathrooms"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "oat"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "default": 112,
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "clip",
+      "name": "Photo or clip",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Clip",
+          "info": "Tall, under 30 seconds. Ask the customer first."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Or a photo"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Their words"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Lather customer clips"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,57 @@
+{{ 'blko-lt4-opening.css' | asset_url | stylesheet_tag }}
+<section class="blko-lt4-door blko-lt4-scheme blko-lt4-scheme-{{ section.settings.color_scheme.id }}{% if section.settings.image == blank %} is-plain{% endif %}">
+  {%- if section.settings.image != blank -%}<div class="blko-lt4-door__photo">{% render 'blko-lt4-media', image: section.settings.image, sizes: '100vw', eager: true, alt: ' ' %}</div>{%- endif -%}
+  <div class="blko-lt4-door__copy">
+    <p class="blko-lt4-door__logo">{% render 'blko-lt4-logo' %}</p>
+    <h1 class="blko-lt4-h1">{{ section.settings.heading }}</h1>
+    {%- assign note = shop.password_message | default: section.settings.text -%}{%- if note != blank -%}<p class="blko-lt4-lead">{{ note | strip_html }}</p>{%- endif -%}
+    {% form 'customer', id: 'lt4-door', class: 'blko-lt4-door__mail' %}
+      <input type="hidden" name="contact[tags]" value="prospect,password page">
+      {%- if form.posted_successfully? -%}<p class="blko-lt4-form__ok" role="status">{{ 'lather.door.joined' | t }}</p>{%- else -%}<label class="blko-lt4-sr" for="lt4-door-email">{{ 'lather.form.email' | t }}</label><div class="blko-lt4-field"><input class="blko-lt4-input" id="lt4-door-email" type="email" name="contact[email]" required autocomplete="email" placeholder="{{ 'lather.form.email' | t | escape_once }}"><button class="blko-lt4-btn" type="submit">{{ 'lather.door.join' | t }}</button></div>{%- if form.errors -%}<p class="blko-lt4-status" role="alert">{{ 'lather.door.error' | t }}</p>{%- endif -%}{%- endif -%}
+    {% endform %}
+    {%- assign wrong = false -%}{%- capture enter -%}{% form 'storefront_password', class: 'blko-lt4-door__in' %}<label class="blko-lt4-sr" for="lt4-door-pw">{{ 'lather.door.password' | t }}</label><div class="blko-lt4-field"><input class="blko-lt4-input" id="lt4-door-pw" type="password" name="password" required autocomplete="current-password" placeholder="{{ 'lather.door.password' | t | escape_once }}"><button class="blko-lt4-btn blko-lt4-btn--line" type="submit">{{ 'lather.door.go' | t }}</button></div>{%- if form.errors -%}{%- assign wrong = true -%}<p class="blko-lt4-status" role="alert">{{ 'lather.door.wrong' | t }}</p>{%- endif -%}{% endform %}{%- endcapture -%}
+    <details{% if wrong %} open{% endif %}><summary class="blko-lt4-link">{{ 'lather.door.enter' | t }}</summary>
+      {{ enter }}
+    </details>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lather opening soon",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Opening soon"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Wide photo"
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "moss"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "password"
+    ]
+  }
+}
+{% endschema %}

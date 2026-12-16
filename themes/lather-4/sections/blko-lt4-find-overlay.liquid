@@ -1,0 +1,76 @@
+{{ 'blko-lt4-find-overlay.css' | asset_url | stylesheet_tag }}
+<blko-lt4-find data-section="{{ section.id }}" data-url="{{ routes.predictive_search_url }}" data-loading="{{ 'lather.find.loading' | t | escape_once }}">
+  <dialog class="blko-lt4-dialog blko-lt4-find blko-lt4-scheme-{{ section.settings.color_scheme.id }}" aria-label="{{ 'lather.find.title' | t }}">
+    <div class="blko-lt4-wrap">
+      <form action="{{ routes.search_url }}" method="get" role="search">
+        {% render 'blko-lt4-icon', icon: 'search' %}
+        <label class="blko-lt4-sr" for="lt4-find-q">{{ 'lather.find.label' | t }}</label>
+        <input id="lt4-find-q" type="search" name="q" placeholder="{{ section.settings.placeholder | default: 'lather.find.placeholder' | t | escape_once }}" autocomplete="off" enterkeyhint="search">
+        <button class="blko-lt4-x" type="button" data-lt4-close aria-label="{{ 'lather.find.close' | t }}">{% render 'blko-lt4-icon', icon: 'close' %}</button>
+      </form>
+      <p class="blko-lt4-sr" role="status" data-lt4-find-status></p>
+      <div data-lt4-hits>{%- if predictive_search.performed -%}{%- render 'blko-lt4-find-hits', res: predictive_search.resources, terms: predictive_search.terms -%}{%- endif -%}</div>
+      <div class="blko-lt4-find__start" data-lt4-find-start>
+        {%- if section.blocks.size > 0 -%}<ul class="blko-lt4-find__words">{%- for block in section.blocks -%}{%- capture go_block -%}{% render 'blko-lt4-go', link: block.settings.link %}{%- endcapture -%}<li {{ block.shopify_attributes }}><a href="{{ go_block | default: routes.all_products_collection_url }}">{{ block.settings.label | escape }}</a></li>{%- endfor -%}</ul>{%- endif -%}
+        {%- assign c = section.settings.collection -%}{%- if c == blank -%}{%- assign c = collections.all -%}{%- endif -%}
+        {%- if c.products.size > 0 -%}<ul class="blko-lt4-find__picks">{%- for p in c.products limit: 4 -%}<li><a href="{{ p.url }}"><span class="blko-lt4-find__pic">{% render 'blko-lt4-media', product: p, sizes: '(max-width: 749px) 44vw, 20vw', alt: '' %}</span>{{ p.title | escape }}</a></li>{%- endfor -%}</ul>{%- endif -%}
+      </div>
+    </div>
+  </dialog>
+</blko-lt4-find>
+<script src="{{ 'blko-lt4-find-overlay.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Lather search overlay",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Text in the field"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Products before typing",
+      "info": "Blank shows your first products."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "cream"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "word",
+      "name": "Link",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Best sellers"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ],
+      "limit": 6
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  }
+}
+{% endschema %}
