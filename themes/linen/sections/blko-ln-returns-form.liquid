@@ -2,7 +2,7 @@
 {{ 'blko-ln-returns-form.css' | asset_url | stylesheet_tag }}
 {%- comment -%} returns-51: order, pieces, swap or refund. A signed-in shopper picks from their own orders. A returns app block takes the place of the form. {%- endcomment -%}
 {%- assign apps = section.blocks | where: 'type', '@app' -%}{%- assign notes = section.blocks | where: 'type', 'note' -%}{%- assign reasons = section.settings.reasons | split: ',' -%}{%- assign sizes = section.settings.sizes | split: ',' -%}
-<section class="blko-ln-send blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Send-{{ section.id }}">
+<section class="blko-ln-send{% if section.settings.image == blank %} blko-ln-send--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Send-{{ section.id }}">
   <div class="blko-ln-send-main">
     <h1 class="blko-ln-h1" id="Send-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
     {% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% else %}
@@ -58,7 +58,7 @@
     {%- endform -%}{% endif %}
   </div>
   <aside>
-    <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, pick: 6, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 40vw', eager: true %}</div>
+    {% if section.settings.image != blank %}<div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 40vw', eager: true %}</div>{% endif %}
     {%- capture told -%}{% for block in notes %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<div {{ block.shopify_attributes }}><dt>{{ block.settings.title | escape }}</dt><dd>{{ block.settings.text | escape }}</dd></div>{% endfor %}{%- endcapture -%}{% if told contains '<div' %}<dl>{{ told }}</dl>{% endif %}
     {% if shop.refund_policy != blank %}<a class="blko-ln-text-link" href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{% endif %}
   </aside>

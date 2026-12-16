@@ -6,15 +6,20 @@
       <dd>{% if block.settings.value != blank %}<b>{{ block.settings.value | escape }}</b> {{ block.settings.unit | escape }}{% else %}<i>{{ 'linen.book.blank' | t }}</i>{% endif %}</dd>
       {% if block.settings.text != blank %}<dd>{{ block.settings.text | escape }}</dd>{% endif %}
     </div>{% endfor %}{%- endcapture -%}
-<section class="blko-ln-book blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Book-{{ section.id }}">
+{%- capture open_points -%}{% for block in fails %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{% endfor %}{%- endcapture -%}
+{%- comment -%} No figures yet. {%- endcomment -%}
+{%- assign open = request.design_mode -%}{%- if rows contains '<div' or open_points contains '<li' -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-book{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Book-{{ section.id }}">
+  {% if open %}
   <div class="blko-ln-container">
     <header><h1 class="blko-ln-h1" id="Book-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank and rows contains '<div' %}<p>{{ section.settings.text | escape }}</p>{% endif %}</header>
-    {% if page.content != blank %}<div class="blko-ln-page-words" data-merchant>{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{% elsif metaobject.body.value != blank %}<div class="blko-ln-page-words" data-merchant>{{ metaobject.body | metafield_tag }}</div>{% endif %}
+    {% if page.content != blank %}<div class="blko-ln-page-words" data-merchant>{% render 'blko-ln-page-body', body: page.content, title: title %}</div>{% elsif metaobject.body.value != blank %}<div class="blko-ln-page-words" data-merchant>{{ metaobject.body | metafield_tag }}</div>{% endif %}
     {% if rows contains '<div' %}<dl>{{ rows }}</dl>{% endif %}
-    {%- capture open_points -%}{% for block in fails %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{% endfor %}{%- endcapture -%}
+    
     {% if open_points contains '<li' %}<div class="blko-ln-book-fails"><h2 class="blko-ln-h2">{{ section.settings.fails_title | escape }}</h2><ul role="list">{{ open_points }}</ul></div>{% endif %}
-    {% unless rows contains '<div' or open_points contains '<li' or page.content != blank or metaobject.body.value != blank %}{%- assign ask = pages.contact.url | default: metaobjects.blocko_page['contact'].system.url -%}{%- if ask != blank -%}{%- assign ask_label = 'linen.ui.write_to_us' | t -%}<p>{% render 'blko-ln-button', label: ask_label, url: ask, outline: true %}</p>{%- endif -%}{% endunless %}
   </div>
+  {% else %}{% capture ways_id %}Book-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body %}{% endif %}
 </section>
 
 {% schema %}

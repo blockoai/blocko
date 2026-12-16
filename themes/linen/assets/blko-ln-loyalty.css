@@ -28,3 +28,6 @@
   .blko-ln-years-tiers { grid-auto-flow: row; gap: 36px; }
   .blko-ln-years-tiers li { padding: 0; border: 0; }
 }
+.blko-ln-years--words .blko-ln-years-top { display: block; }
+@media (min-width: 900px) { .blko-ln-years--words .blko-ln-years-top > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 104px); } .blko-ln-years--words .blko-ln-years-top > div > * { grid-column: 2; margin-block-start: 0; } .blko-ln-years--words .blko-ln-years-top > div > h1 { grid-column: 1; grid-row: 1 / span 4; } .blko-ln-years--words .blko-ln-years-top > div > .blko-ln-years-card { margin-block-start: 24px; } }
+.blko-ln-years--words .blko-ln-years-top > div:last-child { overflow: visible; aspect-ratio: auto; border-radius: 0; background: none; }

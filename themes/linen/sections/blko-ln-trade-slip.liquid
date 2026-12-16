@@ -1,7 +1,11 @@
 {{ 'blko-ln-trade-slip.css' | asset_url | stylesheet_tag }}
 {%- comment -%} form-layout-48: the price list and the order slip on one sheet. 0 KB JavaScript. {%- endcomment -%}
 {%- assign apps = section.blocks | where: 'type', '@app' -%}{%- assign rates = section.blocks | where: 'type', 'rate' -%}{%- assign perks = section.blocks | where: 'type', 'perk' -%}
-<section class="blko-ln-slip blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Slip-{{ section.id }}">
+{%- comment -%} No terms from the shop: no accounts to open. {%- endcomment -%}
+{%- for block in rates -%}{%- if block.settings.value != blank -%}{%- assign said = true -%}{%- endif -%}{%- endfor -%}{%- for block in perks -%}{%- if block.settings.text != blank -%}{%- assign said = true -%}{%- endif -%}{%- endfor -%}{%- assign open = request.design_mode -%}{%- if said or apps.size > 0 or section.settings.text != blank -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-slip{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Slip-{{ section.id }}">
+  {% if open %}
   <div class="blko-ln-container">
     <div class="blko-ln-slip-side">
       <h1 class="blko-ln-h1" id="Slip-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
@@ -15,6 +19,7 @@
     </div>
     {%- assign questions = section.blocks | where: 'type', 'question' -%}{% render 'blko-ln-questions', items: questions, heading: section.settings.questions %}
   </div>
+  {% else %}{% capture ways_id %}Slip-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body %}{% endif %}
 </section>
 
 {% schema %}
@@ -37,8 +42,7 @@
       "type": "textarea",
       "id": "text",
       "label": "Text",
-      "default": "For shops, studios and teams. Tell us about yours.",
-      "info": "Who it is for."
+      "info": "Say what you offer. Empty: shoppers see no form and no offer, only the page text and where to go next."
     },
     {
       "type": "text",

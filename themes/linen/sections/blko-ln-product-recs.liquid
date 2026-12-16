@@ -9,11 +9,34 @@
       assign shelf = collections.all.products
     endif
   endif
+  # The shelf is our own guess, not Shopify's: next to a piece of clothing it shows clothes only.
+  assign guess = false
+  if recommendations.performed? != true or recommendations.products.size == 0
+    capture kind
+      render 'blko-ln-product-kind', product: product
+    endcapture
+    if kind contains 'clothes'
+      assign guess = true
+      assign at = 0
+      for item in shelf limit: 12
+        capture kind
+          render 'blko-ln-product-kind', product: item
+        endcapture
+        if item.id != product.id and kind contains 'clothes'
+          assign at = at | plus: 1
+        endif
+      endfor
+      if at < 4
+        assign shelf = settings.clothes.products | default: collections.all.products
+      endif
+    endif
+  endif
   assign count = 0
 -%}
 {%- capture pieces -%}
-  {%- for item in shelf limit: 12 -%}
-    {%- if item.id == product.id or item.gift_card or count >= 5 -%}{%- continue -%}{%- endif -%}
+  {%- for item in shelf limit: 50 -%}
+    {%- if item.id == product.id or item.gift_card? or count >= 5 -%}{%- continue -%}{%- endif -%}
+    {%- if guess -%}{%- capture kind -%}{% render 'blko-ln-product-kind', product: item %}{%- endcapture -%}{%- unless kind contains 'clothes' -%}{%- continue -%}{%- endunless -%}{%- endif -%}
     {%- assign count = count | plus: 1 -%}
     {%- capture piece_id -%}{{ section.id }}-{{ item.id }}{%- endcapture -%}
     <li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 749px) 66vw, 30vw' %}</li>

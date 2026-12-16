@@ -14,3 +14,12 @@
   .blko-ln-home-signup-photo { min-height: 70vw; }
   .blko-ln-home-signup-words { padding: 48px var(--blko-ln-margin); }
 }
+/* No photo: the heading on one side, the rest beside it. */
+.blko-ln-home-signup--words { display: block; }
+@media (min-width: 900px) {
+  .blko-ln-home-signup--words .blko-ln-home-signup-words { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 104px); align-items: start; grid-auto-rows: max-content; padding: clamp(48px, 6.5vw, 112px) max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); }
+  .blko-ln-home-signup--words .blko-ln-home-signup-words > * { grid-column: 2; }
+  .blko-ln-home-signup--words .blko-ln-home-signup-words > h2 { grid-column: 1; grid-row: 1 / span 9; margin-block: 0; }
+}
+.blko-ln-home-signup--words .blko-ln-home-signup-words > p { margin-block-start: 0; font-size: 18px; }
+@media (max-width: 899px) { .blko-ln-home-signup--words .blko-ln-home-signup-words > p { margin-block-start: 14px; } }

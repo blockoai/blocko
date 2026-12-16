@@ -1,0 +1,59 @@
+{%- doc -%}
+  The pieces of a chosen collection that holds more than its row can show: first those no other section shows, then those another
+  section may show, and the ones that surely show elsewhere only when the row would be nearly empty. Prints handles.
+  @param {collection} shelf - The chosen collection
+  @param {string} plan - Output of blko-ln-plan
+  @param {string} own - The caller's own line of the plan: branch or new
+{%- enddoc -%}
+{%- liquid
+  assign mine = '|' | append: own | append: ':'
+  assign mine = plan | split: mine | last | split: '|' | first | prepend: ','
+  assign mate = '|new:'
+  if own == 'new'
+    assign mate = '|branch:'
+  endif
+  assign mate = plan | split: mate | last | split: '|' | first | prepend: ','
+  assign taken = plan | split: '|taken:' | last | split: '|' | first
+  assign a = ''
+  assign b = ''
+  assign c = ''
+  for item in shelf.products limit: 50
+    assign key = ',' | append: item.handle | append: ','
+    if item.gift_card
+      continue
+    elsif mine contains key
+      assign a = a | append: item.handle | append: ','
+    elsif mate contains key
+      assign b = b | append: item.handle | append: ','
+    elsif taken contains key
+      assign c = c | append: item.handle | append: ','
+    else
+      assign a = a | append: item.handle | append: ','
+    endif
+  endfor
+  assign size = a | split: ',' | size
+  if size < 4
+    assign a = a | append: b
+    assign size = a | split: ',' | size
+    # Still nearly empty: up to two more, first those kept for panels the shop may not use.
+    assign spare = plan | split: '|pool:' | last | split: '|cats:' | first | prepend: ','
+    assign c = c | split: ','
+    for round in (1..2)
+      for handle in c
+        if size >= 2
+          break
+        endif
+        assign key = ',' | append: handle | append: ','
+        assign kept = false
+        if spare contains key
+          assign kept = true
+        endif
+        if round == 1 and kept or round == 2 and kept == false
+          assign a = a | append: handle | append: ','
+          assign size = size | plus: 1
+        endif
+      endfor
+    endfor
+  endif
+  echo a
+-%}

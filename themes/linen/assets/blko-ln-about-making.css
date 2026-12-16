@@ -18,3 +18,9 @@
   .blko-ln-making li:nth-child(even) { padding-block-start: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .blko-ln-making-thread path { transition: none !important; stroke-dashoffset: 0 !important; } }
+/* No photos: the same thread, cut into stitches over each step. */
+.blko-ln-making--words .blko-ln-making-thread { display: none; }
+.blko-ln-making--words ol li:nth-child(n) { padding-block: 22px 0; border-block-start: 2px dashed var(--color-accent); }
+.blko-ln-making--words h3 { margin: 0 0 8px; font: 500 clamp(26px, 2.2vw, 34px)/1.2 var(--blko-ln-font-heading); }
+.blko-ln-making--words p { font-size: 17px; }
+@media (max-width: 899px) { .blko-ln-making--words ol { grid-auto-flow: row; overflow: visible; gap: 32px; } }

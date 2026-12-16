@@ -2,6 +2,7 @@
 
 ## 2026-12-16
 
+- linen: 310 theme files; no sample reviews, offers, codes or points; a 13-product sample store with 7 new photos; fixes to the bag and to pages without content
 - balm-3: new Balm theme with install rules and ready pages for a store with the sample products (`themes/balm-3/seeded/`); `themes/balm` is unchanged
 - seed/: sample stores `skincare.json` with photos, guide `README-v2.md`; other seed files are unchanged
 - linen: fixes from the install test, licence texts of the fonts

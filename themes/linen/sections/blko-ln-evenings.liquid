@@ -2,7 +2,11 @@
 {%- comment -%} events-47: the evenings and the chair you want, in one form. An event with a date leaves by itself the day after. 0 KB JavaScript. {%- endcomment -%}
 {%- assign apps = section.blocks | where: 'type', '@app' -%}{%- assign events = section.blocks | where: 'type', 'event' -%}{%- assign today = 'now' | date: '%Y%m%d' | plus: 0 -%}{%- assign live = 0 -%}
 {%- for block in events -%}{%- if block.settings.day == blank and block.settings.date == blank -%}{%- unless request.design_mode -%}{%- continue -%}{%- endunless -%}{%- endif -%}{%- assign day = block.settings.date | remove: '-' | plus: 0 -%}{%- if day == 0 or day >= today -%}{%- assign live = live | plus: 1 -%}{%- endif -%}{%- endfor -%}
-<section class="blko-ln-dusk blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Dusk-{{ section.id }}">
+{%- comment -%} No event coming: the page says so and shows where to go next. {%- endcomment -%}
+{%- assign open = request.design_mode -%}{%- if live > 0 or apps.size > 0 -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-dusk{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Dusk-{{ section.id }}">
+  {% if open %}
   <div class="blko-ln-container">
     <header><h1 class="blko-ln-h1" id="Dusk-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}</header>
     {% if live == 0 %}<p class="blko-ln-dusk-none">{{ section.settings.none | escape }}</p>{% for app in apps %}{% render app %}{% endfor %}{% else %}
@@ -28,6 +32,7 @@
       </div>{%- endif -%}
     {%- endform -%}{% endif %}
   </div>
+  {% else %}{% capture ways_id %}Dusk-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body, line: section.settings.none %}{% endif %}
 </section>
 
 {% schema %}

@@ -1,37 +1,132 @@
 {{ 'blko-ln-home-frames.css' | asset_url | stylesheet_tag }}
 {%- comment -%} collection-list-115: tall photos in one row, names on one line. 0 KB JavaScript. {%- endcomment -%}
 {%- assign demo_photos = 'v-c-shirts,v-c-dresses,v-c-trousers,v-c-overshirts,v-c-sets' | split: ',' -%}
-{%- assign own = collections | map: 'handle' -%}
-<section class="blko-ln-home-frames blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Frames-{{ section.id }}">
+{%- liquid
+  # Categories nobody chose: the shop's collections that hold what the home page shows (clothes, in a shop that sells them).
+  # Photos nobody chose: one piece of that category that no other section shows. None left: the name alone, set large.
+  assign wants = false
+  for block in section.blocks
+    if section.settings.demo
+      break
+    endif
+    if block.settings.image == blank
+      assign wants = true
+    endif
+  endfor
+  assign own = ''
+  assign rest = ''
+  assign taken = ','
+  if wants
+    capture plan
+      render 'blko-ln-plan'
+    endcapture
+    assign mode = plan | split: '|mode:' | last | split: '|' | first
+    assign rest = plan | split: '|cats:' | last | split: '|' | first
+    assign taken = plan | split: '|taken:' | last | split: '|' | first
+    assign skip = ',all,frontpage,bestsellers,best-sellers,new,new-in,new-arrivals,sale,' | append: settings.clothes.handle | append: ','
+    for shelf in collections limit: 50
+      assign key = ',' | append: shelf.handle | append: ','
+      if skip contains key or shelf.products_count == 0
+        continue
+      endif
+      if mode == 'clothes'
+        assign piece = shelf.products.first
+        capture kind
+          render 'blko-ln-product-kind', product: piece
+        endcapture
+        unless kind contains 'clothes'
+          continue
+        endunless
+      endif
+      assign own = own | append: shelf.handle | append: ','
+    endfor
+  endif
+  assign own = own | split: ','
+  # The row of bestsellers shows its first pieces: a photo chosen here is not one of them.
+  for shelf in collections limit: 50
+    if wants and shelf.handle contains 'seller'
+      for item in shelf.products limit: 8
+        assign taken = taken | append: item.handle | append: ','
+      endfor
+    endif
+  endfor
+  assign blanks = 0
+  assign shown = 0
+-%}
+{%- capture frames -%}
+  {% for block in section.blocks %}
+    {%- liquid
+      assign target = block.settings.collection
+      if target == blank and block.settings.handle != blank
+        assign target = collections[block.settings.handle]
+      endif
+      if target == blank
+        assign key = own[forloop.index0]
+        if key != blank
+          assign target = collections[key]
+        endif
+      endif
+      assign name = block.settings.label | default: target.title
+      if name == blank
+        continue
+      endif
+      assign tall = 'blocko-demo-collection--' | append: target.handle | append: '--mobile.webp'
+      assign photo = block.settings.image | default: target.metafields.custom.mobile_image.value | default: images[tall] | default: target.image
+      # A collection picture that is the photo of a piece shown elsewhere on the page: take another piece.
+      if photo != blank and photo == target.image and section.settings.demo == false
+        assign file = photo.src | split: '/' | last | split: '?' | first
+        for item in target.products limit: 50
+          assign item_file = item.featured_image.src | split: '/' | last | split: '?' | first
+          if item_file == file
+            assign key = ',' | append: item.handle | append: ','
+            if taken contains key
+              assign photo = blank
+            else
+              assign taken = taken | append: item.handle | append: ','
+            endif
+            break
+          endif
+        endfor
+      endif
+      assign demo_name = ''
+      if section.settings.demo
+        assign photo = block.settings.image
+        assign demo_name = demo_photos[forloop.index0]
+      elsif photo == blank
+        assign key = ';' | append: target.handle | append: '/1='
+        if rest contains key
+          assign key = rest | split: key | last | split: ';' | first
+          assign photo = all_products[key].featured_image
+        endif
+        # The plan keeps photos for a few collections only. Any other one shows a piece of its own, from the back.
+        if photo == blank
+          for item in target.products reversed limit: 50
+            assign key = ',' | append: item.handle | append: ','
+            if item.featured_image == blank or item.gift_card? or taken contains key
+              continue
+            endif
+            assign photo = item.featured_image
+            assign taken = taken | append: item.handle | append: ','
+            break
+          endfor
+        endif
+      endif
+      assign shown = shown | plus: 1
+      if photo == blank and demo_name == blank
+        assign blanks = blanks | plus: 1
+      endif
+    -%}
+    <li {{ block.shopify_attributes }}><a href="{{ target.url | default: routes.all_products_collection_url }}">{% if photo != blank or demo_name != blank %}<span data-ln-zoom>{% render 'blko-ln-photo', image: photo, demo: demo_name, alt: '', sizes: '(max-width: 749px) 46vw, 24vw' %}</span>{{ name | escape }}{% else %}<span class="blko-ln-home-frames-name">{{ name | escape }}</span>{% endif %}</a></li>
+  {% endfor %}
+{%- endcapture -%}
+{%- if shown > 1 or request.design_mode -%}
+<section class="blko-ln-home-frames{% if blanks > 0 and blanks == shown %} blko-ln-home-frames--words{% endif %} blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Frames-{{ section.id }}">
   <div class="blko-ln-container">
     <h2 class="blko-ln-h2" id="Frames-{{ section.id }}" data-ln-reveal="up">{{ section.settings.heading | escape }}</h2>
-    <ul role="list" data-ln-reveal="stagger">
-      {% for block in section.blocks %}
-        {%- liquid
-          assign target = block.settings.collection
-          if target == blank and block.settings.handle != blank
-            assign target = collections[block.settings.handle]
-          endif
-          if target == blank
-            assign key = own[forloop.index0]
-            assign target = collections[key]
-          endif
-          assign tall = 'blocko-demo-collection--' | append: target.handle | append: '--mobile.webp'
-          assign photo = block.settings.image | default: target.metafields.custom.mobile_image.value | default: images[tall] | default: target.featured_image
-          assign demo_name = ''
-          if section.settings.demo
-            assign photo = block.settings.image
-            assign demo_name = demo_photos[forloop.index0]
-          endif
-          assign name = block.settings.label | default: target.title
-        -%}
-        {%- if name != blank -%}
-          <li {{ block.shopify_attributes }}><a href="{{ target.url | default: routes.all_products_collection_url }}"><span data-ln-zoom>{% render 'blko-ln-photo', image: photo, demo: demo_name, pick: forloop.index0, alt: '', sizes: '(max-width: 749px) 46vw, 24vw' %}</span>{{ name | escape }}</a></li>
-        {%- endif -%}
-      {% endfor %}
-    </ul>
+    <ul role="list" data-ln-reveal="stagger">{{ frames }}</ul>
   </div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {

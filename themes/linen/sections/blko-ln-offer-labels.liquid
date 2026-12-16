@@ -1,8 +1,8 @@
 {{ 'blko-ln-offer-labels.css' | asset_url | stylesheet_tag }}
 {%- comment -%} coupon-62: every running offer as a strip of woven label. An offer leaves by itself on its last day. {%- endcomment -%}
 {%- assign offers = section.blocks | where: 'type', 'offer' -%}{%- assign today = 'now' | date: '%Y%m%d' | plus: 0 -%}{%- assign live = 0 -%}
-<section class="blko-ln-woven blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Woven-{{ section.id }}">
-  <div class="blko-ln-woven-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 1, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', eager: true, parallax: '6' %}</div>
+<section class="blko-ln-woven{% if section.settings.image == blank %} blko-ln-woven--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Woven-{{ section.id }}">
+  {% if section.settings.image != blank %}<div class="blko-ln-woven-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', eager: true, parallax: '6' %}</div>{% endif %}
   <div class="blko-ln-woven-list">
     <h1 class="blko-ln-h1" id="Woven-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
     <blko-ln-copy data-done="{{ 'linen.copy.done' | t | escape_once }}" data-failed="{{ 'linen.copy.failed' | t | escape_once }}">

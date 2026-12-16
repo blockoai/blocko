@@ -46,3 +46,7 @@
 @media (hover: hover) { .blko-ln-piece-media:hover .blko-ln-piece-quick { opacity: 1; } .blko-ln-piece-quick:hover { text-decoration: underline; text-underline-offset: 4px; } }
 @media (hover: none) { .blko-ln-piece-quick { display: none; } }
 .blko-ln-home-scene .blko-ln-piece-quick { display: none; }
+/* No photo yet: the kind of garment, drawn as an outline. */
+.blko-ln-piece-drawn { position: absolute; inset: 0; display: grid; place-items: center; background: var(--color-bg-alt); }
+.blko-ln-piece-drawn svg { position: static; width: 46%; height: auto; color: var(--color-control); }
+.blko-ln-piece-drawn .blko-ln-garment-cloth { fill: var(--color-background); }

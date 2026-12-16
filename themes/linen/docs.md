@@ -4,7 +4,7 @@
 > The rules are in https://raw.githubusercontent.com/blockoai/blocko/main/themes/linen/install.md and the install prompt. Where this file says something else, they win.
 > Live demo: https://blocko.ai/themes/linen/
 > Source: https://github.com/blockoai/blocko/tree/main/themes/linen
-> Generated from the theme's own files (305 files, 78 sections, 74 templates). Every rule here is checkable.
+> Generated from the theme's own files (310 files, 78 sections, 74 templates). Every rule here is checkable.
 
 ## 1. What it is
 
@@ -25,13 +25,7 @@ Always install into a NEW unpublished theme. Never publish, never use `--live` o
 
 ### With a CLI agent (Shopify CLI)
 
-| Step | Run | Done when |
-|---|---|---|
-| 1 | `shopify version` | It prints a version. If the CLI is missing, stop and ask the merchant to install it. If not logged in, ask them to run `shopify auth login`. |
-| 2 | `npx tiged blockoai/blocko/themes/linen linen` | The folder `linen/` holds `layout/`, `templates/`, `sections/`, `snippets/`, `assets/`, `locales/` and `config/`. |
-| 3 | `shopify theme check --path linen` | 0 errors. |
-| 4 | `shopify theme push --unpublished --theme "Linen" --path linen --json` | It returns a theme id. Record it; every later push uses `--theme <id>`, never `--live`. |
-| 5 | `shopify theme open --theme <id> --editor` | The editor of the new theme opens. Then follow sections 5 to 9. |
+Follow the install prompt and `install.md` > Command line. Push with `--ignore install.md --ignore README.md --ignore docs.md --ignore "seeded/*"`: those are not theme files.
 
 ### With Shopify Sidekick (no shell)
 
@@ -60,7 +54,7 @@ Keep every section and block. Do not add, remove or reorder them. What to do wit
 | customers/register | login-register | T I S |
 | customers/reset_password | login-reset | T I S |
 | index.demo | home-hero, home-frames, home-branch, home-scene, home-fit, home-days, home-new, home-washes, home-voices, home-shop, home-signup | T I P S; app slot in home-voices, home-signup |
-| index | home-hero, home-frames, home-branch, home-scene, home-fit, home-days, home-new, home-washes, home-shop, home-signup | T I P S; app slot in home-signup |
+| index | home-hero, home-frames, home-branch, home-scene, home-fit, home-days, home-new, home-washes, home-voices, home-shop, home-signup | T I P S; app slot in home-voices, home-signup |
 | list-collections | rails | T P S |
 | metaobject/blocko_page.about | about-story, about-making, about-shop | T I S |
 | metaobject/blocko_page.accessibility | reading | T S |
@@ -147,7 +141,7 @@ Every scheme has the same role keys: `background`, `background_alt`, `text`, `te
 | `text` | Body and heading text. ≥ 4.5 on background. |
 | `text_muted` | Secondary text (captions, meta). Still ≥ 4.5 on background. |
 | `border` | Lines and dividers only, never text. |
-| `accent` | Non-text only: icons, dots, rules, focus. Never text. |
+| `accent` | Icons, dots, rules, focus, and a few words (step numbers, care titles) at 4.5:1 or more. Never body text. |
 | `button` | Primary button fill. |
 | `button_label` | Text on the button. ≥ 4.5 on button. |
 | `button_hover` | Button fill on hover. button_label must still be ≥ 4.5 on it. |
@@ -201,11 +195,11 @@ Demo contrast (WCAG ratio). Every pair must be ≥ 4.5 after your changes; a FAI
 
 | Topic | Rule | Check |
 |---|---|---|
-| Source | Read the brand in the order of the table below, and stop at the first source that gives a value. Products, collections, pages and policies always come from the store. Don't ask the merchant to type anything unless step d) is reached. | A BRAND table is posted with a source (a, b, c or d) on every row. |
+| Source | Read the brand in the order of the table below, and stop at the first source that gives a value. Products, collections, pages and policies always come from the store. Never ask the merchant to type a brand value. | A BRAND table is posted with a source (a, b, c or d) on every row. |
 | Where | Settings only: Colors (all schemes, Page color scheme, Sale price, Input colours), each section's scheme picker, Typography, Buttons and shapes, Logo. | No CSS, JS or Liquid file was edited. |
 | Scheme mapping | Keep each scheme's job (its name and the sections that use it, section 4): light schemes stay light, dark stay dark. | Each scheme matches its role in section 4. |
 | Contrast | Every text and background pair is ≥ 4.5:1: text, text_muted, button_label on button, sale price, footer, announcement. If a pair fails, keep the background and darken the text in the same hue. | A table is posted: scheme or section, text hex, background hex, ratio. Each fix is reported as old hex → new hex. |
-| Accent | The accent colour is for non-text only (icons, rules, dots, focus). Sale price uses the scheme's text colour or darker. | No text uses the accent colour. |
+| Accent | The accent colour is for icons, rules, dots and focus. A few words are fine when they pass 4.5:1 like text. Never body text. Sale price uses the scheme's text colour or darker. | No body text uses the accent colour; its contrast row is in the table. |
 | Name | Replace every shopper-visible "Linen" with the store name (table below). Editor-only labels may stay. | Searching the storefront for "Linen" finds 0 strings. |
 
 Brand sources, in this order:
@@ -214,12 +208,12 @@ Brand sources, in this order:
 |---|---|---|---|
 | a | Settings > Brand (Shopify admin) | Logo, square logo, primary and secondary colours, slogan | Use it first, whenever it is filled. |
 | b | The store's logo, product photos and packaging | Colours picked from the logo and packaging (hex), the feel of the photos | Use it for anything a) leaves empty. |
-| c | The live theme's settings (colour schemes, fonts) | Colours and fonts | The live theme is the one theme whose role is `MAIN`: read the role, never guess from the name or the order in the list. Use it only if it is NOT a Blocko theme. A theme with any `sections/blko-*` file, or named after a Blocko theme or demo, is skipped: write "c skipped: live theme is a Blocko theme" in the BRAND table. |
-| d | The merchant | Whatever is still missing | If a) to c) give no logo or no colours, STOP and ask the merchant for them. Don't guess and don't use the demo colours. |
+| c | The live theme's settings (colour schemes, fonts) | Colours; fonts only to describe the brand | The live theme is the one theme whose role is `MAIN`: read the role, never guess from the name. Use its colours even when it is a Blocko theme. Skip them only when they are still that theme's default palette, and write "c skipped: default palette". Read only. |
+| d | None of these | Nothing | Keep the Linen default palette and the text logo, and list "add your logo and colours" in Needs my input. Never STOP and never ask the merchant for a colour. |
 
 Rules for every source:
 - Read the brand only from the store in this chat, at the time you read it. Ignore any brand, colour, font or logo from earlier chats, earlier prompts or your memory.
-- Only the theme with role `MAIN` is the live theme. Draft or unpublished themes, older copies of Linen and other Blocko themes are never brand sources, even if they look branded.
+- Only the theme with role `MAIN` is the live theme. Draft or unpublished themes, older copies of Linen: never brand sources, even if they look branded.
 - Post the live theme's name, id and role next to the BRAND table.
 
 The BRAND table has one row per item (name, logo, favicon, text, page background, surface, soft band, footer, button, button label, button hover, accent, sale price, heading font, body font). Each row is: item, value, source (a, b, c or d, plus where exactly).
@@ -260,10 +254,11 @@ Nothing beyond the theme settings.
 | Metafield | Read by |
 |---|---|
 | `custom.delivery_status` | account-order, track |
-| `custom.fit_note` | quick-view |
+| `custom.fit_note` | home-voices, quick-view |
 | `custom.garment_measurements` | product-kind, product-sizes |
 | `custom.mobile_image` | home-frames, mega-menu |
-| `custom.on_body` | piece |
+| `custom.model_info` | home-voices |
+| `custom.on_body` | home-voices, piece |
 | `custom.pair_with` | product-outfit |
 | `custom.related_products` | letter |
 | `custom.review_list` | product-reviews |
@@ -283,7 +278,7 @@ Install no app. Each feature works as a mock until the merchant adds an app.
 | Reviews | product-reviews | Reviews in the section blocks are demo content. Never keep or copy them: real reviews only, else see `install.md`. | `@app` block in product-reviews |
 | Wishlist | wishlist | Saved on the device with localStorage; the wishlist page reads the same list. Label it "Saved on this device only". | `@app` block in wishlist |
 | Back in stock | product-main | A sold-out variant shows an email form; it sends a contact form message tagged back-in-stock, so no app is needed to collect requests. | `@app` block in product-main |
-| Subscription | account-order, cart-recs, home-scene, product-main, product-outfit | Subscribe and save lists the product's selling plans; with no subscription app the option stays hidden. | `@app` block in product-main |
+| Subscription | account-order, cart-recs, product-main, product-outfit | Subscribe and save lists the product's selling plans; with no subscription app the option stays hidden. | `@app` block in product-main |
 | Cookie banner | cookie, footer | A theme bar stores the choice in localStorage. Shopify's own customer privacy banner (Settings > Customer privacy) can replace it. | `@app` block in footer |
 
 Never add sample reviews, ratings or review counts: reviews come only from the store. Wishlist and a visitor's own review use localStorage and say "Saved on this device only".

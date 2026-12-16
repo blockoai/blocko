@@ -1,0 +1,18 @@
+{%- doc -%}
+  The text of a page under the theme's own title: its h1 headings step down, and a first heading that only repeats the title is left out.
+
+  @param {string} body - The page's text
+  @param {string} title - The title the section already shows
+{%- enddoc -%}
+{%- liquid
+  assign first = body | split: '</h' | first
+  assign said = first | strip_html | replace: '&nbsp;', ' ' | strip | downcase
+  assign title_said = title | escape | strip | downcase
+  if body contains '</h' and said != blank and said == title_said
+    assign part = first | split: '<h' | last
+    assign level = part | slice: 0, 1
+    assign again = '<h' | append: part | append: '</h' | append: level | append: '>'
+    assign body = body | remove_first: again
+  endif
+-%}
+{{ body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}

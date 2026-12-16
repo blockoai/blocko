@@ -1,15 +1,30 @@
 {{ 'blko-ln-about-making.css' | asset_url | stylesheet_tag }}
 {%- comment -%} process-steps-52: one thread runs behind every step, in order. It is drawn as the row comes in. 0 KB JavaScript. {%- endcomment -%}
-<section class="blko-ln-making blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Making-{{ section.id }}">
+{%- comment -%} A step counts when it says how: without text it stays away, and fewer than two steps is no process. Photos show only when every step has one. {%- endcomment -%}
+{%- liquid
+  assign steps = 0
+  assign photos = 0
+  for block in section.blocks
+    if block.settings.text != blank
+      assign steps = steps | plus: 1
+      if block.settings.image != blank
+        assign photos = photos | plus: 1
+      endif
+    endif
+  endfor
+-%}
+{%- if steps > 1 or request.design_mode -%}
+<section class="blko-ln-making{% if photos == 0 or photos != steps %} blko-ln-making--words{% endif %} blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Making-{{ section.id }}">
   <div class="blko-ln-container"><h2 class="blko-ln-h2" id="Making-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h2></div>
   <div class="blko-ln-making-run">
     <svg class="blko-ln-making-thread" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-ln-reveal="settle"><path pathLength="1" d="M-10 150C120 60 250 70 330 190S560 360 690 250 900 60 1040 160s190 210 410 60"/></svg>
     <ol role="list" tabindex="0" data-ln-reveal="stagger">
       {% for block in section.blocks %}
+        {%- if block.settings.text == blank -%}{%- unless request.design_mode -%}{%- continue -%}{%- endunless -%}{%- endif -%}
         <li {{ block.shopify_attributes }}>
-          <div>{% render 'blko-ln-photo', image: block.settings.image, pick: forloop.index0, alt: block.settings.image_alt, sizes: '(max-width: 899px) 62vw, 23vw' %}</div>
+          {% if photos > 0 and photos == steps %}<div>{% render 'blko-ln-photo', image: block.settings.image, alt: block.settings.image_alt, sizes: '(max-width: 899px) 62vw, 23vw' %}</div>{% endif %}
           <h3>{{ block.settings.title | escape }}</h3>
-          {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
+          <p>{{ block.settings.text | escape }}</p>
         </li>
       {% endfor %}
     </ol>
@@ -17,6 +32,7 @@
   {% assign go = section.settings.link | default: pages.materials.url | default: metaobjects.blocko_page['materials'].system.url %}{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = '' -%}{%- endif -%}
   {% if section.settings.label != blank and go != blank %}<div class="blko-ln-container blko-ln-making-more"><a class="blko-ln-text-link" href="{{ go }}">{{ section.settings.label | escape }}</a></div>{% endif %}
 </section>
+{%- endif -%}
 
 {% schema %}
 {

@@ -3,17 +3,34 @@
 {%- enddoc -%}
 {%- liquid
   assign wears = ''
-  if collections.all.products_count == 0
+  if collections.all.products_count == 0 or settings.clothes.products_count > 0
     assign wears = '1'
+  else
+    for item in collections.all.products limit: 50
+      capture kind
+        render 'blko-ln-product-kind', product: item
+      endcapture
+      if kind contains 'clothes'
+        assign wears = '1'
+        break
+      endif
+    endfor
   endif
-  for item in collections.all.products limit: 12
-    capture kind
-      render 'blko-ln-product-kind', product: item
-    endcapture
-    if kind contains 'clothes'
-      assign wears = '1'
-      break
-    endif
-  endfor
+  # A big shop: the clothes may sit past the first 50 products.
+  if wears == '' and collections.all.products_count > 50
+    for shelf in collections limit: 30
+      assign item = shelf.products.first
+      if item == blank
+        continue
+      endif
+      capture kind
+        render 'blko-ln-product-kind', product: item
+      endcapture
+      if kind contains 'clothes'
+        assign wears = '1'
+        break
+      endif
+    endfor
+  endif
   echo wears
 -%}

@@ -57,7 +57,8 @@
         {{ photo | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-photo', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: load, alt: photo.alt, data-piece-photo: '' }}
         {%- if worn != blank -%}{{ worn | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-worn', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: 'lazy', alt: '', data-piece-second: '' }}{%- if sway -%}{{ worn | image_url: width: 1000 | image_tag: class: 'blko-ln-piece-sway', widths: '360, 540, 720, 1000', sizes: img_sizes, loading: 'lazy', alt: '', aria-hidden: 'true', data-piece-second: '' }}{%- endif -%}{%- endif -%}
       {%- else -%}
-        {% render 'blko-ln-sample', id: 'product-portrait', class: 'blko-ln-piece-photo' %}
+        {%- capture place -%}{% render 'blko-ln-worn-as', item: product %}{%- endcapture -%}{%- assign place = place | strip -%}
+        {%- if place == '' -%}{% render 'blko-ln-sample', id: 'product-portrait', class: 'blko-ln-piece-photo' %}{%- else -%}{%- assign drawn = 'shirt' -%}{%- if place == 'bottom' -%}{%- assign drawn = 'trousers' -%}{%- elsif place == 'full' -%}{%- assign drawn = 'dress' -%}{%- endif -%}<span class="blko-ln-piece-photo blko-ln-piece-drawn">{% render 'blko-ln-garment', kind: drawn %}</span>{%- endif -%}
       {%- endif -%}
     </a>
     <a class="blko-ln-piece-quick" href="{{ product.url }}" data-ln-quick-trigger aria-label="{{ 'linen.quick' | t }}, {{ product.title | escape }}">{{ 'linen.quick' | t }}</a>

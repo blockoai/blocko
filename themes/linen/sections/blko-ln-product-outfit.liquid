@@ -9,7 +9,7 @@
   assign wears = true
   if picks == blank
     assign auto = true
-    assign picks = collections.all.products
+    assign picks = settings.clothes.products | default: collections.all.products
   endif
   # The shop's own pick of pieces makes an outfit only when the product is something to wear.
   if auto
@@ -29,7 +29,7 @@
   {%- render 'blko-ln-outfit-piece', product: product, id: section.id, first: true -%}
   {%- for other in picks -%}
     {%- if count >= 2 -%}{%- break -%}{%- endif -%}
-    {%- if other.id == product.id or other.available == false or other.gift_card or other.requires_selling_plan -%}{%- continue -%}{%- endif -%}
+    {%- if other.id == product.id or other.available == false or other.gift_card? or other.requires_selling_plan -%}{%- continue -%}{%- endif -%}
     {%- if auto -%}
       {%- capture place -%}{% render 'blko-ln-worn-as', item: other %}{%- endcapture -%}
       {%- assign place = place | strip -%}
@@ -44,7 +44,7 @@
     {%- render 'blko-ln-outfit-piece', product: other, id: section.id -%}
   {%- endfor -%}
 {%- endcapture -%}
-{%- if wears and count > 0 and product.available and product.requires_selling_plan == false and product.gift_card == false -%}
+{%- if wears and count > 0 and product.available and product.requires_selling_plan == false and product.gift_card? == false -%}
 <blko-ln-outfit class="blko-ln-outfit blko-ln-section blko-ln-buying blko-ln-scheme-{{ section.settings.color_scheme.id }}" role="region" aria-labelledby="Outfit-{{ section.id }}" data-format="{{ 12345 | money | escape }}" data-one="{{ 'linen.pdp.piece_count' | t: count: 1 | escape_once }}" data-many="{{ 'linen.pdp.piece_count' | t: count: 2 | replace: '2', '#' | escape_once }}">
   <div class="blko-ln-container"><h2 class="blko-ln-h2" data-ln-reveal="lines" id="Outfit-{{ section.id }}">{{ section.settings.heading | escape }}</h2></div>
   <ul class="blko-ln-outfit-branch" role="list" data-ln-reveal="stagger">{{ rows }}</ul>

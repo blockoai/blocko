@@ -32,7 +32,7 @@
     assign sent_label = 'linen.track.part' | t
   endif
 -%}
-<section class="blko-ln-track blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Track-{{ section.id }}">
+<section class="blko-ln-track{% if section.settings.image == blank %} blko-ln-track--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Track-{{ section.id }}">
   <div class="blko-ln-container">
     {% if step > 0 %}
       <header>
@@ -68,7 +68,7 @@
           {% if customer %}<p>{{ 'linen.track.none' | t }}</p>{% render 'blko-ln-button', label: section.settings.shop, url: routes.all_products_collection_url %}
           {% else %}<p>{{ section.settings.text | escape }}</p>{% if apps.size > 0 %}{% for app in apps %}{% render app %}{% endfor %}{% elsif shop.customer_accounts_enabled %}{% assign go = routes.account_login_url | append: '?return_url=' | append: page.url %}{% if page == blank %}{% assign go = go | append: metaobject.system.url %}{% endif %}{% render 'blko-ln-button', label: section.settings.label, url: go %}{% endif %}{% if pages.contact != blank or metaobjects.blocko_page['contact'] != blank %}<p><a class="blko-ln-text-link" href="{{ pages.contact.url | default: metaobjects.blocko_page['contact'].system.url }}">{{ section.settings.help | escape }}</a></p>{% endif %}{% endif %}
         </div>
-        <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, pick: 3, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>
+        {% if section.settings.image != blank %}<div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>{% endif %}
       </div>
     {% endif %}
   </div>

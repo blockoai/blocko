@@ -1,28 +1,41 @@
 {%- doc -%}
-  Prints where a piece is worn: top, bottom, over or full (a dress), and nothing when the product type and category do not say.
-  The shop's own pick of an outfit uses it, so a dress never gets trousers and a candle never joins a shirt.
+  Prints where a piece is worn: top, bottom, over or full (a dress), and nothing when the product does not say.
+  Reads the product type and category, word by word, in any case, one or many (Top, TOPS, Wide-leg pants). With neither, the title.
+  An outfit the theme puts together uses it, so a dress never gets trousers and a candle never joins a shirt.
   @param {product} item
+  @param {boolean} [any] - Also answer for sets, swim, sleep and underwear, which never join an outfit
 {%- enddoc -%}
 {%- liquid
-  assign said = item.type | append: ' ' | append: item.category.name | downcase | remove: 'dress shirt' | remove: 'dresser' | remove: 'dressing'
-  if item.type contains 'ress shirt' or item.type contains 'ress Shirt'
-    assign said = said | append: ' shirt'
+  assign said = item.type | append: ' ' | append: item.category.name | strip
+  if said == '' or said == 'Uncategorized'
+    assign said = item.title
   endif
+  assign said = said | downcase | replace: '-', ' ' | replace: '/', ' ' | replace: '&', ' ' | replace: ',', ' ' | replace: '>', ' ' | replace: '.', ' ' | replace: "'", ' ' | replace: '(', ' ' | replace: ')', ' ' | replace: '  ', ' '
+  assign said = ' ' | append: said | append: ' ' | replace: ' t shirt', ' tshirt' | replace: ' dress shirt', ' shirt' | replace: ' dress pant', ' pant' | replace: ' dress trouser', ' trouser' | replace: ' dress shoe', ' shoe'
+  # Words that share a name with clothes but are something else.
+  assign out = 'nail,polish,paint,table,counter,desk,bed,bedding,blanket,throw,towel,pillow,cushion,curtain,rug,tree,cake,bottle,jar,lamp,fish,pet,dog,cat,hat,beanie,scarf,sock,glove,shoe,bag,pattern,hanger,jewelry,necklace'
+  unless any
+    assign out = out | append: ',underwear,underpants,undershirt,swim,swimwear,sleep,sleepwear,pajama,pyjama,baby,costume,set,accessory,accessories'
+  endunless
+  assign out = out | split: ','
   assign place = ''
-  assign out = 'underwear,underpants,undershirt,swim,sleep,pajama,pyjama,baby,pet,costume,shirt set,accessor' | split: ','
-  assign skip = false
   for word in out
-    if said contains word
-      assign skip = true
+    assign one = ' ' | append: word | append: ' '
+    assign more = ' ' | append: word | append: 's '
+    if said contains one or said contains more
+      assign place = '-'
+      break
     endif
   endfor
-  unless skip
-    assign groups = 'full:dress,jumpsuit,romper,overall,dungaree;over:jacket,overshirt,coat,blazer,cardigan,outerwear;bottom:trouser,pants,jeans,shorts,skirt,legging,chino;top:shirt,blouse,sweater,jumper,knitwear,hoodie,polo' | split: ';'
+  if place == ''
+    assign groups = 'full:dress,dresse,gown,jumpsuit,romper,overalls,dungaree;over:jacket,overshirt,coat,raincoat,blazer,cardigan,outerwear,parka,vest,poncho;bottom:trouser,pant,jean,shorts,skirt,legging,chino,jogger,sweatpant,culotte,bottoms;top:top,tee,tshirt,shirt,blouse,knit,knitwear,sweater,sweatshirt,jumper,pullover,turtleneck,hoodie,polo,tank,camisole,tunic,henley' | split: ';'
     for group in groups
       assign part = group | split: ':'
       assign words = part[1] | split: ','
       for word in words
-        if said contains word
+        assign one = ' ' | append: word | append: ' '
+        assign more = ' ' | append: word | append: 's '
+        if said contains one or said contains more
           assign place = part[0]
           break
         endif
@@ -31,6 +44,6 @@
         break
       endif
     endfor
-  endunless
-  echo place
+  endif
+  echo place | remove: '-'
 -%}

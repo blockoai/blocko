@@ -36,20 +36,7 @@
       </div>
     {% endif %}
 
-    <div class="blko-ln-footer-main">
-      <div class="blko-ln-footer-brand-col">
-        <a class="blko-ln-footer-brand" href="{{ routes.root_url }}">{% render 'blko-ln-logo', class: 'blko-ln-footer-logo', light: logo_light %}</a>
-        {% if section.settings.line != blank %}<p class="blko-ln-footer-line">{{ section.settings.line | escape }}</p>{% endif %}
-        {% assign promise_labels = commitments | map: 'settings' | map: 'link' | compact | join: '' | strip %}
-        {% if promise_labels != blank %}
-          <ul class="blko-ln-footer-promises" role="list"{% if section.settings.commitments_heading != blank %} aria-label="{{ section.settings.commitments_heading | escape }}"{% endif %}>
-            {% for block in commitments %}
-              {%- capture dead -%}{% render 'blko-ln-dead-link', url: block.settings.link %}{%- endcapture -%}{% if block.settings.label == blank or block.settings.link == blank or dead == '1' %}{% continue %}{% endif %}
-              <li {{ block.shopify_attributes }}>{% if block.settings.link != blank %}<a href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% else %}{{ block.settings.label | escape }}{% endif %}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-      </div>
+    {% comment %} The columns come first in the code: a promise that a column already links to is not said twice. {% endcomment %}
       {% capture footer_cols %}
         {% comment %} Menu columns are blocks (a section with app blocks may hold only one menu setting). With none added, four default columns use the store's own pages. {% endcomment %}
         {% if menu_blocks.size > 0 %}
@@ -85,6 +72,22 @@
           {% endfor %}
         {% endif %}
       {% endcapture %}
+    <div class="blko-ln-footer-main">
+      <div class="blko-ln-footer-brand-col">
+        <a class="blko-ln-footer-brand" href="{{ routes.root_url }}">{% render 'blko-ln-logo', class: 'blko-ln-footer-logo', light: logo_light %}</a>
+        {% if section.settings.line != blank %}<p class="blko-ln-footer-line">{{ section.settings.line | escape }}</p>{% endif %}
+        {% capture promises %}
+            {% for block in commitments %}
+              {%- capture dead -%}{% render 'blko-ln-dead-link', url: block.settings.link %}{%- endcapture -%}{% capture same %}href="{{ block.settings.link }}"{% endcapture %}{% if block.settings.label == blank or block.settings.link == blank or dead == '1' or footer_cols contains same %}{% continue %}{% endif %}
+              <li {{ block.shopify_attributes }}>{% if block.settings.link != blank %}<a href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% else %}{{ block.settings.label | escape }}{% endif %}</li>
+            {% endfor %}
+        {% endcapture %}
+        {% if promises contains '<li' %}
+          <ul class="blko-ln-footer-promises" role="list"{% if section.settings.commitments_heading != blank %} aria-label="{{ section.settings.commitments_heading | escape }}"{% endif %}>
+            {{ promises }}
+          </ul>
+        {% endif %}
+      </div>
       {% if footer_cols contains '<nav' %}
         <div class="blko-ln-footer-links">{{ footer_cols }}</div>
       {% endif %}

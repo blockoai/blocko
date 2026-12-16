@@ -6,12 +6,42 @@
   if shelf == blank and section.settings.handle != blank
     assign shelf = collections[section.settings.handle]
   endif
-  if shelf == blank or shelf.products.size == 0
+  # Nothing chosen: pieces no other section of the home page shows. A chosen collection with more pieces than the row holds: the ones another section shows go last.
+  assign auto = ''
+  if section.settings.demo != true
+    capture plan
+      render 'blko-ln-plan'
+    endcapture
+  endif
+  assign handles = ''
+  if shelf == blank and section.settings.demo
     assign shelf = collections.all
   endif
+  if shelf == blank or shelf.products.size == 0
+    assign handles = plan | split: '|new:' | last | split: '|' | first
+    assign auto = 'on'
+    assign shelf = settings.clothes | default: collections.all
+    if shelf.products.size == 0
+      assign shelf = collections.all
+    endif
+  else
+    if shelf.products_count > 4 and section.settings.demo != true
+      capture handles
+        render 'blko-ln-plan-order', shelf: shelf, plan: plan, own: 'new'
+      endcapture
+      assign handles = handles | strip
+    else
+      for product in shelf.products limit: 8
+        unless product.gift_card
+          assign handles = handles | append: product.handle | append: ','
+        endunless
+      endfor
+    endif
+  endif
+  assign handles = handles | split: ','
   # An even number of pieces, so the grid beside the photo has no hole.
   assign most = 4
-  if shelf.products.size == 3
+  if handles.size == 3
     assign most = 2
   endif
   assign demo_name = ''
@@ -19,19 +49,23 @@
     assign demo_name = 'v-new'
   endif
 -%}
-<section class="blko-ln-home-new blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="New-{{ section.id }}">
+{%- comment -%} Few pieces in the shop, all of them already on this page: the section stays away. {%- endcomment -%}
+{%- if auto == '' or handles.size > 1 or collections.all.products_count == 0 or request.design_mode -%}
+{%- assign words = false -%}{%- if section.settings.image == blank and demo_name == blank -%}{%- assign words = true -%}{%- endif -%}
+<section class="blko-ln-home-new{% if words %} blko-ln-home-new--words{% elsif section.settings.over %} blko-ln-home-new--over{% endif %} blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="New-{{ section.id }}">
   <div class="blko-ln-container blko-ln-home-new-row">
     <a class="blko-ln-home-new-photo" href="{{ shelf.url | default: routes.all_products_collection_url }}">
-      <span data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, pick: 3, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 42vw' %}</span>
       <h2 class="blko-ln-h2" id="New-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h2>
+      {% unless words %}<span data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 42vw' %}</span>{% endunless %}
     </a>
     <ul role="list" data-ln-reveal="stagger">
       {% if shelf.products.size > 0 %}
-        {% for product in shelf.products limit: most %}{% if product.gift_card %}{% continue %}{% endif %}{% capture piece_id %}{{ section.id }}-{{ product.id }}{% endcapture %}<li>{% render 'blko-ln-piece', product: product, id: piece_id, sizes: '(max-width: 899px) 46vw, 26vw' %}</li>{% endfor %}
+        {% for handle in handles limit: most %}{% assign product = shelf.products | where: 'handle', handle | first %}{% if product == blank %}{% assign product = all_products[handle] %}{% endif %}{% if product.title == blank %}{% continue %}{% endif %}{% capture piece_id %}{{ section.id }}-{{ product.id }}{% endcapture %}<li>{% render 'blko-ln-piece', product: product, id: piece_id, sizes: '(max-width: 899px) 46vw, 26vw' %}</li>{% endfor %}
       {% else %}{% for n in (1..4) %}<li>{% render 'blko-ln-sample-card', n: n %}</li>{% endfor %}{% endif %}
     </ul>
   </div>
 </section>
+{%- endif -%}
 <script type="module" src="{{ 'blko-ln-piece.js' | asset_url }}"></script>
 
 {% schema %}
@@ -72,6 +106,13 @@
       "type": "text",
       "id": "image_alt",
       "label": "Image description"
+    },
+    {
+      "type": "checkbox",
+      "id": "over",
+      "label": "Heading on the photo",
+      "default": false,
+      "info": "Only for a photo with an empty top: the heading must not cross a head. Off: the heading stands above the photo."
     },
     {
       "type": "checkbox",

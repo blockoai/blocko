@@ -1,7 +1,7 @@
 {{ 'blko-ln-soon.css' | asset_url | stylesheet_tag }}
 {%- comment -%} password-44: one photo, the name of the shop, and a line to leave an email. The store password opens under it. 0 KB JavaScript. {%- endcomment -%}
-<section class="blko-ln-soon blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Soon-{{ section.id }}">
-  <div class="blko-ln-soon-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 0, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 58vw', eager: true %}</div>
+<section class="blko-ln-soon{% if section.settings.image == blank %} blko-ln-soon--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Soon-{{ section.id }}">
+  {% if section.settings.image != blank %}<div class="blko-ln-soon-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 58vw', eager: true %}</div>{% endif %}
   <div class="blko-ln-soon-copy">
     {% render 'blko-ln-logo', class: 'blko-ln-soon-logo' %}
     <div>

@@ -1,6 +1,9 @@
 {{ 'blko-ln-care-mend.css' | asset_url | stylesheet_tag }}
 {%- comment -%} returns-50: point at the place on the shirt, then tell us what happened. Needs no JavaScript. {%- endcomment -%}
 {%- assign spots = section.blocks | where: 'type', 'spot' -%}{%- assign apps = section.blocks | where: 'type', '@app' -%}
+{%- comment -%} Mending is a service: the section shows only when the shop says in its own words that it mends. {%- endcomment -%}
+{%- assign open = request.design_mode -%}{%- if apps.size > 0 or section.settings.text != blank -%}{%- assign open = true -%}{%- endif -%}
+{%- if open -%}
 <section class="blko-ln-darn blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" id="mend" aria-labelledby="Darn-{{ section.id }}">
   <div class="blko-ln-container">
     {%- assign form_id = 'Mend-' | append: section.id -%}
@@ -31,6 +34,7 @@
     {%- endform -%}
   </div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {
@@ -52,8 +56,7 @@
       "type": "textarea",
       "id": "text",
       "label": "Text",
-      "default": "Show us where it gave way. We answer by email.",
-      "info": "Say if you send a price or a label."
+      "info": "Say how you mend. Empty: the section stays away."
     },
     {
       "type": "text",

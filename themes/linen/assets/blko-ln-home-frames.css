@@ -6,3 +6,9 @@
 .blko-ln-home-frames img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 749px) { .blko-ln-home-frames ul { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 24px 10px; } .blko-ln-home-frames li:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .blko-ln-home-frames li:first-child:nth-last-child(odd) a > span { aspect-ratio: 1; } .blko-ln-home-frames li:first-child:nth-last-child(odd) img { object-position: 50% 4%; } }
 .blko-ln-home-frames img { object-position: 50% 12%; }
+/* A category without a photo: its name, large, on a plain tone. */
+.blko-ln-home-frames a > .blko-ln-home-frames-name { display: flex; align-items: end; padding: clamp(16px, 1.8vw, 28px); background: var(--color-bg-alt); font-size: clamp(26px, 2.6vw, 40px); line-height: 1.08; overflow-wrap: anywhere; box-sizing: border-box; }
+/* None has one: a list of names. */
+.blko-ln-home-frames--words ul { display: block; border-block-start: 1px solid var(--color-border); }
+.blko-ln-home-frames--words a { display: block; border-block-end: 1px solid var(--color-border); }
+.blko-ln-home-frames--words a > .blko-ln-home-frames-name { aspect-ratio: auto; border-radius: 0; padding: clamp(16px, 2vw, 30px) 0; background: none; font-size: clamp(32px, 4.4vw, 64px); }

@@ -7,6 +7,8 @@ if (!customElements.get('blko-ln-bag')) {
     #refresh;
     #busy = false;
     #stale = false;
+    #held;
+    #waiting = [];
 
     connectedCallback() {
       if (this.#listeners) return;
@@ -14,6 +16,15 @@ if (!customElements.get('blko-ln-bag')) {
       const options = { signal: this.#listeners.signal };
       this.#enhance();
       this.addEventListener('click', this.#click, options);
+      // The list is never swapped under a pressed finger: the tap would be lost with the old button.
+      this.addEventListener('pointerdown', () => {
+        this.#held = new Promise(resolve => {
+          const up = () => setTimeout(resolve, 60);
+          setTimeout(resolve, 5000);
+          window.addEventListener('pointerup', up, { once: true });
+          window.addEventListener('pointercancel', up, { once: true });
+        });
+      }, options);
       this.addEventListener('change', this.#change, options);
       this.querySelector('dialog')?.addEventListener('close', () => {
         this.#status('');
@@ -64,19 +75,35 @@ if (!customElements.get('blko-ln-bag')) {
     }
 
     async #post(endpoint, body) {
-      const response = await fetch(this.dataset.root + 'cart/' + endpoint + '.js', {
+      const ask = () => fetch(this.dataset.root + 'cart/' + endpoint + '.js', {
         method: 'POST',
         headers: { ...cartHeaders, 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-      const result = await response.json();
+      // Setting a line to a number is safe to send again, adding is not.
+      const safe = endpoint === 'change';
+      let again = false;
+      let response = await ask().catch(error => { if (!safe) throw error; });
+      if (safe && (!response || response.status === 429 || response.status >= 500)) {
+        again = true;
+        await new Promise(resolve => setTimeout(resolve, 600));
+        response = await ask();
+      }
+      const result = await response.json().catch(() => ({}));
+      // The first try did go through after all: the line is gone already.
+      if (again && body.quantity === 0 && response.status >= 400 && response.status < 500 && response.status !== 429) return result;
       if (!response.ok) throw new Error(result.description || result.message || 'Your bag could not be updated.');
       return result;
     }
 
     async #cart() {
-      const response = await fetch(this.dataset.root + 'cart.js', { headers: cartHeaders, cache: 'no-store' });
-      if (!response.ok) throw new Error('Your bag could not be refreshed.');
+      const ask = () => fetch(this.dataset.root + 'cart.js', { headers: cartHeaders, cache: 'no-store' }).catch(() => null);
+      let response = await ask();
+      if (!response?.ok) {
+        await new Promise(resolve => setTimeout(resolve, 600));
+        response = await ask();
+      }
+      if (!response?.ok) throw new Error('Your bag could not be refreshed.');
       return response.json();
     }
 
@@ -110,6 +137,7 @@ if (!customElements.get('blko-ln-bag')) {
       const fragment = new DOMParser().parseFromString(sections[this.dataset.section] || '', 'text/html');
       const content = fragment.querySelector('[data-bag-content]');
       if (!content) throw new Error('Your bag could not be refreshed. Reload this page to try again.');
+      await this.#held;
       if (controller.signal.aborted || !this.isConnected || (this.#busy && !owned)) return false;
       const old = this.querySelector('[data-bag-content]');
       const active = old.contains(document.activeElement) ? document.activeElement : null;
@@ -187,7 +215,36 @@ if (!customElements.get('blko-ln-bag')) {
       task.catch(error => this.#status(error.message, true)).finally(() => {
         this.#busy = false;
         this.removeAttribute('aria-busy');
+        this.#drain();
       });
+    }
+
+    // Taps made while the bag was still updating: done next, in order. Taps on one + or - add up.
+    #drain() {
+      while (this.#waiting.length && !this.#busy) {
+        const { key, step } = this.#waiting.shift();
+        const line = this.querySelector('[data-bag-line][data-key="' + CSS.escape(key) + '"]');
+        if (!line) continue;
+        if (step) this.#step(line, step);
+        else this.#take(line);
+      }
+    }
+
+    #step(line, step) {
+      const quantity = Math.max(0, Number(line.querySelector('input[type="number"]').value) + step);
+      this.#run(async () => {
+        await this.#post('change', { id: line.dataset.key, quantity });
+        return 'Quantity updated.';
+      }, { focus: '[data-index="' + line.dataset.index + '"] input[type="number"]' });
+    }
+
+    #take(line) {
+      this.#run(async () => {
+        const gone = (await this.#cart()).items.find(item => item.key === line.dataset.key);
+        await this.#post('change', { id: line.dataset.key, quantity: 0 });
+        this.gone = gone && { id: gone.variant_id, quantity: gone.quantity, properties: gone.properties || {}, ...(gone.selling_plan_allocation ? { selling_plan: gone.selling_plan_allocation.selling_plan.id } : {}) };
+        return 'Removed.';
+      }, { undo: true });
     }
 
     async #swap(line) {
@@ -225,22 +282,20 @@ if (!customElements.get('blko-ln-bag')) {
       const button = event.target.closest('[data-bag-step], [data-bag-remove], [data-bag-undo], [data-bag-code-remove]');
       if (!button || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (this.#busy) return;
       const line = button.closest('[data-bag-line]');
+      if (this.#busy) {
+        if (!line) return;
+        const key = line.dataset.key;
+        const step = Number(button.dataset.bagStep) || 0;
+        const last = this.#waiting.at(-1);
+        if (step && last?.key === key && last.step) last.step += step;
+        else this.#waiting.push({ key, step });
+        return;
+      }
       if (button.hasAttribute('data-bag-remove')) {
-        this.#run(async () => {
-          const gone = (await this.#cart()).items.find(item => item.key === line.dataset.key);
-          await this.#post('change', { id: line.dataset.key, quantity: 0 });
-          this.gone = gone && { id: gone.variant_id, quantity: gone.quantity, properties: gone.properties || {}, ...(gone.selling_plan_allocation ? { selling_plan: gone.selling_plan_allocation.selling_plan.id } : {}) };
-          return 'Removed.';
-        }, { undo: true });
+        this.#take(line);
       } else if (button.hasAttribute('data-bag-step')) {
-        const input = line.querySelector('input[type="number"]');
-        const quantity = Math.max(0, Number(input.value) + Number(button.dataset.bagStep));
-        this.#run(async () => {
-          await this.#post('change', { id: line.dataset.key, quantity });
-          return 'Quantity updated.';
-        }, { focus: '[data-index="' + line.dataset.index + '"] input[type="number"]' });
+        this.#step(line, Number(button.dataset.bagStep));
       } else if (button.hasAttribute('data-bag-undo')) {
         this.#run(async () => { await this.#post('add', { items: [this.gone] }); return 'Back in your bag.'; });
       } else {

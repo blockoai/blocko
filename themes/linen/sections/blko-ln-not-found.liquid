@@ -1,7 +1,7 @@
 {{ 'blko-ln-not-found.css' | asset_url | stylesheet_tag }}
 {%- comment -%} not-found-74: a running stitch crosses the page and drops one loop. {%- endcomment -%}
 {{ 'blko-ln-piece.css' | asset_url | stylesheet_tag }}
-{%- assign shelf = section.settings.collection.products | default: collections.all.products -%}
+{%- assign shelf = section.settings.collection.products | default: settings.clothes.products | default: collections.all.products -%}
 <section class="blko-ln-lost blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Lost-{{ section.id }}">
   <div class="blko-ln-container blko-ln-lost-head">
     <h1 class="blko-ln-h1" id="Lost-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page_title | escape }}</h1>

@@ -8,6 +8,13 @@
   assign shelf = picks
   if shelf == blank
     assign shelf = collections.all.products
+    capture kind
+      render 'blko-ln-product-kind', product: cart.items.first.product
+    endcapture
+    if kind contains 'clothes'
+      assign wears = true
+      assign shelf = settings.clothes.products | default: shelf
+    endif
   endif
   assign have = ''
   for item in cart.items
@@ -16,9 +23,10 @@
   assign n = 0
 -%}
 {%- capture rows -%}
-  {%- for product in shelf limit: 20 -%}
+  {%- for product in shelf limit: 50 -%}
     {%- assign pid = ',' | append: product.id | append: ',' -%}
-    {%- if have contains pid or product.available == false or product.requires_selling_plan or product.gift_card or n >= count -%}{%- continue -%}{%- endif -%}
+    {%- if have contains pid or product.available == false or product.requires_selling_plan or product.gift_card? or n >= count -%}{%- continue -%}{%- endif -%}
+    {%- if wears -%}{%- capture kind -%}{% render 'blko-ln-product-kind', product: product %}{%- endcapture -%}{%- unless kind contains 'clothes' -%}{%- continue -%}{%- endunless -%}{%- endif -%}
     {%- assign n = n | plus: 1 -%}
     {%- liquid
   assign last = product.options | last

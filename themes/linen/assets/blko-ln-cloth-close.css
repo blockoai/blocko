@@ -18,3 +18,8 @@
   .blko-ln-near li:last-child > div { border-radius: 0; aspect-ratio: 1; }
   .blko-ln-near li:last-child > :not(div) { padding-inline: var(--blko-ln-margin); }
 }
+/* No photos: three notes side by side. */
+.blko-ln-near .blko-ln-near-words { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; padding-inline: max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); }
+.blko-ln-near .blko-ln-near-words li:nth-child(n) { display: block; padding: 22px 0 0; border-block-start: 2px dashed var(--color-accent); }
+.blko-ln-near .blko-ln-near-words li:nth-child(n) > * { padding-inline: 0; }
+.blko-ln-near .blko-ln-near-words h2 { margin: 0 0 8px; font: 500 clamp(26px, 2.2vw, 34px)/1.2 var(--blko-ln-font-heading); }

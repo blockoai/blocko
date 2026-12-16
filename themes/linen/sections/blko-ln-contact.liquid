@@ -5,7 +5,7 @@
 {%- assign mail = section.settings.email -%}
 {%- comment -%} A topic about sizes is for a shop that sells clothes. {%- endcomment -%}
 {%- capture wears -%}{% render 'blko-ln-shop-wears' %}{%- endcapture -%}
-<section class="blko-ln-write blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Write-{{ section.id }}">
+<section class="blko-ln-write{% if section.settings.image == blank %} blko-ln-write--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Write-{{ section.id }}">
   <div class="blko-ln-write-form">
     <h1 class="blko-ln-h1" id="Write-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1>
     {%- assign form_id = 'Contact-' | append: section.id -%}
@@ -39,7 +39,7 @@
     </dl>
     {% for app in apps %}{% render app %}{% endfor %}
   </div>
-  <div class="blko-ln-write-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 1, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', parallax: '6' %}</div>
+  {% if section.settings.image != blank %}<div class="blko-ln-write-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 38vw', parallax: '6' %}</div>{% endif %}
 </section>
 
 {% schema %}

@@ -1,21 +1,27 @@
 {{ 'blko-ln-cloth-close.css' | asset_url | stylesheet_tag }}
 {%- comment -%} product-story-105: the same cloth three times, each time nearer and larger. 0 KB JavaScript. {%- endcomment -%}
+{%- comment -%} Photos show when every view in use has one, so the row never has a hole. {%- endcomment -%}
+{%- assign photos = true -%}{%- for block in section.blocks -%}{%- if block.settings.image == blank and block.settings.text != blank -%}{%- assign photos = false -%}{%- endif -%}{%- endfor -%}
 {%- capture rows -%}
     {% for block in section.blocks %}{% if block.settings.image == blank and block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}
       <li {{ block.shopify_attributes }}>
-        <div data-ln-reveal="image">{% render 'blko-ln-photo', image: block.settings.image, pick: forloop.index0, alt: block.settings.image_alt, sizes: '(max-width: 749px) 100vw, 50vw' %}</div>
+        {% if photos %}<div data-ln-reveal="image">{% render 'blko-ln-photo', image: block.settings.image, alt: block.settings.image_alt, sizes: '(max-width: 749px) 100vw, 50vw' %}</div>{% endif %}
         <h2>{{ block.settings.title | escape }}</h2>
         {% if block.settings.text != blank %}<p>{{ block.settings.text | escape }}</p>{% endif %}
       </li>
     {% endfor %}
 {%- endcapture -%}
-<section class="blko-ln-near blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Near-{{ section.id }}">
+{%- comment -%} Nothing about the cloth yet. {%- endcomment -%}
+{%- assign open = request.design_mode -%}{%- if rows contains '<li' or section.settings.text != blank -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-near{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Near-{{ section.id }}">
+  {% if open %}
   <div class="blko-ln-container blko-ln-near-head"><h1 class="blko-ln-h1" id="Near-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}<p data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text | escape }}</p>{% endif %}</div>
-  <div class="blko-ln-container">{% if page.content != blank %}<div class="blko-ln-page-words" data-merchant>{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{% elsif metaobject.body.value != blank %}<div class="blko-ln-page-words" data-merchant>{{ metaobject.body | metafield_tag }}</div>{% endif %}
-  {% unless rows contains '<li' or page.content != blank or metaobject.body.value != blank %}{%- assign ask = pages.contact.url | default: metaobjects.blocko_page['contact'].system.url -%}{%- if ask != blank -%}{%- assign ask_label = 'linen.ui.write_to_us' | t -%}<p>{% render 'blko-ln-button', label: ask_label, url: ask, outline: true %}</p>{%- endif -%}{% endunless %}</div>
-  {% if rows contains '<li' %}<ol role="list">
+  <div class="blko-ln-container">{% if page.content != blank %}<div class="blko-ln-page-words" data-merchant>{% render 'blko-ln-page-body', body: page.content, title: title %}</div>{% elsif metaobject.body.value != blank %}<div class="blko-ln-page-words" data-merchant>{{ metaobject.body | metafield_tag }}</div>{% endif %}</div>
+  {% if rows contains '<li' %}<ol role="list"{% unless photos %} class="blko-ln-near-words"{% endunless %}>
     {{ rows }}
   </ol>{% endif %}
+  {% else %}{% capture ways_id %}Near-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body %}{% endif %}
 </section>
 
 {% schema %}

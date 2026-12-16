@@ -4,7 +4,16 @@
 {%- liquid
   assign shelf = section.settings.products
   if shelf == blank
-    assign shelf = section.settings.collection.products | default: collections.all.products
+    assign shelf = section.settings.collection.products
+    if shelf == blank
+      assign shelf = settings.clothes.products | default: collections.all.products
+      capture kind
+        render 'blko-ln-product-kind', product: cart.items.first.product
+      endcapture
+      if kind contains 'clothes'
+        assign wears = true
+      endif
+    endif
   endif
   assign cap = section.settings.max_price | times: 100
   assign have = ''
@@ -14,11 +23,12 @@
   assign count = 0
 -%}
 {%- capture pieces -%}
-  {%- for item in shelf limit: 24 -%}
+  {%- for item in shelf limit: 50 -%}
     {%- assign key = ',' | append: item.id | append: ',' -%}
     {%- if count >= 3 -%}{%- break -%}{%- endif -%}
-    {%- if have contains key or item.available == false or item.gift_card or item.requires_selling_plan -%}{%- continue -%}{%- endif -%}
+    {%- if have contains key or item.available == false or item.gift_card? or item.requires_selling_plan -%}{%- continue -%}{%- endif -%}
     {%- if cap > 0 and item.price > cap -%}{%- continue -%}{%- endif -%}
+    {%- if wears -%}{%- capture kind -%}{% render 'blko-ln-product-kind', product: item %}{%- endcapture -%}{%- unless kind contains 'clothes' -%}{%- continue -%}{%- endunless -%}{%- endif -%}
     {%- assign count = count | plus: 1 -%}
     {%- capture piece_id -%}{{ section.id }}-{{ item.id }}{%- endcapture -%}
     <li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 899px) 66vw, 24vw' %}</li>

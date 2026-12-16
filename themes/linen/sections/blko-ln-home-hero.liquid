@@ -1,7 +1,46 @@
 {{ 'blko-ln-home-hero.css' | asset_url | stylesheet_tag }}
-{%- comment -%} hero-100: one photo edge to edge, one sentence, one button. Without a photo, the words stand on the paper beside one of the store's own products. The water in the photo moves (blko-ln-ripple.js, after load, optional). {%- endcomment -%}
+{%- comment -%} hero-100: one photo edge to edge, one sentence, one button. Without a photo, the words stand on the paper beside the piece the button leads to, or alone. The water in the photo moves (blko-ln-ripple.js, after load, optional). {%- endcomment -%}
 {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = 'v-hero' -%}{%- endif -%}
-{%- assign shot = section.settings.image | default: section.settings.image_mobile -%}{%- assign plain = false -%}{%- if shot == blank and demo_name == blank -%}{%- assign plain = true -%}{%- endif -%}
+{%- assign shot = section.settings.image | default: section.settings.image_mobile -%}{%- assign shot_alt = section.settings.image_alt -%}
+{%- liquid
+  # No photo of its own: the photo of what the button opens. A product, the picture of a collection, or a piece from the shop. None: words only.
+  if shot == blank and demo_name == blank
+    assign target = section.settings.link | split: '?' | first
+    assign end = target | split: '/' | last
+    assign item = ''
+    if target contains '/products/'
+      assign item = all_products[end]
+    elsif target == blank or target contains '/collections/'
+      if target != blank and end != 'all' and end != 'collections'
+        assign shot = collections[end].image
+      endif
+      if shot == blank
+        capture plan
+          render 'blko-ln-plan'
+        endcapture
+        assign pick = plan | split: '|hero:' | last | split: '|' | first
+        if pick != blank
+          assign item = all_products[pick]
+          if target != blank and end != 'all' and end != 'collections'
+            assign homes = item.collections | map: 'handle'
+            unless homes contains end
+              assign item = ''
+            endunless
+          endif
+        endif
+      endif
+    endif
+    if item.featured_image != blank
+      assign shot = item.featured_image
+      assign shot_alt = item.title
+      assign from_shop = true
+    endif
+  endif
+  assign words = false
+  if shot == blank and demo_name == blank
+    assign words = true
+  endif
+-%}{%- assign plain = false -%}{%- if shot == blank and demo_name == blank -%}{%- assign plain = true -%}{%- endif -%}
 {%- liquid
   assign shade = section.settings.shade
   # A scheme whose text and ground sit closer together needs more of it.
@@ -16,12 +55,12 @@
   assign shade_small = shade | at_least: 72
 -%}
 {%- comment -%} A square or tall picture would be cut by a wide frame and end up under the words: it stands whole beside them. On phones a wide picture stands whole above them. {%- endcomment -%}
-{%- if shot != blank and shot.aspect_ratio < 1.2 -%}{%- assign plain = true -%}{%- endif -%}
+{%- if from_shop -%}{%- assign plain = true -%}{%- elsif shot != blank and shot.aspect_ratio < 1.2 -%}{%- assign plain = true -%}{%- endif -%}
 {%- assign tall_demo = '' -%}{%- if section.settings.demo -%}{%- assign tall_demo = 'v-hero-m' -%}{%- endif -%}
 {%- assign tall = false -%}{%- if plain -%}{%- elsif section.settings.image_mobile != blank or tall_demo != blank -%}{%- assign tall = true -%}{%- endif -%}
 {%- assign wrap = 'div' -%}{%- assign moves = section.settings.ripple -%}{%- if plain -%}{%- assign moves = false -%}{%- endif -%}{%- if moves -%}{%- assign wrap = 'blko-ln-ripple' -%}{%- endif -%}
-<section class="blko-ln-home-hero{% if tall %} blko-ln-home-hero--tall{% endif %}{% if plain %} blko-ln-home-hero--plain{% elsif shot != blank and tall == false %} blko-ln-home-hero--above{% endif %}{% if section.settings.words_side == 'right' %} blko-ln-home-hero--right{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Hero-{{ section.id }}" style="--ln-shade: {{ shade }}%; --ln-shade-small: {{ shade_small }}%">
-  <div class="blko-ln-home-hero-photo">{% if moves %}<script type="module" src="{{ 'blko-ln-ripple.js' | asset_url }}"></script>{% endif %}<{{ wrap }}>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: 0, alt: section.settings.image_alt, eager: true, sizes: '100vw' %}</{{ wrap }}>{% if tall %}<{{ wrap }} class="blko-ln-home-hero-tall">{% render 'blko-ln-photo', image: section.settings.image_mobile, demo: tall_demo, pick: 0, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 1px' %}</{{ wrap }}>{% endif %}</div>
+<section class="blko-ln-home-hero{% if tall %} blko-ln-home-hero--tall{% endif %}{% if words %} blko-ln-home-hero--words{% elsif plain %} blko-ln-home-hero--plain{% elsif shot != blank and tall == false %} blko-ln-home-hero--above{% endif %}{% if section.settings.words_side == 'right' %} blko-ln-home-hero--right{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Hero-{{ section.id }}" style="--ln-shade: {{ shade }}%; --ln-shade-small: {{ shade_small }}%">
+  {% unless words %}<div class="blko-ln-home-hero-photo">{% if moves %}<script type="module" src="{{ 'blko-ln-ripple.js' | asset_url }}"></script>{% endif %}<{{ wrap }}>{% render 'blko-ln-photo', image: shot, demo: demo_name, alt: shot_alt, eager: true, sizes: '100vw' %}</{{ wrap }}>{% if tall %}<{{ wrap }} class="blko-ln-home-hero-tall">{% render 'blko-ln-photo', image: section.settings.image_mobile, demo: tall_demo, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 1px' %}</{{ wrap }}>{% endif %}</div>{% endunless %}
   <div class="blko-ln-home-hero-words">
     <h1 class="blko-ln-h1" id="Hero-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
     {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}

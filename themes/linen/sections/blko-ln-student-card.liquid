@@ -1,9 +1,13 @@
 {{ 'blko-ln-student-card.css' | asset_url | stylesheet_tag }}
 {%- comment -%} coupon-61: ask for the code with a school address. A verification app takes the place of the form. {%- endcomment -%}
 {%- assign apps = section.blocks | where: 'type', '@app' -%}
-<section class="blko-ln-term blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Term-{{ section.id }}">
+{%- comment -%} No price and no words from the shop: no offer. {%- endcomment -%}
+{%- assign open = request.design_mode -%}{%- if apps.size > 0 or section.settings.text != blank or section.settings.off != blank -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-term{% if section.settings.image == blank %} blko-ln-term--words{% endif %}{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Term-{{ section.id }}">
+  {% if open %}
   <div class="blko-ln-container">
-    <div class="blko-ln-term-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, pick: 7, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 40vw', eager: true %}</div>
+    {% if section.settings.image != blank %}<div class="blko-ln-term-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 40vw', eager: true %}</div>{% endif %}
     <div class="blko-ln-term-card blko-ln-scheme-paper">
       {% if section.settings.off != blank %}<p class="blko-ln-term-off" aria-hidden="true">{{ section.settings.off | escape }}</p>{% endif %}
       <h1 class="blko-ln-h1" id="Term-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
@@ -12,6 +16,7 @@
     </div>
     {%- assign questions = section.blocks | where: 'type', 'question' -%}{% render 'blko-ln-questions', items: questions, heading: section.settings.questions %}
   </div>
+  {% else %}{% capture ways_id %}Term-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body %}{% endif %}
 </section>
 
 {% schema %}
@@ -40,8 +45,7 @@
       "type": "textarea",
       "id": "text",
       "label": "Text",
-      "default": "For students. Tell us where you study and we write back.",
-      "info": "Who it is for."
+      "info": "Say what you offer. Empty: shoppers see no form and no offer, only the page text and where to go next."
     },
     {
       "type": "text",

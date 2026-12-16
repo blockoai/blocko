@@ -27,3 +27,5 @@
   .blko-ln-home-branch .blko-ln-piece-body { padding-inline: 16px; }
 }
 .blko-ln-home-branch .blko-ln-piece-media > blko-ln-wish-heart { inset: auto auto 8px 8px; }
+/* Right after the opening photo (no categories between them) the row needs its own air. */
+.shopify-section:has(> .blko-ln-home-hero) + .shopify-section .blko-ln-home-branch, .shopify-section:has(> .blko-ln-home-hero) + .shopify-section:not(:has(section)) + .shopify-section .blko-ln-home-branch { padding-block-start: var(--blko-ln-section-padding); }

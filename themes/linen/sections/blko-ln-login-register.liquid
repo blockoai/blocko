@@ -1,7 +1,7 @@
 {{ 'blko-ln-account.css' | asset_url | stylesheet_tag }}
 {%- comment -%} Same doorway as login-77. {%- endcomment -%}
-<section class="blko-ln-door blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Door-{{ section.id }}">
-  <div class="blko-ln-door-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 8, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 37vw', eager: true %}</div>
+<section class="blko-ln-door{% if section.settings.image == blank %} blko-ln-door--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Door-{{ section.id }}">
+  {% if section.settings.image != blank %}<div class="blko-ln-door-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 37vw', eager: true %}</div>{% endif %}
   <div class="blko-ln-door-form">
     <h1 class="blko-ln-h1" id="Door-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1>
     {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}

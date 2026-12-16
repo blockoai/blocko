@@ -1,53 +1,8 @@
 {%- doc -%}
-  What an empty photo slot shows. The theme ships no sample photos.
-  A product slot shows a plain tone, never another product's photo. Any other slot shows one of the store's own
-  product photos; a store without photos gets the same plain tone.
-  @param {string} id - Slot id. Ids that start with product, and collection, always get the tone
-  @param {number} [pick] - Which product photo to take, so neighbouring slots and pages differ
+  What an empty photo slot shows: a plain tone. The theme ships no sample photos and never borrows another product's photo.
+  @param {string} id - What the slot is for
   @param {string} [class] - Class for the img
-  @param {string} [alt]
-  @param {boolean} [eager] - Load eagerly with high priority (first screen)
   @param {string} [sizes]
-  @param {string} [parallax] - Value for data-ln-parallax
+  @param {boolean} [eager]
 {%- enddoc -%}
-{%- liquid
-  assign loading = 'lazy'
-  assign priority = 'auto'
-  if eager
-    assign loading = 'eager'
-    assign priority = 'high'
-  endif
-  assign own = ''
-  assign from = ''
-  assign kind = id | slice: 0, 7
-  unless kind == 'product' or id == 'collection'
-    assign total = 0
-    for item in collections.all.products limit: 24
-      if item.featured_image != blank
-        assign total = total | plus: 1
-      endif
-    endfor
-    if total > 0
-      assign want = pick | default: 0 | modulo: total
-      assign at = 0
-      for item in collections.all.products limit: 24
-        if item.featured_image == blank
-          continue
-        endif
-        if at == want
-          assign from = item
-          assign own = item.featured_image
-          break
-        endif
-        assign at = at | plus: 1
-      endfor
-    endif
-  endunless
--%}
-{%- if own != blank and parallax -%}
-  {{ own | image_url: width: 2000 | image_tag: class: class, widths: '480, 720, 1080, 1600, 2000', sizes: sizes, loading: loading, fetchpriority: priority, alt: from.title, data-ln-own: '', data-ln-parallax: parallax }}
-{%- elsif own != blank -%}
-  {{ own | image_url: width: 2000 | image_tag: class: class, widths: '480, 720, 1080, 1600, 2000', sizes: sizes, loading: loading, fetchpriority: priority, alt: from.title, data-ln-own: '' }}
-{%- else -%}
-  <img{% if class != blank %} class="{{ class }}"{% endif %} src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5'/%3E" alt="" width="1200" height="1500" data-ln-tone>
-{%- endif -%}
+<img{% if class != blank %} class="{{ class }}"{% endif %} src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5'/%3E" alt="" width="1200" height="1500" data-ln-slot="{{ id }}" data-ln-tone>

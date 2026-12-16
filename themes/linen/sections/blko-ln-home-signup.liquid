@@ -8,7 +8,7 @@
     assign demo_name = 'a-parcel'
   endif
 -%}
-<section class="blko-ln-home-signup blko-ln-scheme-{{ section.settings.color_scheme.id }}"{% if apps.size > 0 %} data-app-on{% endif %} aria-labelledby="Letter-{{ section.id }}">
+<section class="blko-ln-home-signup{% if section.settings.image == blank and demo_name == blank %} blko-ln-home-signup--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}"{% if apps.size > 0 %} data-app-on{% endif %} aria-labelledby="Letter-{{ section.id }}">
   <div class="blko-ln-home-signup-words" data-ln-reveal="copy">
     <h2 class="blko-ln-h2" id="Letter-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
     <p>{{ section.settings.text | escape }}</p>
@@ -29,7 +29,7 @@
     </div>
     {% for app in apps %}{% render app %}{% endfor %}
   </div>
-  <div class="blko-ln-home-signup-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, pick: 4, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 45vw' %}</div>
+  {% if section.settings.image != blank or demo_name != blank %}<div class="blko-ln-home-signup-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 45vw' %}</div>{% endif %}
 </section>
 
 {% schema %}

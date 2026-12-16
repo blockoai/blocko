@@ -77,7 +77,8 @@
         "label": "See all",
         "limit": 8,
         "hang": true,
-        "mirror": true
+        "mirror": true,
+        "keep_order": true
       },
       "blocks": {
         "shelf-1": {
@@ -119,10 +120,10 @@
           "type": "look",
           "settings": {
             "name": "Shirt and trousers",
-            "image": "shopify://shop_images/blocko-demo-lifestyle--hero--mobile.webp",
-            "alt": "White relaxed shirt and undyed wide trousers, worn",
-            "handle_1": "relaxed-linen-shirt",
-            "colour_1": "White",
+            "image": "shopify://shop_images/blocko-demo-lifestyle--camp-shirt-indigo.webp",
+            "alt": "Indigo camp shirt and undyed wide trousers, worn",
+            "handle_1": "linen-camp-shirt",
+            "colour_1": "Indigo",
             "handle_2": "wide-leg-linen-trousers",
             "colour_2": "Undyed"
           }
@@ -163,7 +164,9 @@
       "settings": {
         "color_scheme": "paper",
         "heading": "Cut for more than one height",
-        "label": "Find your size"
+        "label": "Find your size",
+        "image_alt": "Four people of different heights in linen camp shirts and wide trousers",
+        "image": "shopify://shop_images/blocko-demo-lifestyle--four-heights.webp"
       },
       "blocks": {
         "person-1": {
@@ -245,6 +248,7 @@
         "heading": "Just off the loom",
         "handle": "new",
         "image_alt": "A person tying the belt of a blue linen shirt dress",
+        "over": false,
         "image": "shopify://shop_images/blocko-demo-journal--three-ways-to-wear-a-shirt-dress--listing.webp"
       }
     },
@@ -290,11 +294,62 @@
         "fact-3"
       ]
     },
+    "voices": {
+      "type": "blko-ln-home-voices",
+      "settings": {
+        "color_scheme": "paper",
+        "heading": "How it fits"
+      },
+      "blocks": {
+        "fit-1": {
+          "type": "fit",
+          "settings": {
+            "image": "shopify://shop_images/blocko-demo-people--camp-shirt-park.webp",
+            "alt": "A man in an indigo linen camp shirt in a park, a child on his shoulders",
+            "text": "Cut boxy, with a straight hem to wear out.",
+            "handle": "linen-camp-shirt"
+          }
+        },
+        "fit-2": {
+          "type": "fit",
+          "settings": {
+            "image": "shopify://shop_images/blocko-demo-people--wide-trousers-balcony.webp",
+            "alt": "A woman in wide undyed linen trousers watering plants on a balcony",
+            "text": "High at the waist and full in the leg. The hem falls to the ankle in flats.",
+            "handle": "wide-leg-linen-trousers"
+          }
+        },
+        "fit-3": {
+          "type": "fit",
+          "settings": {
+            "image": "shopify://shop_images/blocko-demo-linen-shirt-dress--on-body.webp",
+            "alt": "Indigo linen shirt dress, worn",
+            "text": "Wear it closed, or open as a light coat.",
+            "handle": "linen-shirt-dress"
+          }
+        },
+        "fit-4": {
+          "type": "fit",
+          "settings": {
+            "image": "shopify://shop_images/blocko-demo-drawstring-linen-trousers--on-body.webp",
+            "alt": "Sand linen trousers with a drawstring waist, worn",
+            "text": "An easy waist and a leg that narrows to the hem.",
+            "handle": "drawstring-linen-trousers"
+          }
+        }
+      },
+      "block_order": [
+        "fit-1",
+        "fit-2",
+        "fit-3",
+        "fit-4"
+      ]
+    },
     "shop": {
       "type": "blko-ln-home-shop",
       "settings": {
         "color_scheme": "paper",
-        "heading": "If it is not right, we sort it out.",
+        "heading": "After you buy",
         "image_alt": "Folded linen shirts on a wooden table",
         "image": "shopify://shop_images/blocko-demo-lifestyle--campaign.webp"
       },
@@ -302,24 +357,24 @@
         "shop-1": {
           "type": "job",
           "settings": {
-            "title": "Swap a size",
-            "text": "Tell us what does not fit and we send another size.",
+            "title": "Another size",
+            "text": "Tell us what does not fit and which size you need.",
             "page_handle": "returns"
           }
         },
         "shop-2": {
           "type": "job",
           "settings": {
-            "title": "Come and see us",
-            "text": "Feel the cloth and try it on first.",
-            "page_handle": "store-locator"
+            "title": "Questions",
+            "text": "Ask us about a piece or an order.",
+            "page_handle": "contact"
           }
         },
         "shop-3": {
           "type": "job",
           "settings": {
-            "title": "Have it mended",
-            "text": "Send us a torn seam or a lost button.",
+            "title": "Care",
+            "text": "How to wash, dry and mend linen.",
             "page_handle": "care"
           }
         }
@@ -352,6 +407,7 @@
     "days",
     "new",
     "washes",
+    "voices",
     "shop",
     "signup"
   ]

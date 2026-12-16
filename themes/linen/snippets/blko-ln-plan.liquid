@@ -1,0 +1,255 @@
+{%- doc -%}
+  Shares the shop's products out over the home page, so a section that was left empty never shows a product another section already has.
+  Every section asks for the same plan and takes only its own line. Prints handles:
+  |mode:clothes|branch:a,b|hero:c|looks:d,e;f,g|new:h,i|pool:j,k|cats:;tops/1=l;tops/2=m;|taken:,a,b,c…|all:a,b,c…|
+  pool = photos for panels without a link of their own; cats = per collection, one photo for its tile (1) and one for a panel that opens it (2); taken = everything above.
+  Picks from the theme setting Clothes, else from the clothes in the shop. A shop without clothes: from everything it sells.
+{%- enddoc -%}
+{%- liquid
+  assign worn = ''
+  assign other = ''
+  assign seen = ','
+  assign own = settings.clothes
+  assign sources = 'bestsellers,best-sellers,all'
+  if own.products_count > 0
+    assign sources = own.handle
+  elsif collections.all.products_count > 50
+    # Liquid reads 50 products of a collection. In a big shop the clothes may sit further on, so look into the collections too.
+    for shelf in collections limit: 30
+      if shelf.products_count > 0 and shelf.products_count < 200
+        assign sources = sources | append: ',' | append: shelf.handle
+      endif
+    endfor
+  endif
+  assign sources = sources | split: ','
+  assign worn_count = 0
+  assign other_count = 0
+  for source in sources
+    if worn_count > 39
+      break
+    endif
+    if forloop.index > 3
+      assign first_piece = collections[source].products.first
+      capture kind
+        render 'blko-ln-product-kind', product: first_piece
+      endcapture
+      unless kind contains 'clothes'
+        continue
+      endunless
+    endif
+    for item in collections[source].products limit: 50
+      assign key = ',' | append: item.handle | append: ','
+      if seen contains key or item.available == false or item.gift_card? or item.requires_selling_plan or item.featured_image == blank
+        continue
+      endif
+      assign seen = seen | append: item.handle | append: ','
+      capture place
+        render 'blko-ln-worn-as', item: item
+      endcapture
+      assign place = place | strip
+      if place == '' and own == blank
+        capture kind
+          render 'blko-ln-product-kind', product: item
+        endcapture
+        unless kind contains 'clothes'
+          assign other = other | append: item.handle | append: ':;'
+          assign other_count = other_count | plus: 1
+          continue
+        endunless
+      endif
+      assign worn = worn | append: item.handle | append: ':' | append: place | append: ';'
+      assign worn_count = worn_count | plus: 1
+      if worn_count > 39
+        break
+      endif
+    endfor
+  endfor
+  assign mode = 'clothes'
+  if worn_count == 0 or worn_count < 4 and other_count > 11 and own == blank
+    assign mode = 'any'
+    assign worn = worn | append: other
+    assign worn_count = worn_count | plus: other_count
+  endif
+  assign rail = worn | split: ';'
+  assign total = rail.size
+
+  # How much each section gets.
+  # A page may look up 20 products by handle (all_products): 4 + 1 + 6 + 4 + 4 stays under it.
+  assign row = 4
+  assign most = 0
+  if total > 27
+    assign most = 3
+  elsif total > 13
+    assign most = 2
+  elsif total > 6
+    assign most = 1
+  endif
+
+  assign branch = ''
+  assign hero = ''
+  assign all = ''
+  for lead in rail
+    assign handle = lead | split: ':' | first
+    assign all = all | append: handle | append: ','
+    if forloop.index <= row
+      assign branch = branch | append: handle | append: ','
+    elsif hero == ''
+      assign hero = handle
+    endif
+  endfor
+  assign taken = ',' | append: branch | append: hero | append: ','
+
+  # Two photos per category: the first for its tile, the second for a panel that opens it. A shop with enough pieces
+  # keeps the tiles before anything else, so no category stands there without a photo.
+  assign cats = ';'
+  assign known = ',' | append: all
+  assign tiles = 0
+  if total > 13
+    for shelf in collections limit: 30
+      if shelf.handle == 'all' or shelf.handle == 'frontpage' or shelf.handle contains 'seller' or shelf.products_count == 0
+        continue
+      endif
+      for item in shelf.products limit: 50
+        assign key = ',' | append: item.handle | append: ','
+        if known contains key
+          unless taken contains key
+            assign cats = cats | append: shelf.handle | append: '/1=' | append: item.handle | append: ';'
+            assign taken = taken | append: item.handle | append: ','
+            assign tiles = tiles | plus: 1
+            break
+          endunless
+        endif
+      endfor
+      if tiles >= 6
+        break
+      endif
+    endfor
+  endif
+  assign kept = tiles
+
+  # Outfits start from the back of the shop. A dress goes with a layer over it, not with a top or trousers.
+  assign looks = ''
+  assign made = 0
+  assign back = rail | reverse
+  for lead in back
+    if made >= most
+      break
+    endif
+    assign a = lead | split: ':'
+    assign key = ',' | append: a[0] | append: ','
+    if taken contains key or a[1] == blank
+      continue
+    endif
+    for mate in back
+      assign b = mate | split: ':'
+      assign key = ',' | append: b[0] | append: ','
+      if b[1] == blank or b[1] == a[1] or taken contains key
+        continue
+      endif
+      if a[1] == 'full' and b[1] != 'over'
+        continue
+      endif
+      if b[1] == 'full' and a[1] != 'over'
+        continue
+      endif
+      assign looks = looks | append: a[0] | append: ',' | append: b[0] | append: ';'
+      assign taken = taken | append: a[0] | append: ',' | append: b[0] | append: ','
+      assign made = made | plus: 1
+      break
+    endfor
+  endfor
+
+  assign left = made | times: 2 | plus: row | plus: 1
+  assign left = total | minus: left | minus: kept
+  assign many = 0
+  if left > 7
+    assign many = 4
+  elsif left > 3
+    assign many = 2
+  endif
+  assign new = ''
+  assign got = 0
+  for lead in rail
+    if got >= many
+      break
+    endif
+    assign handle = lead | split: ':' | first
+    assign key = ',' | append: handle | append: ','
+    if taken contains key
+      continue
+    endif
+    assign new = new | append: handle | append: ','
+    assign taken = taken | append: handle | append: ','
+    assign got = got | plus: 1
+  endfor
+
+  assign left = left | minus: got
+  assign pool = ''
+  assign pool_most = left | plus: 1 | divided_by: 2 | at_most: 2
+  assign got = 0
+  assign kinds = ';'
+  for round in (1..2)
+    for lead in back
+      if got >= pool_most
+        break
+      endif
+      assign a = lead | split: ':'
+      assign key = ',' | append: a[0] | append: ','
+      assign kind = ';' | append: a[1] | append: ';'
+      if taken contains key
+        continue
+      endif
+      if round == 1 and kinds contains kind
+        continue
+      endif
+      assign kinds = kinds | append: a[1] | append: ';'
+      assign pool = pool | append: a[0] | append: ','
+      assign taken = taken | append: a[0] | append: ','
+      assign got = got | plus: 1
+    endfor
+  endfor
+
+  assign tiles = 0
+  if kept == 0
+    for shelf in collections limit: 30
+      if shelf.handle == 'all' or shelf.handle == 'frontpage' or shelf.handle contains 'seller' or shelf.products_count == 0
+        continue
+      endif
+      for item in shelf.products limit: 50
+        assign key = ',' | append: item.handle | append: ','
+        if known contains key
+          unless taken contains key
+            assign cats = cats | append: shelf.handle | append: '/1=' | append: item.handle | append: ';'
+            assign taken = taken | append: item.handle | append: ','
+            assign tiles = tiles | plus: 1
+            break
+          endunless
+        endif
+      endfor
+      if tiles >= 6
+        break
+      endif
+    endfor
+  endif
+  assign tiles = 0
+    for shelf in collections limit: 30
+      if shelf.handle == 'all' or shelf.handle == 'frontpage' or shelf.handle contains 'seller' or shelf.products_count == 0
+        continue
+      endif
+      for item in shelf.products limit: 50
+        assign key = ',' | append: item.handle | append: ','
+        if known contains key
+          unless taken contains key
+            assign cats = cats | append: shelf.handle | append: '/2=' | append: item.handle | append: ';'
+            assign taken = taken | append: item.handle | append: ','
+            assign tiles = tiles | plus: 1
+            break
+          endunless
+        endif
+      endfor
+      if tiles >= 6
+        break
+      endif
+    endfor
+-%}
+|mode:{{ mode }}|branch:{{ branch }}|hero:{{ hero }}|looks:{{ looks }}|new:{{ new }}|pool:{{ pool }}|cats:{{ cats }}|taken:{{ taken }}|all:{{ all }}|

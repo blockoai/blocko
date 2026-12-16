@@ -45,7 +45,7 @@
           </div>
         </div>
       {% else %}
-        <div class="blko-ln-self-none blko-ln-scheme-{{ section.settings.order_scheme.id }}"><div><h2 class="blko-ln-self-title">{{ section.settings.none | escape }}</h2>{%- assign say_shop_all = 'linen.ui.shop_all' | t -%}{% render 'blko-ln-button', label: say_shop_all, url: routes.all_products_collection_url %}{% if pages['fit-finder'].url != blank or metaobjects.blocko_page['fit-finder'] != blank %}<a class="blko-ln-text-link" href="{{ pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url }}">{{ 'linen.size.find' | t }}</a>{% endif %}</div><div data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 2, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 56vw' %}</div></div>
+        <div class="blko-ln-self-none blko-ln-scheme-{{ section.settings.order_scheme.id }}"><div><h2 class="blko-ln-self-title">{{ section.settings.none | escape }}</h2>{%- assign say_shop_all = 'linen.ui.shop_all' | t -%}{% render 'blko-ln-button', label: say_shop_all, url: routes.all_products_collection_url %}{% if pages['fit-finder'].url != blank or metaobjects.blocko_page['fit-finder'] != blank %}<a class="blko-ln-text-link" href="{{ pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url }}">{{ 'linen.size.find' | t }}</a>{% endif %}</div><div data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 56vw' %}</div></div>
       {% endif %}
     {% endpaginate %}
     {% for block in section.blocks %}{% render block %}{% endfor %}

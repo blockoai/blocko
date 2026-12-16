@@ -1,5 +1,5 @@
 {{ 'blko-ln-home-voices.css' | asset_url | stylesheet_tag }}
-{%- comment -%} reviews-98: customers in their own photos, with height, size and the piece they wear. Nothing shows until a photo or a quote is added. An app block takes their place when there is one. 0 KB JavaScript. {%- endcomment -%}
+{%- comment -%} reviews-98: customers in their own photos, with height, size and the piece they wear. With no reviews yet it shows the shop's own pieces worn, with the fit note and the model's height from the product. An app block takes their place when there is one. 0 KB JavaScript. {%- endcomment -%}
 {%- assign demo_photos = 'u-1,u-2,u-3,u-4' | split: ',' -%}
 {%- assign quotes = section.blocks | where: 'type', 'review' -%}{%- assign apps = section.blocks | where: 'type', '@app' -%}
 {%- comment -%} Sample reviews show in the Theme Editor and in Blocko's own preview, which has no shop domain. Shoppers on a store never see them. {%- endcomment -%}
@@ -25,22 +25,36 @@
     assign shown = shown | plus: sample_count
   endif
 -%}
-{%- if shown > 0 or apps.size > 0 -%}
+{%- capture worn -%}{%- if apps.size == 0 -%}
+  {%- assign fits = section.blocks | where: 'type', 'fit' -%}{%- assign room = 4 | minus: shown -%}
+  {%- for block in fits -%}{%- if room < 1 -%}{%- break -%}{%- endif -%}
+    {%- assign item = block.settings.product -%}{%- if item == blank and block.settings.handle != blank -%}{%- assign item = all_products[block.settings.handle] -%}{%- endif -%}
+    {%- assign photo = block.settings.image | default: item.metafields.custom.on_body.value -%}{%- assign demo_name = '' -%}{%- if section.settings.demo and photo == blank -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}{%- if photo == blank and demo_name == blank -%}{%- continue -%}{%- endif -%}{%- assign room = room | minus: 1 -%}
+    <li {{ block.shopify_attributes }}><div>{% render 'blko-ln-photo', image: photo, demo: demo_name, alt: block.settings.alt, sizes: '(max-width: 749px) 74vw, 24vw' %}</div>{% assign line = block.settings.text | default: item.metafields.custom.fit_note.value %}{% if line != blank %}<p class="blko-ln-home-voices-fit">{{ line | escape }}</p>{% endif %}<p>{% if item.url != blank %}<a class="blko-ln-text-link" href="{{ item.url }}">{{ item.title | escape }}</a>{% endif %}</p></li>
+  {%- endfor -%}
+  {%- if fits.size == 0 and shown == 0 -%}{%- for item in collections.all.products limit: 50 -%}{%- if room < 1 -%}{%- break -%}{%- endif -%}
+    {%- assign photo = item.metafields.custom.on_body.value -%}{%- assign info = item.metafields.custom.model_info.value -%}{%- if photo == blank or info == blank -%}{%- continue -%}{%- endif -%}{%- assign room = room | minus: 1 -%}
+    <li><div>{% render 'blko-ln-photo', image: photo, alt: item.title, sizes: '(max-width: 749px) 74vw, 24vw' %}</div><p class="blko-ln-home-voices-fit">{{ info | escape }}</p><p><a class="blko-ln-text-link" href="{{ item.url }}">{{ item.title | escape }}</a></p></li>
+  {%- endfor -%}{%- endif -%}
+{%- endif -%}{%- endcapture -%}
+{%- comment -%} One or two pieces alone look left over: from three they make a row. {%- endcomment -%}
+{%- assign worn_count = worn | split: '<li' | size | minus: 1 -%}{%- assign total = shown | plus: worn_count -%}{%- if shown == 0 and worn_count < 3 -%}{%- assign worn = '' -%}{%- assign worn_count = 0 -%}{%- endif -%}
+{%- if shown > 0 or apps.size > 0 or worn_count > 0 -%}
 <section class="blko-ln-home-voices blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Voices-{{ section.id }}">
   <div class="blko-ln-container">
     <h2 class="blko-ln-h2" id="Voices-{{ section.id }}" data-ln-reveal="up">{{ section.settings.heading | escape }}</h2>
     {% if apps.size == 0 and samples_on and sample_count > 0 %}<p class="blko-ln-home-voices-note">{{ 'linen.sample.reviews' | t }}</p>{% endif %}
     {% for app in apps %}{% render app %}{% endfor %}
   </div>
-  {% if apps.size == 0 %}<ul role="list" tabindex="0" aria-labelledby="Voices-{{ section.id }}" data-ln-reveal="stagger">{% for block in quotes %}
+  {% if apps.size == 0 %}<ul role="list" tabindex="0" aria-labelledby="Voices-{{ section.id }}"{% if total == 3 %} data-three{% endif %} data-ln-reveal="stagger">{% for block in quotes %}
     {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
     {%- assign item = block.settings.product -%}{%- if item == blank and block.settings.handle != blank -%}{%- assign item = all_products[block.settings.handle] -%}{%- endif -%}
     {%- if block.settings.sample and samples_on != true -%}{%- continue -%}{%- endif -%}
     {% if block.settings.quote != blank %}<li {{ block.shopify_attributes }}>
-      {% if block.settings.image != blank or demo_name != blank %}<div>{% render 'blko-ln-photo', image: block.settings.image, demo: demo_name, pick: forloop.index0, alt: block.settings.alt, sizes: '(max-width: 749px) 74vw, 24vw' %}</div>{% endif %}
+      {% if block.settings.image != blank or demo_name != blank %}<div>{% render 'blko-ln-photo', image: block.settings.image, demo: demo_name, alt: block.settings.alt, sizes: '(max-width: 749px) 74vw, 24vw' %}</div>{% endif %}
       <blockquote>{{ block.settings.quote | escape }}</blockquote>
       <p><b>{{ block.settings.author | escape }}</b>{% if block.settings.body != blank %} {{ block.settings.body | escape }}{% endif %}{% if item.url != blank %}<a class="blko-ln-text-link" href="{{ item.url }}">{{ item.title | escape }}</a>{% endif %}</p>
-    </li>{% endif %}{% endfor %}</ul>{% endif %}
+    </li>{% endif %}{% endfor %}{{ worn }}</ul>{% endif %}
 </section>
 {%- endif -%}
 
@@ -117,6 +131,41 @@
           "label": "Sample review",
           "default": false,
           "info": "Shoppers never see a sample. Write a real review, then turn this off."
+        }
+      ],
+      "limit": 4
+    },
+    {
+      "type": "fit",
+      "name": "Piece, worn",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo",
+          "info": "Empty: the product's own on-body photo."
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image description"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Line",
+          "info": "Empty: the product's fit note."
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "handle",
+          "label": "Product handle",
+          "info": "Used when no product is picked."
         }
       ],
       "limit": 4

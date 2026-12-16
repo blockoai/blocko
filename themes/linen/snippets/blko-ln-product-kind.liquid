@@ -18,16 +18,22 @@
   if product.metafields.custom.garment_measurements.value != blank
     assign worn = true
   endif
-  # No category set: the product type can say it.
-  if worn == false and class == blank and product.type != blank
-    assign type = product.type | downcase | remove: 'dresser' | remove: 'dressing'
-    assign words = 'shirt,blouse,dress,skirt,trouser,pants,jeans,shorts,jacket,overshirt,coat,knitwear,sweater,jumper,cardigan,hoodie,clothing,apparel' | split: ','
-    for word in words
-      if type contains word
-        assign worn = true
-        break
-      endif
-    endfor
+  if class == 'na'
+    assign class = ''
+  endif
+  # No category set: the product type can say it, then the title.
+  if worn == false and class == blank
+    capture place
+      render 'blko-ln-worn-as', item: product, any: true
+    endcapture
+    assign place = place | strip
+    assign type = product.type | downcase
+    if place != '' or type contains 'cloth' or type contains 'apparel' or type contains 'swimwear' or type contains 'underwear' or type contains 'sleepwear' or type contains 'loungewear' or type contains 'activewear' or type contains 'pajama'
+      assign worn = true
+    endif
+    if type contains 'tablecloth' or type contains 'washcloth' or type contains 'facecloth'
+      assign worn = false
+    endif
   endif
   for option in product.options_with_values
     assign name = option.name | downcase

@@ -1,14 +1,94 @@
 {{ 'blko-ln-home-days.css' | asset_url | stylesheet_tag }}
 {%- comment -%} lookbook-60: two days out, two photos that do not line up. Each opens its own pieces. 0 KB JavaScript. {%- endcomment -%}
 {%- assign demo_photos = 'v-ferry,v-table' | split: ',' -%}
+{%- liquid
+  # A day without its own photo shows a piece from the collection or product its link opens, one no other section shows. None: words.
+  assign pool = ''
+  for block in section.blocks
+    if block.settings.image == blank and section.settings.demo != true and pool == ''
+      capture plan
+        render 'blko-ln-plan'
+      endcapture
+      assign cats = plan | split: '|cats:' | last | split: '|' | first
+      assign taken = plan | split: '|taken:' | last | split: '|' | first
+      assign pool = plan | split: '|pool:' | last | split: '|' | first | append: ','
+    endif
+  endfor
+  assign pool = pool | split: ','
+  for shelf in collections limit: 50
+    if taken != blank and shelf.handle contains 'seller'
+      for item in shelf.products limit: 8
+        assign taken = taken | append: item.handle | append: ','
+      endfor
+    endif
+  endfor
+  assign used = ','
+-%}
 <section class="blko-ln-home-days blko-ln-section blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-label="{{ section.settings.name | escape }}">
   <div class="blko-ln-home-days-row">
     {% for block in section.blocks %}
       {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
       {%- assign go = block.settings.link | default: pages['lookbook'].url | default: metaobjects.blocko_page['lookbook'].system.url | default: routes.all_products_collection_url -%}{%- capture dead -%}{% render 'blko-ln-dead-link', url: go %}{%- endcapture -%}{%- if dead == '1' -%}{%- assign go = routes.all_products_collection_url -%}{%- endif -%}
-      <article {{ block.shopify_attributes }}>
+      {%- liquid
+        assign photo = block.settings.image
+        assign photo_alt = block.settings.alt
+        assign from_shop = false
+        if photo == blank and demo_name == blank
+          assign target = go | split: '?' | first
+          assign end = target | split: '/' | last
+          if target contains '/products/'
+            assign item = all_products[end]
+            assign photo = item.featured_image
+            assign photo_alt = item.title
+          elsif target contains '/collections/' and end != 'all'
+            assign key = ';' | append: end | append: '/2='
+            if cats contains key
+              assign key = cats | split: key | last | split: ';' | first
+              assign item = all_products[key]
+              assign photo = item.featured_image
+              assign photo_alt = item.title
+            endif
+            # No photo kept for this collection: its second free piece from the back (the category tile takes the first).
+            if photo == blank
+              assign spare = 0
+              for item in collections[end].products reversed limit: 50
+                assign key = ',' | append: item.handle | append: ','
+                if item.featured_image == blank or item.gift_card? or taken contains key
+                  continue
+                endif
+                assign photo = item.featured_image
+                assign photo_alt = item.title
+                assign spare = spare | plus: 1
+                if spare == 2
+                  break
+                endif
+              endfor
+            endif
+          elsif dead != '1'
+            for handle in pool
+              assign key = ',' | append: handle | append: ','
+              if used contains key
+                continue
+              endif
+              assign item = all_products[handle]
+              assign photo = item.featured_image
+              assign photo_alt = item.title
+              assign used = used | append: handle | append: ','
+              break
+            endfor
+          endif
+        endif
+        if photo != blank and block.settings.image == blank
+          assign from_shop = true
+        endif
+        assign words = false
+        if photo == blank and demo_name == blank
+          assign words = true
+        endif
+      -%}
+      <article{% if words %} class="blko-ln-home-days-words"{% endif %} {{ block.shopify_attributes }}>
         <a href="{{ go }}">
-          <div data-ln-zoom><div data-ln-reveal="image">{% render 'blko-ln-photo', image: block.settings.image, demo: demo_name, pick: forloop.index, alt: block.settings.alt, sizes: '(max-width: 749px) 100vw, 58vw' %}</div></div>
+          {% unless words %}<div data-ln-zoom><div data-ln-reveal="image"{% if from_shop %} data-own{% endif %}>{% render 'blko-ln-photo', image: photo, demo: demo_name, alt: photo_alt, sizes: '(max-width: 749px) 100vw, 58vw' %}</div></div>{% endunless %}
           <h2 class="blko-ln-h2" data-ln-reveal="lines">{{ block.settings.heading | escape }}</h2>
         </a>
         {% if block.settings.label != blank %}<a class="blko-ln-text-link" href="{{ go }}">{{ block.settings.label | escape }}</a>{% endif %}

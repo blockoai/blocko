@@ -15,3 +15,7 @@
 .blko-ln-soon details form { padding-block-start: 12px; }
 @media (max-width: 749px) { .blko-ln-soon { grid-template-columns: minmax(0, 1fr); grid-template-rows: 52vh auto; } .blko-ln-soon-copy { gap: 28px; padding: 24px var(--blko-ln-margin) 28px; } }
 @media (max-width: 749px) { .blko-ln-soon-logo.blko-ln-logo-text { font-size: 26px; max-width: 100%; } }
+.blko-ln-soon--words { grid-template-columns: minmax(0, 1fr); background: var(--color-bg-alt); }
+.blko-ln-soon--words .blko-ln-soon-copy { padding-inline: max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); }
+@media (min-width: 900px) { .blko-ln-soon--words .blko-ln-soon-copy > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 104px); align-items: start; } .blko-ln-soon--words .blko-ln-soon-copy > div > * { grid-column: 2; margin-block-start: 0; } .blko-ln-soon--words .blko-ln-soon-copy > div > h1 { grid-column: 1; grid-row: 1 / span 4; } }
+@media (max-width: 749px) { .blko-ln-soon--words { grid-template-rows: auto; } }

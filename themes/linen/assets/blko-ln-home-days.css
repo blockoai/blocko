@@ -12,3 +12,9 @@
   .blko-ln-home-days article:nth-child(even) { margin-inline: 18vw var(--blko-ln-margin); }
   .blko-ln-home-days h2 { margin-block-start: 16px; }
 }
+.blko-ln-home-days [data-own] img { object-position: 50% 8%; }
+/* A day without a photo: the words on a plain panel, as wide as the photo would be. */
+.blko-ln-home-days .blko-ln-home-days-words { display: grid; align-content: end; gap: 6px; min-height: clamp(220px, 24vw, 380px); box-sizing: border-box; padding: clamp(24px, 3vw, 48px); background: var(--color-bg-alt); border-radius: var(--blko-ln-radius-image); }
+.blko-ln-home-days .blko-ln-home-days-words:nth-child(odd) { padding-inline-start: max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); border-start-start-radius: 0; border-end-start-radius: 0; }
+.blko-ln-home-days .blko-ln-home-days-words:nth-child(n) :is(h2, .blko-ln-text-link) { margin: 0; justify-self: start; }
+@media (max-width: 749px) { .blko-ln-home-days .blko-ln-home-days-words { min-height: 46vw; } }

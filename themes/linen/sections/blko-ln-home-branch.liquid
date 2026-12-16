@@ -19,18 +19,42 @@
       if shelf == blank and block.settings.handle != blank
         assign shelf = collections[block.settings.handle]
       endif
+      # Nothing chosen: pieces no other section of the home page shows.
+      assign auto = ''
       if shelf == blank or shelf.products.size == 0
-        assign shelf = collections.bestsellers
-      endif
-      if shelf == blank or shelf.products.size == 0
-        assign shelf = collections.all
+        if i > 1
+          continue
+        endif
+        capture plan
+          render 'blko-ln-plan'
+        endcapture
+        assign auto = plan | split: '|branch:' | last | split: '|' | first | split: ','
+        assign shelf = settings.clothes | default: collections.bestsellers
+        if shelf == blank or shelf.products.size == 0
+          assign shelf = collections.all
+        endif
+      elsif shelf.products_count > section.settings.limit and section.settings.keep_order != true
+        # A chosen collection with more pieces than the row holds: the ones another section shows go last.
+        capture plan
+          render 'blko-ln-plan'
+        endcapture
+        capture auto
+          render 'blko-ln-plan-order', shelf: shelf, plan: plan, own: 'branch'
+        endcapture
+        assign auto = auto | strip | split: ','
       endif
     -%}
     <div id="Shelf-{{ section.id }}-{{ i }}" data-tab-panel="Shelf-{{ section.id }}-{{ i }}" data-ln-rail-root {{ block.shopify_attributes }}{% unless i == 1 %} hidden{% endunless %}>
       <ul class="blko-ln-home-branch-row" role="list" data-ln-rail data-ln-reveal="stagger" tabindex="0" aria-label="{{ block.settings.label | default: section.settings.heading | escape }}">
-        {% if shelf.products.size > 0 %}
+        {% if auto.size > 0 %}
+          {% for handle in auto limit: section.settings.limit %}
+            {% assign product = shelf.products | where: 'handle', handle | first %}{% if product == blank %}{% assign product = all_products[handle] %}{% endif %}{% if product.title == blank %}{% continue %}{% endif %}
+            {% capture piece_id %}{{ section.id }}-{{ i }}-{{ product.id }}{% endcapture %}
+            <li>{% render 'blko-ln-piece', product: product, id: piece_id, sizes: '(max-width: 749px) 74vw, 25vw', sway: section.settings.hang %}</li>
+          {% endfor %}
+        {% elsif shelf.products.size > 0 %}
           {% for product in shelf.products limit: section.settings.limit %}
-            {% if product.gift_card %}{% continue %}{% endif %}
+            {% if product.gift_card? %}{% continue %}{% endif %}
             {% capture piece_id %}{{ section.id }}-{{ i }}-{{ product.id }}{% endcapture %}
             <li>{% render 'blko-ln-piece', product: product, id: piece_id, sizes: '(max-width: 749px) 74vw, 25vw', sway: section.settings.hang %}</li>
           {% endfor %}
@@ -78,6 +102,13 @@
       "max": 12,
       "step": 1,
       "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "keep_order",
+      "label": "Keep the order of the collection",
+      "default": false,
+      "info": "Off: pieces that another section of the home page picked by itself go last."
     },
     {
       "type": "checkbox",

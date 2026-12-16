@@ -1,42 +1,46 @@
 {{ 'blko-ln-lookbook-day.css' | asset_url | stylesheet_tag }}
 {%- comment -%} lookbook-47: one day, read sideways. Each scene lists what is worn; a press opens the piece without leaving. {%- endcomment -%}
 {%- liquid
-  assign shelf = collections.all.products
-  assign photos = 0
-  for item in shelf limit: 24
-    if item.featured_image != blank
-      assign photos = photos | plus: 1
+  # A scene without a photo shows one piece from the shop, each piece once. When they run out, the scene stays away.
+  capture plan
+    render 'blko-ln-plan'
+  endcapture
+  assign pool = plan | split: '|all:' | last | split: '|' | first | split: ','
+  assign used = ','
+  for block in section.blocks
+    if block.settings.image == blank and block.settings.products.count > 0
+      assign used = used | append: block.settings.products.first.handle | append: ','
     endif
   endfor
+  assign shown = ''
 -%}
-<section class="blko-ln-day blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Day-{{ section.id }}" data-ln-rail-root>
-  <div class="blko-ln-container blko-ln-day-head">
-    <h1 class="blko-ln-h1" id="Day-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
-    <div class="blko-ln-day-turn"><button type="button" data-ln-rail-prev aria-label="{{ 'linen.prev' | t }}">{% render 'blko-ln-icon', name: 'chevron' %}</button><button type="button" data-ln-rail-next aria-label="{{ 'linen.next' | t }}">{% render 'blko-ln-icon', name: 'chevron' %}</button></div>
-  </div>
-  <div class="blko-ln-day-run" data-ln-rail tabindex="0" role="region" aria-labelledby="Day-{{ section.id }}">
+{%- capture scenes -%}
     {% for block in section.blocks %}
       {%- liquid
         assign worn = block.settings.products
-        # No photo chosen: the scene shows one product's own photo, so it lists that product and no other.
         assign seen = ''
-        if block.settings.image == blank and photos > 0
-          assign want = forloop.index0 | modulo: photos
-          assign at = 0
-          for item in shelf limit: 24
-            if item.featured_image == blank
+        assign photo = block.settings.image
+        if photo == blank and worn.count > 0
+          assign photo = worn.first.featured_image
+        elsif photo == blank
+          for handle in pool
+            assign key = ',' | append: handle | append: ','
+            if used contains key
               continue
             endif
-            if at == want
-              assign seen = item
-              break
-            endif
-            assign at = at | plus: 1
+            assign seen = all_products[handle]
+            assign photo = seen.featured_image
+            assign used = used | append: handle | append: ','
+            break
           endfor
+          if photo == blank and collections.all.products_count > 0
+            continue
+          endif
         endif
+        assign shown = 'on'
       -%}
       <article class="blko-ln-day-scene blko-ln-day-scene--{{ block.settings.shape }}" {{ block.shopify_attributes }}>
-        <div data-ln-reveal="image" style="--focus: {{ block.settings.focus }}%">{% render 'blko-ln-photo', image: block.settings.image, pick: forloop.index0, alt: block.settings.image_alt, sizes: '(max-width: 749px) 86vw, 60vw', eager: forloop.first %}</div>
+        <div data-ln-reveal="image" style="--focus: {{ block.settings.focus }}%"{% if block.settings.image == blank %} data-own{% endif %}>{% render 'blko-ln-photo', image: photo, alt: block.settings.image_alt, sizes: '(max-width: 749px) 86vw, 60vw', eager: forloop.first %}</div>
         <h2 class="blko-ln-h2">{{ block.settings.title | escape }}</h2>
         {% if worn.count > 0 or seen != blank %}<ul role="list">
           {% if worn.count > 0 %}{% for product in worn limit: 4 %}<li><a href="{{ product.url }}" data-ln-quick-trigger>{{ product.title | escape }}</a>{% render 'blko-ln-price', variant: product.selected_or_first_available_variant, range_of: product %}</li>{% endfor %}
@@ -44,7 +48,15 @@
         </ul>{% endif %}
       </article>
     {% endfor %}
+{%- endcapture -%}
+<section class="blko-ln-day blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Day-{{ section.id }}" data-ln-rail-root>
+  <div class="blko-ln-container blko-ln-day-head">
+    <h1 class="blko-ln-h1" id="Day-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
+    <div class="blko-ln-day-turn"><button type="button" data-ln-rail-prev aria-label="{{ 'linen.prev' | t }}">{% render 'blko-ln-icon', name: 'chevron' %}</button><button type="button" data-ln-rail-next aria-label="{{ 'linen.next' | t }}">{% render 'blko-ln-icon', name: 'chevron' %}</button></div>
   </div>
+  {% if shown %}<div class="blko-ln-day-run" data-ln-rail tabindex="0" role="region" aria-labelledby="Day-{{ section.id }}">
+    {{ scenes }}
+  </div>{% endif %}
 </section>
 
 {% schema %}

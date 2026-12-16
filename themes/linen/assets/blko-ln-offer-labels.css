@@ -16,3 +16,11 @@
 .blko-ln-woven-terms { margin-block-start: 24px; max-width: 64ch; font-size: 15px; color: var(--color-text-muted); }
 @media (max-width: 1199px) { .blko-ln-woven li { grid-template-columns: minmax(0, 1fr) auto; } .blko-ln-woven li > div:first-child { grid-column: 1 / -1; } }
 @media (max-width: 899px) { .blko-ln-woven { grid-template-columns: minmax(0, 1fr); } .blko-ln-woven-photo { height: 88vw; } .blko-ln-woven-list { padding: 32px var(--blko-ln-margin) 56px; } .blko-ln-woven li { padding: 18px; } }
+/* No photo: the heading on one side, the rest beside it. */
+.blko-ln-woven--words { display: block; }
+@media (min-width: 900px) {
+  .blko-ln-woven--words .blko-ln-woven-list { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 104px); align-items: start; grid-auto-rows: max-content; padding: clamp(48px, 6.5vw, 112px) max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); }
+  .blko-ln-woven--words .blko-ln-woven-list > * { grid-column: 2; }
+  .blko-ln-woven--words .blko-ln-woven-list > h1 { grid-column: 1; grid-row: 1 / span 9; margin-block: 0; }
+}
+.blko-ln-woven-list > .blko-ln-button { justify-self: start; }

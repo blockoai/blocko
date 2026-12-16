@@ -47,3 +47,6 @@
   .blko-ln-track-before li span:last-child { grid-column: 2; color: var(--color-text-muted); }
 }
 @media (prefers-reduced-motion: reduce) { .blko-ln-track-thread::after { animation: none !important; } }
+.blko-ln-track--words .blko-ln-track-door { display: block; }
+.blko-ln-track--words .blko-ln-track-door > div:last-child { overflow: visible; aspect-ratio: auto; border-radius: 0; background: none; }
+@media (min-width: 900px) { .blko-ln-track--words .blko-ln-track-door > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 104px); } .blko-ln-track--words .blko-ln-track-door > div > * { grid-column: 2; justify-self: start; } .blko-ln-track--words .blko-ln-track-door > div > h1 { grid-column: 1; grid-row: 1 / span 5; } .blko-ln-track--words .blko-ln-track-door h1 + p { margin-block-start: 0; } }

@@ -1,14 +1,18 @@
 {{ 'blko-ln-about-story.css' | asset_url | stylesheet_tag }}
 {%- comment -%} page-header-133: the work fills one half to the edge, the story starts beside it. 0 KB JavaScript. {%- endcomment -%}
-<section class="blko-ln-tale blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Tale-{{ section.id }}">
-  <div class="blko-ln-tale-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 5, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 50vw', eager: true, parallax: '6' %}</div>
+{%- comment -%} No story yet: the page shows where to go next. {%- endcomment -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign open = request.design_mode -%}{%- if section.settings.text != blank or section.settings.image != blank or page.content != blank or metaobject.body.value != blank -%}{%- assign open = true -%}{%- endif -%}
+{%- if open == false -%}<section class="blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Tale-{{ section.id }}">{% capture ways_id %}Tale-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id %}</section>{%- else -%}
+<section class="blko-ln-tale{% if section.settings.image == blank %} blko-ln-tale--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Tale-{{ section.id }}">
+  {% if section.settings.image != blank %}<div class="blko-ln-tale-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 50vw', eager: true, parallax: '6' %}</div>{% endif %}
   <div class="blko-ln-tale-words">
     <h1 class="blko-ln-h1" id="Tale-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
     {% if section.settings.text != blank %}<div data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text }}</div>{% endif %}
-    {% if page.content != blank %}<div class="blko-ln-tale-page">{{ page.content | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{% elsif metaobject.body.value != blank %}<div class="blko-ln-tale-page">{{ metaobject.body | metafield_tag }}</div>{% endif %}
+    {% if page.content != blank %}<div class="blko-ln-tale-page">{% render 'blko-ln-page-body', body: page.content, title: title %}</div>{% elsif metaobject.body.value != blank %}<div class="blko-ln-tale-page">{{ metaobject.body | metafield_tag }}</div>{% endif %}
     {% if section.settings.signature != blank %}<p class="blko-ln-tale-names" data-ln-reveal="blur" data-ln-delay="4">{{ section.settings.signature | escape }}</p>{% endif %}
   </div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {

@@ -1,0 +1,46 @@
+{%- doc -%}
+  A page the shop has not filled in yet: its name, its own text if it has any, and real places to go next. Offers nothing the shop did not write.
+  @param {string} title - Name of the page
+  @param {string} id - Id of the heading
+  @param {string} [body] - The page's own text (HTML)
+  @param {string} [line] - One neutral line above the links
+{%- enddoc -%}
+{{ 'blko-ln-ways.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign here = request.path | split: '/' | last
+  capture wears
+    render 'blko-ln-shop-wears'
+  endcapture
+  assign rows = 0
+-%}
+{%- capture links -%}
+  {%- assign handles = 'contact,faq,returns,size-guide' | split: ',' -%}
+  {%- for handle in handles -%}
+    {%- liquid
+      if handle == here or handle == 'size-guide' and wears != '1'
+        continue
+      endif
+      assign url = pages[handle].url | default: metaobjects.blocko_page[handle].system.url
+      assign name = pages[handle].title | default: metaobjects.blocko_page[handle].title.value
+      if handle == 'returns' and url == blank
+        assign url = shop.refund_policy.url
+        assign name = shop.refund_policy.title
+      endif
+      if url == blank or name == blank
+        continue
+      endif
+      assign rows = rows | plus: 1
+      assign key = handle | replace: '-', '_' | prepend: 'linen.ways.'
+    -%}
+    <li><a href="{{ url }}"><strong>{{ name | escape }}</strong><span>{{ key | t }}</span></a></li>
+  {%- endfor -%}
+  {%- if shop.shipping_policy != blank and rows < 4 %}<li><a href="{{ shop.shipping_policy.url }}"><strong>{{ shop.shipping_policy.title | escape }}</strong><span>{{ 'linen.ways.shipping' | t }}</span></a></li>{% endif -%}
+  <li><a href="{{ routes.all_products_collection_url }}"><strong>{{ 'linen.ui.shop_all' | t }}</strong><span>{{ 'linen.ways.shop' | t }}</span></a></li>
+{%- endcapture -%}
+<div class="blko-ln-container blko-ln-ways">
+  <div>
+    <h1 class="blko-ln-h1" id="{{ id }}" data-ln-reveal="lines">{{ title | escape }}</h1>
+    {% if body != blank %}<div class="blko-ln-page-words" data-merchant>{{ body | replace: '<h1', '<h2' | replace: '</h1>', '</h2>' }}</div>{% elsif line != blank %}<p>{{ line | escape }}</p>{% endif %}
+  </div>
+  <ul role="list" data-ln-reveal="stagger">{{ links }}</ul>
+</div>

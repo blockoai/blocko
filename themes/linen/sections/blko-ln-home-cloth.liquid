@@ -1,8 +1,8 @@
 {{ 'blko-ln-home-cloth.css' | asset_url | stylesheet_tag }}
 {%- comment -%} image-with-text-87: the weave with the sun behind it, and three numbers you can check. 0 KB JavaScript. {%- endcomment -%}
 {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = 'd-weave' -%}{%- endif -%}
-<section class="blko-ln-home-cloth blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Cloth-{{ section.id }}">
-  <div class="blko-ln-home-cloth-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, pick: 6, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 44vw' %}</div>
+<section class="blko-ln-home-cloth{% if section.settings.image == blank and demo_name == blank %} blko-ln-home-cloth--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Cloth-{{ section.id }}">
+  {% if section.settings.image != blank or demo_name != blank %}<div class="blko-ln-home-cloth-photo" data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, demo: demo_name, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 44vw' %}</div>{% endif %}
   <div class="blko-ln-home-cloth-words">
     <h2 class="blko-ln-h2" id="Cloth-{{ section.id }}" data-ln-reveal="up">{{ section.settings.heading | escape }}</h2>
     <dl data-ln-reveal="stagger">

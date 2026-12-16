@@ -3,7 +3,11 @@
 {%- assign yes = section.blocks | where: 'type', 'yes' -%}{%- assign no = section.blocks | where: 'type', 'no' -%}
 {%- capture yes_rows -%}{% for block in yes %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{% endfor %}{%- endcapture -%}
 {%- capture no_rows -%}{% for block in no %}{% if block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{% endfor %}{%- endcapture -%}
-<section class="blko-ln-oath blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Oath-{{ section.id }}">
+{%- comment -%} No rule from the shop: no promise. {%- endcomment -%}
+{%- assign open = request.design_mode -%}{%- if yes_rows contains '<li' or no_rows contains '<li' -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-oath{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Oath-{{ section.id }}">
+  {% if open %}
   <div class="blko-ln-container">
     <header><h1 class="blko-ln-h1" id="Oath-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}</header>
     <div class="blko-ln-oath-letter{% unless yes_rows contains '<li' and no_rows contains '<li' %} blko-ln-oath-letter--one{% endunless %} blko-ln-scheme-paper" data-ln-reveal="settle">
@@ -12,6 +16,7 @@
       <footer><p>{{ section.settings.how | escape }}</p>{% assign go = section.settings.link | default: pages.contact.url | default: metaobjects.blocko_page['contact'].system.url %}{% render 'blko-ln-button', label: section.settings.label, url: go %}</footer>
     </div>
   </div>
+  {% else %}{% capture ways_id %}Oath-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body %}{% endif %}
 </section>
 
 {% schema %}

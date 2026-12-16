@@ -162,8 +162,19 @@
             {% endform %}
           </details>
         {% endif %}
+        {%- liquid
+          # A delivery time counts for the countries it was written for, and for no other.
+          assign here = localization.country.iso_code
+          assign zone = section.settings.days_countries | upcase | replace: ' ', '' | default: shop.address.country_code
+          assign ships = true
+          if zone != blank and zone != 'ALL' and here != blank
+            unless zone contains here
+              assign ships = false
+            endunless
+          endif
+        -%}
         <ul class="blko-ln-pdp-facts" role="list">
-          <li data-pdp-when data-min="{{ section.settings.days_min }}" data-max="{{ section.settings.days_max }}" data-text="{{ 'linen.pdp.arrives' | t: from: '#a', to: '#b' | escape_once }}"{% unless current.available and product.gift_card == false and section.settings.days_max > 0 %} hidden{% endunless %}>{% render 'blko-ln-icon', name: 'truck' %}<span>{{ 'linen.pdp.days' | t: min: section.settings.days_min, max: section.settings.days_max }}</span></li>
+          <li data-pdp-when data-min="{{ section.settings.days_min }}" data-max="{{ section.settings.days_max }}" data-text="{{ 'linen.pdp.arrives' | t: from: '#a', to: '#b' | escape_once }}"{% unless ships and current.available and product.gift_card? == false and section.settings.days_max > 0 %} hidden{% endunless %}>{% render 'blko-ln-icon', name: 'truck' %}<span>{{ 'linen.pdp.days' | t: min: section.settings.days_min, max: section.settings.days_max }}</span></li>
           {% if section.settings.swap_note != blank %}<li>{% render 'blko-ln-icon', name: 'swap' %}{% assign swap = pages['returns'].url | default: metaobjects.blocko_page['returns'].system.url | default: shop.refund_policy.url %}{% if swap != blank %}<a href="{{ swap }}">{{ section.settings.swap_note | escape }}</a>{% else %}<span>{{ section.settings.swap_note | escape }}</span>{% endif %}</li>{% endif %}
           {% if rate > 0 %}<li data-pdp-points data-rate="{{ rate }}" data-text="{{ 'linen.pdp.points' | t: count: '#' | escape_once }}">{% render 'blko-ln-icon', name: 'leaf' %}{% assign points = current.price | times: rate | divided_by: 100 %}<a href="{{ pages['rewards'].url | default: metaobjects.blocko_page['rewards'].system.url | default: routes.account_url }}">{{ 'linen.pdp.points' | t: count: points }}</a></li>{% endif %}
         </ul>
@@ -233,6 +244,12 @@
       "max": 30,
       "step": 1,
       "default": 0
+    },
+    {
+      "type": "text",
+      "id": "days_countries",
+      "label": "Countries this delivery time is for",
+      "info": "Two-letter codes, like US, CA. Empty: only the shop's own country. ALL: everywhere."
     },
     {
       "type": "range",

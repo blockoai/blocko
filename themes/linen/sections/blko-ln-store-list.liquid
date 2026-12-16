@@ -3,23 +3,26 @@
 {%- assign apps = section.blocks | where: 'type', '@app' -%}
 {%- assign shops = section.blocks | where: 'type', 'shop' -%}{%- capture needs -%}{% for block in shops %}{{ block.settings.services }},{% endfor %}{%- endcapture -%}{%- assign needs = needs | split: ',' -%}
 {%- assign services = '' -%}{%- for need in needs -%}{%- assign name = need | strip -%}{%- assign seen = services | split: '|' -%}{%- unless name == blank or seen contains name -%}{%- assign services = services | append: name | append: '|' -%}{%- endunless -%}{%- endfor -%}{%- assign services = services | split: '|' -%}
-<section class="blko-ln-doors blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Doors-{{ section.id }}">
-  {% if section.settings.image != blank %}  <div class="blko-ln-doors-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 0, alt: section.settings.image_alt, sizes: '100vw', eager: true, parallax: '8' %}</div>{% endif %}
-  <blko-ln-store-list class="blko-ln-container">
-    <header><h1 class="blko-ln-h1" id="Doors-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if services.size > 1 and shops.size > 1 %}<fieldset class="blko-ln-chips" data-doors-filter hidden><legend class="blko-ln-visually-hidden">{{ 'linen.doors.filter' | t }}</legend><label><input type="radio" name="doors-{{ section.id }}" value="" checked><span>{{ 'linen.doors.all' | t }}</span></label>{% for service in services %}<label><input type="radio" name="doors-{{ section.id }}" value="{{ service | escape }}"><span>{{ service | escape }}</span></label>{% endfor %}</fieldset>{% endif %}</header>
-    {% for app in apps %}{% render app %}{% endfor %}
-    {%- capture places -%}{% for block in shops %}{% if block.settings.title == blank and block.settings.address == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}
+{%- capture places -%}{% for block in shops %}{% if block.settings.title == blank and block.settings.address == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}
       <li data-services="{{ block.settings.services | escape }}" {{ block.shopify_attributes }}>
         <div><h2 class="blko-ln-h2">{{ block.settings.title | escape }}</h2>{% if block.settings.services != blank %}<p>{{ block.settings.services | escape }}</p>{% endif %}</div>
         <address>{{ block.settings.address | escape | newline_to_br }}{% if block.settings.phone != blank %}<br><a href="tel:{{ block.settings.phone | remove: ' ' | escape }}">{{ block.settings.phone | escape }}</a>{% endif %}</address>
         {% if block.settings.hours != blank %}<p class="blko-ln-doors-hours">{{ block.settings.hours | escape | newline_to_br }}</p>{% endif %}
         {% if block.settings.address != blank %}{%- assign where = block.settings.address | newline_to_br | strip_newlines | replace: '<br />', ', ' | url_encode -%}<a class="blko-ln-button blko-ln-button--outline" href="{{ block.settings.map | default: 'https://www.google.com/maps/search/?api=1&query=' | append: where }}" target="_blank" rel="noopener">{{ 'linen.doors.way' | t }}<span class="blko-ln-visually-hidden">, {{ block.settings.title | escape }}</span></a>{% endif %}
       </li>{% endfor %}{%- endcapture -%}
-    {% if places contains '<li' %}<ul role="list">{{ places }}</ul>
-    {% elsif apps.size == 0 %}<p>{{ section.settings.none | escape }}</p>{%- assign ask = pages.contact.url | default: metaobjects.blocko_page['contact'].system.url -%}{% if ask != blank %}<p>{%- assign ask_label = 'linen.ui.write_to_us' | t -%}{% render 'blko-ln-button', label: ask_label, url: ask, outline: true %}</p>{% endif %}{% endif %}
+{%- assign open = request.design_mode -%}{%- if places contains '<li' or apps.size > 0 -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-doors{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Doors-{{ section.id }}">
+  {% if open %}
+  {% if section.settings.image != blank %}  <div class="blko-ln-doors-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '100vw', eager: true, parallax: '8' %}</div>{% endif %}
+  <blko-ln-store-list class="blko-ln-container">
+    <header><h1 class="blko-ln-h1" id="Doors-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>{% if services.size > 1 and shops.size > 1 %}<fieldset class="blko-ln-chips" data-doors-filter hidden><legend class="blko-ln-visually-hidden">{{ 'linen.doors.filter' | t }}</legend><label><input type="radio" name="doors-{{ section.id }}" value="" checked><span>{{ 'linen.doors.all' | t }}</span></label>{% for service in services %}<label><input type="radio" name="doors-{{ section.id }}" value="{{ service | escape }}"><span>{{ service | escape }}</span></label>{% endfor %}</fieldset>{% endif %}</header>
+    {% for app in apps %}{% render app %}{% endfor %}
+    {% if places contains '<li' %}<ul role="list">{{ places }}</ul>{% endif %}
     {% if section.settings.note != blank %}<p class="blko-ln-doors-note">{{ section.settings.note | escape }}{% if pages.contact != blank or metaobjects.blocko_page['contact'] != blank %} <a class="blko-ln-text-link" href="{{ pages.contact.url | default: metaobjects.blocko_page['contact'].system.url }}">{{ pages.contact.title | default: metaobjects.blocko_page['contact'].title.value | escape }}</a>{% endif %}</p>{% endif %}
     <span class="blko-ln-visually-hidden" role="status" data-doors-count></span>
   </blko-ln-store-list>
+  {% else %}{% capture ways_id %}Doors-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body, line: section.settings.none %}{% endif %}
 </section>
 <script type="module" src="{{ 'blko-ln-store-list.js' | asset_url }}"></script>
 

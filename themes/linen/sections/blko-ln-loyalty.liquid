@@ -5,8 +5,10 @@
 {%- endcomment -%}
 {%- assign apps = section.blocks | where: 'type', '@app' -%}
 {%- assign tiers = section.blocks | where: 'type', 'tier' -%}{%- assign earns = section.blocks | where: 'type', 'earn' -%}{%- assign gifts = section.blocks | where: 'type', 'reward' -%}
+{%- comment -%} No rule from the shop: there is nothing to join, only an account to open. {%- endcomment -%}
+{%- assign runs = false -%}{%- for block in section.blocks -%}{%- if block.type == 'tier' -%}{%- if block.settings.when != blank or block.settings.text != blank -%}{%- assign runs = true -%}{%- endif -%}{%- elsif block.type == 'earn' or block.type == 'reward' -%}{%- if block.settings.title != blank and block.settings.value != blank -%}{%- assign runs = true -%}{%- endif -%}{%- endif -%}{%- endfor -%}
 {%- assign points = customer.metafields.rewards.points.value -%}{%- assign tier = customer.metafields.rewards.tier.value -%}
-<section class="blko-ln-years blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Years-{{ section.id }}">
+<section class="blko-ln-years{% if section.settings.image == blank %} blko-ln-years--words{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Years-{{ section.id }}">
   <div class="blko-ln-container">
     <div class="blko-ln-years-top">
       <div>
@@ -18,11 +20,11 @@
             {% if points != blank %}<p class="blko-ln-years-points"><b>{{ points }}</b> {{ 'linen.years.points' | t }}</p>{% if tier != blank %}<p>{{ tier | escape }}</p>{% endif %}{% else %}<p>{{ 'linen.years.joined' | t: name: customer.first_name }}</p>{% endif %}
             <a class="blko-ln-text-link" href="{{ routes.account_url }}">{{ 'linen.years.account' | t }}</a>
           {% elsif shop.customer_accounts_enabled %}
-            {% render 'blko-ln-button', label: section.settings.label, url: routes.account_register_url %}<a class="blko-ln-text-link" href="{{ routes.account_login_url }}?return_url={{ page.url | default: metaobject.system.url | url_encode }}">{{ 'linen.years.sign_in' | t }}</a>
+            {%- assign join_label = section.settings.label -%}{%- unless runs -%}{%- assign join_label = 'linen.ui.create_account' | t -%}{%- endunless -%}{% render 'blko-ln-button', label: join_label, url: routes.account_register_url %}<a class="blko-ln-text-link" href="{{ routes.account_login_url }}?return_url={{ page.url | default: metaobject.system.url | url_encode }}">{{ 'linen.years.sign_in' | t }}</a>
           {% endif %}
         </div>
       </div>
-      <div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, pick: 7, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>
+      {% if section.settings.image != blank %}<div data-ln-reveal="image">{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 46vw', eager: true %}</div>{% endif %}
     </div>
     {%- capture levels -%}{% for block in tiers %}{% if block.settings.when == blank and block.settings.text == blank %}{% unless request.design_mode %}{% continue %}{% endunless %}{% endif %}<li {{ block.shopify_attributes }}{% if tier != blank and tier == block.settings.title %} aria-current="true"{% endif %}>
       <div class="blko-ln-years-stitch" style="--n: {{ block.settings.rows }}" aria-hidden="true"><svg viewBox="0 0 300 72" preserveAspectRatio="none">{% for n in (1..block.settings.rows) %}<path d="M0 {{ forloop.rindex | times: -13 | plus: 70 }}H300" pathLength="100"/>{% endfor %}</svg></div>

@@ -5,7 +5,11 @@
 {%- endcomment -%}
 {%- assign apps = section.blocks | where: 'type', '@app' -%}
 {%- capture link -%}{{ shop.url }}/discount/{{ section.settings.code | strip | url_encode }}{% if section.settings.link != blank %}?redirect={{ section.settings.link | url_encode }}{% endif %}{%- endcapture -%}
-<section class="blko-ln-pass blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Pass-{{ section.id }}">
+{%- comment -%} No reward and no code from the shop: nothing to pass on. {%- endcomment -%}
+{%- assign open = request.design_mode -%}{%- if apps.size > 0 or section.settings.code != blank or section.settings.friend_get != blank -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-pass{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Pass-{{ section.id }}">
+  {% if open %}
   <div class="blko-ln-container">
     <div class="blko-ln-pass-copy">
       <h1 class="blko-ln-h1" id="Pass-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
@@ -30,6 +34,7 @@
     </div>{% endif %}
     {%- assign questions = section.blocks | where: 'type', 'question' -%}{% render 'blko-ln-questions', items: questions, heading: section.settings.questions %}
   </div>
+  {% else %}{% capture ways_id %}Pass-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body %}{% endif %}
 </section>
 <script type="module" src="{{ 'blko-ln-copy.js' | asset_url }}"></script>
 

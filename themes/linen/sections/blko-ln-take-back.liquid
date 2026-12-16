@@ -1,9 +1,13 @@
 {{ 'blko-ln-take-back.css' | asset_url | stylesheet_tag }}
 {%- comment -%} process-steps-53: what you send, what we pay, where it goes, and the form that starts it. 0 KB JavaScript. {%- endcomment -%}
 {%- assign apps = section.blocks | where: 'type', '@app' -%}{%- assign steps = section.blocks | where: 'type', 'step' -%}{%- assign pays = section.blocks | where: 'type', 'pay' -%}
-<section class="blko-ln-again blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Again-{{ section.id }}">
+{%- comment -%} A shop that has not written what it takes back offers nothing: the page shows its own text and where to go next. {%- endcomment -%}
+{%- for block in pays -%}{%- if block.settings.value != blank -%}{%- assign said = true -%}{%- endif -%}{%- endfor -%}{%- assign open = request.design_mode -%}{%- if said or apps.size > 0 or section.settings.text != blank -%}{%- assign open = true -%}{%- endif -%}
+{%- assign title = section.settings.heading | default: page.title | default: metaobject.title.value -%}{%- assign body = page.content -%}{%- if body == blank and metaobject.body.value != blank -%}{%- capture body -%}{{ metaobject.body | metafield_tag }}{%- endcapture -%}{%- endif -%}
+<section class="{% if open %}blko-ln-again{% if section.settings.image == blank %} blko-ln-again--words{% endif %}{% else %}blko-ln-ways-page{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Again-{{ section.id }}">
+  {% if open %}
   <div class="blko-ln-again-top">
-    <div class="blko-ln-again-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, pick: 4, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 50vw', eager: true %}</div>
+    {% if section.settings.image != blank %}<div class="blko-ln-again-photo" data-ln-unveil>{% render 'blko-ln-photo', image: section.settings.image, alt: section.settings.image_alt, sizes: '(max-width: 899px) 100vw, 50vw', eager: true %}</div>{% endif %}
     <div class="blko-ln-again-copy">
       <h1 class="blko-ln-h1" id="Again-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page.title | default: metaobject.title.value | escape }}</h1>
       {% if section.settings.text != blank %}<p>{{ section.settings.text | escape }}</p>{% endif %}
@@ -19,6 +23,7 @@
     </div>
     {%- assign questions = section.blocks | where: 'type', 'question' -%}{% render 'blko-ln-questions', items: questions, heading: section.settings.questions %}
   </div>
+  {% else %}{% capture ways_id %}Again-{{ section.id }}{% endcapture %}{% render 'blko-ln-ways', title: title, id: ways_id, body: body %}{% endif %}
 </section>
 
 {% schema %}
@@ -41,8 +46,7 @@
       "type": "textarea",
       "id": "text",
       "label": "Text",
-      "default": "Send back what you no longer use.",
-      "info": "What you take back."
+      "info": "Say what you offer. Empty: shoppers see no form and no offer, only the page text and where to go next."
     },
     {
       "type": "text",

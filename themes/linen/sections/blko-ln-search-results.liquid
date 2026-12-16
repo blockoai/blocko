@@ -10,7 +10,7 @@
   endif
   assign popular = section.settings.popular.products
   if popular == blank
-    assign popular = collections.all.products
+    assign popular = settings.clothes.products | default: collections.all.products
   endif
   assign words = section.settings.suggestions | split: ','
   assign finder = pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url

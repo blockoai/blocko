@@ -2,9 +2,7 @@
   "sections": {
     "main": {
       "type": "blko-ln-product-main",
-      "settings": {
-        "points_per_dollar": 1
-      }
+      "settings": {}
     },
     "outfit": {
       "type": "blko-ln-product-outfit",
@@ -13,8 +11,50 @@
     "people": {
       "type": "blko-ln-product-people",
       "settings": {},
-      "blocks": {},
-      "block_order": []
+      "blocks": {
+        "photo-1": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/blocko-demo-people--camp-shirt-park.webp",
+            "alt": "A man in an indigo linen camp shirt in a park, a child on his shoulders",
+            "body": "Indigo, with shorts",
+            "product": "linen-camp-shirt"
+          }
+        },
+        "photo-2": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/blocko-demo-people--camp-shirt-indigo.webp",
+            "alt": "A woman in an indigo linen camp shirt and wide undyed trousers",
+            "body": "Indigo, with the wide-leg trousers",
+            "product": "linen-camp-shirt"
+          }
+        },
+        "photo-3": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/blocko-demo-people--wide-trousers-balcony.webp",
+            "alt": "A woman in wide undyed linen trousers watering plants on a balcony",
+            "body": "Undyed, with a T-shirt",
+            "product": "wide-leg-linen-trousers"
+          }
+        },
+        "photo-4": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/blocko-demo-lifestyle--camp-shirt-indigo.webp",
+            "alt": "A man in an indigo linen camp shirt and wide undyed trousers",
+            "body": "Undyed, with the camp shirt",
+            "product": "wide-leg-linen-trousers"
+          }
+        }
+      },
+      "block_order": [
+        "photo-1",
+        "photo-2",
+        "photo-3",
+        "photo-4"
+      ]
     },
     "sizes": {
       "type": "blko-ln-product-sizes",
@@ -24,7 +64,10 @@
       "type": "blko-ln-product-worn-in",
       "settings": {
         "text": "Nothing is lost except the stiffness. The collar rolls, the seams go pale and it dries faster.",
-        "after_label": "After 40 washes"
+        "after_label": "After 40 washes",
+        "before": "shopify://shop_images/blocko-demo-linen-camp-shirt--wash-new.webp",
+        "after": "shopify://shop_images/blocko-demo-linen-camp-shirt--wash-40.webp",
+        "heading": "The shirt, forty washes apart"
       }
     },
     "care": {
@@ -115,7 +158,7 @@
           "type": "question",
           "settings": {
             "question": "What if the size is wrong?",
-            "answer": "<p>Send it back unworn and we swap it. <a href=\"/pages/blocko_page/returns\">Start an exchange</a>.</p>"
+            "answer": "<p>Write to us with the size you need and keep the piece unworn. <a href=\"/pages/blocko_page/returns\">Start an exchange</a>.</p>"
           }
         }
       },

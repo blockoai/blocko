@@ -5,49 +5,14 @@
 {%- comment -%} A look without pieces gets two of the store's own clothes that are worn together. No such pair, or a photo without pieces: the look hides. {%- endcomment -%}
 {%- liquid
   assign pairs = ''
-  assign rail = ''
-  for item in collections.all.products limit: 40
-    if item.available == false or item.gift_card or item.requires_selling_plan or item.featured_image == blank
-      continue
+  for block in looks
+    assign mine = block.settings.product_1 | default: block.settings.handle_1 | default: block.settings.product_2 | default: block.settings.handle_2
+    if mine == blank and section.settings.demo != true and pairs == ''
+      capture plan
+        render 'blko-ln-plan'
+      endcapture
+      assign pairs = plan | split: '|looks:' | last | split: '|' | first | append: ';'
     endif
-    capture place
-      render 'blko-ln-worn-as', item: item
-    endcapture
-    assign place = place | strip
-    if place != ''
-      assign rail = rail | append: item.handle | append: ':' | append: place | append: ';'
-    endif
-  endfor
-  assign rail = rail | split: ';'
-  assign taken = ';'
-  assign made = 0
-  for lead in rail
-    if made >= looks.size
-      break
-    endif
-    assign a = lead | split: ':'
-    assign key = ';' | append: a[0] | append: ';'
-    if taken contains key
-      continue
-    endif
-    for mate in rail
-      assign b = mate | split: ':'
-      assign key = ';' | append: b[0] | append: ';'
-      if b[1] == a[1] or taken contains key
-        continue
-      endif
-      # A dress goes with a layer over it, not with a top or trousers.
-      if a[1] == 'full' and b[1] != 'over'
-        continue
-      endif
-      if b[1] == 'full' and a[1] != 'over'
-        continue
-      endif
-      assign pairs = pairs | append: a[0] | append: ',' | append: b[0] | append: ';'
-      assign taken = taken | append: a[0] | append: ';' | append: b[0] | append: ';'
-      assign made = made | plus: 1
-      break
-    endfor
   endfor
   assign pairs = pairs | split: ';'
   assign shown = ''
@@ -81,7 +46,7 @@
         endif
       -%}
       {%- if demo_name == blank -%}{%- if shot == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: lead, kind: 'on-body' %}{%- endcapture -%}{%- if file != blank -%}{%- assign shot = images[file] -%}{%- endif -%}{%- endif -%}{%- endif -%}
-      <button type="button" data-tab="Look-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if block.id == first_look %}true{% else %}false{% endif %}"><span>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: forloop.index0, alt: '', sizes: '190px' %}</span>{{ block.settings.name | escape }}</button>{% endfor %}
+      <button type="button" data-tab="Look-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if block.id == first_look %}true{% else %}false{% endif %}"><span>{% render 'blko-ln-photo', image: shot, demo: demo_name, alt: '', sizes: '190px' %}</span>{{ block.settings.name | escape }}</button>{% endfor %}
     </div>{% endif %}
   </header>
   {% for block in looks %}{%- unless shown contains block.id -%}{%- continue -%}{%- endunless -%}{%- assign pair = pairs[forloop.index0] | split: ',' -%}
@@ -118,7 +83,7 @@
       {%- endfor -%}
     {%- endcapture -%}
     <div class="blko-ln-home-scene-look" id="Look-{{ section.id }}-{{ forloop.index }}" data-tab-panel="Look-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}{% unless block.id == first_look %} hidden{% endunless %}>
-      <div class="blko-ln-home-scene-photo"{% if block.id == first_look %} data-ln-unveil{% endif %}>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: forloop.index0, alt: block.settings.alt, sizes: '(max-width: 989px) 100vw, 56vw' %}</div>
+      <div class="blko-ln-home-scene-photo"{% if block.id == first_look %} data-ln-unveil{% endif %}>{% render 'blko-ln-photo', image: shot, demo: demo_name, alt: block.settings.alt, sizes: '(max-width: 989px) 100vw, 56vw' %}</div>
       {% if pieces contains '<li' %}
         <blko-ln-outfit class="blko-ln-home-scene-words" data-one="{{ 'linen.pdp.piece_count' | t: count: 1 | escape_once }}" data-many="{{ 'linen.pdp.piece_count' | t: count: 2 | replace: '2', '#' | escape_once }}" data-format="{{ 12345 | money }}">
           <ul role="list">{{ pieces }}</ul>

@@ -19,3 +19,7 @@
 .blko-ln-day-scene li a:hover { text-decoration-color: var(--color-accent); }
 .blko-ln-day-scene .blko-ln-price { font-weight: 400; }
 @media (max-width: 749px) { .blko-ln-day-turn { display: none; } .blko-ln-day-run { --h: 112vw; gap: 14px; } .blko-ln-day-scene, .blko-ln-day-scene--wide { width: 84vw; } }
+/* A product's own photo: upright, so nobody loses their head. */
+.blko-ln-day-scene--wide:has([data-own]) { width: calc(var(--h) * .86); }
+.blko-ln-day-scene > [data-own] img { object-position: 50% 8%; }
+@media (max-width: 749px) { .blko-ln-day-scene--wide:has([data-own]) { width: 84vw; } }
