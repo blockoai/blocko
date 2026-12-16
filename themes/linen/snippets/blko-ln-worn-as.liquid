@@ -1,0 +1,36 @@
+{%- doc -%}
+  Prints where a piece is worn: top, bottom, over or full (a dress), and nothing when the product type and category do not say.
+  The shop's own pick of an outfit uses it, so a dress never gets trousers and a candle never joins a shirt.
+  @param {product} item
+{%- enddoc -%}
+{%- liquid
+  assign said = item.type | append: ' ' | append: item.category.name | downcase | remove: 'dress shirt' | remove: 'dresser' | remove: 'dressing'
+  if item.type contains 'ress shirt' or item.type contains 'ress Shirt'
+    assign said = said | append: ' shirt'
+  endif
+  assign place = ''
+  assign out = 'underwear,underpants,undershirt,swim,sleep,pajama,pyjama,baby,pet,costume,shirt set,accessor' | split: ','
+  assign skip = false
+  for word in out
+    if said contains word
+      assign skip = true
+    endif
+  endfor
+  unless skip
+    assign groups = 'full:dress,jumpsuit,romper,overall,dungaree;over:jacket,overshirt,coat,blazer,cardigan,outerwear;bottom:trouser,pants,jeans,shorts,skirt,legging,chino;top:shirt,blouse,sweater,jumper,knitwear,hoodie,polo' | split: ';'
+    for group in groups
+      assign part = group | split: ':'
+      assign words = part[1] | split: ','
+      for word in words
+        if said contains word
+          assign place = part[0]
+          break
+        endif
+      endfor
+      if place != ''
+        break
+      endif
+    endfor
+  endunless
+  echo place
+-%}

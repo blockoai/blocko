@@ -7,14 +7,16 @@
   mask: linear-gradient(90deg, #000 var(--ln-sea)), linear-gradient(transparent 27%, #000 36%); mask-composite: intersect; }
 .blko-ln-home-hero-photo canvas[data-on] { opacity: 1; }
 .blko-ln-home-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
-.blko-ln-home-hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--color-background) 32%, transparent), transparent 46%); pointer-events: none; }
 .blko-ln-home-hero-photo > .blko-ln-home-hero-tall { display: none; }
-.blko-ln-home-hero-words { position: relative; width: min(38vw, 540px); margin-inline-start: max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); display: grid; gap: 20px; }
+.blko-ln-home-hero-words { position: relative; width: min(38vw, 540px); margin-inline-start: max(var(--blko-ln-margin), calc((100vw - var(--blko-ln-page-width, 1400px)) / 2)); display: grid; gap: 20px; isolation: isolate; }
+/* The shade follows the words wherever they stand: full behind them, then it fades. */
+.blko-ln-home-hero-words::before { content: ''; position: absolute; z-index: -1; inset: -100vh -16vw -100vh -60vw; background: linear-gradient(90deg, color-mix(in srgb, var(--color-background) var(--ln-shade, 72%), transparent) calc(100% - 18vw), transparent); pointer-events: none; }
+.blko-ln-home-hero--plain .blko-ln-home-hero-words::before { content: none; }
 .blko-ln-home-hero-words p { margin: 0; max-width: 32ch; font-size: 18px; }
 @media (min-width: 900px) {
   .blko-ln-home-hero--right .blko-ln-home-hero-words { margin-inline-start: 56vw; }
   .blko-ln-home-hero--right .blko-ln-home-hero-photo img { object-position: 30% 50%; }
-  .blko-ln-home-hero--right .blko-ln-home-hero-photo::after { background: linear-gradient(270deg, color-mix(in srgb, var(--color-background) 32%, transparent), transparent 56%); }
+  .blko-ln-home-hero--right .blko-ln-home-hero-words::before { inset-inline: -16vw -60vw; background: linear-gradient(270deg, color-mix(in srgb, var(--color-background) var(--ln-shade, 72%), transparent) calc(100% - 18vw), transparent); }
 }
 .blko-ln-home-hero-words > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding-block-start: 8px; }
 /* First screen: the photo settles, the heading clears from a blur behind a sweep, the copy follows, rings close on the button. */
@@ -37,9 +39,13 @@
 }
 /* No photo chosen: words on the paper, one of the store's products beside them. */
 .blko-ln-home-hero--plain { background: var(--color-bg-alt); }
-.blko-ln-home-hero--plain .blko-ln-home-hero-photo { inset-inline-start: 52vw; }
-.blko-ln-home-hero--plain .blko-ln-home-hero-photo::after { content: none; }
-@media (min-width: 900px) { .blko-ln-home-hero--plain.blko-ln-home-hero--right .blko-ln-home-hero-photo { inset-inline: 0 52vw; } }
+/* The picture stands whole: never cut, never under the words or the menu. */
+.blko-ln-home-hero--plain .blko-ln-home-hero-photo { inset-inline-start: 50vw; padding: clamp(24px, 3vw, 48px) max(var(--blko-ln-margin), 3vw); box-sizing: border-box; }
+.blko-ln-home-hero--plain .blko-ln-home-hero-photo > div { position: relative; inset: auto; display: grid; place-items: center; height: 100%; }
+.blko-ln-home-hero--plain .blko-ln-home-hero-photo img { width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: var(--blko-ln-radius-image); }
+.blko-ln-home-hero--plain .blko-ln-home-hero-photo img[data-ln-tone] { width: 100%; height: 100%; }
+@media (min-width: 900px) { .blko-ln-home-hero--plain.blko-ln-home-hero--right .blko-ln-home-hero-photo { inset-inline: 0 50vw; } }
+@media (max-width: 989px) { .blko-ln-home-hero-words::before { --ln-shade: var(--ln-shade-small) !important; } }
 @media (max-width: 749px) {
   .blko-ln-home-hero { height: auto; min-height: min(168vw, calc(100svh - 96px)); align-items: end; }
   .blko-ln-home-hero-photo canvas { mask: linear-gradient(transparent 62%, #000 76%); }
@@ -47,13 +53,21 @@
   .blko-ln-home-hero-photo > .blko-ln-home-hero-tall { display: block; }
   .blko-ln-home-hero-photo img { object-position: 78% 50%; }
   .blko-ln-home-hero-tall img { object-position: 50% 0; }
-  .blko-ln-home-hero-photo::after { background: linear-gradient(transparent 46%, color-mix(in srgb, var(--color-background) 52%, transparent) 74%); }
   .blko-ln-home-hero-words { width: auto; margin: 0 var(--blko-ln-margin) 28px; gap: 12px; }
+  .blko-ln-home-hero-words::before, .blko-ln-home-hero--right .blko-ln-home-hero-words::before { inset: -120px calc(-1 * var(--blko-ln-margin)) -28px; background: linear-gradient(transparent, color-mix(in srgb, var(--color-background) var(--ln-shade, 72%), transparent) 120px); }
   .blko-ln-home-hero-words p { font-size: 16px; }
   .blko-ln-home-hero-words > div { gap: 10px; flex-wrap: nowrap; }
   .blko-ln-home-hero-words .blko-ln-button { flex: 1; padding-inline: 12px; }
-  .blko-ln-home-hero--plain { min-height: 0; }
-  .blko-ln-home-hero--plain .blko-ln-home-hero-photo { position: relative; inset: 0; height: 104vw; }
-  .blko-ln-home-hero--plain .blko-ln-home-hero-words { margin-block-start: 24px; }
+  .blko-ln-home-hero:is(.blko-ln-home-hero--plain, .blko-ln-home-hero--above) { min-height: 0; }
+  .blko-ln-home-hero--plain .blko-ln-home-hero-photo { position: relative; inset: 0; height: auto; padding: 20px var(--blko-ln-margin) 0; }
+  .blko-ln-home-hero--plain .blko-ln-home-hero-photo > div { height: auto; }
+  .blko-ln-home-hero--plain .blko-ln-home-hero-photo img { max-height: min(112vw, 70svh); }
+  .blko-ln-home-hero--plain .blko-ln-home-hero-photo img[data-ln-tone] { height: 90vw; }
+  .blko-ln-home-hero--above { background: var(--color-background); }
+  .blko-ln-home-hero--above .blko-ln-home-hero-photo { position: relative; }
+  .blko-ln-home-hero--above .blko-ln-home-hero-photo > :is(div, blko-ln-ripple) { position: relative; }
+  .blko-ln-home-hero--above .blko-ln-home-hero-photo img { height: auto; }
+  .blko-ln-home-hero--above .blko-ln-home-hero-words::before { content: none !important; }
+  .blko-ln-home-hero:is(.blko-ln-home-hero--plain, .blko-ln-home-hero--above) .blko-ln-home-hero-words { margin-block-start: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .blko-ln-home-hero * { animation: none !important; } }

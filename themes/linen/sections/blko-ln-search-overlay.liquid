@@ -4,6 +4,10 @@
 {%- liquid
   assign finder = section.settings.finder_url | default: pages['fit-finder'].url | default: metaobjects.blocko_page['fit-finder'].system.url
   assign uid = section.id
+  assign finder_label = section.settings.finder_label
+  if finder_label == blank
+    assign finder = ''
+  endif
   assign popular_collection = section.settings.popular_collection
 -%}
 {%- capture terms -%}{%- if collections.all.products_count > 0 -%}{% for block in section.blocks %}{% if block.type == 'term' and block.settings.term != blank %}<li role="option" id="SearchTerm-{{ uid }}-{{ forloop.index }}" aria-selected="false" data-search-option {{ block.shopify_attributes }}><a tabindex="-1" href="{{ routes.search_url }}?q={{ block.settings.term | url_encode }}&amp;options%5Bprefix%5D=last">{{ block.settings.term | escape }}</a></li>{% endif %}{% endfor %}{%- endif -%}{%- endcapture -%}
@@ -42,7 +46,7 @@
               <h3 id="SearchPopular-{{ uid }}">{{ section.settings.popular_heading | escape }}</h3>
               <ul class="blko-ln-search-terms" id="SearchPopularList-{{ uid }}" role="listbox" aria-labelledby="SearchPopular-{{ uid }}">{{ terms }}</ul>
             {% endif %}
-            {% if finder != blank %}<p class="blko-ln-search-finder">{% if section.settings.finder_prompt != blank %}{{ section.settings.finder_prompt | escape }} {% endif %}<a class="blko-ln-link" href="{{ finder }}">{{ section.settings.finder_label | default: 'Open the finder' | escape }}</a></p>{% endif %}
+            {% if finder != blank %}<p class="blko-ln-search-finder">{% if section.settings.finder_prompt != blank %}{{ section.settings.finder_prompt | escape }} {% endif %}<a class="blko-ln-link" href="{{ finder }}">{{ finder_label | escape }}</a></p>{% endif %}
           </div>
         {% endif %}
         {% if popular_collection != blank and popular_collection.products.size > 0 %}
@@ -111,7 +115,7 @@
             <li role="option" id="SearchAll-{{ uid }}" aria-selected="false" data-search-option><a tabindex="-1" href="{{ routes.search_url }}?q={{ terms_url }}&amp;options%5Bprefix%5D=last">{{ 'linen.ui.show_all_results_for' | t }}{{ predictive_search.terms | escape }}”</a></li>
           </ul>
         {% else %}
-          <p class="blko-ln-search-none" data-search-none>{{ 'linen.ui.no_matches_for' | t }}{{ predictive_search.terms | escape }}{{ 'linen.ui.try_another_word' | t }}{% if finder != blank %}{{ 'linen.ui.or' | t }} <a class="blko-ln-link" href="{{ finder }}">{{ section.settings.finder_label | default: 'Open the finder' | downcase | escape }}</a>{% endif %}.</p>
+          <p class="blko-ln-search-none" data-search-none>{{ 'linen.ui.no_matches_for' | t }}{{ predictive_search.terms | escape }}{{ 'linen.ui.try_another_word' | t }}{% if finder != blank %}{{ 'linen.ui.or' | t }} <a class="blko-ln-link" href="{{ finder }}">{{ finder_label | downcase | escape }}</a>{% endif %}.</p>
         {% endif %}
       </div>
     </template>

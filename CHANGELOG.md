@@ -3,6 +3,7 @@
 ## 2026-12-16
 
 - linen: fixes from the install test, licence texts of the fonts
+- linen: long words, blank fields, text over photos, outfit pairing, hero photos
 - lather-4: new Lather theme with install rules; `themes/lather` is unchanged
 - seed/: sample stores `bodycare.json` with photos, guide `README-v2.md`; other seed files are unchanged
 - linen: new Linen theme with install rules and ready pages for a store with the sample clothes (`themes/linen/seeded/`)

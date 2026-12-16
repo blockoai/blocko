@@ -4,7 +4,7 @@
 > The rules are in https://raw.githubusercontent.com/blockoai/blocko/main/themes/linen/install.md and the install prompt. Where this file says something else, they win.
 > Live demo: https://blocko.ai/themes/linen/
 > Source: https://github.com/blockoai/blocko/tree/main/themes/linen
-> Generated from the theme's own files (304 files, 78 sections, 74 templates). Every rule here is checkable.
+> Generated from the theme's own files (305 files, 78 sections, 74 templates). Every rule here is checkable.
 
 ## 1. What it is
 
@@ -283,7 +283,7 @@ Install no app. Each feature works as a mock until the merchant adds an app.
 | Reviews | product-reviews | Reviews in the section blocks are demo content. Never keep or copy them: real reviews only, else see `install.md`. | `@app` block in product-reviews |
 | Wishlist | wishlist | Saved on the device with localStorage; the wishlist page reads the same list. Label it "Saved on this device only". | `@app` block in wishlist |
 | Back in stock | product-main | A sold-out variant shows an email form; it sends a contact form message tagged back-in-stock, so no app is needed to collect requests. | `@app` block in product-main |
-| Subscription | account-order, cart-recs, product-main, product-outfit | Subscribe and save lists the product's selling plans; with no subscription app the option stays hidden. | `@app` block in product-main |
+| Subscription | account-order, cart-recs, home-scene, product-main, product-outfit | Subscribe and save lists the product's selling plans; with no subscription app the option stays hidden. | `@app` block in product-main |
 | Cookie banner | cookie, footer | A theme bar stores the choice in localStorage. Shopify's own customer privacy banner (Settings > Customer privacy) can replace it. | `@app` block in footer |
 
 Never add sample reviews, ratings or review counts: reviews come only from the store. Wishlist and a visitor's own review use localStorage and say "Saved on this device only".

@@ -20,7 +20,7 @@
     <ul class="blko-ln-found-words" role="list" aria-label="{{ section.settings.words_label | escape }}">{%- for word in words -%}{%- assign clean = word | strip -%}{%- if clean != blank -%}<li><a href="{{ routes.search_url }}?q={{ clean | url_encode }}&amp;options%5Bprefix%5D=last">{{ clean | escape }}</a></li>{%- endif -%}{%- endfor -%}</ul>
   {%- endif -%}
   {%- if popular.size > 0 -%}
-    <h2 class="blko-ln-found-title">{{ section.settings.popular_title | escape }}</h2>
+    {% if section.settings.popular_title != blank %}<h2 class="blko-ln-found-title">{{ section.settings.popular_title | escape }}</h2>{% endif %}
     <ul class="blko-ln-found-pieces" role="list" data-ln-reveal="stagger">
       {%- for item in popular limit: 4 -%}{%- capture piece_id -%}{{ section.id }}-p{{ item.id }}{%- endcapture -%}<li>{% render 'blko-ln-piece', product: item, id: piece_id, sizes: '(max-width: 749px) 46vw, 24vw' %}</li>{%- endfor -%}
     </ul>
@@ -30,9 +30,9 @@
 {%- endcapture -%}
 <section class="blko-ln-found blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Found-{{ section.id }}">
   <div class="blko-ln-container">
-    <h1 class="blko-ln-visually-hidden" id="Found-{{ section.id }}">{% if search.performed %}{{ 'linen.ui.results_for' | t }} {{ search.terms | escape }}{% else %}{{ section.settings.heading | escape }}{% endif %}</h1>
+    <h1 class="blko-ln-visually-hidden" id="Found-{{ section.id }}">{% if search.performed %}{{ 'linen.ui.results_for' | t }} {{ search.terms | escape }}{% else %}{{ section.settings.heading | default: page_title | escape }}{% endif %}</h1>
     <form class="blko-ln-found-ask" action="{{ routes.search_url }}" method="get" role="search">
-      <label class="blko-ln-visually-hidden" for="Query-{{ section.id }}">{{ section.settings.heading | escape }}</label>
+      <label class="blko-ln-visually-hidden" for="Query-{{ section.id }}">{{ section.settings.heading | default: page_title | escape }}</label>
       <input type="search" id="Query-{{ section.id }}" name="q" value="{{ search.terms | escape }}" placeholder="{{ section.settings.placeholder | escape }}" autocomplete="off" required>
       <input type="hidden" name="options[prefix]" value="last">
       <button type="submit" aria-label="{{ 'linen.ui.search' | t | escape_once }}">{% render 'blko-ln-icon', name: 'search' %}</button>

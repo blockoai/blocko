@@ -2,31 +2,95 @@
 {%- comment -%} shoppable-image-59: one outfit fills the photo, its pieces sit beside it, one button adds them all. {%- endcomment -%}
 {%- assign demo_photos = 'v-look-her,v-look-him,v-look-two' | split: ',' -%}
 {%- assign looks = section.blocks | where: 'type', 'look' -%}
+{%- comment -%} A look without pieces gets two of the store's own clothes that are worn together. No such pair, or a photo without pieces: the look hides. {%- endcomment -%}
+{%- liquid
+  assign pairs = ''
+  assign rail = ''
+  for item in collections.all.products limit: 40
+    if item.available == false or item.gift_card or item.requires_selling_plan or item.featured_image == blank
+      continue
+    endif
+    capture place
+      render 'blko-ln-worn-as', item: item
+    endcapture
+    assign place = place | strip
+    if place != ''
+      assign rail = rail | append: item.handle | append: ':' | append: place | append: ';'
+    endif
+  endfor
+  assign rail = rail | split: ';'
+  assign taken = ';'
+  assign made = 0
+  for lead in rail
+    if made >= looks.size
+      break
+    endif
+    assign a = lead | split: ':'
+    assign key = ';' | append: a[0] | append: ';'
+    if taken contains key
+      continue
+    endif
+    for mate in rail
+      assign b = mate | split: ':'
+      assign key = ';' | append: b[0] | append: ';'
+      if b[1] == a[1] or taken contains key
+        continue
+      endif
+      # A dress goes with a layer over it, not with a top or trousers.
+      if a[1] == 'full' and b[1] != 'over'
+        continue
+      endif
+      if b[1] == 'full' and a[1] != 'over'
+        continue
+      endif
+      assign pairs = pairs | append: a[0] | append: ',' | append: b[0] | append: ';'
+      assign taken = taken | append: a[0] | append: ';' | append: b[0] | append: ';'
+      assign made = made | plus: 1
+      break
+    endfor
+  endfor
+  assign pairs = pairs | split: ';'
+  assign shown = ''
+  for block in looks
+    assign at = forloop.index0
+    assign mine = block.settings.product_1 | default: block.settings.handle_1 | default: block.settings.product_2 | default: block.settings.handle_2
+    if mine != blank or section.settings.demo
+      assign shown = shown | append: block.id | append: ';'
+    elsif pairs[at] != blank and block.settings.image == blank
+      assign shown = shown | append: block.id | append: ';'
+    elsif collections.all.products_count == 0 or request.design_mode
+      assign shown = shown | append: block.id | append: ';'
+    endif
+  endfor
+  assign first_look = shown | split: ';' | first
+  assign look_count = shown | split: ';' | size
+-%}
+{%- if look_count > 0 -%}
 <section class="blko-ln-home-scene blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Scene-{{ section.id }}">
 <blko-ln-tabs>
   <header class="blko-ln-home-scene-head">
     <h2 class="blko-ln-h2" id="Scene-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h2>
-    {% if looks.size > 1 %}<div class="blko-ln-home-scene-tabs" data-tab-list aria-labelledby="Scene-{{ section.id }}">
-      {% for block in looks %}{%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
+    {% if look_count > 1 %}<div class="blko-ln-home-scene-tabs" data-tab-list aria-labelledby="Scene-{{ section.id }}">
+      {% for block in looks %}{%- unless shown contains block.id -%}{%- continue -%}{%- endunless -%}{%- assign pair = pairs[forloop.index0] | split: ',' -%}{%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
       {%- liquid
         assign shot = block.settings.image
         if shot == blank and demo_name == blank
-          assign at = forloop.index0 | times: 2
-          assign lead = block.settings.product_1 | default: all_products[block.settings.handle_1] | default: collections.all.products[at]
+          assign auto = pair[0]
+          assign lead = block.settings.product_1 | default: all_products[block.settings.handle_1] | default: all_products[auto]
           assign shot = lead.featured_image
         endif
       -%}
       {%- if demo_name == blank -%}{%- if shot == blank -%}{%- capture file -%}{% render 'blko-ln-seed-file', product: lead, kind: 'on-body' %}{%- endcapture -%}{%- if file != blank -%}{%- assign shot = images[file] -%}{%- endif -%}{%- endif -%}{%- endif -%}
-      <button type="button" data-tab="Look-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"><span>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: forloop.index0, alt: '', sizes: '190px' %}</span>{{ block.settings.name | escape }}</button>{% endfor %}
+      <button type="button" data-tab="Look-{{ section.id }}-{{ forloop.index }}" aria-selected="{% if block.id == first_look %}true{% else %}false{% endif %}"><span>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: forloop.index0, alt: '', sizes: '190px' %}</span>{{ block.settings.name | escape }}</button>{% endfor %}
     </div>{% endif %}
   </header>
-  {% for block in looks %}
+  {% for block in looks %}{%- unless shown contains block.id -%}{%- continue -%}{%- endunless -%}{%- assign pair = pairs[forloop.index0] | split: ',' -%}
     {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = demo_photos[forloop.index0] -%}{%- endif -%}
       {%- liquid
         assign shot = block.settings.image
         if shot == blank and demo_name == blank
-          assign at = forloop.index0 | times: 2
-          assign lead = block.settings.product_1 | default: all_products[block.settings.handle_1] | default: collections.all.products[at]
+          assign auto = pair[0]
+          assign lead = block.settings.product_1 | default: all_products[block.settings.handle_1] | default: all_products[auto]
           assign shot = lead.featured_image
         endif
       -%}
@@ -42,8 +106,9 @@
             assign item = all_products[block.settings[key]]
           endif
           if item == blank and n < 3 and block.settings.handle_1 == blank and block.settings.product_1 == blank
-            assign at = look_at | times: 2 | plus: n | minus: 1
-            assign item = collections.all.products[at]
+            assign at = n | minus: 1
+            assign auto = pair[at]
+            assign item = all_products[auto]
           endif
           assign key = 'colour_' | append: n
           assign only = block.settings[key]
@@ -52,8 +117,8 @@
         {%- if item != blank and item.title != blank -%}{% render 'blko-ln-look-piece', product: item, colour: only, id: piece_id %}{%- endif -%}
       {%- endfor -%}
     {%- endcapture -%}
-    <div class="blko-ln-home-scene-look" id="Look-{{ section.id }}-{{ forloop.index }}" data-tab-panel="Look-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}{% unless forloop.first %} hidden{% endunless %}>
-      <div class="blko-ln-home-scene-photo"{% if forloop.first %} data-ln-unveil{% endif %}>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: forloop.index0, alt: block.settings.alt, sizes: '(max-width: 989px) 100vw, 56vw' %}</div>
+    <div class="blko-ln-home-scene-look" id="Look-{{ section.id }}-{{ forloop.index }}" data-tab-panel="Look-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}{% unless block.id == first_look %} hidden{% endunless %}>
+      <div class="blko-ln-home-scene-photo"{% if block.id == first_look %} data-ln-unveil{% endif %}>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: forloop.index0, alt: block.settings.alt, sizes: '(max-width: 989px) 100vw, 56vw' %}</div>
       {% if pieces contains '<li' %}
         <blko-ln-outfit class="blko-ln-home-scene-words" data-one="{{ 'linen.pdp.piece_count' | t: count: 1 | escape_once }}" data-many="{{ 'linen.pdp.piece_count' | t: count: 2 | replace: '2', '#' | escape_once }}" data-format="{{ 12345 | money }}">
           <ul role="list">{{ pieces }}</ul>
@@ -70,6 +135,7 @@
 </section>
 <script type="module" src="{{ 'blko-ln-product-outfit.js' | asset_url }}"></script>
 <script type="module" src="{{ 'blko-ln-tabs.js' | asset_url }}"></script>
+{%- endif -%}
 
 {% schema %}
 {

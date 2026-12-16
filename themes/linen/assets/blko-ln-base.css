@@ -56,6 +56,9 @@
   letter-spacing: var(--blko-ln-heading-tracking, -.015em);
   text-transform: var(--blko-ln-heading-case, none);
 }
+/* One very long word breaks instead of widening the page. */
+.blko-ln-theme :is(h1, h2, h3, p, a, li, strong, dt, dd, label) { overflow-wrap: break-word; }
+.blko-ln-theme :is(h1, h2, h3, :is(h1, h2, h3) a, .blko-ln-footer-col a) { overflow-wrap: anywhere; }
 .blko-ln-h1 { font-size: max(40px, calc(var(--blko-ln-size-h1) * var(--blko-ln-type-scale))); line-height: 1.1; }
 .blko-ln-h2 { font-size: max(32px, calc(var(--blko-ln-size-h2) * var(--blko-ln-type-scale))); line-height: 1.12; }
 /* Tile and card titles: the body grotesk at its lightest weight, tight tracking (no serif at small sizes). */

@@ -14,14 +14,15 @@
   # The shop's own pick of pieces makes an outfit only when the product is something to wear.
   if auto
     assign wears = false
-    capture kind
-      render 'blko-ln-product-kind', product: product
+    capture place
+      render 'blko-ln-worn-as', item: product
     endcapture
-    if kind contains 'clothes'
+    assign place = place | strip
+    if place != ''
       assign wears = true
     endif
   endif
-  assign used = product.type | append: '|'
+  assign used = place | default: '' | append: '|'
   assign count = 0
 -%}
 {%- capture rows -%}
@@ -30,8 +31,13 @@
     {%- if count >= 2 -%}{%- break -%}{%- endif -%}
     {%- if other.id == product.id or other.available == false or other.gift_card or other.requires_selling_plan -%}{%- continue -%}{%- endif -%}
     {%- if auto -%}
-      {%- capture key -%}{{ other.type }}|{%- endcapture -%}
-      {%- if used contains key -%}{%- continue -%}{%- endif -%}
+      {%- capture place -%}{% render 'blko-ln-worn-as', item: other %}{%- endcapture -%}
+      {%- assign place = place | strip -%}
+      {%- if place == '' or used contains place -%}{%- continue -%}{%- endif -%}
+      {%- comment -%} A dress goes with a layer over it, not with a top or trousers. {%- endcomment -%}
+      {%- if place == 'full' and used contains 'top' or place == 'full' and used contains 'bottom' -%}{%- continue -%}{%- endif -%}
+      {%- if used contains 'full' and place != 'over' -%}{%- continue -%}{%- endif -%}
+      {%- assign key = place | append: '|' -%}
       {%- assign used = used | append: key -%}
     {%- endif -%}
     {%- assign count = count | plus: 1 -%}

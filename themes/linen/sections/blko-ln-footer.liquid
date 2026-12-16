@@ -17,8 +17,8 @@
     {% if section.settings.newsletter and request.page_type != 'index' %}
       <div class="blko-ln-footer-signup" data-ln-reveal>
         <div class="blko-ln-footer-signup-copy">
-          <h2 class="blko-ln-footer-signup-title">{{ section.settings.newsletter_heading | default: 'Letters from the shop' | escape }}</h2>
-          <p>{{ section.settings.newsletter_offer | default: 'New pieces and shop news, now and then.' | escape }}</p>
+          {% if section.settings.newsletter_heading != blank %}<h2 class="blko-ln-footer-signup-title">{{ section.settings.newsletter_heading | escape }}</h2>{% endif %}
+          {% if section.settings.newsletter_offer != blank %}<p>{{ section.settings.newsletter_offer | escape }}</p>{% endif %}
         </div>
         {% form 'customer', id: 'blko-ln-footer-newsletter', class: 'blko-ln-footer-form' %}
           <input type="hidden" name="contact[tags]" value="newsletter">
@@ -42,7 +42,7 @@
         {% if section.settings.line != blank %}<p class="blko-ln-footer-line">{{ section.settings.line | escape }}</p>{% endif %}
         {% assign promise_labels = commitments | map: 'settings' | map: 'link' | compact | join: '' | strip %}
         {% if promise_labels != blank %}
-          <ul class="blko-ln-footer-promises" role="list" aria-label="{{ section.settings.commitments_heading | default: 'Our promises' | escape }}">
+          <ul class="blko-ln-footer-promises" role="list"{% if section.settings.commitments_heading != blank %} aria-label="{{ section.settings.commitments_heading | escape }}"{% endif %}>
             {% for block in commitments %}
               {%- capture dead -%}{% render 'blko-ln-dead-link', url: block.settings.link %}{%- endcapture -%}{% if block.settings.label == blank or block.settings.link == blank or dead == '1' %}{% continue %}{% endif %}
               <li {{ block.shopify_attributes }}>{% if block.settings.link != blank %}<a href="{{ block.settings.link }}">{{ block.settings.label | escape }}</a>{% else %}{{ block.settings.label | escape }}{% endif %}</li>

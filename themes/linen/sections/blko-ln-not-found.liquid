@@ -4,8 +4,8 @@
 {%- assign shelf = section.settings.collection.products | default: collections.all.products -%}
 <section class="blko-ln-lost blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Lost-{{ section.id }}">
   <div class="blko-ln-container blko-ln-lost-head">
-    <h1 class="blko-ln-h1" id="Lost-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | escape }}</h1>
-    <p data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text | escape }}</p>
+    <h1 class="blko-ln-h1" id="Lost-{{ section.id }}" data-ln-reveal="lines">{{ section.settings.heading | default: page_title | escape }}</h1>
+    {% if section.settings.text != blank %}<p data-ln-reveal="up" data-ln-delay="2">{{ section.settings.text | escape }}</p>{% endif %}
   </div>
   <svg class="blko-ln-lost-thread" viewBox="0 0 1440 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <defs><mask id="LostMask-{{ section.id }}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="1480" height="230"><path class="blko-ln-lost-wipe" pathLength="1" d="M-10 34H690C770 34 800 60 800 110S770 176 735 176 676 150 676 110 706 34 786 34H1450"/></mask></defs>

@@ -22,7 +22,7 @@ Theme files: GitHub `blockoai/blocko/themes/linen` only (if another repo is name
 
 ## Files (step 3)
 
-- Theme tree: 304 files (assets 110, config 2, layout 2, locales 1, sections 81, snippets 34, templates 74: 73 JSON and `gift_card.liquid`).
+- Theme tree: 305 files (assets 110, config 2, layout 2, locales 1, sections 81, snippets 35, templates 74: 73 JSON and `gift_card.liquid`).
   Text files and 3 small binaries (`.woff2` fonts). Write every one exactly; delete every file in the theme
   that is not in the tree (AGENTS.md, DESIGN.md, blocks/, config/styles.css, assets/styles.min.css…). Sections 0 after
   writing → STOP.
@@ -274,7 +274,9 @@ Seeded store: photos are set by `seeded/`; read back that each named file exists
 - Look at each photo. Same kind → the larger one (≥ 1800 px wide for the hero) and the closest ratio. One photo per slot, never the same photo twice on one page.
   Heads and hems not cut off. Alt text says what is in the photo.
 - Sources (b)–(d) are not in Files: copy each picked image into Files once, listed for removal.
-- Hero words: on the calm side of the photo (`words_side` left or right), never on a person. Light photo → scheme `paper`; dark photo → `brown` or `clay`.
+- Hero words: on the calm side of the photo (`words_side` left or right), never on a person. Light photo → scheme `paper`; dark photo → `brown` or `clay`. `shade` (default 72) keeps the words readable on any photo; lower it only when that side is calm, then check the contrast. Phones never go below 72.
+- A square or tall hero photo, or a product photo, stands whole beside the words; only a wide photo fills the hero. On phones a wide photo without `image_mobile` stands whole above the words.
+- Outfits (`home-scene`, `product-outfit`): without my own picks the theme pairs a top, a bottom, a layer or a dress by product type or category. Types it cannot read → the section hides; then pick the pieces yourself, only ones worn together.
   Heading, line and buttons ≥ 4.5:1 on the photo behind them; fails → the other side, then the next photo.
 - Colour-specific product photos show only for their colour when the photo's alt text names the colour: alt texts are mine, never edited; list it when they don't.
 
@@ -419,7 +421,7 @@ Policies, replace every [ ] first", and say that "Create from template" there is
 | 0 | themes table and TARGET_ID first; store facts, state A/B/C; Q1 and the answer, or "nothing new, no Q1"; after a seed: counts read back, Files by name (63), definitions skipped, the 25 page entries plus Contact (handle, template, URL) |
 | 1 | this file and docs.md read, or what failed |
 | 2 | TARGET_ID role read again (unpublished), new name |
-| 3 | files per folder = tree (304); seeded store: 61 files written over from `seeded/` |
+| 3 | files per folder = tree (305); seeded store: 61 files written over from `seeded/` |
 | 4 | BRAND table: item, value, source |
 | 5 | 7-scheme table + contrast table, or "shipped colours kept" |
 | 6 | read-back of settings_data.json = steps 4–5 |
@@ -435,7 +437,7 @@ Policies, replace every [ ] first", and say that "Create from template" there is
 
 - Every write went to TARGET_ID (unpublished); MAIN untouched; no code or section changes.
 - No existing product, page, menu, policy or collection edited; new menus, pages and Files listed for removal.
-- Theme files = tree (304); seeded store: the 61 `seeded/` files on top; `demo` off everywhere.
+- Theme files = tree (305); seeded store: the 61 `seeded/` files on top; `demo` off everywhere.
 - Brand name in all text; no owner instruction, no demo string; a differing shop name flagged.
 - Settings read back equal to the BRAND and palette tables; every contrast pair passes.
 - No section hidden or empty; no invented review, customer, measurement, discount or delivery time.

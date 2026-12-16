@@ -2,10 +2,25 @@
 {%- comment -%} hero-100: one photo edge to edge, one sentence, one button. Without a photo, the words stand on the paper beside one of the store's own products. The water in the photo moves (blko-ln-ripple.js, after load, optional). {%- endcomment -%}
 {%- assign demo_name = '' -%}{%- if section.settings.demo -%}{%- assign demo_name = 'v-hero' -%}{%- endif -%}
 {%- assign shot = section.settings.image | default: section.settings.image_mobile -%}{%- assign plain = false -%}{%- if shot == blank and demo_name == blank -%}{%- assign plain = true -%}{%- endif -%}
+{%- liquid
+  assign shade = section.settings.shade
+  # A scheme whose text and ground sit closer together needs more of it.
+  assign ground = section.settings.color_scheme.settings
+  if ground.background != blank and ground.text != blank and shade > 0
+    assign apart = ground.background | color_contrast: ground.text
+    if apart < 10
+      assign shade = shade | plus: 16 | at_most: 96
+    endif
+  endif
+  # On small screens the words lie over the subject of the photo, so a light shade is not enough.
+  assign shade_small = shade | at_least: 72
+-%}
+{%- comment -%} A square or tall picture would be cut by a wide frame and end up under the words: it stands whole beside them. On phones a wide picture stands whole above them. {%- endcomment -%}
+{%- if shot != blank and shot.aspect_ratio < 1.2 -%}{%- assign plain = true -%}{%- endif -%}
 {%- assign tall_demo = '' -%}{%- if section.settings.demo -%}{%- assign tall_demo = 'v-hero-m' -%}{%- endif -%}
-{%- assign tall = false -%}{%- if section.settings.image_mobile != blank or tall_demo != blank -%}{%- assign tall = true -%}{%- endif -%}
+{%- assign tall = false -%}{%- if plain -%}{%- elsif section.settings.image_mobile != blank or tall_demo != blank -%}{%- assign tall = true -%}{%- endif -%}
 {%- assign wrap = 'div' -%}{%- assign moves = section.settings.ripple -%}{%- if plain -%}{%- assign moves = false -%}{%- endif -%}{%- if moves -%}{%- assign wrap = 'blko-ln-ripple' -%}{%- endif -%}
-<section class="blko-ln-home-hero{% if tall %} blko-ln-home-hero--tall{% endif %}{% if plain %} blko-ln-home-hero--plain{% endif %}{% if section.settings.words_side == 'right' %} blko-ln-home-hero--right{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Hero-{{ section.id }}">
+<section class="blko-ln-home-hero{% if tall %} blko-ln-home-hero--tall{% endif %}{% if plain %} blko-ln-home-hero--plain{% elsif shot != blank and tall == false %} blko-ln-home-hero--above{% endif %}{% if section.settings.words_side == 'right' %} blko-ln-home-hero--right{% endif %} blko-ln-scheme-{{ section.settings.color_scheme.id }}" aria-labelledby="Hero-{{ section.id }}" style="--ln-shade: {{ shade }}%; --ln-shade-small: {{ shade_small }}%">
   <div class="blko-ln-home-hero-photo">{% if moves %}<script type="module" src="{{ 'blko-ln-ripple.js' | asset_url }}"></script>{% endif %}<{{ wrap }}>{% render 'blko-ln-photo', image: shot, demo: demo_name, pick: 0, alt: section.settings.image_alt, eager: true, sizes: '100vw' %}</{{ wrap }}>{% if tall %}<{{ wrap }} class="blko-ln-home-hero-tall">{% render 'blko-ln-photo', image: section.settings.image_mobile, demo: tall_demo, pick: 0, alt: section.settings.image_alt, sizes: '(max-width: 749px) 100vw, 1px' %}</{{ wrap }}>{% endif %}</div>
   <div class="blko-ln-home-hero-words">
     <h1 class="blko-ln-h1" id="Hero-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
@@ -96,6 +111,17 @@
       ],
       "default": "left",
       "info": "Put the words on the calm side of the photo. Phones show them at the bottom."
+    },
+    {
+      "type": "range",
+      "id": "shade",
+      "label": "Shade behind the words",
+      "min": 0,
+      "max": 96,
+      "step": 8,
+      "unit": "%",
+      "default": 72,
+      "info": "Keeps the words readable on any photo. Lower it only when that side of the photo is calm."
     },
     {
       "type": "checkbox",
